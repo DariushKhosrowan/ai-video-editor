@@ -11410,7 +11410,7 @@ window.TEMPLATE_INDEX = [
       "basis": "a generic four-iwan courtyard drawn for this example, not a specific building",
       "certainty": "low",
       "source_refs": [
-       "src.example.note"
+       "src.editorial.evidence"
       ]
      }
     ],

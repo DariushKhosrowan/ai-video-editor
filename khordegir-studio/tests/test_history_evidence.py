@@ -274,3 +274,13 @@ def test_stage_draws_image_with_its_tag_in_one_group_at_16_9_and_9_16():
             assert all(abs(a - b) < 0.6 for a, b in zip(sh["tagBox"], p["tag_box"]))
         assert shots[0]["group"] == 0 and 0 < shots[1]["group"] < 1 and shots[2]["group"] == 1
         assert shots[2]["cap"] == 1 and shots[1]["cap"] < shots[1]["group"]   # the caption follows the labelled image
+
+
+def test_schema_example_lints_without_errors(tmp_path):
+    from khordegir.lint import lint_video
+    schema = json.loads((TEMPLATE.parent / "schema.json").read_text(encoding="utf-8"))
+    head = (EX / "video.yaml").read_text(encoding="utf-8").split("slides:")[0]
+    (tmp_path / "sx").mkdir()
+    (tmp_path / "sx" / "video.yaml").write_text(head + yaml.safe_dump({"slides": [schema["example"]]}, allow_unicode=True),
+                                               encoding="utf-8")
+    assert [i for i in lint_video(tmp_path / "sx") if i[1] == "ERROR"] == []
