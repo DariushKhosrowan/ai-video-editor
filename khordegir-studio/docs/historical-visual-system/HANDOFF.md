@@ -47,7 +47,30 @@ Branch `fix/history-legend-layout` (off master `cc7d7cf`). Contract / engine ver
   frame, clear of legend / chip / cartouche and every drawn map label. `test_history_framing` twin test updated to the
   new API (`C.unitsKeyBox(plan)`, `C.unitsKeySize`).
 
-RESULTS_PLACEHOLDER
+**Verified** (`khordegir-studio/`, shared 2-CPU sandbox with other agents rendering): history tests
+**729 passed / 2 failed / 1 skipped** before the merge — the 2 failures are environmental: `test_history_dates` CLI test
+passes with `KHORDEGIR_NO_VENV=1` (the venv re-exec lacks `yaml` here), `test_history_perf` 9:16 seek median 80.7 ms vs
+80 ms budget under CPU contention; skip = basemap rebuild (`NATURAL_EARTH_DIR`). `npm run lint` OK, `validate_examples.py`
+OK, `build_{sequence,territory}_example.py --check` current, `build_unit_packs.py` / `build_label_metrics.py --check` OK,
+`catalog --check` viral-v2 / viral-v1 lock OK.
+
+**Render-match** (`render <copy named like the example> --fps 30 --no-frame-cache`, `KHORDEGIR_NO_VENV=1`):
+
+| Example | Result | Reference |
+|---|---|---|
+| history-units-formations slide-01 / 02 (sides key) | `46b2e881…` / `9def2c8c…` | = reference |
+| history-map-sequence slide-03 / 04 16:9 (03 has a sides key) | `868b713e…` / `f2843c15…` | = reference (01 / 02 OOM-killed by the shared sandbox, not retried; no key, plans identical) |
+| history-map-layers | `c18b47a4…` | = reference |
+| history-route-campaign | `5041c8a9…` | ≠ `a03519ec…`, but = the current-master baseline rendered in this environment by the render-hang agent (`/tmp/rh-base`): environment, not this change (plan identical) |
+| history-battle-phases (sides key) | `782d9a14…` | ≠ `e044a79d…`, but = another agent's render of the same example on its branch this session; old vs new code stage screenshots at 0.5 / 12 / 19 / 31 s (16:9) and 19 / 31 s (9:16) are byte-identical — environment, not this change |
+
+No reference hash changes intentionally: every example's legend / key box is unchanged. Several renders first died
+with `BrokenPipeError` = ffmpeg OOM-killed (`dmesg`: global OOM, ~470 MB free while several agents rendered); rerun
+when memory was free.
+
+Frames checked by eye: the combined scene at 16:9 (2 / 10 / 14 s: key under the top-right legend, right edges aligned,
+clear of units and labels) and 9:16 (5.8 / 14 s: legend under the date chip in two columns, key under it);
+units-formations slide-02 at 8 s (key above the bottom-right legend, as before).
 
 **Open items**
 * Top boxes among themselves are not arranged: at 1:1 history-battle-phases' cartouche and phase card overlap (lint
