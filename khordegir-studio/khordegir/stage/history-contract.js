@@ -37,6 +37,25 @@ window.HISTORY_CONTRACT = {
    ]
   },
   {
+   "attribution": "Own synthetic document; the text was written for this fixture",
+   "creator": "Khordegir Studio contributors (generated vector geometry)",
+   "dimensions": [
+    1200,
+    1500
+   ],
+   "file": "synthetic/trade-letter.svg",
+   "format": "svg",
+   "id": "illus.synthetic.letter",
+   "kind": "illustration",
+   "license": "MIT (repository LICENSE); synthetic fixture, no third-party content (Inter outlines: SIL OFL, khordegir/fonts/OFL.txt)",
+   "reconstruction": "synthetic",
+   "rights_status": "synthetic",
+   "sha256": "12a916d6453930063ca19802a77102bde5f2dc9a7479af2a72bf3bf832136caa",
+   "themes": [
+    "mazda-living-atlas"
+   ]
+  },
+  {
    "attribution": "Own synthetic drawing; the marks are random and mean nothing",
    "creator": "Khordegir Studio contributors (hand-written vector geometry)",
    "dimensions": [
