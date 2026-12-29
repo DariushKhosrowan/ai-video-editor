@@ -567,6 +567,7 @@ Stage.template({
           const band = A.el("div", "abs", insEl, { left: 0, right: 0, bottom: 0, height: px(o.inset.band), boxSizing: "border-box",
             padding: `${px(ACL.inset_pad * k)} ${px(ACL.inset_pad * k)}`, whiteSpace: "nowrap", direction: "ltr", textAlign: "left",
             fontFamily: FONT, fontWeight: 400, fontSize: px(o.inset.text_size), lineHeight: 1.25, color: col("atlasInk"), background: col("atlasPaperLight") });
+          band.setAttribute("data-inset-band", o.id);
           const b1 = A.el("div", "", band, {}); b1.textContent = o.inset.text;
           if (o.inset.note) { const b2 = A.el("div", "", band, { color: col("atlasRust") }); b2.textContent = o.inset.note; }
         }
