@@ -840,6 +840,22 @@
     }
     return parse(slide.camera);
   };
+  /* Phase 2.4 (HSD 1.11, map_plan.py apply_label_formats): label_formats[format][id] = {label, priority} */
+  C.applyLabelFormats = function (reqs, slide, width, height) {
+    const lf = parse(slide.label_formats);
+    if (!isObj(lf)) return;
+    const fmt = C.formatOf(width, height);
+    const over = fmt !== null && Object.prototype.hasOwnProperty.call(lf, fmt) ? parse(lf[fmt]) : null;
+    if (!isObj(over)) return;
+    reqs.forEach((q) => {
+      const o = Object.prototype.hasOwnProperty.call(over, q.id) ? over[q.id] : null;
+      if (!isObj(o)) return;
+      if (typeof o.label === "string" && o.label.trim()) q.text = o.label;
+      if (typeof o.priority === "string" && Object.prototype.hasOwnProperty.call(K.priority_rank, o.priority)) {
+        q.rank = K.priority_rank[o.priority] + K.label_classes[q.cls].rank;
+      }
+    });
+  };
   C.slideViewport = function (camera, width, height, frame) {
     let vp = H.viewport(width, height, frame.width, frame.height, "cover");
     if (isObj(camera) && "min_zoom" in camera) vp = H.viewportWithFloor(vp, camera.min_zoom);
@@ -958,6 +974,7 @@
       reqs = reqs.filter((q) => !sids[q.id]).concat(TR.labelRequests(terr, scene, frame, frame.width, frame.height, visible));
     }
     reqs = reqs.concat(NW ? NW.labelRequests(net, visible) : []);   // Phase 4.2: link labels
+    C.applyLabelFormats(reqs, slide, width, height);   // Phase 2.4 (HSD 1.11): per-format label text / priority
     reqs.forEach((q) => { q.pts = cams.map((c) => H.toViewport(q.u, q.v, c, vp)); });
     if (net !== null) {   // Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring
       NW.ringBoxes(net, cams, vp).forEach((b) => obstacles.push(b));

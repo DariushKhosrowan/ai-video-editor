@@ -54,6 +54,29 @@ def active_camera(slide: Mapping[str, Any], width: float, height: float) -> Any:
     return _parse(slide.get("camera"))
 
 
+# Phase 2.4 (HSD 1.11) — per-format labels. ``label_formats: {"9:16": {<label id>: {label: <text>, priority: <p>}}}``
+# changes a label's text and / or priority at that format only (a narrower frame has less room: a shorter name, or a
+# key site promoted over minor ones); every other format keeps the authored labels, so it never changes 16:9.
+# Applied to the placer's requests (point, polity and link labels alike) before placement; the rank is recomputed
+# from the new priority and the label's class. Twin: history-carto.js C.applyLabelFormats.
+def apply_label_formats(reqs: List[Dict[str, Any]], slide: Mapping[str, Any], width: float, height: float) -> None:
+    lf = _parse(slide.get("label_formats"))
+    if not isinstance(lf, Mapping):
+        return
+    fmt = format_of(width, height)
+    over = _parse(lf.get(fmt)) if fmt is not None else None
+    if not isinstance(over, Mapping):
+        return
+    for q in reqs:
+        o = over.get(q["id"])
+        if not isinstance(o, Mapping):
+            continue
+        if isinstance(o.get("label"), str) and o["label"].strip():
+            q["text"] = o["label"]
+        if o.get("priority") in K.PRIORITY_RANK:
+            q["rank"] = K.PRIORITY_RANK[o["priority"]] + K.LABEL_CLASSES[q["cls"]]["rank"]
+
+
 def slide_viewport(camera: Any, width: float, height: float, frame: Any) -> Dict[str, float]:
     """The cover viewport with the camera's zoom floor (``min_zoom``, HSD 1.10) when it has one."""
     vp = M.viewport(width, height, frame.width, frame.height, "cover")
@@ -209,6 +232,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         sids = {x["id"] for x in terr["states"]}
         reqs = [q for q in reqs if q["id"] not in sids] + T.label_requests(terr, scene, frame, frame.width, frame.height, visible)
     reqs = reqs + NW.label_requests(net, visible)  # Phase 4.2: link labels
+    apply_label_formats(reqs, slide, width, height)  # Phase 2.4 (HSD 1.11): per-format label text / priority
     for q in reqs:
         q["pts"] = [list(M.to_viewport(q["u"], q["v"], c, vp)) for c in cams]
     if net is not None:  # Phase 4.2: hub rings are obstacles; a hub site's label sits outside its ring

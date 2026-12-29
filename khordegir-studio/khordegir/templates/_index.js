@@ -10697,6 +10697,11 @@ window.TEMPLATE_INDEX = [
      "type": "text"
     },
     {
+     "key": "label_formats",
+     "label": "Labels per export format (HSD 1.11, map mode): {\"9:16\": {<label id>: {label: <shorter text>, priority: primary | secondary | minor}}} changes a feature, place, polity or network-link label at that format only (16:9 keeps the authored labels)",
+     "type": "text"
+    },
+    {
      "key": "id",
      "label": "Stable scene id (slug)",
      "type": "text"

@@ -606,6 +606,8 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                 pass
         if s.get("camera_formats") is not None:  # Phase 2.4 (HSD 1.10): a camera per export format
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _camera_formats_lint(s, doc, follows))
+        if s.get("label_formats") is not None:  # Phase 2.4 (HSD 1.11): label text / priority per export format
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _label_formats_lint(s, doc))
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:
@@ -734,6 +736,49 @@ def _camera_formats_lint(s: Dict[str, Any], doc: Dict[str, Any], follows: bool) 
                        _choreography_lint(s, doc, cam, FORMAT_SIZES[k]))
         else:
             out.extend((lvl, f"camera_formats.{k}: {msg}") for lvl, msg in camera_issues(cam))
+    return out
+
+
+def _label_formats_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
+    """label_formats: {<format>: {<label id>: {label?, priority?}}} — known formats, ids that are labelled here
+    (features, places, polities, network links), a non-empty label and / or a known priority."""
+    from .cartography import PRIORITY_RANK
+    from .layout import FORMAT_SIZES
+    lf = s.get("label_formats")
+    if not isinstance(lf, dict):
+        return [("ERROR", "label_formats must be a mapping {<format>: {<label id>: {label, priority}}}")]
+    if s.get("map") in (None, ""):
+        return [("ERROR", "label_formats needs map mode (a map: frame)")]
+    ids = set()
+    for coll in ("features", "places", "polities", "links"):
+        for it in s.get(coll) or []:
+            if isinstance(it, dict) and it.get("id") is not None:
+                ids.add(str(it["id"]))
+    fmts = export_formats(doc, s)
+    out: List[Tuple[str, str]] = []
+    for k, over in lf.items():
+        if k not in FORMAT_SIZES:
+            out.append(("ERROR", f"label_formats: unknown format '{k}' (expected {', '.join(FORMAT_SIZES)})"))
+            continue
+        if k not in fmts:
+            out.append(("WARN", f"label_formats.{k}: the project is not authored for {k} (history.formats: {', '.join(fmts)})"))
+        if not isinstance(over, dict):
+            out.append(("ERROR", f"label_formats.{k} must be a mapping {{<label id>: {{label, priority}}}}"))
+            continue
+        for lid, o in over.items():
+            where = f"label_formats.{k}.{lid}"
+            if str(lid) not in ids:
+                out.append(("ERROR", f"{where}: no feature, place, polity or link with this id in the scene"))
+            if not isinstance(o, dict) or not ({"label", "priority"} & set(o)):
+                out.append(("ERROR", f"{where} must be a mapping with label and / or priority"))
+                continue
+            extra = set(o) - {"label", "priority"}
+            if extra:
+                out.append(("ERROR", f"{where}: unknown key(s) {', '.join(sorted(extra))} (label, priority)"))
+            if "label" in o and not (isinstance(o["label"], str) and o["label"].strip()):
+                out.append(("ERROR", f"{where}.label must be non-empty text"))
+            if "priority" in o and o["priority"] not in PRIORITY_RANK:
+                out.append(("ERROR", f"{where}.priority must be one of {', '.join(PRIORITY_RANK)}"))
     return out
 
 

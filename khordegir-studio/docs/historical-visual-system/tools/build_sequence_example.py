@@ -338,7 +338,7 @@ def build() -> dict:
     return {
         "title": "Persia and Alexander on one map: four beats (schematic)", "theme": "mazda-living-atlas", "seed": 41,
         "presenter": "hidden",
-        "history": {"contract": "hsd/1.10.0", "asset_registry": "builtin",
+        "history": {"contract": "hsd/1.11.0", "asset_registry": "builtin",
                     "assets": ["geo.ne50m.east_med", "units.classical.achaemenid_greek"],
                     "formats": ["16:9", "9:16"], "sources": [srcs[k] for k in order]},
         "slides": slides,
@@ -370,6 +370,12 @@ def portrait_views(slides) -> None:
     a3e = _resolved(s3, True)
     s4["camera_formats"] = {"9:16": cam(a3e, [
         {"id": "kf.wide", "to": P_FIT["roads"], "at_s": 0.4, "duration_s": 1.6, "ease": "slow_in_out"}])}
+    # 9:16 labels (HSD 1.11 label_formats): the portrait frame has less room, so the key sites of the march get short
+    # names and primary priority (Granicus, Siwa); the minor ports (Miletus, Halicarnassus) still give way. Not used for
+    # beat 4's "Royal Road: 111 stations": at 9:16 the link's midpoint is off the left edge at t = 0 (the carried start
+    # view, a rest sample) and the placer does not know the label only appears with the road — open item.
+    s2["label_formats"] = {"9:16": {"battle.granicus": {"label": "Granicus", "priority": "primary"},
+                                    "site.siwa": {"label": "Siwa", "priority": "primary"}}}
 
 
 HEADER = """# history-map-sequence — Phase 2.4 example of the historical documentary visual system: a MULTI-BEAT map project.

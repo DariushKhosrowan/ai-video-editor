@@ -15,7 +15,7 @@ theme: mazda-living-atlas
 seed: 41
 presenter: hidden
 history:
-  contract: hsd/1.10.0
+  contract: hsd/1.11.0
   asset_registry: builtin
   assets:
   - geo.ne50m.east_med
@@ -1071,6 +1071,14 @@ slides:
         at_s: 10.4
         duration_s: 1.4
         ease: slow_in_out
+  label_formats:
+    '9:16':
+      battle.granicus:
+        label: Granicus
+        priority: primary
+      site.siwa:
+        label: Siwa
+        priority: primary
 - template: history_map
   say: At Gaugamela the Persian king fled; Babylon and Susa opened their gates.
   duration: 13

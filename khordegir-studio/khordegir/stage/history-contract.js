@@ -1215,7 +1215,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.10.0",
+ "contract_version": "1.11.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1227,7 +1227,7 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.11.0",
+ "engine_version": "1.12.0",
  "formats": {
   "16:9": [
    1920,

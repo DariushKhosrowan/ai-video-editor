@@ -29,6 +29,7 @@
   {"key": "map_transition", "label": "Transition between map beats (Phase 2.4, map mode): {in: reveal|carry, out: hold|clear, duration_s} — carry: open on the previous map slide's base map (same map, camera starting where it ended) and fade the data layers in; clear: fade the data layers out over the slide's last duration_s", "type": "text"},
   {"key": "camera", "label": "camera {from:{x,y,zoom}, to:{x,y,zoom}, at_s, duration_s, ease} — normalised centre, zoom 1–8", "type": "text"},
   {"key": "camera_formats", "label": "Camera per export format (HSD 1.10, map mode): {\"9:16\": <camera>} replaces camera at that format only (16:9 keeps camera). A choreography may set min_zoom: contain (zoom out below the cover scale: the map becomes an inset on a paper mat) and views {fit: [ids], inset: boxes, padding} (fit inside the frame minus the cartouche, date chip, phase card, legend and sides key)", "type": "text"},
+  {"key": "label_formats", "label": "Labels per export format (HSD 1.11, map mode): {\"9:16\": {<label id>: {label: <shorter text>, priority: primary | secondary | minor}}} changes a feature, place, polity or network-link label at that format only (16:9 keeps the authored labels)", "type": "text"},
   {"key": "id", "label": "Stable scene id (slug)", "type": "text"},
   {"key": "contract", "label": "HSD contract of the scene (default: the project's)", "type": "text"},
   {"key": "coordinate_space", "label": "Coordinate space (map_viewbox)", "type": "text"},

@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.10.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2)
+## 11. Implemented contract — HSD 1.11.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.9.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing) | `video.yaml → history.contract` (`hsd/1.10.0`, `hsd/1.10` or `1.10`; `1.0`–`1.9` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.11.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels) | `video.yaml → history.contract` (`hsd/1.11.0`, `hsd/1.11` or `1.11`; `1.0`–`1.10` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.11.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.11.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -1028,4 +1028,33 @@ Python ↔ JS parity (`tests/test_history_framing.py`): clamp with and without a
 1080×1920 / 1920×1080 (`tests/test_history_vertical.py`) covers the example's per-format cameras; the real stage at 9:16
 draws the mat at the planned frame rectangle and the planned camera (≤ 1e-12), not at 16:9, and Egypt (Memphis),
 Sardis, Babylon, Susa, Persepolis are in shot.
+
+### 11.18 Labels per format (HSD 1.11, engine 1.12.0, Phase 2.4 close-out, `map_plan.apply_label_formats`)
+
+A 9:16 frame fitted to a beat (§11.17) has less room than the 16:9 one, so the placer drops labels there that 16:9
+draws (beat 2 of `history-map-sequence`: Granicus, Siwa, Halicarnassus, Miletus). **`label_formats`** (slide key,
+`history_map` map mode; `contract.FIELD_SINCE ("scene", "label_formats")` = 1.11) changes a label's text and / or
+priority at one export format only:
+
+```yaml
+label_formats:
+  '9:16':                                   # a format of history.formats
+    battle.granicus: {label: Granicus, priority: primary}      # was "Granicus 334", secondary
+    site.siwa: {label: Siwa, priority: primary}                # was "Siwa (oracle of Amun)"
+```
+
+The keys are label ids: features, `places`, `polities` (one label per polity) and network `links`. The override is
+applied to the placer's requests before placement (`map_plan.apply_label_formats`, twin `H.carto.applyLabelFormats`),
+when the viewport's aspect equals the format exactly (`format_of`, §11.17): the text replaces the drawn text (and so
+the measured box); the rank becomes `PRIORITY_RANK[priority] + LABEL_CLASSES[cls].rank`. Every other format keeps the
+authored labels, so 16:9 plans and renders are unchanged. Lint (ERROR): not a mapping, image mode, unknown format,
+an id that is not labelled in the scene, an entry without `label` / `priority`, an unknown key, empty text, an unknown
+priority; WARN: a format the project is not authored for. A shortened label is the same name, not a different claim:
+the full label (and its date or note) stays in the 16:9 cut and the sources.
+
+Result on `history-map-sequence` at 9:16: Granicus and Siwa placed (the minor ports Miletus and Halicarnassus still
+give way). Not solved by it: beat 4's link label "Royal Road: 111 stations" — at t = 0 (the carried start view, a rest
+sample) the link's midpoint is off the left edge, and the placer does not know a link label only appears when its link
+is revealed (open item). Tests: `tests/test_history_framing.py` (9:16 placed, 16:9 / 1:1 plan identical, Python ↔ JS
+labels bit-identical at three sizes, lint errors).
 

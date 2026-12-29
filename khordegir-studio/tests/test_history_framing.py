@@ -10,6 +10,8 @@
 * Python ↔ JS twins (clamp, floor, free band, inset views, sides key box, format / camera selection) bit-identical;
 * the framing lint (``layout.framing_issues``): key sites shown at 16:9 but never in shot at 9:16, unit tokens under
   fixed boxes / out of the frame — it flags the pre-fix sequence and passes the fixed one;
+* ``label_formats`` (HSD 1.11) — a label's text / priority per export format (``map_plan.apply_label_formats``):
+  beat 2 keeps Granicus and Siwa at 9:16; 16:9 is unchanged; Python ↔ JS identical; lint errors;
 * the real stage at 9:16 draws the mat only for min_zoom slides, and Egypt, Sardis, Babylon, Susa and Persepolis are
   inside the frame (not under a box) in the rendered beats.
 """
@@ -47,6 +49,7 @@ def _doc():
 def _without_formats(s):
     s = copy.deepcopy(s)
     s.pop("camera_formats", None)
+    s.pop("label_formats", None)
     return s
 
 
@@ -108,6 +111,63 @@ def test_16_9_plan_does_not_depend_on_the_9_16_camera():
         assert "camera_formats" in s and set(s["camera_formats"]) == {"9:16"}
         assert MP.plan(s, 1920, 1080) == MP.plan(_without_formats(s), 1920, 1080)
         assert MP.plan(s, 1080, 1920) != MP.plan(_without_formats(s), 1080, 1920)
+
+
+# ------------------------------------------------------------------------------------------------ label_formats
+def _placed(p):
+    return {l["id"]: l["placed"] for l in p["labels"]}
+
+
+def test_label_formats_keep_granicus_and_siwa_at_9_16_and_leave_16_9_alone():
+    s = _doc()["slides"][1]
+    assert set(s["label_formats"]["9:16"]) == {"battle.granicus", "site.siwa"}
+    bare = copy.deepcopy(s)
+    bare.pop("label_formats")
+    v, v0 = MP.plan(s, 1080, 1920), MP.plan(bare, 1080, 1920)
+    assert _placed(v)["battle.granicus"] and _placed(v)["site.siwa"]
+    assert not _placed(v0)["battle.granicus"] and not _placed(v0)["site.siwa"]   # the 2.4 drop this fixes
+    assert MP.plan(s, 1920, 1080) == MP.plan(bare, 1920, 1080)
+    assert MP.plan(s, 1080, 1080) == MP.plan(bare, 1080, 1080)   # no 1:1 entry → authored labels
+    # text and rank: the short text is measured (narrower box), the rank follows the new priority
+    w = {l["id"]: l["w"] for l in v["labels"]}
+    from khordegir.history import labels as L
+    assert w["site.siwa"] == L.label_box_size("Siwa", "point")[0]
+    reqs = [{"id": "site.siwa", "text": "Siwa (oracle of Amun)", "cls": "point", "rank": 1030},
+            {"id": "x", "text": "X", "cls": "point", "rank": 1030}]
+    MP.apply_label_formats(reqs, s, 1080, 1920)
+    assert reqs[0]["text"] == "Siwa" and reqs[0]["rank"] == 30 and reqs[1] == {"id": "x", "text": "X", "cls": "point", "rank": 1030}
+
+
+@needs_node
+def test_label_formats_twin_bit_identical():
+    s = _doc()["slides"][1]
+    sizes = ((1080, 1920), (1920, 1080), (1080, 1080))
+    py = [MP.plan(s, w, h)["labels"] for w, h in sizes]
+    js = _harness(f"const s={json.dumps(s)};const C=H.carto;"
+                  f"process.stdout.write(JSON.stringify({json.dumps(sizes)}.map(([w,h])=>C.plan(s,w,h).labels)));")
+    assert _node(js) == json.loads(json.dumps(py))
+
+
+def test_label_formats_lint_errors(tmp_path):
+    from khordegir.lint import lint_video
+
+    def run(mut):
+        d = tmp_path / ("x" + str(len(list(tmp_path.iterdir())))) / EX.name
+        shutil.copytree(EX, d)
+        doc = _doc()
+        mut(doc)
+        (d / "video.yaml").write_text(yaml.safe_dump(doc, allow_unicode=True, sort_keys=False), encoding="utf-8")
+        return [m for no, lvl, m in lint_video(d) if lvl == "ERROR"]
+
+    lf = lambda d: d["slides"][1]["label_formats"]  # noqa: E731
+    assert run(lambda d: None) == []
+    assert any("label_formats: unknown format '4:5'" in m for m in run(lambda d: lf(d).update({"4:5": {}})))
+    assert any("site.nowhere: no feature" in m for m in run(lambda d: lf(d)["9:16"].update({"site.nowhere": {"label": "N"}})))
+    assert any(".priority must be one of" in m for m in run(lambda d: lf(d)["9:16"]["site.siwa"].update({"priority": "top"})))
+    assert any(".label must be non-empty" in m for m in run(lambda d: lf(d)["9:16"]["site.siwa"].update({"label": " "})))
+    assert any("unknown key(s) size" in m for m in run(lambda d: lf(d)["9:16"]["site.siwa"].update({"size": 20})))
+    assert any("with label and / or priority" in m for m in run(lambda d: lf(d)["9:16"].update({"site.siwa": {}})))
+    assert any("label_formats" in m and "1.11" in m for m in run(lambda d: d["history"].update({"contract": "hsd/1.10.0"})))
 
 
 # ------------------------------------------------------------------------------------------------ framing lint
