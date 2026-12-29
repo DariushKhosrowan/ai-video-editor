@@ -527,7 +527,7 @@ class Renderer:
         a = self.matter.alpha(cam, seg, model=self.model is not None)
         fgc = self.matter.foreground(cam, a)
         self.grader.update(cam, a, lk)
-        prgb, pa = grade_person(fgc, a, self.matter.plate, lk, self.grader, self.rng, raw=cam)
+        prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam)
         # framing (same rules as live), eased across a layout change
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
         bbox = ps.bbox_from_alpha(mt.resize(a, 64, 36)) if self.auto_frame else (0.3, 0.12, 0.7, 1.0)

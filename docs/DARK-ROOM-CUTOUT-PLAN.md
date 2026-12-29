@@ -47,8 +47,8 @@ Export (`presenter_composite.py`): the same room key + MODNet on the enhanced fr
 
 ## Phases & progress
 
-- [ ] P0 — this plan
-- [ ] P1 — numpy engine: `matting.py` room statistics, gain tracking, temporal denoise, noise-normalised key, dark
+- [x] P0 — this plan
+- [x] P1 — numpy engine: `matting.py` room statistics, gain tracking, temporal denoise, noise-normalised key, dark
       fusion, auto mode; `presenter_synth.DarkRoomSynth` (dark wall + shelves + dim lamp, monitor-lit person, dark
       hoodie + hair, ISO noise, auto-exposure drift) + tests vs the old key
 - [ ] P2 — live engine: cutout-gl.js (noise texture, denoise pass, gains, room key, dark fusion, plate learning),
@@ -65,4 +65,27 @@ Export (`presenter_composite.py`): the same room key + MODNet on the enhanced fr
 
 ## Results
 
-(filled in per phase)
+P1 (numpy, 640×360 `DarkRoomSynth`, 14–16 frames, last frames):
+
+| | IoU | edge MAE | room kept (false +) |
+|---|---|---|---|
+| old white-wall key + plate | 0.75 | 0.45 | 10.4 % |
+| dark room, Calibrate room (plate + noise σ) | **0.985** | **0.16** | **0.12 %** |
+| dark room, not calibrated (room learned) | 0.97 | 0.23 | 0.8 % |
+| dark room, calibrated, no person model | 0.84 | 0.20 | 0.14 % (the black hoodie on the black sofa is lost — the model is what keeps it) |
+
+Exposure / white-balance drift tracked within 6 %; plate noise σ measured within ±25 %; temporal denoise halves the
+noise of the still room; a lamp switched on after calibration is learned into the plate with no false + left.
+
+## Decisions made on the way
+
+* **Camouflage, not "small difference", decides when the mask wins.** A pixel that matches the room is room — unless
+  the person's own nearby colour would ALSO match the room there (black hoodie on a black sofa). The first version
+  let the blurry mask win wherever the difference was small → a soft 5 px halo round the head. Now the person's
+  colour just inside the mask is compared with the room at each pixel (`matting.camouflage`).
+* Without calibration the room behind him is unknown; it is filled from the room around (normalised convolution,
+  ~1/32 of the width) and trusted up to 0.92 → edge MAE 0.27 → 0.20.
+* Temporal denoise motion test is |3×3 mean of Δ| in noise units (a 3×3 mean of |Δ| never falls below ~0.8σ, so the
+  first version denoised almost nothing).
+* First frame with no mask: a robust gain over the whole picture → one key pass → the gain measured again on the
+  room it found (no deadlock when the exposure changed since calibration).
