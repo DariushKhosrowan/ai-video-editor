@@ -1,15 +1,17 @@
 # Historical Documentary Visual System — Progress & Handoff
 
 Read this first in every new session, then verify it against `git log` and the code (never trust it blindly).
-Branch: `feat/historical-visual-system-spec-v1` · target `master` (never merge without the owner's explicit approval).
+Branch: `master` (PR #77 `feat/historical-visual-system-spec-v1` merged as `cc7d7cf`, 2026-12-29: contract
+`hsd/1.12.0`, engine `1.13.0`). New work: `fix/history-<topic>` or `feat/history-<n>` off `origin/master`.
 Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) (top section).
 Newest checkpoint first.
 
 **Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
 (`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
 tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
-stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
-explicit approval.
+stranded on a side branch. Each next phase branches from the updated PR #77 head. With the owner's approval, PR #77 (phases 1.1–5.1)
+was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
+(`fix/history-<topic>`) and is merged back into `master` once tested.
 
 ---
 
