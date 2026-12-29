@@ -198,7 +198,9 @@ def slide1() -> dict:
         "map": m, "layers": BASE + ["territories", "routes", "symbols", "labels", "legend"],
         "legend": {"show": True, "title": "Alexander, 334–333 BCE (schematic)", "position": "bottom_left"},
         "polities": [
-            {"id": "pol.macedon", "label": "Alexander's kingdom", "color": "atlasRust", "label_at": [22.0, 39.6],
+            # label_at sits inside the kingdom above the sides key (legend + key stack bottom-left since the
+            # legend/key layout round; at [22.0, 39.6] the key hid the label at the wide view and it was dropped)
+            {"id": "pol.macedon", "label": "Alexander's kingdom", "color": "atlasRust", "label_at": [22.6, 39.9],
              "priority": "primary"},
             {"id": "pol.achaemenid", "label": "Achaemenid Empire", "color": "atlasSea", "label_at": [38.6, 39.6],
              "priority": "primary"},
