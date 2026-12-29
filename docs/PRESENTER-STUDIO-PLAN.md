@@ -166,9 +166,9 @@ static subject, export ≥ live.
 | Phase | Status | Commit |
 |---|---|---|
 | 0 Plan | ✅ done | 6814138 |
-| 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | (this commit) |
-| 2 Matte engine | ⏳ next | |
-| 3 Sets | ☐ | |
+| 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | 098e00b |
+| 2 Matte engine | ✅ done — `matting.py` (key, fusion, guided refine, temporal, de-halo, metrics), `presenter_synth.py`, `tests/test_presenter_matting.py` | (this commit) |
+| 3 Sets | ⏳ next | |
 | 4 Live engine | ☐ | |
 | 5 Recording | ☐ | |
 | 6 Export | ☐ | |
@@ -186,6 +186,13 @@ static subject, export ≥ live.
 * **Procedural sets** instead of downloaded photos: no licence risk, deterministic, any resolution, real depth layers.
 
 ### Known issues / next steps
+
+* Phase 2 numbers (640×360 synthetic, numpy): key+mask IoU 0.998, white-shirt recall 1.0 (key alone 0.0), edge MAE
+  0.039, still-subject edge flicker 0.0014 (0.0037 without temporal), moving IoU ≥ 0.997, ~70 ms/frame on one CPU core.
+* Fine single hair strands far from the head (coverage < 0.3) are lost by the live key — the price of removing wall
+  shadows; the export pass uses MODNet's soft matte for hair.
+* The guided filter is only applied where the alpha came from the mask (white shirt edges): on key edges it smeared
+  the skin/hair boundary (tried first, reverted).
 
 * Pushing: smart-HTTP `git push` from the sandbox breaks ("unexpected disconnect"), so commits are mirrored with the
   GitHub git-data API with identical SHAs (helper kept outside the repo). A normal `git push` works from any real machine.

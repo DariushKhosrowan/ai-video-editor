@@ -1,0 +1,163 @@
+"""Synthetic presenter footage with exact ground truth — for the cutout tests and the demo stills.
+
+A person-like figure (head with a hair fringe of fine strands, neck, shoulders, a dark jacket with a **white shirt**
+opening that is almost the wall's colour, skin with soft shading) in front of an **off-white wall** that has a
+vignette, uneven light, sensor noise and a **soft cast shadow** of the person. Every frame comes with its true alpha,
+the white-shirt region, and a simulated imperfect person mask like a small segmentation model gives (low resolution,
+blurry, a little too big, jittering).
+"""
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+from typing import Dict, Iterator, Optional, Tuple
+
+import numpy as np
+
+F32 = np.float32
+WALL = np.array([0.925, 0.915, 0.885], F32)      # warm off-white paint
+SHIRT = np.array([0.95, 0.945, 0.93], F32)       # a white shirt — within a few % of the wall
+JACKET = np.array([0.16, 0.18, 0.24], F32)
+SKIN = np.array([0.80, 0.60, 0.48], F32)
+HAIR = np.array([0.10, 0.075, 0.06], F32)
+
+
+@dataclass
+class Synth:
+    w: int = 640
+    h: int = 360
+    seed: int = 7
+    noise: float = 0.012          # sensor noise (σ, 0..1)
+    shadow: float = 0.22          # how much the cast shadow darkens the wall
+    shadow_dx: float = 0.07       # shadow offset (fraction of the width): the light is to the left
+    motion: float = 1.0           # 0 = perfectly still subject (flicker test)
+    strands: int = 26             # fine hair strands at the top / sides of the head
+
+    def __post_init__(self) -> None:
+        self.rng = np.random.default_rng(self.seed)
+        yy, xx = np.mgrid[0:self.h, 0:self.w].astype(F32)
+        self.xx, self.yy = xx, yy
+        # the wall: vignette + a soft light falloff from the upper left + a faint large-scale unevenness
+        xn, yn = xx / self.w - 0.5, yy / self.h - 0.5
+        vig = 1.0 - 0.10 * (xn ** 2 + yn ** 2) * 2.2
+        fall = 1.0 + 0.035 * (-xn - yn)
+        lr = np.random.default_rng(self.seed + 1)
+        blob = np.zeros_like(xx)
+        for _ in range(5):
+            cx, cy, s, a = lr.uniform(0, 1), lr.uniform(0, 1), lr.uniform(0.2, 0.5), lr.uniform(-0.012, 0.012)
+            blob += a * np.exp(-((xx / self.w - cx) ** 2 + (yy / self.h - cy) ** 2) / (2 * s * s))
+        self.wall = np.clip(WALL[None, None, :] * (vig * fall + blob)[..., None], 0, 1).astype(F32)
+        sr = np.random.default_rng(self.seed + 2)
+        self._strands = [(sr.uniform(-1.0, 1.0), sr.uniform(0.6, 1.25), sr.uniform(-0.5, 0.5), sr.uniform(0.6, 1.4))
+                         for _ in range(self.strands)]
+
+    # ------------------------------------------------------------------ geometry
+    def _pose(self, t: float) -> Tuple[float, float, float]:
+        m = self.motion
+        cx = 0.5 + m * 0.05 * math.sin(t * 0.9) + m * 0.015 * math.sin(t * 2.3)
+        cy = 0.0 + m * 0.010 * math.sin(t * 1.7)
+        tilt = m * 0.05 * math.sin(t * 0.7)
+        return cx, cy, tilt
+
+    def _cov(self, d: np.ndarray, px: float = 1.0) -> np.ndarray:
+        """Signed distance (pixels, negative inside) → anti-aliased coverage."""
+        return np.clip(0.5 - d / px, 0.0, 1.0).astype(F32)
+
+    def layers(self, t: float) -> Dict[str, np.ndarray]:
+        w, h = self.w, self.h
+        cx, cy, tilt = self._pose(t)
+        X, Y = self.xx, self.yy
+        s = h / 360.0
+        hx, hy = cx * w, (0.30 + cy) * h           # head centre
+        rx, ry = 52 * s, 66 * s
+        ct, st = math.cos(tilt), math.sin(tilt)
+        u, v = ((X - hx) * ct + (Y - hy) * st), (-(X - hx) * st + (Y - hy) * ct)
+        d_head = (np.sqrt((u / rx) ** 2 + (v / ry) ** 2) - 1.0) * min(rx, ry)
+        # neck
+        nx = hx + st * 40 * s
+        d_neck = np.maximum(np.abs(X - nx) - 22 * s, np.maximum((hy + 40 * s) - Y, Y - (hy + 105 * s)))
+        # shoulders/torso: a wide rounded shape from y≈0.55h to the bottom
+        top = hy + 88 * s
+        sx = 150 * s
+        d_tor = np.maximum(((np.abs(X - cx * w) / sx) ** 2.2 + (np.maximum(0, top + 60 * s - Y) / (60 * s)) ** 2) ** (1 / 2.2) - 1.0, top - Y) * 60 * s
+        d_tor = np.where(Y > top + 60 * s, np.abs(X - cx * w) - sx - (Y - top - 60 * s) * 0.18, d_tor)
+        body = np.maximum(np.maximum(self._cov(d_head), self._cov(d_neck)), self._cov(d_tor))
+        # hair: the upper part of the head + a fringe of strands with partial coverage
+        hair_cap = self._cov(d_head - 6 * s) * (v < -ry * 0.25)
+        hair = np.maximum(hair_cap, self._cov(d_head) * (v < -ry * 0.35))
+        strands = np.zeros_like(X)
+        for (ang, ln, curl, wid) in self._strands:
+            a0 = -math.pi / 2 + ang * 1.25
+            bx0, by0 = math.cos(a0) * rx * 0.95, math.sin(a0) * ry * 0.95
+            L = ln * 18 * s
+            for k in range(6):
+                f = k / 5.0
+                px = bx0 + math.cos(a0 + curl * f) * L * f
+                py = by0 + math.sin(a0 + curl * f) * L * f
+                gx, gy = hx + px * ct - py * st, hy + px * st + py * ct
+                d = np.sqrt((X - gx) ** 2 + (Y - gy) ** 2)
+                strands = np.maximum(strands, np.clip(1.0 - d / (0.9 * wid * s), 0, 1) * 0.55 * (1 - 0.6 * f))
+        alpha = np.clip(np.maximum(body, strands), 0, 1).astype(F32)
+        hair_a = np.maximum(hair, strands)
+        # white shirt: a V opening in the jacket below the neck
+        vx = np.abs(X - nx)
+        shirt = ((Y > top - 4 * s) & (vx < (Y - (top - 10 * s)) * 0.55 + 6 * s) & (vx < 46 * s) & (Y < top + 190 * s)).astype(F32) * self._cov(d_tor)
+        skin = np.maximum(self._cov(d_head), self._cov(d_neck)) * (1 - shirt)
+        # colours: jacket by default, then shirt, skin, hair; soft key light from the left
+        shade = np.clip(1.0 + 0.18 * (-(X - hx) / (rx * 3)) - 0.05 * ((Y - hy) / (ry * 4)), 0.75, 1.15)[..., None]
+        fg = np.broadcast_to(JACKET, alpha.shape + (3,)).copy()
+        fg = fg * (1 - shirt[..., None]) + SHIRT * shirt[..., None]
+        skin_m = np.clip(skin - hair_a, 0, 1)[..., None]
+        fg = fg * (1 - skin_m) + SKIN * skin_m * shade
+        fg = fg * (1 - hair_a[..., None]) + HAIR * hair_a[..., None]
+        # shirt folds: a faint darker crease so it is not a flat patch
+        crease = 0.985 - 0.02 * np.exp(-((X - nx) ** 2) / (2 * (5 * s) ** 2))
+        fg = np.where(shirt[..., None] > 0, fg * crease[..., None], fg)
+        return {"alpha": alpha, "fg": np.clip(fg, 0, 1).astype(F32), "shirt": shirt > 0.5, "hair": hair_a > 0.2}
+
+    def shadow_map(self, alpha: np.ndarray) -> np.ndarray:
+        from .matting import gauss
+        dx = int(round(self.shadow_dx * self.w))
+        sh = np.zeros_like(alpha)
+        sh[:, dx:] = alpha[:, :-dx] if dx > 0 else alpha
+        sh = gauss(sh, self.w / 70.0)
+        return (1.0 - self.shadow * sh).astype(F32)
+
+    def frame(self, t: float, rng: Optional[np.random.Generator] = None) -> Dict[str, np.ndarray]:
+        L = self.layers(t)
+        a = L["alpha"][..., None]
+        wall = self.wall * self.shadow_map(L["alpha"])[..., None]
+        img = L["fg"] * a + wall * (1 - a)
+        r = rng or self.rng
+        img = img + r.normal(0, self.noise, img.shape).astype(F32) * (0.6 + 0.4 * img)
+        L["image"] = np.clip(img, 0, 1).astype(F32)
+        L["seg"] = self.fake_segmentation(L["alpha"], t)
+        return L
+
+    def plate(self, n: int = 12) -> np.ndarray:
+        """The empty wall as Calibrate wall would average it (no person, no shadow)."""
+        r = np.random.default_rng(self.seed + 99)
+        frames = [np.clip(self.wall + r.normal(0, self.noise, self.wall.shape).astype(F32) * (0.6 + 0.4 * self.wall), 0, 1) for _ in range(n)]
+        from .matting import clean_plate
+        return clean_plate(frames)
+
+    def fake_segmentation(self, alpha: np.ndarray, t: float, size: Tuple[int, int] = (256, 144)) -> np.ndarray:
+        """What a small selfie-segmentation model returns: 256×144, soft, ~2 px (model pixels) too big, a frame-to-frame
+        jitter of its edge, no fine hair."""
+        from .matting import resize, gauss, grey_dilate
+        small = resize(alpha, *size)
+        small = (small > 0.35).astype(F32)
+        small = grey_dilate(small, 1)
+        small = gauss(small, 1.6 + 0.35 * math.sin(t * 5.1))
+        return np.clip(small * (1.0 + 0.05 * math.sin(t * 3.3)), 0, 1).astype(F32)
+
+    def frames(self, n: int, fps: float = 30.0) -> Iterator[Dict[str, np.ndarray]]:
+        for i in range(n):
+            yield self.frame(i / fps)
+
+
+def person_like_rgba(w: int = 1280, h: int = 720, t: float = 1.0, seed: int = 7) -> Tuple[np.ndarray, np.ndarray]:
+    """(image, alpha) of one synthetic frame — the demo stills use it when no real recording is around."""
+    s = Synth(w=w, h=h, seed=seed)
+    f = s.frame(t)
+    return f["image"], f["alpha"]
