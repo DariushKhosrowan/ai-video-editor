@@ -167,9 +167,9 @@ static subject, export ≥ live.
 |---|---|---|
 | 0 Plan | ✅ done | 6814138 |
 | 1 Core config | ✅ done — `presenter_studio.py`, `assets/presenter/presets.json`, `tests/test_presenter_studio.py` (21 tests) | 098e00b |
-| 2 Matte engine | ✅ done — `matting.py` (key, fusion, guided refine, temporal, de-halo, metrics), `presenter_synth.py`, `tests/test_presenter_matting.py` | (this commit) |
-| 3 Sets | ⏳ next | |
-| 4 Live engine | ☐ | |
+| 2 Matte engine | ✅ done — `matting.py` (key, fusion, guided refine, temporal, de-halo, metrics), `presenter_synth.py`, `tests/test_presenter_matting.py` | c0f515b |
+| 3 Sets | ✅ done — `presenter_sets.py`, `assets/presenter/sets/{calm-study,library-window,modern-studio}` (bg/mid/fg/set.json/thumb, ~270 KB each), LICENSES §15, `tests/test_presenter_sets.py` | (this commit) |
+| 4 Live engine | ⏳ next | |
 | 5 Recording | ☐ | |
 | 6 Export | ☐ | |
 | 7 Docs & shots | ☐ | |

@@ -1,0 +1,35 @@
+{
+ "name": "Library by window",
+ "light": {
+  "dir": [
+   0.9,
+   -0.35
+  ],
+  "color": [
+   0.92,
+   0.96,
+   1.0
+  ]
+ },
+ "pos": "left",
+ "deskY": 0.92,
+ "grain": 0.03,
+ "flicker": 0.0,
+ "mood": "old library, soft daylight from a tall window",
+ "id": "library-window",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg",
+  "mid": "mid.png",
+  "fg": "fg.png"
+ },
+ "mean": [
+  0.3277,
+  0.3008,
+  0.2729
+ ],
+ "licence": "Original procedural artwork (khordegir/presenter_sets.py), MIT \u2014 no third-party images"
+}
