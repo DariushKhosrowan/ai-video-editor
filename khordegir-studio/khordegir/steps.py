@@ -993,7 +993,8 @@ def parse_line(line: str) -> Optional[Dict[str, Any]]:
 def run_ffmpeg(args: List[str], *, duration: Optional[float] = None, progress: Optional[Callable[..., None]] = None,
                timeout: Optional[float] = None) -> subprocess.CompletedProcess:
     """Run an ffmpeg command line with ``-progress pipe:1`` and report real progress (seconds done / total, fps,
-    speed). Raises CalledProcessError with the stderr tail on failure."""
+    speed). Raises CalledProcessError with the stderr tail on failure, TimeoutExpired (ffmpeg killed) after
+    ``timeout`` seconds."""
     cmd = list(args)
     out_file = cmd[-1]
     cmd = cmd[:-1] + ["-progress", "pipe:1", "-nostats", out_file]
@@ -1009,23 +1010,45 @@ def run_ffmpeg(args: List[str], *, duration: Optional[float] = None, progress: O
     th.start()
     cur: Dict[str, str] = {}
     assert p.stdout is not None
-    for line in p.stdout:
-        k, _, v = line.strip().partition("=")
-        cur[k] = v
-        if k == "progress" and progress:
-            try:
-                t = int(cur.get("out_time_us") or cur.get("out_time_ms") or 0) / 1e6
-            except ValueError:
-                t = 0.0
-            fps = cur.get("fps")
-            try:
-                fpsv = float(fps) if fps else None
-            except ValueError:
-                fpsv = None
-            note = f"{cur.get('speed', '').strip()}" if cur.get("speed", "").strip() not in ("", "N/A") else ""
-            progress(max(0.0, t), duration, "s", fpsv, "fps" if fpsv else "", note)
-    code = p.wait(timeout=timeout)
+    # the whole run is bounded by ``timeout`` (the stdout loop below would otherwise block on a wedged ffmpeg before
+    # wait() ever saw it), and any exception (a progress callback, Ctrl+C) kills and reaps ffmpeg instead of leaving
+    # it encoding in the background
+    timed_out = threading.Event()
+
+    def expire() -> None:
+        timed_out.set()
+        p.kill()
+    deadline = threading.Timer(timeout, expire) if timeout else None
+    if deadline is not None:
+        deadline.daemon = True
+        deadline.start()
+    try:
+        for line in p.stdout:
+            k, _, v = line.strip().partition("=")
+            cur[k] = v
+            if k == "progress" and progress:
+                try:
+                    t = int(cur.get("out_time_us") or cur.get("out_time_ms") or 0) / 1e6
+                except ValueError:
+                    t = 0.0
+                fps = cur.get("fps")
+                try:
+                    fpsv = float(fps) if fps else None
+                except ValueError:
+                    fpsv = None
+                note = f"{cur.get('speed', '').strip()}" if cur.get("speed", "").strip() not in ("", "N/A") else ""
+                progress(max(0.0, t), duration, "s", fpsv, "fps" if fpsv else "", note)
+        code = p.wait(timeout=timeout)
+    except BaseException:
+        p.kill()
+        p.wait()
+        raise
+    finally:
+        if deadline is not None:
+            deadline.cancel()
     th.join(timeout=5)
+    if timed_out.is_set() and code != 0:
+        raise subprocess.TimeoutExpired(cmd, timeout, stderr="".join(err_tail)[-3000:])
     if code != 0:
         raise subprocess.CalledProcessError(code, cmd, stderr="".join(err_tail)[-3000:])
     return subprocess.CompletedProcess(cmd, code)

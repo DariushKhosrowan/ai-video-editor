@@ -13,11 +13,11 @@ import hashlib
 import json
 import shutil
 import subprocess
-import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .browser import launch_chromium
+from .ffstream import QUIET_ARGS, FfmpegError, FfmpegStream, StderrDrain  # noqa: F401 — StderrDrain re-exported
 from .outputs import export_obs_bundle
 from .project import PKG_DIR, load_project, resolve_format_size
 from .srt import build_ffmpeg_srt_filter, load_srt_file
@@ -62,41 +62,6 @@ def compute_frame_range(
         s_hi = s_lo + base + (1 if k <= rem else 0)
         return (s_lo, s_hi)
     return (lo, hi)
-
-
-class StderrDrain:
-    """Reads a child's stderr pipe on a daemon thread while frames are streamed to its stdin.
-
-    ffmpeg writes progress and warnings to stderr; nobody reading a ``stderr=PIPE`` means that once the OS pipe buffer
-    (64 KiB on Linux) is full, ffmpeg blocks on its write, stops reading stdin, and the render blocks on
-    ``stdin.write`` for ever. Only the last ``limit`` bytes are kept (enough for the error message)."""
-
-    def __init__(self, stream: Any, limit: int = 65536) -> None:
-        self._stream = stream
-        self._limit = int(limit)
-        self._buf = bytearray()
-        self._thread: Optional[threading.Thread] = None
-        if stream is not None:
-            self._thread = threading.Thread(target=self._run, name="ffmpeg-stderr", daemon=True)
-            self._thread.start()
-
-    def _run(self) -> None:
-        try:
-            while True:
-                chunk = self._stream.read1(65536) if hasattr(self._stream, "read1") else self._stream.read(65536)
-                if not chunk:
-                    break
-                self._buf += chunk
-                if len(self._buf) > self._limit:
-                    del self._buf[: len(self._buf) - self._limit]
-        except (OSError, ValueError):
-            pass
-
-    def text(self, timeout: float = 10.0) -> str:
-        """What the child wrote (its last ``limit`` bytes), after it closed stderr (or ``timeout`` s)."""
-        if self._thread is not None:
-            self._thread.join(timeout)
-        return bytes(self._buf).decode("utf-8", errors="replace")
 
 
 class FrameRenderCache:
@@ -167,7 +132,7 @@ def build_ffmpeg_command(
         raise ValueError(f"Unsupported ffmpeg output_format '{fmt}'")
 
     cmd: List[str] = [
-        str(ffmpeg_bin), "-y",
+        str(ffmpeg_bin), "-y", *QUIET_ARGS,  # no progress lines on stderr (logging only: same bytes)
         "-f", "image2pipe", "-vcodec", "png", "-r", str(int(fps)), "-i", "pipe:0",
     ]
     has_audio = bool(audio_path and Path(audio_path).is_file())
@@ -576,32 +541,33 @@ def render_project(
                     )
                     from . import perf as _perf
                     ff, ff_dec = _perf.popen_stream(ff_cmd, pin_threads=x264_pin, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-                    assert ff.stdin is not None
-                    ff_err = StderrDrain(ff.stderr)  # read while frames are written: a full stderr pipe would hang ffmpeg
-                    last_png = None
-                    for f_idx in range(f_lo, f_hi):
-                        t_sec = f_idx / float(job_fps)
-                        sig = page.evaluate(
-                            "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
-                            t_sec,
-                        )
-                        sig_key = cache.hash_signature([job["index"], job["format"], sig])
-                        png_bytes = cache.get(sig_key)
-                        if png_bytes is None:
-                            png_bytes = page.screenshot(type="png", omit_background=job["transparent"])
-                            cache.put(sig_key, png_bytes)
-                        ff.stdin.write(png_bytes)
-                        if (f_idx - f_lo) % 15 == 0:
-                            ctx.progress(f_idx - f_lo + 1, f_hi - f_lo, "frame", None, "", f"clip {job['index']:02d}")
-                        last_png = png_bytes
-                    if last_png is not None:
-                        still_path.write_bytes(last_png)
-                    ff.stdin.close()
-                    rc = ff.wait()
-                    if rc != 0:
-                        err = ff_err.text()
-                        _perf.stream_failed(ff_dec, ff_cmd, err)  # a GPU encode: remembered, the step is retried on the CPU
-                        raise RuntimeError(f"ffmpeg failed rendering {out_path.name}: {err}")
+                    # FfmpegStream drains stderr on a thread while frames are written (a full stderr pipe hangs ffmpeg
+                    # and the render), kills an encoder that stops taking frames, bounds the wait after the last frame,
+                    # and kills + reaps it when anything here raises (a retried step never races a stale encoder)
+                    with FfmpegStream(ff, label=f"ffmpeg ({out_path.name})") as ffs:
+                        last_png = None
+                        try:
+                            for f_idx in range(f_lo, f_hi):
+                                t_sec = f_idx / float(job_fps)
+                                sig = page.evaluate(
+                                    "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
+                                    t_sec,
+                                )
+                                sig_key = cache.hash_signature([job["index"], job["format"], sig])
+                                png_bytes = cache.get(sig_key)
+                                if png_bytes is None:
+                                    png_bytes = page.screenshot(type="png", omit_background=job["transparent"])
+                                    cache.put(sig_key, png_bytes)
+                                ffs.write(png_bytes)
+                                if (f_idx - f_lo) % 15 == 0:
+                                    ctx.progress(f_idx - f_lo + 1, f_hi - f_lo, "frame", None, "", f"clip {job['index']:02d}")
+                                last_png = png_bytes
+                            if last_png is not None:
+                                still_path.write_bytes(last_png)
+                            ffs.finish()
+                        except FfmpegError as e:
+                            _perf.stream_failed(ff_dec, ff_cmd, e.stderr)  # a GPU encode: remembered, the step is retried on the CPU
+                            raise
                     rendered.append(str(target_out / job["output_name"]))
                 page.close()
         return {"output": job["output_name"]}

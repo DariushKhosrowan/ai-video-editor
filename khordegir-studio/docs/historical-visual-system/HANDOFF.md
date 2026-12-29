@@ -13,6 +13,41 @@ explicit approval.
 
 ---
 
+## Polish: render hang hardening — `fix/history-render-hang` (2026-12-29)
+
+**Root cause** (seen in the 2.3 merge renders): `render.py` started ffmpeg with `stderr=PIPE` and read it only after
+`wait()`. ffmpeg's progress lines (several a second) filled the 64 KiB pipe on a slow, contended machine; ffmpeg then
+blocked in `pipe_write`, stopped reading frames, and Python blocked in `stdin.write` / `wait()` — both for ever, usually
+after the clip was fully encoded. Master already had a first fix (`61cdab1`, a stderr drain thread); this round makes
+streaming encodes robust end to end:
+- New `khordegir/ffstream.py`: `StderrDrain` (moved from render.py, still importable as `render.StderrDrain`; keeps the
+  last 64 KiB for the error message) and `FfmpegStream`, which `render.py` and `reel.py` now stream frames through. It
+  drains stderr from the start; a stall watchdog kills an encoder whose stdin write has been pending > 600 s
+  (`KHORDEGIR_FFMPEG_STALL_SECS`); the wait after the last frame is bounded (900 s, `KHORDEGIR_FFMPEG_FINISH_SECS`);
+  a write to an encoder that died raises `FfmpegError` with ffmpeg's last lines (not a bare `BrokenPipeError`, and the
+  GPU fallback `perf.stream_failed` now runs in that case too); any exception (page error, Ctrl+C) kills and reaps the
+  encoder, so a retried step never races a stale ffmpeg writing the same file. Stalls carry a Resume hint.
+- `build_ffmpeg_command` (and reel's encoders) add `-hide_banner -nostats`: no progress lines on stderr at all.
+  Logging options only — renders are byte-identical (route-campaign / units-formations re-rendered, see the merge
+  report).
+- `reel.py` encoders had `stderr=DEVNULL` (no hang, but failures said only "ffmpeg failed"): now piped + drained, with
+  the encoder's error text. `steps.run_ffmpeg`: `timeout` now bounds the whole run (the stdout loop could block on a
+  wedged ffmpeg before `wait(timeout)` ran) and an exception kills + reaps ffmpeg.
+- `lib/stageRenderer.js` (Node editor): Chromium's and ffmpeg's stderr were accumulated without bound (Chromium's for
+  the whole session, rescanned with a regex on every chunk) → bounded 16 KiB tails; an ffmpeg that exits early no longer
+  throws an unhandled stdin `EPIPE` nor leaves the frame writer awaiting a `drain` that never comes; `-nostats`.
+- Audited, already safe: `net.run_watched`, `selfupdate.fetch_progress` (both streams read on threads), `live.py` /
+  `bg_worker.py` / `autosetup.py` (stderr merged into a stdout that is read line by line), `smart_mix.py` (stderr to
+  temp files), `vibe_server.py` (DEVNULL), Playwright's own Chromium (driver drains it), desktop `recorder.js` /
+  `servers.js` (bounded tails, stdin error handlers).
+- Regression tests `tests/test_render_stderr_drain.py` (13): a fake encoder writing ~600 KB of stderr before, during and
+  after its frames hangs the old write → close → `wait()` sequence (guarded) and finishes through `FfmpegStream`;
+  encoder dying mid-stream / non-zero exit / stalled / never exiting / exception in the block; `run_ffmpeg` timeout;
+  end to end, `render_project` on `history-stage-smoke` with a chatty fake `ffmpeg` on PATH finishes (with the drain
+  disabled the same test hangs — checked by hand) and a failing fake's message reaches the step error.
+
+---
+
 ## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
 
 Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; merged `--no-ff` into the feature branch). Contract `hsd/1.12.0`,
@@ -451,7 +486,7 @@ passes; `build_unit_packs.py --check` exit 0; `build_territory_example.py --chec
 viral-v2 + viral-v1 lock OK; `npm run lint` OK; `node --check` on all history JS; lint (on copies) 0 errors on all
 seven history examples (0/0/0 except `history-territories` and `history-units-formations`: the 2 accepted pacing
 WARNs + 1 INFO each); `khordegir history` on the territory example: hsd/1.6.0, engine 1.7.0, 25/25 claims sourced.
-**Renders** (`render … --fps 30`, from copies): `history-territories` (copy named `ht`, as on the branch) `slide-01.mp4` sha256 `cf36a0e8…f66124e9` (732 frames, 24.400 s), `slide-02.mp4` `1db46ce3…b289cf` (564 frames, 18.800 s) = the branch renders, byte-identical. `history-route-campaign` and `history-units-formations` were re-rendered after the push (render paths untouched by 2.3 except the version strings); results are in the merge report. **Render seeds come from the project folder name** (`_seed: "<folder>:…"`): a copy under another name renders ±1-level grain differences in every frame after the first, so render-match checks must use the same folder name as the reference render. **Render tool hang seen:** `render.py` opens ffmpeg with `stderr=PIPE` and never reads it until `wait()`; on a slow, contended machine ffmpeg's progress stats fill the 64 KB pipe and both processes block (ffmpeg in `pipe_write`, Python in `wait`) after the clip is fully encoded (pre-existing, not 2.3; drained by hand here; fix: `-nostats` or drain stderr in a thread).
+**Renders** (`render … --fps 30`, from copies): `history-territories` (copy named `ht`, as on the branch) `slide-01.mp4` sha256 `cf36a0e8…f66124e9` (732 frames, 24.400 s), `slide-02.mp4` `1db46ce3…b289cf` (564 frames, 18.800 s) = the branch renders, byte-identical. `history-route-campaign` and `history-units-formations` were re-rendered after the push (render paths untouched by 2.3 except the version strings); results are in the merge report. **Render seeds come from the project folder name** (`_seed: "<folder>:…"`): a copy under another name renders ±1-level grain differences in every frame after the first, so render-match checks must use the same folder name as the reference render. **Render tool hang seen:** `render.py` opens ffmpeg with `stderr=PIPE` and never reads it until `wait()`; on a slow, contended machine ffmpeg's progress stats fill the 64 KB pipe and both processes block (ffmpeg in `pipe_write`, Python in `wait`) after the clip is fully encoded (pre-existing, not 2.3; drained by hand here; fix: `-nostats` or drain stderr in a thread). *Fixed: `61cdab1` + `fix/history-render-hang` (see the polish section at the top).*
 
 **Next (parallel-safe):** 3.2 battle phases and 4.2 networks merge on top (hsd/1.7 + engine 1.8, then 1.8 / 1.9;
 renumber their §11.13 drafts), then 2.4 map integration / export.
