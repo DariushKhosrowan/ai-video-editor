@@ -81,9 +81,11 @@ def test_stage_contract_file_is_current_and_mirrors_python():
     p = X.stage_payload()
     assert p["engine_version"] == C.ENGINE_VERSION and p["contract_version"] == C.CONTRACT_VERSION
     assert p["ease_tokens"] == C.EASE_TOKENS and p["atlas_tokens"] == C.ATLAS_TOKENS
-    assert [a["id"] for a in p["assets"]] == ["geo.ne50m.east_med", "map.synthetic.open_valley", "units.app6.neutral",
+    assert [a["id"] for a in p["assets"]] == ["geo.ne50m.east_med", "illus.synthetic.caravanserai", "illus.synthetic.tablet",
+                                           "map.synthetic.open_valley", "units.app6.neutral",
                                            "units.classical.achaemenid_greek"]  # sorted by id
-    assert all(set(a) <= set(X.ASSET_FIELDS) for a in p["assets"])  # no licence prose / paths beyond the file
+    # no paths beyond the file; attribution / creator / license since Phase 5.1 (the evidence caption's credit line)
+    assert all(set(a) <= set(X.ASSET_FIELDS) for a in p["assets"])
 
 
 def test_engine_version_bumped_for_stage_core():
@@ -183,8 +185,8 @@ def test_asset_lookup_is_registry_only_and_exact():
         "console.log(JSON.stringify({a,b,c,ids:H.assetIds}));"
     )
     out = _node(js)
-    assert out["ids"] == ["geo.ne50m.east_med", "map.synthetic.open_valley", "units.app6.neutral",
-                          "units.classical.achaemenid_greek"]
+    assert out["ids"] == ["geo.ne50m.east_med", "illus.synthetic.caravanserai", "illus.synthetic.tablet",
+                          "map.synthetic.open_valley", "units.app6.neutral", "units.classical.achaemenid_greek"]
     assert out["a"]["asset"]["sha256"] == "e2e0f57d344451f53933835ba264d8c0f1a8bbfa99c13b6a77133eabf669e926"
     assert out["a"]["url"].endswith("../assets/history/synthetic/open-valley.svg")
     assert "never substituted" in out["b"]["error"] and "error" in out["c"]

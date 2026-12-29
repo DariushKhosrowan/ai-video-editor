@@ -3,10 +3,13 @@
 window.HISTORY_CONTRACT = {
  "assets": [
   {
+   "attribution": "Not required (public domain); the map legend credits 'Natural Earth'",
+   "creator": "Natural Earth (naturalearthdata.com); clipped and simplified by Khordegir Studio contributors",
    "file": "naturalearth/ne50m-east-med.geojson",
    "format": "geojson",
    "id": "geo.ne50m.east_med",
    "kind": "map_base",
+   "license": "Public domain (Natural Earth terms of use)",
    "reconstruction": "authentic",
    "rights_status": "verified",
    "sha256": "eae1728c58630ec3592030c84dad2051107cb56432891d193ae9ef43e127babf",
@@ -15,6 +18,46 @@ window.HISTORY_CONTRACT = {
    ]
   },
   {
+   "attribution": "Own schematic drawing; not a specific building",
+   "creator": "Khordegir Studio contributors (hand-written vector geometry)",
+   "dimensions": [
+    1600,
+    1000
+   ],
+   "file": "synthetic/caravanserai-courtyard.svg",
+   "format": "svg",
+   "id": "illus.synthetic.caravanserai",
+   "kind": "illustration",
+   "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
+   "reconstruction": "illustrative",
+   "rights_status": "synthetic",
+   "sha256": "36564fa43951d7e0874cabdda936ff037eb19ce0a1a3ae20a7e9e6ae1b323b5a",
+   "themes": [
+    "mazda-living-atlas"
+   ]
+  },
+  {
+   "attribution": "Own synthetic drawing; the marks are random and mean nothing",
+   "creator": "Khordegir Studio contributors (hand-written vector geometry)",
+   "dimensions": [
+    1200,
+    1200
+   ],
+   "file": "synthetic/clay-tablet.svg",
+   "format": "svg",
+   "id": "illus.synthetic.tablet",
+   "kind": "illustration",
+   "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
+   "reconstruction": "synthetic",
+   "rights_status": "synthetic",
+   "sha256": "44f7b610c839ccadf33c1de21a313558cd65e598ed4d890106dcbfaf5bb49ac9",
+   "themes": [
+    "mazda-living-atlas"
+   ]
+  },
+  {
+   "attribution": "None required; never present as a real place",
+   "creator": "Khordegir Studio contributors (hand-written vector geometry)",
    "dimensions": [
     1600,
     900
@@ -23,6 +66,7 @@ window.HISTORY_CONTRACT = {
    "format": "svg",
    "id": "map.synthetic.open_valley",
    "kind": "map_base",
+   "license": "MIT (repository LICENSE); synthetic fixture, no third-party content",
    "reconstruction": "synthetic",
    "rights_status": "synthetic",
    "sha256": "e2e0f57d344451f53933835ba264d8c0f1a8bbfa99c13b6a77133eabf669e926",
@@ -31,10 +75,13 @@ window.HISTORY_CONTRACT = {
    ]
   },
   {
+   "attribution": "None required; abstract symbols, never presented as historical imagery",
+   "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
    "file": "units/app6-neutral.json",
    "format": "json",
    "id": "units.app6.neutral",
    "kind": "unit_pack",
+   "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
    "reconstruction": "synthetic",
    "rights_status": "synthetic",
    "sha256": "eed3d7f1633a1362c10ca28ee39886b9ba932084ced1192610974f24f6fc5fac",
@@ -43,10 +90,13 @@ window.HISTORY_CONTRACT = {
    ]
   },
   {
+   "attribution": "None required; label scenes using it 'illustrative'",
+   "creator": "Khordegir Studio contributors (procedural vector symbols, docs/historical-visual-system/tools/build_unit_packs.py)",
    "file": "units/classical-achaemenid-greek.json",
    "format": "json",
    "id": "units.classical.achaemenid_greek",
    "kind": "unit_pack",
+   "license": "MIT (repository LICENSE); synthetic vector work of Khordegir Studio contributors, no third-party content",
    "reconstruction": "illustrative",
    "rights_status": "synthetic",
    "sha256": "b5a4bff790dda31fb464eadd38f4b9c7302d51cf20d9231ff6368c6a62e97ae6",
@@ -1215,7 +1265,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.11.0",
+ "contract_version": "1.12.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1227,7 +1277,92 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.12.0",
+ "engine_version": "1.13.0",
+ "evidence": {
+  "kinds": [
+   "object",
+   "document",
+   "inscription",
+   "manuscript",
+   "photograph",
+   "map",
+   "site",
+   "artwork",
+   "coin"
+  ],
+  "layout": {
+   "border": 2.0,
+   "cap_credit": 16.0,
+   "cap_line": 1.3,
+   "cap_max_w": 1100.0,
+   "cap_meta": 20.0,
+   "cap_pad": 22.0,
+   "cap_title": 34.0,
+   "fade_s": 0.6,
+   "gap": 28.0,
+   "margin": 64.0,
+   "tag_inset": 18.0,
+   "tag_ls": 0.1,
+   "tag_note_size": 18.0,
+   "tag_pad_x": 14.0,
+   "tag_pad_y": 9.0,
+   "tag_size": 22.0,
+   "top": 64.0
+  },
+  "made": [
+   "reconstruction",
+   "illustrative",
+   "synthetic"
+  ],
+  "originals": [
+   "authentic",
+   "restoration",
+   "replica"
+  ],
+  "photo_tag": "ARCHIVAL PHOTOGRAPH",
+  "statuses": [
+   "authentic",
+   "replica",
+   "restoration",
+   "reconstruction",
+   "illustrative",
+   "synthetic"
+  ],
+  "tag": {
+   "authentic": [
+    "ORIGINAL",
+    ""
+   ],
+   "illustrative": [
+    "ILLUSTRATION",
+    "imagined from sources, not a record"
+   ],
+   "reconstruction": [
+    "RECONSTRUCTION",
+    "not an original record"
+   ],
+   "replica": [
+    "REPLICA",
+    "a copy, not the original"
+   ],
+   "restoration": [
+    "RESTORED ORIGINAL",
+    "later restoration"
+   ],
+   "synthetic": [
+    "SYNTHETIC FIXTURE",
+    "not a historical image"
+   ]
+  },
+  "tag_color": {
+   "authentic": "atlasInk",
+   "illustrative": "atlasRust",
+   "reconstruction": "atlasRust",
+   "replica": "atlasSea",
+   "restoration": "atlasInk",
+   "synthetic": "atlasRust"
+  }
+ },
  "formats": {
   "16:9": [
    1920,

@@ -7,6 +7,32 @@ Newest checkpoint first.
 
 ---
 
+## Phase 5.1 checkpoint — evidence and reconstruction provenance (2026-12-29)
+
+Branch `feat/history-5.1-evidence` (off PR #77 head `71f8a2a`; not merged — awaiting review). Contract `hsd/1.12.0`,
+engine `1.13.0`; SCENE-DATA-CONTRACT §11.19; roadmap row 5.1 + acceptance.
+
+* **Evidence records**: a scene lists what each image is — original, replica, restoration, reconstruction,
+  illustration or synthetic fixture — with its sources and holder.
+* **Template `history_evidence`**: shows one record with a provenance tag that fades in/out with the image (a
+  reconstruction is never on screen unlabelled) and a caption card. Card and tag are sized including their border;
+  a stage test checks no text wraps (the credit line used to wrap out of the card).
+* **Lint**: an image may not be shown as more authentic than its asset record; a reconstruction may not be passed off
+  as a photograph; an accession number needs a museum/archive record. Python ↔ JS twin parity exact.
+* Two own-drawn synthetic SVG fixtures in the asset registry; example `history-evidence` lints clean. No frozen
+  viral-v1/v2 file edited; both locks check OK.
+
+**Verified**: history tests **718 passed / 1 skipped**; `npm run lint`, `validate_examples.py` OK.
+Renders (two runs each, byte-identical): 16:9 `8653cc9c…` / `0d7ac683…`; 9:16 `331950e9…` / `f8c73942…`.
+
+**Open items**
+* No authentic original in the example yet — needs a rights-cleared image.
+* 9:16 layout leaves empty space below the image.
+
+**Next:** 5.2 annotations on images and documents.
+
+---
+
 ## Phase 2.4 portrait framing (2026-12-29)
 
 Closes the 2.4 open item "9:16 framing of `history-map-sequence`". Branch `feat/history-2.4-export`, merged `--no-ff`

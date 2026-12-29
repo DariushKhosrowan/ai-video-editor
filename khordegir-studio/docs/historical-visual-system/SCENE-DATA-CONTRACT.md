@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.11.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2)
+## 11. Implemented contract — HSD 1.12.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2, 5.1)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.11.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels) | `video.yaml → history.contract` (`hsd/1.11.0`, `hsd/1.11` or `1.11`; `1.0`–`1.10` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.12.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels; 1.12 = scene collection `evidence` + slide key `evidence_view`, Phase 5.1) | `video.yaml → history.contract` (`hsd/1.12.0`, `hsd/1.12` or `1.12`; `1.0`–`1.11` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.11.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.11.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`; 1.13.0 = Phase 5.1 template `history_evidence`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -257,7 +257,7 @@ themes, source_url, license_url, historical_refs, dimensions, notes`).
 
 `validate_scene` checks the keys `id, contract, seed, period_label, period, chronology_order, coordinate_space,
 map_asset, source_refs, asset_refs, map, layers, legend, timeline, unit_pack, network, places, routes, territories, edges, features, chronology,
-lanes, sides, units, polities, phases, hubs, links, events`
+lanes, sides, units, polities, phases, hubs, links, evidence, events`
 with the rules of §3–§5 and §10 (dates: §11.6, maps: §11.9): slug ids unique per scene,
 normalised `[0, 1]` coordinates, controlled enums, `certainty: high|medium` requires `source_refs` (or lower the
 certainty), every reference resolves (sources, places, event targets, assets), every event has explicit timing
@@ -1057,4 +1057,58 @@ give way). Not solved by it: beat 4's link label "Royal Road: 111 stations" — 
 sample) the link's midpoint is off the left edge, and the placer does not know a link label only appears when its link
 is revealed (open item). Tests: `tests/test_history_framing.py` (9:16 placed, 16:9 / 1:1 plan identical, Python ↔ JS
 labels bit-identical at three sizes, lint errors).
+
+### 11.19 Evidence and reconstruction provenance (HSD 1.12, engine 1.13.0, Phase 5.1, `khordegir/history/evidence.py`, template `history_evidence`)
+
+What a still on screen IS is data, checked against the asset registry, and always said on screen.
+
+```yaml
+evidence:                                   # scene collection; a claim (attribution, date): certainty + sources
+  - id: ev.courtyard
+    kind: site                              # object | document | inscription | manuscript | photograph | map | site | artwork | coin
+    status: illustrative                    # authentic | replica | restoration | reconstruction | illustrative | synthetic
+    label: A caravanserai courtyard
+    asset_ref: illus.synthetic.caravanserai # registry asset (artifact_photo / document_scan / illustration)
+    date: c. 1600                           # optional: the date of the THING (dates.py), not of the image; date_label shown
+    holder: …                               # authentic / restoration / replica: where it is held (shown)
+    accession: …                            # only with a museum_record / archive_record source
+    basis: a generic four-iwan courtyard …  # reconstruction / illustrative: what it is based on (shown)
+    certainty: low
+    source_refs: [src.editorial.evidence]
+evidence_view: {show: ev.courtyard, provenance: shown, caption: shown}   # slide key: the one record on screen
+```
+
+**On screen** (`history_evidence`): the registry image fitted on the atlas paper (aspect kept, centred above the
+caption), a **provenance tag** inside the image's top-left corner, and a caption card under the image. The tag says
+what the image is — `ORIGINAL`, `ARCHIVAL PHOTOGRAPH` (authentic photograph), `RESTORED ORIGINAL` / `RESTORED
+PHOTOGRAPH`, `REPLICA` ("a copy, not the original"), `RECONSTRUCTION` ("not an original record"), `ILLUSTRATION`
+("imagined from sources, not a record"), `SYNTHETIC FIXTURE` ("not a historical image") — in ink for originals, sea
+for replicas, rust with a dashed frame for anything made later. The tag is a child of the image's group, so it fades
+in and out with the image: a reconstruction is never on screen unlabelled. Caption lines: label · date_label; the
+holder (+ accession) for originals or "Based on: …" for reconstructions / illustrations; the registry credit
+(attribution · licence). A line wider than the card's maximum is cut at a word with " …". Timing: the image group
+fades in from 0.1 s over `fade_s` (0.6 s), the caption half a fade later. `provenance: hidden` (no tag) is allowed only
+for an authentic original (WARN: the narration must say what it is); `caption: hidden` drops the card.
+
+**Lint** (`evidence.evidence_issues`, `slide_issues`; ERROR unless noted) — no reconstruction presented as evidence:
+* `status` agrees with the asset's registry `reconstruction`: authentic / restoration ← `authentic`; replica ←
+  `replica`; reconstruction ← `reconstruction`; illustrative ← `illustrative` or `reconstruction`; synthetic ←
+  `synthetic` or `illustrative` (an image is never shown as more authentic than its record);
+* the asset kind fits: `artifact_photo` / `document_scan` for originals, replicas, restorations; `illustration` for the
+  rest; a synthetic-rights asset (own fixture) is never shown as an original; pending rights is a WARN;
+* `kind: photograph` only for an authentic or restored photograph (never a replica, reconstruction, illustration or
+  fixture);
+* originals: `holder` and `source_refs`; `accession` only on an original and only with a `museum_record` /
+  `archive_record` source among its `source_refs`; reconstruction / illustrative: `basis` and `source_refs`;
+  `holder` on a made image is a WARN (not shown);
+* `evidence_view`: known keys, `show` an evidence id of the scene, `provenance` / `caption` ∈ shown | hidden;
+  `provenance: hidden` on anything but an authentic record is an ERROR; a `history_evidence` slide shows exactly one
+  record (one, or `show` set); `evidence_view` on another template is a WARN.
+
+Registry: `illus.synthetic.caravanserai` (illustration, reconstruction `illustrative`) and `illus.synthetic.tablet`
+(illustration, `synthetic`), both own vector fixtures (rights `synthetic`). The Stage's asset payload now carries
+`attribution`, `creator`, `license` (the credit line). Python ↔ JS: the plan (`evidence.plan`, twin
+`Stage.history.evidence.plan` in `templates/history_evidence/template.js`, no locked file changed) is bit-identical
+at 1920×1080, 1080×1920 and 1080×1080 (`tests/test_history_evidence.py`). Example `examples/history-evidence`
+(illustration + synthetic fixture, 16:9 and 9:16).
 
