@@ -128,5 +128,12 @@ Tests: `cd desktop && npm test` (command lines, mic/camera matching). End-to-end
   in the tray menu. A paused job stops at a safe point, releases the shutdown / sleep block, is not counted by the
   close warning, and stays paused over an app restart, an update and a reboot until Resume (see
   `khordegir-studio/docs/resumable-jobs.md`).
+* **Export when plugged in** (`lib/acpower.js`): Export → *🔌 Export when plugged in* (or the setting *Wait for the
+  charger before exporting on battery*). On battery the export waits in the Jobs window as **Waiting for power**
+  (*Start now anyway* · *Cancel*; the tray tooltip counts it) and starts by itself when the charger is connected — also
+  after the app is closed or restarted (the background exporter keeps it on disk and watches the power source). The
+  app sends Electron's `powerMonitor` reading (`on-ac` / `on-battery` / `isOnBatteryPower()`) to the Studio server at
+  start, on every change and every minute; on Linux the server trusts `/sys/class/power_supply` first. A waiting job
+  holds no sleep / shutdown block. Pulling the charger out mid-export never stops it.
 * **When all jobs finish**: Do nothing / Sleep / Shut down / Hibernate (Jobs window, tray, App menu) with a 60 s
   cancellable countdown and a notification.

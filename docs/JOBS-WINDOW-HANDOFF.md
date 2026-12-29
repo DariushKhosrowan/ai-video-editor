@@ -36,3 +36,15 @@ Branch `feature/upload-daemon` (PR #50). Stopped here because the daily agent cr
   (a worker could run the queued step meanwhile; it also failed on the pre-merge branch).
 * Not verified here (no display / no Windows / macOS / no real YouTube): the real Electron app, tray menu, Windows and
   macOS shutdown behaviour, a real YouTube upload.
+
+## 2026-12-29 — Export when plugged in (branch `feat/export-when-plugged-in`)
+* New job state **`waiting_power`** in `bg_worker.BgQueue` (`WAITING`; `enqueue(wait_power=True)`, `start_now`,
+  `release_waiting`; the worker stays alive for it and starts it when the charger is connected). Not active, not ended.
+* `khordegir/plugged.py` — the power source (override → Linux sysfs → desktop hint → Windows/macOS → browser hint).
+* `live.py`: `export()` takes `whenPlugged` (or the pref `exportWhenPlugged`); only the chain's first step waits;
+  Jobs window state **`waiting`** (counts.waiting, not in `active`), `/live/queue {action: "start-now"}`,
+  `/live/bg … start-now`, `GET/POST /live/power`; in-Studio exports (`KHORDEGIR_EXPORT_WORKER=0`) wait in the chain.
+* UI: Export dialog *🔌 Export when plugged in* + *Wait for the charger before exporting on battery*; job panel and
+  Jobs window *Waiting for power* with Start now anyway / Cancel. Desktop: `lib/acpower.js` (powerMonitor → server).
+* Tests: `tests/test_export_when_plugged.py` (12), `desktop/test/acpower.test.js` (5).
+* Not verified here (no display / no laptop): a real plug / unplug on hardware with the Electron app, Windows / macOS.

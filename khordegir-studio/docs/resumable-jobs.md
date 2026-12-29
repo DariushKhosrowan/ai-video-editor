@@ -296,6 +296,43 @@ Tests: `tests/test_pause_resume.py` — pause mid-export, kill the worker, resum
 uninterrupted run; pause an upload after a chunk, restart the Studio, resume → the same session, byte-identical; an
 expired session starts again cleanly; a `steps.Job` stops with code 75 between steps and continues there.
 
+## Export when plugged in — wait for the charger on battery (`khordegir/plugged.py`, `bg_worker.WAITING`)
+
+**Where**: Export → **🔌 Export when plugged in** (next to Export: this export only), or Export → Output → **Wait for
+the charger before exporting on battery** (the pref `exportWhenPlugged`: every Export; the Export button then reads
+*Export (waits for the charger)* while on battery). On AC power the export starts at once, as normal.
+
+**On battery** the chain's first step is handed to the background exporter in the state **`waiting_power`**: the Jobs
+window shows it as **Waiting for power** (amber, under the *Queued* filter, *n waiting for power* in the summary,
+🔋 / 🔌 power chip) with **Start now anyway** and **Cancel** (also Pause / ✕ Remove); the Studio's job panel shows
+*🔌 Waiting for power — starts by itself when the charger is connected* with the same two buttons. CLI:
+`khordegir export-worker start-now ID`. API: `POST /live/queue {action: "start-now", id}`, `POST /live/bg {queue:
+"export", action: "start-now", id}`, `GET /live/power`, `POST /live/power {onBattery, source}`.
+
+* **Survives**: the waiting job is a normal job file of `~/.khordegir/export-queue/` (`state: waiting_power`,
+  `waiting_since`, `when_plugged`), so closing the Studio, quitting / restarting the app, an update and a reboot keep
+  it; a Studio that opens re-attaches the chain (still waiting) and starts the worker for it.
+* **Starts by itself**: the worker stays alive while a job waits (its idle exit does not count it), reads the power
+  source every `KHORDEGIR_POWER_POLL` s (5) and queues every waiting job once the charger is in
+  (`BgQueue.release_waiting`, logged *🔌 plugged in — starting*). The desktop app also tells the server the moment
+  Electron sees `on-ac` (`desktop/lib/acpower.js` → `POST /live/power`), which starts them at once. Nothing starts the
+  worker at boot by itself (as for every job): after a reboot the next Studio start does.
+* **Not active**: a waiting job holds no shutdown / sleep inhibitor, is not counted by the close / quit warning and is
+  not part of the *When all jobs finish* batch (like a paused job).
+* **Unplugged mid-export**: a job that has started keeps going (no work is thrown away); its log notes *🔋 on battery
+  now — the export keeps going*. Only the first chain step ever waits: the next steps follow as soon as it ends.
+* **Power source** (`plugged.state()`): `KHORDEGIR_POWER=ac|battery|unknown` (override) → Linux
+  `/sys/class/power_supply` (`KHORDEGIR_POWER_SUPPLY_DIR`; trusted over Electron, whose UPower reading can lag) →
+  the desktop app's hint (`~/.khordegir/power.json`, fresh for 3 min, refreshed every minute) → Windows
+  `GetSystemPowerStatus` / macOS `pmset` → a plain browser's `navigator.getBattery()` sent by the Studio page. Unknown
+  → the export is never held back, and the page disables the option with a tooltip.
+* **In-Studio exports** (`KHORDEGIR_EXPORT_WORKER=0`): the chain waits inside the Studio instead (same labels and
+  buttons); that wait does not survive a Studio restart.
+
+Tests: `tests/test_export_when_plugged.py` (power sources, the waiting queue, a real detached worker that keeps a
+waiting job across a "restart" and starts it when a fake sysfs charger comes online, Jobs window rows / counts,
+Start now anyway / Cancel, in-Studio wait), `desktop/test/acpower.test.js`.
+
 ## No shutdown / sleep while a job runs (`desktop/lib/inhibit.js`)
 
 While any export / upload is queued or running the desktop app holds: `powerSaveBlocker('prevent-app-suspension')`;

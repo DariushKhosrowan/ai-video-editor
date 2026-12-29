@@ -554,6 +554,12 @@
    "selector": "#pauseAll,#qPauseAll,.q-pause,.jp-pause,[data-a=\"pause\"]"
   },
   {
+   "id": "export.when_plugged",
+   "before": "(new)",
+   "after": "Export → 🔌 Export when plugged in (and the setting Wait for the charger before exporting on battery): on AC power it starts at once; on battery the export waits in Exports & Uploads as Waiting for power (Start now anyway · Cancel), survives closing the app or a restart, and starts by itself when the charger is connected; pulling the charger out mid-export never stops it",
+   "selector": "#exGoPlugged,#exWhenPlugged,.q-now,.jp-powernow"
+  },
+  {
    "id": "read_tune",
    "before": "(new)",
    "after": "⚙ beside 🔊 Read: a small panel for the reader's Speed, Tone (pitch) and Pause between slides — applies live, saved at once; while Read is on, tapping a word reads again from that word and goes on with the rest; [pause 1s] and other bracketed cues are never read (a pause waits its length)",
