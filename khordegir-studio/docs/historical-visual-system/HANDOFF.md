@@ -228,15 +228,42 @@ fixes, no version bump (the legend-layout branch owns the next bump).
      obstacle at a sample whose time span ends before it is placed (`choreo.track_sample_windows` +
      `map_plan.unit_obstacles` ↔ `Cc.choreo.sampleWindows` / `Cc.unitObstacles`; parity tested on the showcase).
      Units without a `place` event are unchanged.
-* **Reported to the legend/key owner, not changed here**: the sides key is not a label obstacle on master — the
-  "Alexander's kingdom" polity label of showcase beat 1 sits under the units key (fixed on `fix/history-legend-layout`,
-  which adds the key to the obstacles; after that merge the showcase render changes and its hash must be re-recorded).
+* **Reported to the legend/key owner** (resolved by the merge, below): the sides key was not a label obstacle — the
+  "Alexander's kingdom" polity label of showcase beat 1 sat under the units key. `fix/history-legend-layout` (3cc699f)
+  adds the key to the obstacles; after merging it the label had no free position and was dropped (see below).
 * **Still not rendered by any example** (4.1 / 5.1 review): timeline decade / century bands, the open-end chevron and a
   period highlight band (4.1); evidence statuses original / replica / restoration / reconstruction (5.1 — needs
   rights-cleared real images). The placer is still time-blind for link labels and moving units (same root as the
   2.4 "Royal Road" item).
 
-RENDER_PLACEHOLDER
+**Merge with master (legend/key layout 3cc699f, render-hang fix, determinism 66102a1) — 2026-12-29.** Git merged
+cleanly; both obstacle changes coexist in `map_plan.plan` ↔ `Cc.plan` (the sides key is a label obstacle *and* unit
+tokens are obstacles only from their `place` event; parity test passes). Found and fixed on the merged tree:
+  5. Beat 1's "Alexander's kingdom" label (`label_at` [22.0, 39.6]) now hit the sides key (stacked above the
+     bottom-left legend) at the wide view and was **dropped** (lint WARN, real-stage test failed) → `label_at`
+     [22.6, 39.9], still inside the kingdom, placed above the key at 16:9 and 9:16 (`build_showcase_example.py`).
+  6. Render inspection of clip 2: at the wide opening view the **Rhodes hub ring sat half under the title cartouche**
+     (16:9, frames 0–~280; its label was drawn, the marker clipped) → `MAP2` north edge 37.6 → 38.1 (more sea above;
+     scale unchanged, nothing dropped at either format). Regression test
+     `test_showcase_key_sites_are_never_under_a_fixed_box_where_the_camera_rests` (fails on the old framing).
+  * Lint gap noted, not changed: `layout.framing_issues` reports a key site under a fixed box only across formats
+    (shown at 16:9, never in shot at 9:16), not within the reference format. Adding that WARN would newly flag
+    `history-map-layers` 9:16 (Memphis under the legend at t=0) and `history-units-formations` 9:16 (Gaugamela north
+    under the cartouche at 8.7 s), so it is left for a lint round.
+* Clip inspection (both clips, every 45 / 55 frames + per-frame difference stats): no blank frames after the
+  standard 0.3 s fade-in, no single-frame pops (the only isolated bump, frame 13, is a ≤ 3-level whole-frame x264
+  quantisation change at a B-frame boundary, present in both clips); every phase card, unit token, engagement label and
+  "destroyed" tag readable; date chip of beat 1 is near-empty for ~0.65 s between the capped 1.3 s fades (fix 3).
+
+**Renders** (`render <copy in a folder named history-showcase> --fps 30 --no-frame-cache`, mp4, one at a time, 2-CPU
+arm64 sandbox, Playwright 1.66.1 / chromium-headless-shell 1260, branch tree = master 66102a1 + this branch):
+
+| Example | Clip | sha256 | Runs |
+|---|---|---|---|
+| history-showcase | 01 (Alexander, 22 s, 660 frames) | `135e15f7dc2f1cbd…` | 3 / 3 identical |
+| history-showcase | 02 (Tyre, 26 s, 780 frames) | `ad81dad14bcb8f20…` | 2 / 2 identical |
+
+(Clip 02 before the Rhodes framing fix: `f7eac357…`, 1 run.)
 
 ---
 
