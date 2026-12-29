@@ -342,6 +342,20 @@ def corner_box(pos: str, size: float) -> Tuple[float, float, float, float]:
     return (x, y, w, h)
 
 
+MIN_PERSON_H, MIN_PERSON_W = 0.15, 0.05
+
+
+def plausible_person(bbox: Sequence[float]) -> bool:
+    """A matte box that can be a person: at least 15 % of the camera's height and 5 % of its width. A speck of matte
+    noise used to be framed like a person (scaled ×2.4 around it), pushing the real person off the frame.
+    Mirrored by ``plausiblePerson`` in presenter-core.js."""
+    try:
+        x0, y0, x1, y1 = [float(v) for v in bbox]
+    except (TypeError, ValueError):
+        return False
+    return abs(y1 - y0) >= MIN_PERSON_H and abs(x1 - x0) >= MIN_PERSON_W
+
+
 def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str, Any], look: Optional[Dict[str, Any]] = None) -> Dict[str, float]:
     """Where to draw the camera frame so the person is composed: returns ``{x, y, w, h}`` of the whole camera picture
     in 1920×1080 output pixels. ``bbox`` = (x0, y0, x1, y1) of the matte in 0..1 camera coordinates.
@@ -355,7 +369,7 @@ def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str,
     x0, y0, x1, y1 = [float(v) for v in bbox]
     x0, x1 = max(0.0, min(x0, x1)), min(1.0, max(x0, x1))
     y0, y1 = max(0.0, min(y0, y1)), min(1.0, max(y0, y1))
-    if x1 - x0 < 0.02 or y1 - y0 < 0.02:  # nobody in frame: keep the camera centred as it is
+    if not plausible_person((x0, y0, x1, y1)):  # nobody (or a speck of matte noise): keep the camera centred as it is
         x0, y0, x1, y1 = 0.3, 0.15, 0.7, 1.0
     aspect = cam_w / float(cam_h or 1)
     layout = state.get("layout", "full")

@@ -137,7 +137,9 @@
     let [x0, y0, x1, y1] = bbox.map(Number);
     [x0, x1] = [Math.max(0, Math.min(x0, x1)), Math.min(1, Math.max(x0, x1))];
     [y0, y1] = [Math.max(0, Math.min(y0, y1)), Math.min(1, Math.max(y0, y1))];
-    if (x1 - x0 < 0.02 || y1 - y0 < 0.02) [x0, y0, x1, y1] = [0.3, 0.15, 0.7, 1.0];
+    // nobody (or only a speck of matte noise: a lamp, a corner of the room) → the camera centred as it is. A tiny box
+    // used to be framed like a person: scaled ×2.4 around the speck, which pushed the real person off the frame
+    if (!plausiblePerson([x0, y0, x1, y1])) [x0, y0, x1, y1] = [0.3, 0.15, 0.7, 1.0];
     const aspect = camW / (camH || 1), layout = state.layout || "full", pos = state.pos || "right";
     const k = +(look.scale || 1), cut = y1 > 0.97;
     if (layout === "corner") {
@@ -153,6 +155,37 @@
     ch = Math.max(H * 0.8, Math.min(H * 2.4, ch));
     const cw = ch * aspect, cx = (x0 + x1) / 2;
     return { x: tx - cx * cw, y: cut ? H * headroom - y0 * ch : H * 0.97 - y1 * ch, w: cw, h: ch };
+  }
+  // a matte box that can be a person: at least 15 % of the camera's height and 5 % of its width (a speck of matte noise
+  // is not one). Same rule as presenter_studio.plausible_person.
+  const MIN_PERSON_H = 0.15, MIN_PERSON_W = 0.05;
+  function plausiblePerson(bbox) {
+    if (!bbox || bbox.length !== 4 || !bbox.every((v) => isFinite(+v))) return false;
+    const [x0, y0, x1, y1] = bbox.map(Number);
+    return Math.abs(y1 - y0) >= MIN_PERSON_H && Math.abs(x1 - x0) >= MIN_PERSON_W;
+  }
+  // share of the output frame the camera picture covers (0..1): 0 = the presenter is entirely off screen
+  function visibleFraction(rect) {
+    if (!rect || !(rect.w > 0) || !(rect.h > 0)) return 0;
+    const ix = Math.max(0, Math.min(W, rect.x + rect.w) - Math.max(0, rect.x));
+    const iy = Math.max(0, Math.min(H, rect.y + rect.h) - Math.max(0, rect.y));
+    return (ix * iy) / (W * H);
+  }
+  // getUserMedia / camera failures → one plain message the owner can act on (Camera test, the stage's error card)
+  function cameraErrorInfo(err) {
+    const name = String((err && (err.name || err.code)) || ""), msg = String((err && err.message) || err || "");
+    const low = (name + " " + msg).toLowerCase();
+    if (/notallowed|permission|securityerror|denied/.test(low))
+      return { code: "denied", title: "Camera permission denied", message: "The camera is blocked for this page. Allow it (browser: the camera icon in the address bar; Windows: Settings → Privacy & security → Camera → allow desktop apps; macOS: System Settings → Privacy & Security → Camera), then press Retry." };
+    if (/notfound|devicesnotfound|no camera|requested device not found|overconstrained/.test(low))
+      return { code: "no-device", title: "No camera found", message: "No camera is connected (or the one chosen before is gone). Plug a camera in, or pick another one in Test camera, then press Retry." };
+    if (/notreadable|trackstart|could not start|in use|aborterror|busy/.test(low))
+      return { code: "in-use", title: "Camera in use by another app", message: "The camera could not start — another app is using it (Zoom, Teams, OBS, the Camera app, another browser tab) or the system blocked it. Close that app, then press Retry." };
+    if (/insecure|mediadevices|not supported|unsupported|undefined/.test(low))
+      return { code: "unsupported", title: "Camera not available here", message: "This page cannot use a camera (it must be opened from the Studio on this computer — http://127.0.0.1 or localhost)." };
+    if (/webgl/.test(low))
+      return { code: "webgl", title: "Graphics (WebGL2) unavailable", message: "The cutout needs WebGL2. Turn on hardware acceleration in the browser, or update the graphics driver." };
+    return { code: "unknown", title: "Camera error", message: (name ? name + ": " : "") + (msg || "the camera did not start") + " — press Retry, or open Test camera." };
   }
   class Reframer {
     constructor(tau, deadzone) { this.tau = Math.max(0.05, +tau || 1.2); this.deadzone = deadzone == null ? 0.03 : +deadzone; this.cur = null; this.goal = null; this.vel = { x: 0, y: 0, w: 0, h: 0 }; }
@@ -176,6 +209,7 @@
 
   const api = { W, H, TRANSITION_S, setPresets, loadPresets, findPreset, resolveLook, normalizeLayout, parseBg, normalizePos, beatSpec,
     applySpec, defaultLook, initialState, transitionSeconds, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
+    plausiblePerson, visibleFraction, cameraErrorInfo, MIN_PERSON_H, MIN_PERSON_W,
     presets: () => (DOC ? DOC.presets.map(clone) : []) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PresenterCore = api;
