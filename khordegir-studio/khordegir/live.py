@@ -2886,6 +2886,17 @@ class LiveApp:
         self.state.set_presenter({"plate": url})
         return {"plate": url, "file": str(d / "plate.png")}
 
+    def save_plate_noise(self, data: bytes) -> Dict[str, Any]:
+        """Calibrate room: the empty room's per-pixel sensor noise (grey PNG, value = σ × 4) → presenter/plate-noise.png.
+        Posted just before the plate, so the stage that reloads the plate finds its noise map beside it (dark room key)."""
+        if not data.startswith(b"\x89PNG") or len(data) > 20 << 20:
+            raise ValueError("expected a PNG noise map")
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate-noise.png", data)
+        return {"noise": "/project/presenter/plate-noise.png?v=%d" % int(time.time()), "file": str(d / "plate-noise.png")}
+
     def presenter_info(self) -> Dict[str, Any]:
         from . import presenter_studio as _ps
         sets = []
@@ -3645,6 +3656,11 @@ class LiveApp:
                 if url.path == "/live/presenter/plate":
                     try:
                         return self._json({"ok": True, **app.save_plate(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate-noise":
+                    try:
+                        return self._json({"ok": True, **app.save_plate_noise(self.rfile.read(n) if n else b"")})
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/presenter/set":

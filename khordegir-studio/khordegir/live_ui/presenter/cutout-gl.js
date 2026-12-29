@@ -11,6 +11,14 @@
    person's box (auto-framing), the person's and the wall's mean colour (auto colour match / white balance).
    Without a calibrated plate the wall is learned from the picture (64×36 cells, every 6 frames — see _autoPlate).
 
+   DARK ROOM (the phone lamp off; params.room "dark", or "auto" on a dim / noisy picture) — mirror of matting.py:
+     camera ─► DENOISE (motion-adaptive temporal, ping-pong, half-float) ─► ROOM KEY: the 3×3-averaged difference to
+     the plate re-lit with the tracked exposure / white-balance gains, in units of that pixel's noise σ (Calibrate
+     room's noise map, else σ0·(0.35+√y) with σ0 measured live), fused with the person mask where the key cannot
+     tell (camouflage: his own nearby colour ≈ the room) ─► the same REFINE / FEATHER / TEMPORAL ─► LEARN: surely-room
+     pixels keep teaching the plate (alpha = how well each pixel is known; unknown ones are filled from around).
+     A 32×18 stats pass every 4 frames gives the gains, σ0 and the auto room decision.
+
    new KhCutout(canvas, {procW, procH}) · .setSource(video|canvas|img) · .setPlate(source|null) · .setMask(Uint8Array, w, h)
    .setParams({...}) · .setView("cutout"|"before"|"matte") · .setRect({x,y,w,h}) · .setBackground(img|canvas|null, [r,g,b])
    .process() → matte only · .render() → process + composite · .readAlpha() → Uint8Array procW×procH · .stats()
@@ -67,9 +75,16 @@
     o = vec4(a, fm, yf, strong);
   }`;
   const FS_REFINE = HEAD + `
-  uniform sampler2D u_key; uniform vec2 u_px; uniform float u_choke;
+  uniform sampler2D u_key; uniform vec2 u_px; uniform float u_choke; uniform int u_despeckle;
   void main() {
     vec4 k = texture(u_key, uv); float a = k.r;
+    if (u_despeckle == 1) {   // dark room: a pixel brighter than all 8 neighbours is sensor-noise speckle (a 1 px open)
+      float nb = 0.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (i != 0 || j != 0) nb = max(nb, texture(u_key, uv + vec2(i, j) * u_px).r);
+      float mn = 1.0;
+      for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (i != 0 || j != 0) mn = min(mn, texture(u_key, uv + vec2(i, j) * u_px).r);
+      a = min(a, nb); a = (a > 0.0 && mn < 0.02 && nb < 0.5) ? a * clamp((nb - 0.1) / 0.4, 0.0, 1.0) : a;   // thin noise clusters fade
+    }
     float fmMax = 0.0;
     for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) fmMax = max(fmMax, texture(u_key, uv + vec2(i, j) * u_px * 2.0).g);
     if (fmMax > 0.002) {   // joint bilateral: the mask-made edge follows the picture's own edges
@@ -99,7 +114,7 @@
     o = vec4(s / wsum, c.g, c.b, 1.0);
   }`;
   const FS_TEMPORAL = HEAD + `
-  uniform sampler2D u_cur, u_prev; uniform vec2 u_px; uniform float u_temporal; uniform int u_hasPrev;
+  uniform sampler2D u_cur, u_prev; uniform vec2 u_px; uniform float u_temporal, u_mscale; uniform int u_hasPrev;
   void main() {
     vec4 c = texture(u_cur, uv); float a = c.r, y = c.b;
     a = a < 0.015 ? 0.0 : (a > 0.985 ? 1.0 : a);
@@ -109,7 +124,7 @@
       for (int i = 0; i < 4; i++) { vec2 o2 = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * u_px * 1.5;
         d += abs(texture(u_cur, uv + o2).b - texture(u_prev, uv + o2).g); }
       d = (d + abs(y - p.g)) / 5.0;
-      float k = (1.0 - u_temporal) + u_temporal * ss(0.015, 0.06, d);
+      float k = (1.0 - u_temporal) + u_temporal * ss(0.015 * u_mscale, 0.06 * u_mscale, d);
       a = p.r + k * (a - p.r);
     }
     o = vec4(a, y, 0.0, 1.0);
@@ -117,7 +132,7 @@
   const FS_COMP = HEAD + `
   uniform sampler2D u_cam, u_alpha, u_plate, u_bg; uniform vec2 u_px, u_out; uniform vec4 u_rect;
   uniform int u_view, u_mirror, u_hasBg; uniform float u_despill, u_exposure, u_warmth, u_tint, u_contrast, u_sat;
-  uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
+  uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
@@ -169,7 +184,7 @@
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
     // de-halo: take the wall's colour out of the semi-transparent edge pixels
     if (a > 0.002 && a < 0.985) {
-      vec3 pl = texture(u_plate, q).rgb;
+      vec3 pl = texture(u_plate, q).rgb * u_plateGain;
       if (ww > 0.2) pl = wo;   // the wall right beside this pixel beats a global plate guess
       vec3 f = clamp((c - (1.0 - a) * pl) / max(a, 0.08), 0.0, 1.0);
       c = mix(c, f, u_despill);
@@ -262,12 +277,135 @@
     o = u_part == 0 ? vec4(c / 16.0, 1.0) : vec4(m, a, st / 16.0, 1.0); }`;
   const AP_W = 64, AP_H = 36;
 
+  // ---- dark room passes (camera orientation unless noted) ---------------------------------------------------------
+  const SIG = `
+  float sig(sampler2D tn, vec2 q, float y, int hasNoise, float s0) {
+    return hasNoise == 1 ? max(texture(tn, q).r * 0.25, 0.004) : max(s0 * (0.35 + sqrt(max(y, 0.0))), 0.004);
+  }`;
+  const FS_DENOISE = HEAD + SIG + `
+  uniform sampler2D u_cam, u_prev, u_noise; uniform vec2 u_px; uniform float u_str, u_s0; uniform int u_hasPrev, u_hasNoise;
+  void main() {
+    vec3 c = texture(u_cam, uv).rgb;
+    if (u_hasPrev == 0 || u_str <= 0.0) { o = vec4(c, 1.0); return; }
+    vec3 p = texture(u_prev, uv).rgb;
+    float d = 0.0;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 o2 = vec2(i, j) * u_px; d += Y(texture(u_cam, uv + o2).rgb) - Y(texture(u_prev, uv + o2).rgb); }
+    d = abs(d / 9.0) / (sig(u_noise, uv, Y(c), u_hasNoise, u_s0) / 2.4 + 1e-4);   // |3×3 mean of Δ| in noise units
+    float k = (1.0 - u_str) + u_str * ss(1.0, 2.5, d);
+    o = vec4(p + (c - p) * k, 1.0);
+  }`;
+  // the person's colour, premultiplied by the last matte (view orientation, mipmapped): camouflage test
+  const FS_PREMUL = HEAD + `
+  uniform sampler2D u_dn, u_alpha; uniform int u_mirror;
+  void main() { vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
+    float a = texture(u_alpha, uv).r; a = a > 0.9 ? a : 0.0; o = vec4(texture(u_dn, q).rgb * a, a); }`;
+  // the plate premultiplied by how well each pixel is known (mipmapped): unknown pixels are filled from around
+  const FS_FILL = HEAD + `
+  uniform sampler2D u_plate; void main() { vec4 p = texture(u_plate, uv); o = vec4(p.rgb * p.a, p.a); }`;
+  const FS_COPYPLATE = HEAD + `
+  uniform sampler2D u_src; void main() { o = vec4(texture(u_src, uv).rgb, 1.0); }`;
+  const FS_LEARN = HEAD + `
+  uniform sampler2D u_plate, u_dn, u_alpha, u_mask; uniform vec3 u_gains; uniform float u_learn;
+  uniform int u_calib, u_init, u_hasMask, u_mirror, u_hasPrev;
+  float tapsMax(sampler2D t, vec2 q, float r) { float m = texture(t, q).r;
+    for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; vec2 d = vec2(cos(an), sin(an));
+      m = max(m, texture(t, q + d * r).r); m = max(m, texture(t, q + d * r * 0.5).r); } return m; }
+  void main() {
+    vec2 qa = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;          // the matte is stored in view orientation
+    vec4 pl = texture(u_plate, uv);
+    vec3 c = texture(u_dn, uv).rgb / max(u_gains, vec3(1e-3));
+    float aFar = u_hasPrev == 1 ? tapsMax(u_alpha, qa, 1.0 / 60.0) : 0.0, aNear = u_hasPrev == 1 ? tapsMax(u_alpha, qa, 1.0 / 200.0) : 0.0;
+    float mFar = u_hasMask == 1 ? tapsMax(u_mask, uv, 1.0 / 60.0) : 0.0, mNear = u_hasMask == 1 ? tapsMax(u_mask, uv, 1.0 / 160.0) : 0.0;
+    bool far = aFar < 0.1 && mFar < 0.05;          // a faint matte haze (an unsure key) is not him
+    bool near = u_hasPrev == 1 && aNear < 0.06 && mNear < 0.04;
+    bool info = u_hasMask == 1 || u_hasPrev == 1;
+    if (u_init == 1) { o = vec4(c, far && info ? 1.0 : 0.0); return; }
+    if (u_calib == 1) { o = vec4(far && u_hasPrev == 1 ? mix(pl.rgb, c, u_learn) : pl.rgb, 1.0); return; }
+    bool teach = info && (far || near);
+    float k = pl.a > 0.5 ? 0.12 : 0.6;
+    o = teach ? vec4(mix(pl.rgb, c, k), min(1.0, pl.a + 0.25)) : pl;
+  }`;
+  // view orientation, writes the same layout as FS_KEY: (alpha, from-mask, guide, strong)
+  const FS_ROOMKEY = HEAD + SIG + `
+  uniform sampler2D u_dn, u_plate, u_fill, u_noise, u_mask, u_pm; uniform vec2 u_px; uniform vec3 u_gains;
+  uniform float u_s0, u_klo, u_khi, u_sens, u_trust, u_gate, u_denoised; uniform int u_hasMask, u_hasNoise, u_mirror, u_calib, u_hasPrev;
+  float lg(float y) { return (log(clamp(y, 0.0, 1.0) + 0.02) - log(0.02)) / (log(1.02) - log(0.02)); }
+  void main() {
+    vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
+    vec3 c = texture(u_dn, q).rgb;
+    vec4 fl = textureLod(u_fill, q, 4.5);
+    vec3 fillc = fl.a > 1e-3 ? fl.rgb / fl.a : texture(u_plate, q).rgb;
+    vec4 pl = texture(u_plate, q);
+    float known = u_calib == 1 ? 1.0 : max(pl.a, 0.92 * ss(0.03, 0.25, fl.a));
+    vec3 P = (u_calib == 1 || pl.a > 0.5 ? pl.rgb : fillc) * u_gains;
+    vec3 d = vec3(0.0);
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) {
+      vec2 o2 = vec2(i, j) * u_px; vec4 pi = texture(u_plate, q + o2);
+      d += texture(u_dn, q + o2).rgb - (u_calib == 1 || pi.a > 0.5 ? pi.rgb : fillc) * u_gains; }
+    d /= 9.0;
+    float dy = Y(d); vec3 dch = d - dy;
+    float light = clamp(Y(P) / 0.12, 0.0, 1.0);                 // colour means little where there is no light
+    float dist = sqrt(dy * dy + 0.6 * light * dot(dch, dch));
+    // an uncalibrated plate is itself an estimate from a few noisy frames: its own noise adds to the difference
+    float se = max(sig(u_noise, q, Y(P), u_hasNoise, u_s0) / sqrt(1.0 + 4.0 * u_denoised) / 2.4 * (u_calib == 1 ? 1.0 : 1.25), 0.003);
+    float dn = dist / se;
+    float sens = max(0.2, u_sens);
+    float key = ss(u_klo / sens, u_khi / sens, dn);
+    float a = key * (u_calib == 1 ? 1.0 : clamp(known * 1.5, 0.0, 1.0)), fm = 0.0;
+    if (u_hasMask == 1) {
+      float rr = max(1.0, floor(1.0 / (160.0 * u_px.x)));
+      float dil = 0.0, ero = 1.0;
+      for (int i = 0; i < 8; i++) {
+        float an = float(i) * 0.785398; vec2 dd = vec2(cos(an), sin(an));
+        dil = max(dil, texture(u_mask, q + dd * u_px * rr * 3.0).r);
+        dil = max(dil, texture(u_mask, q + dd * u_px * rr * 1.5).r);
+        ero = min(ero, texture(u_mask, q + dd * u_px * rr).r);
+      }
+      float m0 = texture(u_mask, q).r; dil = max(dil, m0); ero = min(ero, m0);
+      float gate = mix(1.0, ss(0.03, 0.25, dil), u_gate);
+      float core = ss(0.80 - 0.30 * u_trust, 0.98 - 0.10 * u_trust, ero);
+      // camouflage: would he look like the room here? (his colour just inside the last matte vs the room)
+      vec4 pm = textureLod(u_pm, uv, 4.5);
+      vec3 est = (u_hasPrev == 1 && pm.a > 0.02) ? pm.rgb / pm.a : c;
+      vec3 de = est - P; float dey = Y(de);
+      float camo = (abs(dey) + 0.5 * length(de - dey)) / se;
+      float unsure = (1.0 - ss(u_klo * 0.8, u_khi * 0.9, dn)) * (1.0 - ss(u_klo, u_khi * 1.2, camo));
+      float conf = (1.0 - unsure) * known;
+      float kg = key * gate;
+      float soft = ss(0.35, 0.75, m0) * gate;
+      a = conf * max(kg, core) + (1.0 - conf) * max(soft, core);
+      fm = clamp(max(core, (1.0 - conf) * soft) - kg, 0.0, 1.0);
+    }
+    o = vec4(clamp(a, 0.0, 1.0), fm, lg(Y(c)), dn > u_khi * 2.0 ? 1.0 : 0.0);
+  }`;
+  // 32×18 cells (camera orientation): part 0 room colour of the frame (×4), weight · part 1 room colour of the plate
+  // (×4), RMS raw-vs-denoised difference (×4) · part 2 the raw frame's mean luma, the plate's mean luma
+  const FS_GSTAT = HEAD + `
+  uniform sampler2D u_cam, u_dn, u_plate, u_alpha, u_mask; uniform int u_mirror, u_part, u_hasMask, u_hasPrev, u_calib;
+  void main() {
+    vec3 cs = vec3(0.0), ps = vec3(0.0); float w = 0.0, dq = 0.0, yr = 0.0, yp = 0.0;
+    for (int j = 0; j < 4; j++) for (int i = 0; i < 4; i++) {
+      vec2 q = uv + (vec2(i, j) - 1.5) / vec2(128.0, 72.0);
+      vec2 qa = u_mirror == 1 ? vec2(1.0 - q.x, q.y) : q;
+      vec3 raw = texture(u_cam, q).rgb, dn = texture(u_dn, q).rgb; vec4 pl = texture(u_plate, q);
+      float am = u_hasPrev == 1 ? textureLod(u_alpha, qa, 3.0).r : 0.0, mm = u_hasMask == 1 ? textureLod(u_mask, q, 1.0).r : 0.0;
+      float wi = (am < 0.12 && mm < 0.05 && (u_calib == 1 || pl.a > 0.5)) ? 1.0 : 0.0;
+      cs += dn * wi; ps += pl.rgb * wi; w += wi;
+      float e = Y(raw) - Y(dn); dq += e * e * wi; yr += Y(raw); yp += Y(pl.rgb);
+    }
+    if (u_part == 0) o = vec4(clamp(cs / 16.0 * 4.0, 0.0, 1.0), w / 16.0);
+    else if (u_part == 1) o = vec4(clamp(ps / 16.0 * 4.0, 0.0, 1.0), clamp(sqrt(dq / max(w, 1.0)) * 4.0, 0.0, 1.0));
+    else o = vec4(yr / 16.0, yp / 16.0, 0.0, 1.0);
+  }`;
+
   const DEF = { chroma: 0.05, luma: 0.30, shadow: 0.62, softness: 0.06, choke: 0.04, feather: 1.2, temporal: 0.55, despill: 0.85,
     segTrust: 0.85, exposure: 0, warmth: 0, tint: 0, contrast: 1, saturation: 1, autoMatch: 0.7, lightDir: [-0.6, -0.3],
     lightColor: [1, 0.95, 0.88], lightStrength: 0.1, rim: 0.1, rimColor: [1, 0.92, 0.8], wrap: 0.35, shadowAmt: 0.3,
     shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1,
     extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
-    breathe: 0, breathePeriod: 26, drawBg: false };
+    breathe: 0, breathePeriod: 26, drawBg: false,
+    room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03 };
 
   class KhCutout {
     constructor(canvas, opts) {
@@ -289,6 +427,11 @@
       // no calibrated wall: the wall is learned from the picture itself (_autoPlate) — opts.autoPlate === false keeps
       // the fixed off-white plate of old
       this.autoOn = opts.autoPlate !== false; this.ap = null;
+      // dark room: the active mode (wall | dark), tracked gains, measured noise, calibrated noise map
+      this.dark = false; this.gains = [1, 1, 1]; this.s0 = 0.02; this.dk = { init: false, n: 0, plateDirty: true, hasPrev: false };
+      this.tNoise = this._tex(true); this._fill(this.tNoise, [8, 8, 8, 255]); this.hasNoise = false;
+      this.roomInfo = { mode: "wall", reason: "", luma: null, noise: null, gains: [1, 1, 1] };
+      this._modeVotes = 0;
     }
     _sh(type, src) { const gl = this.gl, s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
@@ -299,7 +442,9 @@
       return { p, u }; }
     _buildPrograms() {
       const gl = this.gl;
-      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS), ap: this._prog(FS_AUTOPLATE) };
+      this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS), ap: this._prog(FS_AUTOPLATE),
+        dn: this._prog(FS_DENOISE), rk: this._prog(FS_ROOMKEY), pm: this._prog(FS_PREMUL), fill: this._prog(FS_FILL), cp: this._prog(FS_COPYPLATE),
+        learn: this._prog(FS_LEARN), gst: this._prog(FS_GSTAT) };
       this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
       this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
@@ -309,13 +454,21 @@
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, linear ? gl.LINEAR : gl.NEAREST);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
     _fill(t, rgba) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(rgba)); }
-    _target(w, h, mip) { const gl = this.gl, t = this._tex(true, mip); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    _target(w, h, mip, hf) { const gl = this.gl, t = this._tex(true, mip);
+      if (hf && this._hf()) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+      else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
       return { t, fb, w, h }; }
+    // half-float render targets (the denoised dark room needs more than 8 bits: a black wall is ~10 code values)
+    _hf() { if (this._hfOk === undefined) this._hfOk = !!this.gl.getExtension("EXT_color_buffer_float"); return this._hfOk; }
     _buildTargets() {
       const { pw, ph } = this;
       this.T = { key: this._target(pw, ph), ref: this._target(pw, ph), bh: this._target(pw, ph), bv: this._target(pw, ph),
-        tA: this._target(pw, ph, true), tB: this._target(pw, ph, true), stats: this._target(32, 18), ap: this._target(AP_W, AP_H) };
+        tA: this._target(pw, ph, true), tB: this._target(pw, ph, true), stats: this._target(32, 18), ap: this._target(AP_W, AP_H),
+        dnA: this._target(pw, ph, false, true), dnB: this._target(pw, ph, false, true), plA: this._target(pw, ph, false, true), plB: this._target(pw, ph, false, true),
+        fill: this._target(pw, ph, true, true), pm: this._target(pw, ph, true), gst: this._target(32, 18) };
+      this.dnCur = this.T.dnA; this.plCur = this.T.plA;
+      if (this.dk) { this.dk.init = false; this.dk.hasPrev = false; this.dk.plateDirty = true; }
       this.cur = this.T.tA; this.prev = this.T.tB;
     }
     resizeProc(pw, ph) { if (pw === this.pw && ph === this.ph) return; this.pw = pw; this.ph = ph; this._buildTargets(); this.hasPrev = false; }
@@ -326,7 +479,11 @@
     setOpacity(a) { this.opacity = Math.max(0, Math.min(1, +a)); }
     _upload(t, src) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
-    setPlate(src) { this.ap = null; if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
+    setPlate(src) { this.ap = null; if (this.dk) { this.dk.plateDirty = true; this.dk.init = false; this._modeVotes = 0; this.roomInfo.decided = false; }
+      if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
+    // Calibrate room's noise map: a grey picture, R = σ × 4 (σ 0..0.25); null = measure the noise live
+    setNoise(src) { if (!src) { this.hasNoise = false; this._fill(this.tNoise, [8, 8, 8, 255]); return; } this._upload(this.tNoise, src); this.hasNoise = true; }
+    room() { return Object.assign({}, this.roomInfo, { active: this.dark ? "dark" : "wall", gains: this.gains.slice(), s0: +this.s0.toFixed(4) }); }
     setMask(data, w, h) {
       const gl = this.gl;
       if (!data) { this.hasMask = false; return; }
@@ -352,12 +509,18 @@
       if (this.src.readyState !== undefined && this.src.readyState < 2) return false;
       this._upload(this.tCam, this.src);
       gl.disable(gl.BLEND);
-      let P = this.P.key; gl.useProgram(P.p);
+      const wantDark = p.room === "dark" || (p.room === "auto" && this.roomInfo.mode === "dark");
+      if (wantDark !== this.dark) { this.dark = wantDark; this.hasPrev = false; this.dk.init = false; this.dk.hasPrev = false; }
+      let P;
+      if (this.dark) { this._darkKey(px); }
+      else {
+      P = this.P.key; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2);
       gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_chroma, p.chroma); gl.uniform1f(P.u.u_shadow, p.shadow); gl.uniform1f(P.u.u_soft, p.softness);
       gl.uniform1f(P.u.u_luma, p.luma); gl.uniform1f(P.u.u_trust, p.segTrust); gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1f(P.u.u_auto, this.autoPlateActive() ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0);
       this._draw(P, this.T.key);
-      P = this.P.refine; gl.useProgram(P.p); this._bind(P, "u_key", this.T.key.t, 0); gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_choke, p.choke);
+      }
+      P = this.P.refine; gl.useProgram(P.p); this._bind(P, "u_key", this.T.key.t, 0); gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_choke, p.choke); gl.uniform1i(P.u.u_despeckle, this.dark ? 1 : 0);
       this._draw(P, this.T.ref);
       const sig = p.feather * this.pw / 1280;
       P = this.P.blur; gl.useProgram(P.p); gl.uniform1f(P.u.u_sigma, sig);
@@ -366,13 +529,118 @@
       // temporal into the ping-pong target
       const out = this.cur === this.T.tA ? this.T.tB : this.T.tA, prev = this.cur;
       P = this.P.temporal; gl.useProgram(P.p); this._bind(P, "u_cur", this.T.bv.t, 0); this._bind(P, "u_prev", prev.t, 1);
-      gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_temporal, p.temporal); gl.uniform1i(P.u.u_hasPrev, this.hasPrev ? 1 : 0);
+      gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_temporal, p.temporal); gl.uniform1f(P.u.u_mscale, this.dark ? 3.0 : 1.0); gl.uniform1i(P.u.u_hasPrev, this.hasPrev ? 1 : 0);
       this._draw(P, out);
       gl.bindTexture(gl.TEXTURE_2D, out.t); gl.generateMipmap(gl.TEXTURE_2D);
       this.prev = prev; this.cur = out; this.hasPrev = true; this.frame += 1;
       if (this.frame % 10 === 1) this._stats();
-      if (this.autoOn && !this.hasPlate && this.frame % 6 === 2) this._autoPlate();
+      if (this.dark) {
+        if (this.frame % 2 === 0) this._learn(px);
+        if (this.frame % 4 === 1 || this.frame < 6) this._darkStats();
+      } else {
+        if (this.autoOn && !this.hasPlate && this.frame % 6 === 2) this._autoPlate();
+        if (p.room === "auto" && (this.frame < 40 ? this.frame % 5 === 3 : this.frame % 30 === 3)) this._roomProbe();
+      }
       return true;
+    }
+    // ---- dark room ----------------------------------------------------------------------------------------------
+    _darkKey(px) {
+      const gl = this.gl, p = this.p, dk = this.dk;
+      // 1) the plate: a calibrated plate is copied into the learnable target once (alpha = known = 1)
+      if (dk.plateDirty || !dk.init) {
+        if (this.hasPlate) {
+          const C = this.P.cp; gl.useProgram(C.p); this._bind(C, "u_src", this.tPlate, 0);
+          this._draw(C, this.T.plA); this._draw(C, this.T.plB); this.plCur = this.T.plA; dk.calib = true;
+        } else dk.calib = false;
+        dk.plateDirty = false;
+      }
+      // 2) temporal denoise (camera orientation)
+      let P = this.P.dn; gl.useProgram(P.p);
+      const dnOut = this.dnCur === this.T.dnA ? this.T.dnB : this.T.dnA;
+      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_prev", this.dnCur.t, 1); this._bind(P, "u_noise", this.tNoise, 2);
+      gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_str, p.denoise); gl.uniform1f(P.u.u_s0, this.s0);
+      gl.uniform1i(P.u.u_hasPrev, dk.init ? 1 : 0); gl.uniform1i(P.u.u_hasNoise, this.hasNoise ? 1 : 0);
+      this._draw(P, dnOut); this.dnCur = dnOut;
+      // 3) an uncalibrated room starts from this picture, knowing only what the person mask says is surely room
+      if (!dk.init) {
+        if (!dk.calib) this._learn(px, true);
+        dk.init = true; dk.n = 0; this.gains = [1, 1, 1];
+        if (this.hasMask) this.gate = 1;   // the mask gates from the first frame; _stats still withdraws it if it disagrees
+        this._darkStats(true);
+      }
+      dk.n += 1;
+      // 4) the plate premultiplied by known (filled from around) and his colour premultiplied by the last matte
+      P = this.P.fill; gl.useProgram(P.p); this._bind(P, "u_plate", this.plCur.t, 0); this._draw(P, this.T.fill);
+      gl.bindTexture(gl.TEXTURE_2D, this.T.fill.t); gl.generateMipmap(gl.TEXTURE_2D);
+      P = this.P.pm; gl.useProgram(P.p); this._bind(P, "u_dn", this.dnCur.t, 0); this._bind(P, "u_alpha", this.cur.t, 1);
+      gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); this._draw(P, this.T.pm);
+      gl.bindTexture(gl.TEXTURE_2D, this.T.pm.t); gl.generateMipmap(gl.TEXTURE_2D);
+      // 5) the room key + dark fusion → T.key (same layout as the white-wall key)
+      P = this.P.rk; gl.useProgram(P.p);
+      this._bind(P, "u_dn", this.dnCur.t, 0); this._bind(P, "u_plate", this.plCur.t, 1); this._bind(P, "u_fill", this.T.fill.t, 2);
+      this._bind(P, "u_noise", this.tNoise, 3); this._bind(P, "u_mask", this.tMask, 4); this._bind(P, "u_pm", this.T.pm.t, 5);
+      gl.uniform2fv(P.u.u_px, px); gl.uniform3fv(P.u.u_gains, this.gains); gl.uniform1f(P.u.u_s0, this.s0);
+      gl.uniform1f(P.u.u_klo, p.kLo); gl.uniform1f(P.u.u_khi, p.kHi); gl.uniform1f(P.u.u_sens, p.sensitivity); gl.uniform1f(P.u.u_trust, p.segTrust);
+      gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1f(P.u.u_denoised, dk.n > 2 ? p.denoise : 0);
+      gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_hasNoise, this.hasNoise ? 1 : 0);
+      gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1i(P.u.u_calib, dk.calib ? 1 : 0); gl.uniform1i(P.u.u_hasPrev, this.hasPrev ? 1 : 0);
+      this._draw(P, this.T.key);
+    }
+    _learn(px, init) {
+      const gl = this.gl, p = this.p, dk = this.dk, P = this.P.learn;
+      const out = this.plCur === this.T.plA ? this.T.plB : this.T.plA;
+      gl.useProgram(P.p);
+      this._bind(P, "u_plate", this.plCur.t, 0); this._bind(P, "u_dn", this.dnCur.t, 1); this._bind(P, "u_alpha", this.cur.t, 2); this._bind(P, "u_mask", this.tMask, 3);
+      gl.uniform3fv(P.u.u_gains, this.gains); gl.uniform1f(P.u.u_learn, p.learn);
+      gl.uniform1i(P.u.u_calib, dk.calib ? 1 : 0); gl.uniform1i(P.u.u_init, init ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
+      gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasPrev, (!init && this.hasPrev) ? 1 : 0);
+      this._draw(P, out); this.plCur = out;
+    }
+    _gstat(part) {
+      const gl = this.gl, P = this.P.gst; gl.useProgram(P.p);
+      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_dn", this.dnCur.t, 1); this._bind(P, "u_plate", this.dark ? this.plCur.t : this.tPlate, 2);
+      this._bind(P, "u_alpha", this.cur.t, 3); this._bind(P, "u_mask", this.tMask, 4);
+      gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
+      gl.uniform1i(P.u.u_hasPrev, this.hasPrev ? 1 : 0); gl.uniform1i(P.u.u_calib, (!this.dark || this.dk.calib) ? 1 : 0);
+      gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.gst);
+      const px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px); return px;
+    }
+    // gains (auto exposure / white balance since the plate), the live noise σ0, and the auto room decision
+    _darkStats(boot) {
+      const a = this._gstat(0), b = this._gstat(1), c = this._gstat(2), n = 32 * 18;
+      const r = [[], [], []]; let wq = 0, sq = 0, yr = 0, yp = 0;
+      for (let i = 0; i < n; i++) {
+        const k = i * 4; yr += c[k] / 255; yp += c[k + 1] / 255;
+        const w = a[k + 3] / 255; if (w < 0.6 && !boot) continue;
+        for (let ch = 0; ch < 3; ch++) { const f = a[k + ch], pl = b[k + ch]; if (pl >= 3 && f < 250 && pl < 250) r[ch].push(f / pl); }
+        if (w >= 0.6) { const e = b[k + 3] / 255 / 4; sq += e * e; wq += 1; }
+      }
+      yr /= n; yp /= n;
+      const med = (v) => { if (v.length < 12) return null; v.sort((x, y) => x - y); return v[v.length >> 1]; };
+      const g = r.map(med);
+      if (g.every((v) => v != null)) {
+        const gc = g.map((v) => Math.max(0.35, Math.min(3, v)));
+        const k = boot ? 1 : 0.35;
+        this.gains = this.gains.map((v, i) => v + (gc[i] - v) * k);
+      }
+      if (wq > 10 && this.dk.n > 3) {
+        const kk = 1 - Math.max(0, Math.min(0.95, this.p.denoise));   // raw − denoised is (1−k)·√(1+k/(2−k)) of σ
+        const sd = Math.sqrt(sq / wq) / Math.max(0.3, (1 - kk) * Math.sqrt(1 + kk / (2 - kk)));
+        const s0 = sd / (0.35 + Math.sqrt(Math.max(1e-4, yr)));
+        if (isFinite(s0) && s0 > 0) this.s0 += (Math.max(0.004, Math.min(0.12, s0)) - this.s0) * 0.3;
+      }
+      this.roomInfo.cells = wq;
+      this.roomInfo.luma = +yr.toFixed(3); this.roomInfo.noise = +this.s0.toFixed(4); this.roomInfo.gains = this.gains.map((v) => +v.toFixed(3));
+      if (this.p.room === "auto") this._decide(this.hasPlate ? yp : yr);
+    }
+    // auto room in white-wall mode: is this picture dim enough to be a dark room? (cheap: one 32×18 readback)
+    _roomProbe() { const c = this._gstat(2); let yr = 0, yp = 0; for (let i = 0; i < 32 * 18; i++) { yr += c[i * 4] / 255; yp += c[i * 4 + 1] / 255; }
+      yr /= 32 * 18; yp /= 32 * 18; this.roomInfo.luma = +yr.toFixed(3); this._decide(this.hasPlate ? yp : yr); }
+    _decide(y) {   // hysteresis: dark below 0.20, back to the white-wall key above 0.27, three votes in a row
+      const ri = this.roomInfo, want = ri.mode === "dark" ? (y > 0.27 ? "wall" : "dark") : (y < 0.20 ? "dark" : "wall");
+      this._modeVotes = want !== ri.mode ? this._modeVotes + 1 : 0;
+      if (this._modeVotes >= (ri.decided ? 3 : 1)) { ri.mode = want; this._modeVotes = 0; ri.reason = want === "dark" ? `dim picture (mean ${y.toFixed(2)})` : `bright wall (mean ${y.toFixed(2)})`; }
+      ri.decided = true;
     }
     _stats() {
       const gl = this.gl, P = this.P.stats; gl.useProgram(P.p);
@@ -474,7 +742,8 @@
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
       if (this.opacity <= 0.001) return;
       gl.useProgram(P.p);
-      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_plate", this.tPlate, 2); this._bind(P, "u_bg", this.tBg, 3);
+      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_plate", this.dark ? this.plCur.t : this.tPlate, 2); this._bind(P, "u_bg", this.tBg, 3);
+      gl.uniform3fv(P.u.u_plateGain, this.dark ? this.gains : [1, 1, 1]);
       const sc = cw / 1920, r = this.rect || { x: 0, y: 0, w: 1920, h: 1080 };
       gl.uniform4fv(P.u.u_rect, [r.x * sc, r.y * sc, r.w * sc, r.h * sc]); gl.uniform2fv(P.u.u_out, [cw, ch]);
       gl.uniform2fv(P.u.u_px, [1 / this.pw, 1 / this.ph]);
@@ -514,7 +783,7 @@
       for (let i = 0; i < a.length; i++) a[i] = px[i * 4]; // processing targets are stored top row first
       return a;
     }
-    reset() { this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
+    reset() { this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; this.dk.init = false; this.dk.hasPrev = false; this.gains = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
   }
   KhCutout.DEFAULTS = DEF;
   // look (presets.json, resolved by PresenterCore.resolveLook) → engine params
@@ -523,7 +792,8 @@
     const dir = l.dir || [-0.6, -0.3], n = Math.hypot(dir[0], dir[1]) || 1;
     const meanY = setMeta && setMeta.mean ? 0.299 * setMeta.mean[0] + 0.587 * setMeta.mean[1] + 0.114 * setMeta.mean[2] : 0.32;
     return { chroma: k.chroma, luma: k.luma, shadow: k.shadow, softness: k.softness, choke: k.choke, feather: k.feather, temporal: k.temporal,
-      despill: k.despill, segTrust: k.segTrust, alphaGamma: k.alphaGamma || 1, exposure: g.exposure || 0, warmth: g.warmth || 0, tint: g.tint || 0, contrast: g.contrast || 1,
+      despill: k.despill, segTrust: k.segTrust, alphaGamma: k.alphaGamma || 1,
+      room: k.room || "auto", sensitivity: k.sensitivity || 1, kLo: k.kLo || 2.5, kHi: k.kHi || 5, denoise: k.denoise != null ? k.denoise : 0.8, learn: k.learn != null ? k.learn : 0.03, exposure: g.exposure || 0, warmth: g.warmth || 0, tint: g.tint || 0, contrast: g.contrast || 1,
       saturation: g.saturation || 1, autoMatch: g.autoMatch != null ? g.autoMatch : 0.7, lightDir: [dir[0] / n, dir[1] / n], lightColor: l.color || [1, 1, 1],
       lightStrength: l.strength || 0, rim: l.rim || 0, rimColor: l.rimColor || [1, 1, 1], wrap: l.wrap || 0,
       shadowAmt: (s.contact || 0) + (s.drop || 0), shadowOff: [-(dir[0] / n) * 0.02, Math.abs(dir[1] / n) * 0.02 + 0.01], grain: look.grain || 0,

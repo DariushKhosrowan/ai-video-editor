@@ -27,7 +27,8 @@
     }
     constructor(w) {
       this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true;
-      w.onmessage = (ev) => { const d = ev.data || {}; this.busy = false; if (d.mask) this.latest = { data: d.mask, w: d.w, h: d.h }; if (d.ms) this.ms = this.ms * 0.8 + d.ms * 0.2; };
+      this.lowlight = "auto"; this.lift = null;
+      w.onmessage = (ev) => { const d = ev.data || {}; this.busy = false; if (d.mask) this.latest = { data: d.mask, w: d.w, h: d.h }; if (d.ms) this.ms = this.ms * 0.8 + d.ms * 0.2; if (d.lift) this.lift = d.lift; };
     }
     // non-blocking: sends a frame when the worker is free and returns the newest mask it has (a frame or two old)
     run(src, ts) {
@@ -35,7 +36,7 @@
         this.busy = true;
         const t = Math.max(this.last + 1, Math.round(ts == null ? performance.now() : ts)); this.last = t;
         createImageBitmap(src, { resizeWidth: MW, resizeHeight: MH, resizeQuality: "low" })
-          .then((bm) => this.w.postMessage({ frame: bm, ts: t }, [bm])).catch(() => { this.busy = false; });
+          .then((bm) => this.w.postMessage({ frame: bm, ts: t, lowlight: this.lowlight }, [bm])).catch(() => { this.busy = false; });
       }
       const m = this.latest; this.latest = null; return m;
     }
@@ -45,6 +46,9 @@
     static async create(opts) {
       opts = opts || {};
       const base = (opts.base || "/vendor/mediapipe").replace(/\/+$/, "");
+      if (!root.KhLowLight && root.document) {   // the low-light lift for the main-thread path (the worker imports its own)
+        await new Promise((r) => { const sc = document.createElement("script"); sc.src = (opts.lowlightUrl || "/live_ui/presenter/lowlight.js"); sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
+      }
       if (opts.worker !== false && root.Worker) {
         const wk = await KhSegmenterWorker.create(base, opts.workerUrl || "/live_ui/presenter/segmenter-worker.js");
         if (wk) return wk;
@@ -66,13 +70,19 @@
     constructor(seg) {
       this.seg = seg; this.last = -1; this.ms = 0;
       this.small = document.createElement("canvas"); this.small.width = MW; this.small.height = MH;
-      this.g = this.small.getContext("2d", { willReadFrequently: false });
+      this.g = this.small.getContext("2d", { willReadFrequently: true });
+      this.lowlight = "auto"; this.lift = null;
       this.out = new Uint8Array(MW * MH);
     }
     run(src, ts) {
       const t0 = performance.now();
       try {
         this.g.drawImage(src, 0, 0, MW, MH);
+        if (root.KhLowLight && this.lowlight !== "off") {   // dark frame: lift the model's copy (lowlight.js)
+          const im = this.g.getImageData(0, 0, MW, MH);
+          this.lift = root.KhLowLight.enhance(im, this.lowlight);
+          if (this.lift.lifted) this.g.putImageData(im, 0, 0);
+        }
         const t = Math.max(this.last + 1, Math.round(ts == null ? performance.now() : ts));
         this.last = t;
         let res = null;

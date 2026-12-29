@@ -157,8 +157,11 @@
   function setPlateUrl(url) {
     L.plate = url || "";
     if (!L.engine) return;
-    if (!url) { L.engine.setPlate(null); return; }
+    if (!url) { L.engine.setPlate(null); L.engine.setNoise(null); return; }
     const im = new Image(); im.onload = () => L.engine && L.engine.setPlate(im); im.src = url;
+    // Calibrate room's noise map lives beside the plate (plate.png → plate-noise.png); an old calibration has none
+    const nu = url.replace(/plate\.png/, "plate-noise.png");
+    if (nu !== url) { const ni = new Image(); ni.onload = () => L.engine && L.engine.setNoise(ni); ni.onerror = () => L.engine && L.engine.setNoise(null); ni.src = nu; }
   }
 
   // ---------------------------------------------------------------- state → picture
@@ -172,6 +175,10 @@
       if (o[k] != null && isFinite(o[k])) p[k] = k in { exposure: 1, warmth: 1 } ? (p[k] || 0) + +o[k] : +o[k];
     });
     if (o.autoMatch != null) p.autoMatch = +o.autoMatch;
+    // Room (Camera panel → Room): auto | wall | dark, and the dark-room key's sensitivity / denoise
+    if (o.room === "auto" || o.room === "wall" || o.room === "dark") p.room = o.room;
+    ["sensitivity", "denoise"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
+    if (L.seg) L.seg.lowlight = o.lowlight === "off" || o.lowlight === "on" ? o.lowlight : "auto";
     if (o.mirror != null) p.mirror = !!o.mirror;
     if (L.seg === null && o.model === false) p.segTrust = 0;
     // integrated looks draw the room in the engine (occlusion, vignette, one grain) — only full screen over a set;
@@ -367,27 +374,54 @@
       if (L.running) stop(true);
       return applyState(false);
     },
-    // Calibrate wall: average ~20 frames of the empty wall at the processing size → PNG data URL
+    // Calibrate room: ~24 frames of the empty room at the processing size → the plate (mean) as a PNG data URL; the
+    // per-pixel sensor noise σ (each frame's brightness matched first, smoothed 5×5) goes to the engine and to
+    // L.calNoise (grey PNG, σ × 4) / L.calInfo {luma, noise, dark} for the Camera panel to save beside the plate
     async calibrate(frames) {
       if (!(await ensureEngine()) || !(await ensureCamera())) throw new Error(L.error || "no camera");
       const v = L.video, w = 640, h = 360, c = document.createElement("canvas"); c.width = w; c.height = h;
       const g = c.getContext("2d", { willReadFrequently: true }), acc = new Float32Array(w * h * 3);
-      const n = frames || 20;
+      const n = frames || 24, lum = [], means = [];
       for (let i = 0; i < n; i++) {
         await new Promise((r) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => r()) : setTimeout(r, 34)));
         g.drawImage(v, 0, 0, w, h);
-        const d = g.getImageData(0, 0, w, h).data;
-        for (let k = 0, j = 0; k < d.length; k += 4, j += 3) { acc[j] += d[k]; acc[j + 1] += d[k + 1]; acc[j + 2] += d[k + 2]; }
+        const d = g.getImageData(0, 0, w, h).data, y = new Float32Array(w * h);
+        let m = 0;
+        for (let k = 0, j = 0, q = 0; k < d.length; k += 4, j += 3, q++) {
+          acc[j] += d[k]; acc[j + 1] += d[k + 1]; acc[j + 2] += d[k + 2];
+          y[q] = (d[k] * 0.299 + d[k + 1] * 0.587 + d[k + 2] * 0.114) / 255; m += y[q];
+        }
+        lum.push(y); means.push(m / (w * h));
       }
       const out = g.createImageData(w, h);
-      for (let k = 0, j = 0; k < out.data.length; k += 4, j += 3) { out.data[k] = acc[j] / n; out.data[k + 1] = acc[j + 1] / n; out.data[k + 2] = acc[j + 2] / n; out.data[k + 3] = 255; }
+      const ym = new Float32Array(w * h);
+      for (let k = 0, j = 0, q = 0; k < out.data.length; k += 4, j += 3, q++) {
+        out.data[k] = acc[j] / n; out.data[k + 1] = acc[j + 1] / n; out.data[k + 2] = acc[j + 2] / n; out.data[k + 3] = 255;
+        ym[q] = (acc[j] * 0.299 + acc[j + 1] * 0.587 + acc[j + 2] * 0.114) / n / 255;
+      }
       g.putImageData(out, 0, 0);
-      L.engine.setPlate(c); L.engine.reset();
+      // noise σ per pixel: residual of each frame against the mean, after matching that frame's overall brightness
+      const mAll = means.reduce((a, b) => a + b, 0) / n, sq = new Float32Array(w * h);
+      for (let i = 0; i < n; i++) { const gn = means[i] > 1e-4 ? mAll / means[i] : 1, y = lum[i]; for (let q = 0; q < w * h; q++) { const e = y[q] * gn - ym[q]; sq[q] += e * e; } }
+      const sd = new Float32Array(w * h); for (let q = 0; q < w * h; q++) sd[q] = Math.sqrt(sq[q] / Math.max(1, n - 1));
+      const sm = new Float32Array(w * h), R = 2;   // 5×5 box (separable) so one lucky pixel is never a hole in the key
+      const tmp = new Float32Array(w * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, cnt = 0; for (let dx = -R; dx <= R; dx++) { const xx = x + dx; if (xx >= 0 && xx < w) { s += sd[y * w + xx]; cnt++; } } tmp[y * w + x] = s / cnt; }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0, cnt = 0; for (let dy = -R; dy <= R; dy++) { const yy = y + dy; if (yy >= 0 && yy < h) { s += tmp[yy * w + x]; cnt++; } } sm[y * w + x] = Math.max(0.004, s / cnt); }
+      const nc = document.createElement("canvas"); nc.width = w; nc.height = h;
+      const ng = nc.getContext("2d"), nd = ng.createImageData(w, h);
+      const sorted = Array.from(sm).sort((a, b) => a - b), med = sorted[sorted.length >> 1];
+      for (let q = 0, k = 0; q < w * h; q++, k += 4) { const e = Math.min(255, Math.round(sm[q] * 4 * 255)); nd.data[k] = nd.data[k + 1] = nd.data[k + 2] = e; nd.data[k + 3] = 255; }
+      ng.putImageData(nd, 0, 0);
+      L.calNoise = nc.toDataURL("image/png");
+      L.calInfo = { luma: +mAll.toFixed(3), noise: +med.toFixed(4), dark: mAll < 0.22 || med / Math.max(mAll, 1e-3) > 0.08 };
+      L.engine.setPlate(c); L.engine.setNoise(nc); L.engine.reset();
       return c.toDataURL("image/png");
     },
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
-        model: L.seg ? "on" : L.segTried ? "unavailable" : "not loaded", plate: !!L.plate, fps: Math.round(L.stats.fps),
+        model: L.seg ? "on" : L.segTried ? "unavailable" : "not loaded", plate: !!L.plate,
+        room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, cameraError: L.camError || null,
         visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };

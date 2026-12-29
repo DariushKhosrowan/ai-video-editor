@@ -264,8 +264,17 @@
         <input type="text" id="cpBgFile" placeholder="img/room.jpg or loops/fire.mp4 (in the project folder)" hidden style="width:100%;margin-top:6px"></section>
       <section><h4>View</h4><div class="row" id="cpViews"><button type="button" class="chip" data-view="cutout">Cutout</button><button type="button" class="chip" data-view="before">Before</button><button type="button" class="chip" data-view="matte">Matte</button>
         <button type="button" class="chip" id="cpGuides">Guides</button><button type="button" class="chip" id="cpAuto">Auto-frame</button></div></section>
-      <section><h4>Wall</h4><div class="row"><button type="button" class="chip" id="cpCal">Calibrate wall</button><button type="button" class="chip" id="cpLock">Lock exposure</button></div>
-        <div class="stat" id="cpCalStat">Step out of the picture, click Calibrate wall: 2 s of the empty wall makes the cut much cleaner.</div></section>
+      <section data-feature="presenter.room"><h4>Room</h4>
+        <div class="row" id="cpRoom" role="radiogroup" aria-label="Room">
+          <button type="button" class="chip" data-room="auto" title="Picks the dark-room key by itself when the picture is dim or noisy">Auto</button>
+          <button type="button" class="chip" data-room="wall" title="A plain, lit wall behind you (the classic white-wall key)">White wall</button>
+          <button type="button" class="chip" data-room="dark" title="Lights off / the phone lamp off: a statistical key that measures the camera's noise, follows auto exposure and keeps a black hoodie on a black sofa">Dark room</button></div>
+        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpCal">Calibrate room</button><button type="button" class="chip" id="cpLock">Lock exposure</button></div>
+        <div class="stat" id="cpCalStat">Step out of the picture and click Calibrate room: 3 s of the empty room (lights as you will record) make the cut much cleaner — in a dark room it also measures the camera's noise.</div>
+        <div class="stat" id="cpRoomStat" aria-live="polite"></div>
+        <label class="sl" title="Dark room: higher sees fainter differences (more of a dark hoodie), lower ignores more noise"><span>Sensitivity</span><input type="range" id="cpSens" min="0.5" max="2" step="0.05"><output id="cpSensV"></output></label>
+        <label class="sl" title="Dark room: how strongly the still room is cleaned of sensor noise before the key (0 = off)"><span>Denoise</span><input type="range" id="cpDen" min="0" max="0.95" step="0.05"><output id="cpDenV"></output></label>
+        <label class="sl" title="The person model sees a brightened copy of a dark frame (the cutout keys the real picture)"><span>Lift for the model</span><select id="cpLift"><option value="auto">When dark (recommended)</option><option value="on">Always</option><option value="off">Off</option></select><output></output></label></section>
       <section><details id="cpAdv"><summary>Edges, light &amp; colour</summary>
         ${SLIDERS.map(([k, n, a, b, st, tip]) => `<label class="sl" title="${esc(tip)}"><span>${esc(n)}</span><input type="range" data-p="${k}" min="${a}" max="${b}" step="${st}"><output data-o="${k}"></output></label>`).join("")}
         <label class="toggle" style="font-weight:400"><input type="checkbox" id="cpMirror"> Mirror the camera</label>
@@ -295,6 +304,10 @@
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
     $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); previewRefresh(); };
     $("cpCal").onclick = calibrate;
+    el.querySelectorAll("[data-room]").forEach((b) => (b.onclick = () => { P.state.params.room = b.dataset.room; persist(); post({ params: P.state.params }); render(); previewRefresh(); }));
+    const roomSl = (id, key, def) => { $(id).oninput = () => { P.state.params[key] = +$(id).value; $(id + "V").textContent = (+$(id).value).toFixed(2); persist(); sendSoon({ params: P.state.params }); previewRefresh(); }; };
+    roomSl("cpSens", "sensitivity"); roomSl("cpDen", "denoise");
+    $("cpLift").onchange = () => { P.state.params.lowlight = $("cpLift").value; persist(); post({ params: P.state.params }); };
     $("cpTestBtn").onclick = () => (P.test ? closeTest() : openTest());
     $("cpErrTest").onclick = () => openTest();
     $("cpTestClose").onclick = () => closeTest();
@@ -320,12 +333,19 @@
     if (!P.state.enabled) setEnabled(true);
     const st = $("cpCalStat");
     for (let n = 3; n >= 1; n--) { st.textContent = `Step out of the picture… ${n}`; await new Promise((r) => setTimeout(r, 1000)); }
-    st.textContent = "Reading the empty wall…";
+    st.textContent = "Reading the empty room…";
     try {
       const url = await l.calibrate(24);
+      const info = (l._L && l._L.calInfo) || {};
+      // the noise map first: the plate's save tells every stage to reload the plate, and it looks for the noise beside it
+      if (l._L && l._L.calNoise) {
+        const nb = await (await fetch(l._L.calNoise)).blob();
+        await fetch("/live/presenter/plate-noise", { method: "POST", body: nb }).catch(() => null);
+      }
       const blob = await (await fetch(url)).blob();
       const r = await (await fetch("/live/presenter/plate", { method: "POST", body: blob })).json();
-      st.textContent = r.ok ? "✓ Wall calibrated — saved with this project. Step back in." : "Calibrated for now (not saved: " + r.error + ")";
+      const what = info.dark ? `dark room (brightness ${Math.round((info.luma || 0) * 100)} %, camera noise ${((info.noise || 0) * 255).toFixed(1)} levels)` : "wall";
+      st.textContent = r.ok ? `✓ Room calibrated — ${what} — saved with this project. Step back in.` : "Calibrated for now (not saved: " + r.error + ")";
     } catch (e) { st.textContent = "Could not calibrate: " + e.message; }
   }
   function render() {
@@ -348,6 +368,13 @@
       el.querySelector(`[data-o="${k}"]`).textContent = v != null ? (+v).toFixed(2) : "look";
     });
     $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
+    // Room: the chosen mode, the dark-room sliders, and what the engine measures right now
+    const rm = P.state.params.room || "auto";
+    el.querySelectorAll("[data-room]").forEach((b) => { b.classList.toggle("on", rm === b.dataset.room); b.setAttribute("aria-checked", rm === b.dataset.room ? "true" : "false"); });
+    const sv = P.state.params.sensitivity != null ? +P.state.params.sensitivity : 1, dv = P.state.params.denoise != null ? +P.state.params.denoise : 0.8;
+    $("cpSens").value = sv; $("cpSensV").textContent = sv.toFixed(2); $("cpDen").value = dv; $("cpDenV").textContent = dv.toFixed(2);
+    $("cpLift").value = P.state.params.lowlight || "auto";
+    $("cpRoomStat").textContent = roomText(ls);
     const stat = $("cpStat"), prob = problem(l, ls);
     $("cpErr").hidden = !prob;
     if (prob) {
@@ -358,7 +385,24 @@
     $("cpErrTest").hidden = !!P.test;
     if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
     else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
-    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · room calibrated" : " · room learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+  }
+  // one line on the room the engine is keying against: which key, how dark, how noisy, the exposure it is following,
+  // and the one thing that would help most
+  function roomText(ls) {
+    const r = ls && ls.room;
+    if (!r) return "";
+    const dark = r.active === "dark", bits = [];
+    bits.push(dark ? "Dark-room key" + (r.mode === "dark" && (P.state.params.room || "auto") === "auto" ? " (auto: " + (r.reason || "dim picture") + ")" : "") : "White-wall key");
+    if (r.luma != null) bits.push(`brightness ${Math.round(r.luma * 100)} %`);
+    if (dark && r.s0) bits.push(`camera noise ${(r.s0 * 255 * 0.6).toFixed(1)} levels`);
+    if (dark && r.gains) { const g = (r.gains[0] + r.gains[1] + r.gains[2]) / 3; if (Math.abs(g - 1) > 0.08) bits.push(`exposure followed ${g > 1 ? "+" : ""}${(Math.log2(g)).toFixed(1)} EV`); }
+    if (ls.lift && ls.lift.lifted) bits.push("person model sees a lifted copy");
+    let tip = "";
+    if (dark && !ls.plate) tip = "Tip: Calibrate room (step out for 3 s) — it measures this camera's noise and makes the cut much cleaner.";
+    else if (dark && r.luma != null && r.luma < 0.05) tip = "Very dark: a little light on your face (the monitor, a dim lamp behind the camera) helps more than any setting.";
+    else if (dark && r.s0 > 0.05) tip = "Very noisy picture: Lock exposure, or raise Denoise.";
+    return bits.join(" · ") + (tip ? " — " + tip : "");
   }
   // why the presenter cannot be seen right now (null = nothing wrong): the camera failed, or the stage preview — where the
   // cutout is drawn — is not running / not on screen. Shown as a red box at the top of the panel, never a silent blank
@@ -535,6 +579,9 @@
     });
     if (o.autoMatch != null) p.autoMatch = +o.autoMatch;
     if (o.mirror != null) p.mirror = !!o.mirror;
+    if (o.room === "auto" || o.room === "wall" || o.room === "dark") p.room = o.room;   // Room, same as the stage
+    ["sensitivity", "denoise"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
+    if (PV.seg) PV.seg.lowlight = o.lowlight === "off" || o.lowlight === "on" ? o.lowlight : "auto";
     p.drawBg = false; p.breathe = 0;  // the room is the canvas's own CSS background here
     const c = $("cpTestCut");
     c.style.backgroundImage = bg.kind === "set" ? `url(/assets/presenter/sets/${bg.ref}/bg.jpg)` : bg.kind === "image" ? `url(${/^(https?:|\/|data:|blob:)/.test(bg.ref) ? bg.ref : "/project/" + bg.ref.replace(/^\.?\//, "")})` : "";
@@ -547,8 +594,10 @@
       const url = (j.state && j.state.plate) || (j.meta && j.meta.plate) || "";
       if (url === PV.plate) return;
       PV.plate = url;
-      if (!url) { PV.eng.setPlate(null); return; }
+      if (!url) { PV.eng.setPlate(null); PV.eng.setNoise && PV.eng.setNoise(null); return; }
       const im = new Image(); im.onload = () => PV.eng && PV.eng.setPlate(im); im.src = url;
+      const nu = url.replace(/plate\.png/, "plate-noise.png");   // Calibrate room's noise map, when there is one
+      if (nu !== url && PV.eng.setNoise) { const ni = new Image(); ni.onload = () => PV.eng && PV.eng.setNoise(ni); ni.onerror = () => PV.eng && PV.eng.setNoise(null); ni.src = nu; }
     } catch (_) {}
   }
   async function previewMode(m) {
@@ -558,7 +607,7 @@
     if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
     info.hidden = false; info.textContent = "Starting the cutout preview…";
     try {
-      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261229a");
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261230a");
       if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
       PV.eng.setOpacity(1); PV.eng.reset();
       PV.eng.setSource($("cpTestVideo"));
@@ -572,7 +621,7 @@
     c.hidden = false;
     if (!PV.segTried) {   // the person model (fills a white shirt): optional — the key alone works without it
       PV.segTried = true;
-      loadScript("/live_ui/presenter/segmenter.js?v=20261229a").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe" })).then((sg) => { PV.seg = sg; }).catch(() => {});
+      loadScript("/live_ui/presenter/segmenter.js?v=20261230a").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe" })).then((sg) => { PV.seg = sg; }).catch(() => {});
     }
     previewStart();
     return true;
