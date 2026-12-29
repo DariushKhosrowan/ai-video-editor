@@ -557,6 +557,14 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         if s.get("units") and s.get("map") is None and aliases.get(str(s.get("template", "")).strip()) == "history_map":
             res.append((idx, "WARN", "history scene: units are drawn in map mode only (map: frame); with map_asset they "
                                      "are validated but not drawn"))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_map" and s.get("map") is None \
+                and any(s.get(k) not in (None, [], {}) for k in ("network", "hubs", "links")):
+            # Phase 2.4: a network is planned on the map frame's projection (hub sites are places with lon/lat or frame
+            # coordinates, links are arc-length curves in map pixels); an image base map has no projection, so the
+            # image mode cannot draw it — an ERROR rather than a slide that silently shows no network
+            res.append((idx, "ERROR", "history scene: networks (network / hubs / links) are drawn in map mode only — "
+                                      "image mode (map_asset) has no projection to place hubs and links on; give a "
+                                      "map: frame (projection + bounds, optionally basemap) instead of map_asset"))
         if s.get("map") is not None:  # labels the placer cannot fit (16:9 export frame) are dropped, never overlapped
             from .map_plan import dropped_labels
             try:
@@ -566,6 +574,11 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             if gone:
                 res.append((idx, "WARN", f"history scene: {len(gone)} label(s) have no free position at 16:9 and are not "
                                          f"drawn: {', '.join(gone)} (raise their priority, shorten them or zoom in)"))
+        if aliases.get(str(s.get("template", "")).strip()) == "history_map":  # Phase 2.4: beats end a hold before the slide ends
+            from .timing import theme_hold, timing_issues as _clip_timing
+            hold = theme_hold(s.get("theme") or doc.get("theme"))
+            w, h = _slide_size(s, doc)
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _clip_timing(s, _slide_duration(s), hold, w, h))
         follows = any(isinstance(e, dict) and e.get("action") == "follow_route" for e in (s.get("events") or [])
                       if isinstance(s.get("events"), list))
         if s.get("map") is not None and isinstance(s.get("events"), list):  # Phase 2.2: routes run inside the slide

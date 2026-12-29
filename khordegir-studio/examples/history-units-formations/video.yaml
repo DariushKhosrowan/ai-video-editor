@@ -68,7 +68,7 @@ history:
 slides:
   - template: history_map
     say: "Darius chose a level plain near Arbela; exactly where it lay, nobody can say."
-    duration: 5
+    duration: 7  # = camera end 4.6 s + theme hold 2.4 s (Phase 2.4 timing lint; the clip was already 7 s)
     seed: 7
     id: scene.gaugamela.region
     title: "Gaugamela"
@@ -96,7 +96,7 @@ slides:
     camera: {from: {x: 0.5, y: 0.5, zoom: 1}, to: {x: 0.47, y: 0.5, zoom: 1.12}, at_s: 0.4, duration_s: 4.2, ease: slow_in_out}
   - template: history_map
     say: "Alexander's smaller army faced a line that overlapped both his wings — how many men stood in it, the ancient numbers cannot tell us."
-    duration: 9
+    duration: 11.1  # = camera end 8.7 s + theme hold 2.4 s (the clip was already 11.1 s)
     seed: 8
     id: scene.gaugamela.order_of_battle
     title: "Order of battle"

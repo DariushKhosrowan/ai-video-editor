@@ -23,6 +23,28 @@ CONTRACT_VERSION = "1.8.0"  # 1.1: historical dates & uncertainty (Phase 1.2); 1
 REGISTRY_VERSION = "1.0.0"
 ENGINE_VERSION = "1.9.0"  # 1.2.0: Phase 1.3 Stage history core + history_map; 1.3.0: Phase 2.1 cartographic layers; 1.4.0: Phase 4.1 history_timeline; 1.5.0: Phase 2.2 camera choreography + route animation; 1.6.0: Phase 3.1 units drawn in history_map; 1.7.0: Phase 2.3 territory states + transitions; 1.8.0: Phase 3.2 battle movements, states, engagements, phase card; 1.9.0: Phase 4.2 networks drawn in history_map. Bump on any behaviour change that can alter output
 
+# Phase 2.4: libx264's output bytes depend on its thread count (and perf.decide picks it from the core count and the
+# current load), so history renders pin it: same frames → same MP4 on every machine. 1 = what every reference hash
+# in docs/historical-visual-system/HANDOFF.md was encoded with (perf: max(1, cores - 2) on the 2-core sandbox).
+# Overridable (recorded in the render manifest): env KHORDEGIR_X264_THREADS=<n>; n = 0 lets perf decide (unpinned).
+X264_THREADS = 1
+X264_THREADS_ENV = "KHORDEGIR_X264_THREADS"
+
+
+def x264_threads(env=None):
+    """The pinned libx264 thread count for history renders (None = unpinned: perf decides as for other projects)."""
+    import os
+    raw = (env if env is not None else os.environ).get(X264_THREADS_ENV, "")
+    if str(raw).strip() == "":
+        return X264_THREADS
+    try:
+        n = int(str(raw).strip())
+    except ValueError:
+        raise ValueError(f"{X264_THREADS_ENV} must be a whole number (0 = unpinned), got {raw!r}")
+    if n < 0:
+        raise ValueError(f"{X264_THREADS_ENV} must be >= 0, got {n}")
+    return n or None
+
 # Stable identifiers: lowercase slug, dots / dashes / underscores allowed between segments.
 # Visible labels are never identifiers (SCENE-DATA-CONTRACT §3).
 ID_RE = re.compile(r"^[a-z0-9](?:[a-z0-9_.-]{0,94}[a-z0-9])?$")

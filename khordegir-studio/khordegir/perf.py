@@ -915,10 +915,14 @@ def run(cmd: Sequence[str], runner: Callable[[List[str]], Any], *, decision: Opt
         return runner(prepare(cmd, dict(d, backend="cpu", device=None)))
 
 
-def popen_stream(cmd: Sequence[str], **kw: Any) -> tuple:
+def popen_stream(cmd: Sequence[str], *, pin_threads: Optional[int] = None, **kw: Any) -> tuple:
     """Start a streaming encode (frames on stdin) on the chosen backend: (Popen, decision). It cannot be replayed, so
-    a failure is reported with ``stream_failed`` and the step / beat is retried — on the CPU, as remembered."""
+    a failure is reported with ``stream_failed`` and the step / beat is retried — on the CPU, as remembered.
+    ``pin_threads`` (history renders, history/contract.x264_threads): libx264 on the CPU with exactly that many
+    threads, whatever the machine or its load — the MP4 bytes then depend on the frames only."""
     d = current(cmd[0] if cmd else None)
+    if pin_threads:
+        d = dict(d, backend="cpu", device=None, threads=int(pin_threads))
     return subprocess.Popen(prepare(cmd, d), **kw), d
 
 
