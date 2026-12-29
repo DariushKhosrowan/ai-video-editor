@@ -11,6 +11,8 @@ from every slide and every OBS step:
 * the narration (``say``) is untouched, so the teleprompter and voice recording work exactly the same.
 
 ``presenter: visible`` (the default, also used when the key is missing) keeps the current behaviour.
+``presenter: corner | side | full`` (Presenter Studio, ``presenter_studio.py``) are visible too; the layout is kept in
+``presenter_layout`` for the cutout engine.
 Same rule is implemented in ``lib/presenter.js`` (Node server / OBS console) and ``stage/core.js`` (stage).
 """
 from __future__ import annotations
@@ -88,6 +90,13 @@ def camera_fallback(slide: Dict[str, Any]) -> Dict[str, Any]:
 
 def apply_presenter_to_slide(slide: Dict[str, Any], presenter: Any) -> Dict[str, Any]:
     """Mutate + return one normalized slide dict (keeps the authored layout in ``_layout_authored``)."""
+    raw = slide.get("presenter")
+    if raw not in (None, "") and not isinstance(raw, (bool, dict)):
+        # Presenter Studio layouts (presenter_studio.py): corner / side / full mean "visible" here and keep the layout
+        from .presenter_studio import normalize_layout
+        lay = normalize_layout(raw)
+        if lay and lay != "off":
+            slide.setdefault("presenter_layout", lay)
     mode = normalize_presenter(slide.get("presenter"), normalize_presenter(presenter))
     authored = str(slide.get("layout") or "SLIDE").strip().upper() or "SLIDE"
     slide["presenter"] = mode
