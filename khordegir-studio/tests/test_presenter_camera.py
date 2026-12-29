@@ -274,8 +274,12 @@ def test_stage_shows_camera_error_instead_of_blank(browser, server, kind, title)
 
 
 def test_real_permission_denial_without_fake_ui(pw, server):
-    """No --use-fake-ui-for-media-stream and no camera permission: Chromium itself refuses the camera."""
-    b = pw.chromium.launch(args=GL + ["--use-fake-device-for-media-stream"])
+    """No --use-fake-ui-for-media-stream and no camera permission: Chromium itself refuses the camera (the full Chromium
+    in new headless mode answers a prompt nobody sees with NotAllowedError; the headless shell has no prompt at all)."""
+    try:
+        b = pw.chromium.launch(channel="chromium", args=GL + ["--use-fake-device-for-media-stream"])
+    except Exception as e:  # pragma: no cover - only the headless shell installed
+        pytest.skip(f"full Chromium not installed: {e}")
     try:
         ctx = b.new_context(viewport={"width": W, "height": H})
         page = ctx.new_page()
@@ -283,7 +287,8 @@ def test_real_permission_denial_without_fake_ui(pw, server):
         page.wait_for_function("() => window.KhPresenterLayer && KhPresenterLayer.status().state", timeout=30000)
         _post(server, {"enabled": True, "spec": {"layout": "full"}})
         st = _until(lambda: _status(page).get("cameraError"), "the refusal reaches the stage")
-        assert st["code"] in ("denied", "no-device"), st  # headless Chromium reports a refused prompt as NotAllowedError
+        assert st["code"] == "denied", st
+        assert "NotAllowedError" in st.get("detail", ""), st
         assert page.locator("#plErr").is_visible()
         ctx.close()
     finally:

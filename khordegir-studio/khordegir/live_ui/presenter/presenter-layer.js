@@ -77,7 +77,7 @@
   // a camera / graphics failure is shown ON the stage preview (never a silent, empty stage). Not on the desktop app's
   // recording stage (capture=1): that picture is the take, and the Studio's Camera panel shows the same error.
   function showError(info) {
-    L.camError = info ? { code: info.code, title: info.title, message: info.message } : null;
+    L.camError = info ? { code: info.code, title: info.title, message: info.message, detail: info.detail || "" } : null;
     L.error = info ? info.title + ": " + info.message : "";
     if (!els) return;
     const on = !!info && !capture && L.enabled && L.state && L.state.layout !== "off";

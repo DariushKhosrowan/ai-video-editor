@@ -175,17 +175,22 @@
   function cameraErrorInfo(err) {
     const name = String((err && (err.name || err.code)) || ""), msg = String((err && err.message) || err || "");
     const low = (name + " " + msg).toLowerCase();
-    if (/notallowed|permission|securityerror|denied/.test(low))
-      return { code: "denied", title: "Camera permission denied", message: "The camera is blocked for this page. Allow it (browser: the camera icon in the address bar; Windows: Settings → Privacy & security → Camera → allow desktop apps; macOS: System Settings → Privacy & Security → Camera), then press Retry." };
-    if (/notfound|devicesnotfound|no camera|requested device not found|overconstrained/.test(low))
-      return { code: "no-device", title: "No camera found", message: "No camera is connected (or the one chosen before is gone). Plug a camera in, or pick another one in Test camera, then press Retry." };
-    if (/notreadable|trackstart|could not start|in use|aborterror|busy/.test(low))
-      return { code: "in-use", title: "Camera in use by another app", message: "The camera could not start — another app is using it (Zoom, Teams, OBS, the Camera app, another browser tab) or the system blocked it. Close that app, then press Retry." };
-    if (/insecure|mediadevices|not supported|unsupported|undefined/.test(low))
-      return { code: "unsupported", title: "Camera not available here", message: "This page cannot use a camera (it must be opened from the Studio on this computer — http://127.0.0.1 or localhost)." };
-    if (/webgl/.test(low))
-      return { code: "webgl", title: "Graphics (WebGL2) unavailable", message: "The cutout needs WebGL2. Turn on hardware acceleration in the browser, or update the graphics driver." };
-    return { code: "unknown", title: "Camera error", message: (name ? name + ": " : "") + (msg || "the camera did not start") + " — press Retry, or open Test camera." };
+    const out = classify();
+    out.detail = (name ? name + ": " : "") + msg;   // the browser's own words, for a bug report
+    return out;
+    function classify() {
+      if (/notallowed|permission|securityerror|denied/.test(low))
+        return { code: "denied", title: "Camera permission denied", message: "The camera is blocked for this page. Allow it (browser: the camera icon in the address bar; Windows: Settings → Privacy & security → Camera → allow desktop apps; macOS: System Settings → Privacy & Security → Camera), then press Retry." };
+      if (/notfound|devicesnotfound|no camera|requested device not found|overconstrained/.test(low))
+        return { code: "no-device", title: "No camera found", message: "No camera is connected (or the one chosen before is gone). Plug a camera in, or pick another one in Test camera, then press Retry." };
+      if (/notreadable|trackstart|could not start|in use|aborterror|busy/.test(low))
+        return { code: "in-use", title: "Camera in use by another app", message: "The camera could not start — another app is using it (Zoom, Teams, OBS, the Camera app, another browser tab) or the system blocked it. Close that app, then press Retry." };
+      if (/insecure|mediadevices|not supported|unsupported|undefined/.test(low))
+        return { code: "unsupported", title: "Camera not available here", message: "This page cannot use a camera (it must be opened from the Studio on this computer — http://127.0.0.1 or localhost)." };
+      if (/webgl/.test(low))
+        return { code: "webgl", title: "Graphics (WebGL2) unavailable", message: "The cutout needs WebGL2. Turn on hardware acceleration in the browser, or update the graphics driver." };
+      return { code: "unknown", title: "Camera error", message: (name ? name + ": " : "") + (msg || "the camera did not start") + " — press Retry, or open Test camera." };
+    }
   }
   class Reframer {
     constructor(tau, deadzone) { this.tau = Math.max(0.05, +tau || 1.2); this.deadzone = deadzone == null ? 0.03 : +deadzone; this.cur = null; this.goal = null; this.vel = { x: 0, y: 0, w: 0, h: 0 }; }

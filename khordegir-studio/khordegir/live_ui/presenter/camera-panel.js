@@ -392,7 +392,7 @@
   async function fillPicker(cur) {
     const devs = await listCameras(), sel = $("cpTestDev");
     sel.innerHTML = devs.length ? devs.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "Camera " + (i + 1))}</option>`).join("") : `<option value="">No camera found</option>`;
-    sel.disabled = devs.length < 2;
+    sel.disabled = !devs.length;
     if (cur && devs.some((d) => d.deviceId === cur)) sel.value = cur;
     return devs;
   }
