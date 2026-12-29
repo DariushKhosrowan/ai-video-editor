@@ -42,6 +42,18 @@ BASE = ["water", "land", "lakes", "rivers", "coastline", "graticule"]
 # the cut views: slide k+1 starts exactly where slide k ends (consistent camera; checked by lint)
 V_WIDE = {"x": 0.5, "y": 0.5, "zoom": 1}
 V_EAST = {"x": 0.7, "y": 0.52, "zoom": 1.5}
+# 9:16 (HSD 1.10 camera_formats): the 16:9 views show a central strip of this wide frame in a portrait frame (Egypt,
+# Sardis, Susa, Persepolis cropped out). Each beat's 9:16 camera FITS its key sites into the portrait frame minus the
+# fixed boxes (inset: boxes), zooming out below the cover scale where needed (min_zoom: contain → the map becomes an
+# inset on a paper mat). A beat that carries in starts on the previous beat's resolved end view (portrait_views()).
+P_FIT = {
+    "empire": {"fit": ["cap.memphis", "cap.sardis", "cap.pasargadae", "cap.babylon"], "inset": "boxes", "padding": 72},
+    "march": {"fit": ["route.alexander"], "inset": "boxes", "padding": 90},
+    "after": {"fit": ["battle.gaugamela", "site.babylon", "site.susa", "site.ecbatana", "u.mac", "u.per"],
+              "inset": "boxes", "padding": 80},
+    "roads": {"fit": ["site.sardis", "site.babylon", "site.susa", "site.ecbatana", "site.persepolis"], "inset": "boxes",
+              "padding": 120},
+}
 OUT_CLEAR = {"out": "clear", "duration_s": 0.8}
 CARRY_CLEAR = {"in": "carry", "out": "clear", "duration_s": 0.8}
 CARRY = {"in": "carry", "duration_s": 0.8}
@@ -252,6 +264,8 @@ def build() -> dict:
         "map_transition": CARRY,
     }
 
+    portrait_views([s1, s2, s3, s4])
+
     # ------------------------------------------------------------------ sources (copied; colliding ids renamed)
     used = set()
 
@@ -324,11 +338,38 @@ def build() -> dict:
     return {
         "title": "Persia and Alexander on one map: four beats (schematic)", "theme": "mazda-living-atlas", "seed": 41,
         "presenter": "hidden",
-        "history": {"contract": "hsd/1.9.0", "asset_registry": "builtin",
+        "history": {"contract": "hsd/1.10.0", "asset_registry": "builtin",
                     "assets": ["geo.ne50m.east_med", "units.classical.achaemenid_greek"],
                     "formats": ["16:9", "9:16"], "sources": [srcs[k] for k in order]},
         "slides": slides,
     }
+
+
+def _resolved(slide, t_end: bool):
+    """The 9:16 camera of a slide at t = 0 (start) or at its end, resolved by the planner (exact floats)."""
+    from khordegir.history import map_plan as MP
+    w, h = 1080, 1920
+    p = MP.plan(slide, w, h)
+    fr = MapFrame(slide["map"])
+    vp = MP.slide_viewport(MP.active_camera(slide, w, h), w, h, fr)
+    c = MP._camera_fn(slide, p["track"], vp)(float(slide["duration"]) if t_end else 0.0)
+    return {"x": c["x"], "y": c["y"], "zoom": c["zoom"]}
+
+
+def portrait_views(slides) -> None:
+    """camera_formats["9:16"] of the four beats: fit views (inset: boxes), the carried start views resolved from the
+    previous beat (so every carry cut is continuous at 9:16 too; lint checks it), the same keyframe times as 16:9."""
+    s1, s2, s3, s4 = slides
+    cam = lambda start, kfs=(): {"min_zoom": "contain", "start": start, "keyframes": list(kfs)}  # noqa: E731
+    s1["camera_formats"] = {"9:16": cam(P_FIT["empire"])}
+    s3["camera_formats"] = {"9:16": cam(P_FIT["after"])}
+    a1, a3 = _resolved(s1, True), _resolved(s3, False)
+    s2["camera_formats"] = {"9:16": cam(a1, [
+        {"id": "kf.route", "to": P_FIT["march"], "at_s": 0.4, "duration_s": 1.6, "ease": "slow_in_out"},
+        {"id": "kf.east", "to": a3, "at_s": 10.4, "duration_s": 1.4, "ease": "slow_in_out"}])}
+    a3e = _resolved(s3, True)
+    s4["camera_formats"] = {"9:16": cam(a3e, [
+        {"id": "kf.wide", "to": P_FIT["roads"], "at_s": 0.4, "duration_s": 1.6, "ease": "slow_in_out"}])}
 
 
 HEADER = """# history-map-sequence — Phase 2.4 example of the historical documentary visual system: a MULTI-BEAT map project.

@@ -10692,6 +10692,11 @@ window.TEMPLATE_INDEX = [
      "type": "text"
     },
     {
+     "key": "camera_formats",
+     "label": "Camera per export format (HSD 1.10, map mode): {\"9:16\": <camera>} replaces camera at that format only (16:9 keeps camera). A choreography may set min_zoom: contain (zoom out below the cover scale: the map becomes an inset on a paper mat) and views {fit: [ids], inset: boxes, padding} (fit inside the frame minus the cartouche, date chip, phase card, legend and sides key)",
+     "type": "text"
+    },
+    {
      "key": "id",
      "label": "Stable scene id (slug)",
      "type": "text"

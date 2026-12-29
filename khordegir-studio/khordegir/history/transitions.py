@@ -113,7 +113,7 @@ def _end_camera(slide: Mapping[str, Any], width: float, height: float, t: float)
     from . import stage_math as M
     p = MP.plan(slide, width, height)
     fr = MapFrame(_parse(slide["map"]))
-    vp = M.viewport(width, height, fr.width, fr.height, "cover")
+    vp = MP.slide_viewport(MP.active_camera(slide, width, height), width, height, fr)  # Phase 2.4: per-format camera
     return MP._camera_fn(slide, p["track"], vp)(t)
 
 

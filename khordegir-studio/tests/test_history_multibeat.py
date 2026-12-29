@@ -93,6 +93,7 @@ def test_field_issues():
 def test_lint_camera_jump_at_a_carry_cut(tmp_path):
     def mut(doc):
         doc["slides"][2]["camera"]["start"] = {"x": 0.6, "y": 0.52, "zoom": 1.5}
+        doc["slides"][2]["camera_formats"]["9:16"]["start"] = {"x": 0.6, "y": 0.52, "zoom": 1.5}   # HSD 1.10
     msgs = _carry_msgs(_lint(tmp_path, mut))
     assert any(no == 3 and lvl == "WARN" and "camera jumps" in m for no, lvl, m in msgs), msgs
     # checked at every export format (history.formats: 16:9 and 9:16)
@@ -187,9 +188,10 @@ def _arr(png):
     return np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(int)
 
 
-@pytest.mark.parametrize("fmt", ["16:9"])
+@pytest.mark.parametrize("fmt", ["16:9", "9:16"])
 def test_carry_cuts_are_pixel_identical(fmt):
-    """The cut frames of every carry cut of the example match exactly (measured max 0 at 16:9 and 9:16)."""
+    """The cut frames of every carry cut of the example match exactly at 16:9 and at 9:16 (Phase 2.4 close-out: the
+    9:16 beats have their own cameras, min_zoom: contain, the paper mat — still max 0)."""
     pw = pytest.importorskip("playwright.sync_api")
     from khordegir.project import load_project
     from khordegir.render import _prepare_stage_slide

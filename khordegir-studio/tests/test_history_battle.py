@@ -352,7 +352,10 @@ def test_example_lints_clean_and_every_claim_is_sourced(tmp_path):
     out = lint_video(tmp_path / "p")
     errs = [m for _, lvl, m in out if lvl == "ERROR"]
     warns = [m for _, lvl, m in out if lvl == "WARN"]
-    assert errs == [] and all("opening (first 60 s)" in m for m in warns), out  # only the generic pacing rule
+    # the generic pacing rule, and (Phase 2.4 framing lint, HANDOFF open item) the unit tokens this 16:9 camera leaves
+    # under the phase card / cartouche / sides key or cut at the edge — reported, not yet re-framed (that changes the render)
+    framing = [m for m in warns if "unit token(s) hidden where the camera rests" in m]
+    assert errs == [] and len(framing) == 1 and all("opening (first 60 s)" in m for m in warns if m not in framing), out
     doc = yaml.safe_load((EXAMPLE / "video.yaml").read_text(encoding="utf-8"))
     s = doc["slides"][0]
     assert all(u.get("placement", "schematic") == "schematic" for u in s["units"])  # positions are never claimed

@@ -17,6 +17,7 @@ from . import routes as R
 from . import contract as C
 from . import formations as F
 from . import labels as L
+from . import map_plan as MP
 from . import projection as P
 from . import stage_math as M
 from . import territories as TR
@@ -53,7 +54,9 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
         "ease_tokens": dict(C.EASE_TOKENS),
         "default_ease": M.DEFAULT_EASE,
         "atlas_tokens": dict(C.ATLAS_TOKENS),
-        "camera": {"min_zoom": M.MIN_ZOOM, "max_zoom": M.MAX_ZOOM, "fits": list(M.FITS)},
+        "camera": {"min_zoom": M.MIN_ZOOM, "max_zoom": M.MAX_ZOOM, "fits": list(M.FITS),
+                   "min_zoom_floor": M.MIN_ZOOM_FLOOR},  # min_zoom_floor: HSD 1.10 camera min_zoom (Phase 2.4)
+        "formats": {k: list(v) for k, v in MP.FORMAT_SIZES.items()},  # Phase 2.4: camera_formats keys
         "assets": assets,
         "carto": carto_payload(),
         # Phase 4.1 timeline engine (history_timeline): layout constants, tick steps, display vocab

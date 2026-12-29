@@ -30,6 +30,55 @@ def _parse(v: Any) -> Any:
     return v
 
 
+# Phase 2.4 (HSD 1.10) — per-format cameras. ``camera_formats: {"9:16": <camera>}`` replaces the slide's ``camera`` when
+# the Stage renders at that format (the viewport's aspect equals the format's exactly); every other format keeps
+# ``camera``, so adding a 9:16 camera never changes the 16:9 output. Twin: history-carto.js C.activeCamera.
+FORMAT_SIZES = {"16:9": (1920, 1080), "9:16": (1080, 1920), "1:1": (1080, 1080)}
+
+
+def format_of(width: float, height: float) -> Optional[str]:
+    """The export format whose aspect is exactly width:height (cross-multiplied), else None."""
+    for k, (fw, fh) in FORMAT_SIZES.items():
+        if fw * height == fh * width:
+            return k
+    return None
+
+
+def active_camera(slide: Mapping[str, Any], width: float, height: float) -> Any:
+    """The camera the Stage uses at this viewport: camera_formats[format] when given, else camera."""
+    cf = _parse(slide.get("camera_formats"))
+    if isinstance(cf, Mapping):
+        fmt = format_of(width, height)
+        if fmt is not None and fmt in cf:
+            return _parse(cf[fmt])
+    return _parse(slide.get("camera"))
+
+
+def slide_viewport(camera: Any, width: float, height: float, frame: Any) -> Dict[str, float]:
+    """The cover viewport with the camera's zoom floor (``min_zoom``, HSD 1.10) when it has one."""
+    vp = M.viewport(width, height, frame.width, frame.height, "cover")
+    if isinstance(camera, Mapping) and "min_zoom" in camera:
+        vp = M.viewport_with_floor(vp, camera["min_zoom"])
+    return vp
+
+
+def free_rect(boxes: Sequence[Sequence[float]], width: float, height: float) -> Tuple[float, float, float, float]:
+    """The frame's free band [x0, y0, x1, y1] for ``inset: boxes`` views: the full width, between the lowest bottom of
+    the fixed boxes in the upper half (cartouche, date chip, phase card) and the highest top of those in the lower half
+    (legend, sides key). Boxes are [x, y, w, h]."""
+    top = 0.0
+    bottom = float(height)
+    for b in boxes:
+        if b[1] + b[3] / 2 < height / 2:
+            e = b[1] + b[3]
+            top = e if e > top else top
+        else:
+            bottom = b[1] if b[1] < bottom else bottom
+    if bottom < top:
+        bottom = top
+    return (0.0, top, float(width), bottom)
+
+
 def camera_samples(camera: Any, vp: Mapping[str, float], n: int = L.LABEL_SAMPLES) -> List[Dict[str, float]]:
     """The camera at n evenly spaced points of the move's progress (from → to), clamped. A still frame → n equal
     cameras. Linear in centre and zoom (only + − × ÷); labels are checked at each sample."""
@@ -44,6 +93,13 @@ def camera_samples(camera: Any, vp: Mapping[str, float], n: int = L.LABEL_SAMPLE
         out.append(M.clamp_camera({"x": a["x"] + (b["x"] - a["x"]) * e, "y": a["y"] + (b["y"] - a["y"]) * e,
                                    "zoom": a["zoom"] + (b["zoom"] - a["zoom"]) * e}, vp))
     return out
+
+
+def _uses_inset(camera: Any) -> bool:
+    if not CH.is_choreography(camera):
+        return False
+    views = [camera.get("start")] + [k.get("to") for k in (camera.get("keyframes") or []) if isinstance(k, Mapping)]
+    return any(isinstance(v, Mapping) and v.get("inset") is not None for v in views)
 
 
 def legacy_as_choreography(camera: Any) -> Dict[str, Any]:
@@ -71,8 +127,8 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
             scene[k] = _parse(slide.get(k))
     stack = K.layer_stack(_parse(slide.get("layers")))
     visible = [x["id"] for x in stack if x["visible"]]
-    vp = M.viewport(width, height, frame.width, frame.height, "cover")
-    camera = _parse(slide.get("camera"))
+    camera = active_camera(slide, width, height)
+    vp = slide_viewport(camera, width, height, frame)
     track = None
     rest = None
     scene["events"] = _parse(slide.get("events")) or []
@@ -82,19 +138,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     follow = R.follow_segments(scene, routes)
     bp = battle_plan(slide, frame)  # Phase 3.2: unit movements / phases (None without units or phases)
     net = NW.plan(scene, frame, frame.width, frame.height)  # Phase 4.2: hubs, links, flows (None without a network)
-    if follow and not CH.is_choreography(camera):
-        camera = legacy_as_choreography(camera)
-    if CH.is_choreography(camera):  # Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
-        hooks = battle_hooks(bp)
-        track = CH.build_track(camera, scene, frame, vp, follow, **hooks)
-        samples = CH.track_samples(track, vp)
-        cams = [c for c, _ in samples]
-        rest = [r for _, r in samples]
-    else:
-        cams = camera_samples(slide.get("camera"), vp)
-    syms = K.symbol_items(scene, frame, visible)
-    for s in syms:
-        s["pts"] = [list(M.to_viewport(s["u"], s["v"], c, vp)) for c in cams]
+    # fixed boxes (camera-independent; Phase 2.4: computed before the camera so `inset: boxes` views can avoid them)
     legend = _parse(slide.get("legend")) or {}
     show_legend = "legend" in visible and legend.get("show", True) is True
     rows = K.legend_items(scene, visible, bool(spec.get("basemap"))) if show_legend else []
@@ -119,24 +163,44 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
                             width, height) if show_legend else None
         cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
-    obstacles: List[Any] = L.symbol_boxes(syms)
-    if cbox:
-        obstacles.append([cbox] * len(cams))
-    if lbox:
-        obstacles.append([lbox] * len(cams))
     chip = T.chip_box(terr, cbox) if terr else None
     if chip and portrait and not cbox:
         chip = (chip[0], L.PORTRAIT["top"], chip[2], chip[3])
-    if chip:
-        obstacles.append([chip] * len(cams))
     pbox = None
-    if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
+    if bp is not None:  # Phase 3.2: the phase indicator
         from . import battle as B
         pbox = B.phase_box(bp["phases"], width)
         if pbox and portrait:  # under the cartouche / date chip, left-aligned, at most the frame's inner width
             below = max([L.PORTRAIT["top"] - L.PORTRAIT["gap"]] + [b[1] + b[3] for b in (cbox, chip) if b])
             pw = pbox[2] if pbox[2] < width - 2 * L.PORTRAIT["side"] else width - 2 * L.PORTRAIT["side"]
             pbox = (L.PORTRAIT["side"], below + L.PORTRAIT["gap"], pw, pbox[3])
+    free = None
+    if _uses_inset(camera):  # Phase 2.4: the free band between the fixed boxes (incl. the sides key)
+        from .layout import units_key_box
+        kb = units_key_box(slide, {"battle": bp, "frame": frame.describe(), "legend": {"box": list(lbox) if lbox else None}},
+                           width, height)
+        free = free_rect([b for b in (cbox, chip, pbox, lbox, kb) if b], width, height)
+    if follow and not CH.is_choreography(camera):
+        camera = legacy_as_choreography(camera)
+    if CH.is_choreography(camera):  # Phase 2.2: keyframes (+ follow segments); labels checked along the whole path
+        hooks = battle_hooks(bp)
+        track = CH.build_track(camera, scene, frame, vp, follow, free=free, **hooks)
+        samples = CH.track_samples(track, vp)
+        cams = [c for c, _ in samples]
+        rest = [r for _, r in samples]
+    else:
+        cams = camera_samples(camera, vp)
+    syms = K.symbol_items(scene, frame, visible)
+    for s in syms:
+        s["pts"] = [list(M.to_viewport(s["u"], s["v"], c, vp)) for c in cams]
+    obstacles: List[Any] = L.symbol_boxes(syms)
+    if cbox:
+        obstacles.append([cbox] * len(cams))
+    if lbox:
+        obstacles.append([lbox] * len(cams))
+    if chip:
+        obstacles.append([chip] * len(cams))
+    if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
         if pbox:
             obstacles.append([pbox] * len(cams))
         obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp))
@@ -159,7 +223,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
             "battle": bp, "phase_box": list(pbox) if pbox else None,
-            "network": net, "engage_labels": eng, "layout": layout}
+            "network": net, "engage_labels": eng, "layout": layout, "free": list(free) if free else None}
 
 
 # Phase 2.4 — engagement labels in the placer. template.js draws an engagement's label at the middle of its arrow,
@@ -173,7 +237,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
 def _camera_fn(slide: Mapping[str, Any], track: Optional[Mapping[str, Any]], vp: Mapping[str, float]):
     if track:
         return lambda t: CH.camera_at_track(t, track, vp)
-    raw = _parse(slide.get("camera")) or {}
+    raw = active_camera(slide, vp["w"], vp["h"]) or {}
     raw = raw if isinstance(raw, Mapping) else {}
     move = {"from": M.parse_camera(raw.get("from") or raw.get("to")), "to": M.parse_camera(raw.get("to") or raw.get("from")),
             "at_s": float(raw.get("at_s") or 0), "duration_s": float(raw.get("duration_s") or 0),

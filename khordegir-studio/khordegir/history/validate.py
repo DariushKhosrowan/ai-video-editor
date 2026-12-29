@@ -574,12 +574,15 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                                       "map: frame (projection + bounds, optionally basemap) instead of map_asset"))
         if s.get("map") is not None:  # Phase 2.4: at every export format the project is authored for — labels the
             # placer cannot fit are dropped (never overlapped); fixed boxes that leave the frame or overlap are reported
-            from .layout import layout_issues
-            for fmt in export_formats(doc, s):
+            from .layout import layout_issues, framing_issues
+            fmts = export_formats(doc, s)
+            ref = "16:9" if "16:9" in fmts else fmts[0]  # Phase 2.4 framing lint: what the reference format shows
+            for fmt in fmts:
                 try:
                     res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in layout_issues(s, fmt))
                 except Exception:  # invalid data is reported by validate_scene above
                     pass
+                res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in framing_issues(s, fmt, ref))
         if s.get("map_transition") is not None:  # Phase 2.4: transitions between map beats (transitions.py)
             from .transitions import field_issues as _mt_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _mt_issues(s))
@@ -601,6 +604,8 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
                 res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in battle_timing(scene, _slide_duration(s)))
             except Exception:  # malformed battle data is reported by battle_issues
                 pass
+        if s.get("camera_formats") is not None:  # Phase 2.4 (HSD 1.10): a camera per export format
+            res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _camera_formats_lint(s, doc, follows))
         if "camera" in s or follows:  # history_map camera: Phase 1.3 single move, or Phase 2.2 choreography (choreo.py)
             from . import choreo as CH
             if CH.is_choreography(s.get("camera")) or follows:
@@ -654,8 +659,10 @@ def _slide_duration(s: Dict[str, Any]) -> Optional[float]:
     return float(d) if isinstance(d, (int, float)) and not isinstance(d, bool) and d > 0 else None
 
 
-def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str, str]]:
-    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size."""
+def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any], camera: Any = None,
+                       size: Optional[Tuple[int, int]] = None) -> List[Tuple[str, str]]:
+    """Phase 2.2: camera keyframes (+ follow_route segments) resolved for the slide's frame and export size.
+    Phase 2.4: ``camera`` / ``size`` lint a camera_formats entry at its own format (zoom floor, free band)."""
     from . import choreo as CH
     from . import stage_math as M
     from .projection import MapFrame, ProjectionError
@@ -668,15 +675,24 @@ def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str
             frame = None
     if frame is None:
         return [("ERROR", "camera keyframes need map mode (a valid map: frame)")]
-    w, h = _slide_size(s, doc)
-    vp = M.viewport(w, h, frame.width, frame.height, "cover")
+    w, h = size if size is not None else _slide_size(s, doc)
+    from . import map_plan as MP
+    if size is None:
+        camera = s.get("camera")
+    vp = MP.slide_viewport(camera, w, h, frame)
+    free = None
+    if MP._uses_inset(camera):
+        try:
+            one = {k: v for k, v in s.items() if k != "camera_formats"}
+            one["camera"] = camera
+            free = (MP.plan(one, w, h) or {}).get("free")
+        except Exception:  # noqa: BLE001 — malformed data is reported elsewhere
+            free = None
     dur = _slide_duration(s)
     out = []
     if dur is None:
         out.append(("INFO", "no explicit duration — camera keyframes are not checked against the slide length"))
-    from . import map_plan as MP
     from . import routes as R
-    camera = s.get("camera")
     follow = None
     try:  # follow_route events join the track as camera segments (overlaps with keyframes are errors)
         follow = R.follow_segments(scene, R.plan_routes(scene, frame, frame.width, frame.height)) or None
@@ -687,7 +703,38 @@ def _choreography_lint(s: Dict[str, Any], doc: Dict[str, Any]) -> List[Tuple[str
         out.extend(camera_issues(camera) if camera is not None else [])
         camera = MP.legacy_as_choreography(camera)
     hooks = MP.battle_hooks(MP.battle_plan(s, frame))  # Phase 3.2: focus / fit on units, keyframes "on" a phase
-    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow, **hooks)
+    return out + CH.choreography_issues(camera, scene, dur, frame, vp, follow, free=free, **hooks)
+
+
+def _camera_formats_lint(s: Dict[str, Any], doc: Dict[str, Any], follows: bool) -> List[Tuple[str, str]]:
+    """camera_formats: {<format>: <camera>} — known formats, map mode, each camera linted at its format's size."""
+    from . import choreo as CH
+    from .layout import FORMAT_SIZES
+    from .stage_math import camera_issues
+    cf = s.get("camera_formats")
+    if not isinstance(cf, dict):
+        return [("ERROR", "camera_formats must be a mapping {<format>: <camera>} (formats: " + ", ".join(FORMAT_SIZES) + ")")]
+    out: List[Tuple[str, str]] = []
+    if s.get("map") in (None, ""):
+        out.append(("ERROR", "camera_formats needs map mode (a map: frame); image mode has one camera"))
+        return out
+    fmts = export_formats(doc, s)
+    for k, cam in cf.items():
+        if k not in FORMAT_SIZES:
+            out.append(("ERROR", f"camera_formats: unknown format '{k}' (expected {', '.join(FORMAT_SIZES)})"))
+            continue
+        if k not in fmts:
+            out.append(("WARN", f"camera_formats.{k}: the project is not authored for {k} (history.formats: "
+                                f"{', '.join(fmts)}), so this camera is not checked"))
+        if not isinstance(cam, dict):
+            out.append(("ERROR", f"camera_formats.{k} must be a camera mapping (choreography or single move)"))
+            continue
+        if CH.is_choreography(cam) or follows:
+            out.extend((lvl, f"camera_formats.{k}: {msg}") for lvl, msg in
+                       _choreography_lint(s, doc, cam, FORMAT_SIZES[k]))
+        else:
+            out.extend((lvl, f"camera_formats.{k}: {msg}") for lvl, msg in camera_issues(cam))
+    return out
 
 
 def _route_timing_lint(s: Dict[str, Any]) -> List[Tuple[str, str]]:

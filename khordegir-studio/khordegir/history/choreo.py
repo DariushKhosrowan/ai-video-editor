@@ -33,9 +33,10 @@ from . import cartography as K
 from . import contract as C
 from . import stage_math as M
 
-VIEW_KEYS = ("x", "y", "zoom", "focus", "fit", "padding")
+VIEW_KEYS = ("x", "y", "zoom", "focus", "fit", "padding", "inset")  # inset: HSD 1.10 (Phase 2.4)
+INSETS = ("boxes",)
 KEYFRAME_KEYS = ("id", "to", "at_s", "cue", "fallback_s", "on", "on_edge", "delay_s", "duration_s", "ease")
-CAMERA_KEYS = ("start", "keyframes")
+CAMERA_KEYS = ("start", "keyframes", "min_zoom")  # min_zoom: HSD 1.10 (Phase 2.4)
 EDGES = ("start", "end")
 DEFAULT_FIT_PADDING = 96.0
 MAX_PADDING = 400.0
@@ -94,10 +95,14 @@ def bbox(points: Sequence[Tuple[float, float]]) -> Optional[Tuple[float, float, 
 
 
 def resolve_view(view: Any, prev: Mapping[str, float], pos: Mapping[str, List[Tuple[float, float]]],
-                 vp: Mapping[str, float]) -> Dict[str, float]:
-    """A view spec → clamped camera. Unknown ids / bad values fall back to the previous view (lint reports them)."""
+                 vp: Mapping[str, float], free: Optional[Sequence[float]] = None) -> Dict[str, float]:
+    """A view spec → clamped camera. Unknown ids / bad values fall back to the previous view (lint reports them).
+    ``free`` (Phase 2.4): the frame's free rect [x0, y0, x1, y1] (``map_plan.free_rect``: the viewport minus the fixed
+    boxes) that a view with ``inset: boxes`` fits / centres its targets in."""
     v = view if isinstance(view, Mapping) else {}
     x, y, z = prev["x"], prev["y"], prev["zoom"]
+    if v.get("inset") == "boxes" and (v.get("fit") is not None or v.get("focus") is not None):
+        return _resolve_inset(v, prev, pos, vp, free if free is not None else (0.0, 0.0, vp["w"], vp["h"]))
     if v.get("fit") is not None:
         pts: List[Tuple[float, float]] = []
         for i in v["fit"] if isinstance(v["fit"], list) else []:
@@ -133,6 +138,46 @@ def resolve_view(view: Any, prev: Mapping[str, float], pos: Mapping[str, List[Tu
             y = float(v["y"])
         if _num(v.get("zoom")):
             z = float(v["zoom"])
+    return M.clamp_camera({"x": x, "y": y, "zoom": z}, vp)
+
+
+def _resolve_inset(v: Mapping[str, Any], prev: Mapping[str, float], pos: Mapping[str, List[Tuple[float, float]]],
+                   vp: Mapping[str, float], free: Sequence[float]) -> Dict[str, float]:
+    """fit / focus inside the free rect: the targets' box is fitted to the rect minus padding and its centre is put
+    at the rect's centre (not the viewport's). Clamped like every view (a map edge may still shift it)."""
+    x, y, z = prev["x"], prev["y"], prev["zoom"]
+    pts: List[Tuple[float, float]] = []
+    if v.get("fit") is not None:
+        for i in v["fit"] if isinstance(v["fit"], list) else []:
+            pts.extend(pos.get(str(i), []))
+    else:
+        pts.extend(pos.get(str(v["focus"]), []))
+    b = bbox(pts)
+    if b is None:
+        return M.clamp_camera({"x": x, "y": y, "zoom": z}, vp)
+    rw = free[2] - free[0]
+    rh = free[3] - free[1]
+    if v.get("fit") is not None:
+        pad = float(v["padding"]) if _num(v.get("padding")) else DEFAULT_FIT_PADDING
+        bw = (b[2] - b[0]) * vp["mw"] * vp["base"]
+        bh = (b[3] - b[1]) * vp["mh"] * vp["base"]
+        zx = (rw - 2 * pad) / bw if bw > 0 else None
+        zy = (rh - 2 * pad) / bh if bh > 0 else None
+        if zx is not None and zy is not None:
+            z = zx if zx < zy else zy
+        elif zx is not None:
+            z = zx
+        elif zy is not None:
+            z = zy
+    if _num(v.get("zoom")):
+        z = float(v["zoom"])
+    floor = vp["zmin"] if "zmin" in vp else M.MIN_ZOOM
+    z = floor if z < floor else M.MAX_ZOOM if z > M.MAX_ZOOM else z
+    s = vp["base"] * z
+    cx = (free[0] + free[2]) / 2
+    cy = (free[1] + free[3]) / 2
+    x = (b[0] + b[2]) / 2 - (cx - vp["w"] / 2) / (vp["mw"] * s)
+    y = (b[1] + b[3]) / 2 - (cy - vp["h"] / 2) / (vp["mh"] * s)
     return M.clamp_camera({"x": x, "y": y, "zoom": z}, vp)
 
 
@@ -195,7 +240,8 @@ def _positions(pos: Mapping[str, Any], pos_at: Any, t: float) -> Mapping[str, An
 
 
 def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[str, float],
-                follow: Any = None, pos_at: Any = None, extra_windows: Any = None) -> Dict[str, Any]:
+                follow: Any = None, pos_at: Any = None, extra_windows: Any = None,
+                free: Optional[Sequence[float]] = None) -> Dict[str, Any]:
     """Resolve a choreography into {start, segs}. segs: moves {kind: move, id, t0, t1, from, to, ease} and, when a
     ``follow`` hook is given (routes.follow_segments), follow segments; sorted by (t0, order); each starts from the
     view the previous one ended on. Phase 3.2 hooks: ``pos_at(t)`` → {id: points} of moving items (units), merged
@@ -205,7 +251,7 @@ def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[s
     pos = item_positions(scene, frame)
     windows = dict(extra_windows or {})
     windows.update(event_windows(scene.get("events")))
-    start = resolve_view(cam.get("start"), M.clamp_camera(M.default_camera(), vp), _positions(pos, pos_at, 0.0), vp)
+    start = resolve_view(cam.get("start"), M.clamp_camera(M.default_camera(), vp), _positions(pos, pos_at, 0.0), vp, free)
     pending: List[Tuple[float, int, Dict[str, Any]]] = []
     kfs = cam.get("keyframes") if isinstance(cam.get("keyframes"), list) else []
     for i, kf in enumerate(kfs):
@@ -227,7 +273,7 @@ def build_track(camera: Any, scene: Mapping[str, Any], frame: Any, vp: Mapping[s
         seg = dict(seg)
         seg["from"] = prev
         if seg["kind"] == "move":
-            seg["to"] = resolve_view(seg.pop("_to"), prev, _positions(pos, pos_at, seg["t1"]), vp)
+            seg["to"] = resolve_view(seg.pop("_to"), prev, _positions(pos, pos_at, seg["t1"]), vp, free)
             prev = seg["to"]
         else:
             from . import routes as R
@@ -284,7 +330,7 @@ def track_end(track: Mapping[str, Any]) -> float:
 
 
 # ------------------------------------------------------------------------------------------- lint
-def _view_issues(v: Any, p: str, ids: Sequence[str]) -> List[Tuple[str, str]]:
+def _view_issues(v: Any, p: str, ids: Sequence[str], zmin: float = M.MIN_ZOOM) -> List[Tuple[str, str]]:
     out: List[Tuple[str, str]] = []
     if not isinstance(v, Mapping):
         return [("ERROR", f"{p} must be a view mapping {{x, y, zoom}} | {{focus, zoom}} | {{fit, padding}}")]
@@ -299,8 +345,15 @@ def _view_issues(v: Any, p: str, ids: Sequence[str]) -> List[Tuple[str, str]]:
     for k in ("x", "y"):
         if k in v and not C.is_unit(v[k]):
             out.append(("ERROR", f"{p}.{k} must be a normalised value in [0, 1], got {v[k]!r}"))
-    if "zoom" in v and not (_num(v["zoom"]) and M.MIN_ZOOM <= float(v["zoom"]) <= M.MAX_ZOOM):
-        out.append(("ERROR", f"{p}.zoom must be a number in [{M.MIN_ZOOM:g}, {M.MAX_ZOOM:g}], got {v['zoom']!r}"))
+    if "zoom" in v and not (_num(v["zoom"]) and zmin <= float(v["zoom"]) <= M.MAX_ZOOM):
+        out.append(("ERROR", f"{p}.zoom must be a number in [{zmin:g}, {M.MAX_ZOOM:g}], got {v['zoom']!r}"
+                             + ("" if zmin < M.MIN_ZOOM else " (camera min_zoom allows less)")))
+    if "inset" in v:
+        if v["inset"] not in INSETS:
+            out.append(("ERROR", f"{p}.inset must be one of {', '.join(INSETS)} (fit / focus inside the frame minus its "
+                                 "fixed boxes)"))
+        elif "fit" not in v and "focus" not in v:
+            out.append(("WARN", f"{p}.inset is used only with fit or focus"))
     if "focus" in v and str(v["focus"]) not in ids:
         out.append(("ERROR", f"{p}.focus: unknown target '{v['focus']}' (not a place or feature id of this scene)"))
     if "fit" in v:
@@ -320,7 +373,8 @@ def _view_issues(v: Any, p: str, ids: Sequence[str]) -> List[Tuple[str, str]]:
 
 def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optional[float],
                         frame: Any = None, vp: Optional[Mapping[str, float]] = None, follow: Any = None,
-                        pos_at: Any = None, extra_windows: Any = None) -> List[Tuple[str, str]]:
+                        pos_at: Any = None, extra_windows: Any = None,
+                        free: Optional[Sequence[float]] = None) -> List[Tuple[str, str]]:
     """Lint a choreography: keys, view targets, timing (cue / event references, inside the slide), zoom limits,
     overlapping segments (ERROR) and fast large zooms / pans (WARN)."""
     out: List[Tuple[str, str]] = []
@@ -330,11 +384,21 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
         if k not in CAMERA_KEYS:
             out.append(("ERROR", f"camera: unknown key '{k}' (a choreography has {', '.join(CAMERA_KEYS)}; "
                                  "the single-move form is {from, to, at_s, duration_s, ease})"))
+    zmin = M.MIN_ZOOM
+    if "min_zoom" in camera:
+        mz = camera["min_zoom"]
+        if mz == "contain":
+            zmin = M.MIN_ZOOM_FLOOR
+        elif _num(mz) and M.MIN_ZOOM_FLOOR <= float(mz) <= M.MIN_ZOOM:
+            zmin = float(mz)
+        else:
+            out.append(("ERROR", f"camera.min_zoom must be \"contain\" or a number in [{M.MIN_ZOOM_FLOOR:g}, 1], "
+                                 f"got {mz!r}"))
     pos_ids = sorted(set(item_positions(scene, frame)) | set(pos_at(0.0) if pos_at is not None else ()))
     evs = scene.get("events") if isinstance(scene.get("events"), list) else []
     ev_ids = [e.get("id") for e in evs if isinstance(e, Mapping)] + list(extra_windows or ())
     if "start" in camera:
-        out.extend(_view_issues(camera["start"], "camera.start", pos_ids))
+        out.extend(_view_issues(camera["start"], "camera.start", pos_ids, zmin))
     kfs = camera.get("keyframes", [])
     if not isinstance(kfs, list):
         return out + [("ERROR", "camera.keyframes must be a list")]
@@ -351,7 +415,7 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
         if "to" not in kf:
             out.append(("ERROR", f"{p}: missing 'to' (the view to move to)"))
         else:
-            out.extend(_view_issues(kf["to"], f"{p}.to", pos_ids))
+            out.extend(_view_issues(kf["to"], f"{p}.to", pos_ids, zmin))
         timings = [k for k in ("at_s", "cue", "on") if kf.get(k) not in (None, "")]
         if not timings:
             out.append(("ERROR", f"{p}: no timing — give at_s, cue + fallback_s, or on: <event id>"))
@@ -377,7 +441,7 @@ def choreography_issues(camera: Any, scene: Mapping[str, Any], duration: Optiona
     if any(lv == "ERROR" for lv, _ in out) or frame is None or vp is None:
         return out
     # resolved track: order, overlaps, slide bounds, speed
-    track = build_track(camera, scene, frame, vp, follow, pos_at, extra_windows)
+    track = build_track(camera, scene, frame, vp, follow, pos_at, extra_windows, free)
     last = None
     for seg in track["segs"]:
         what = f"camera {seg['kind']} '{seg['id']}' ({seg['t0']:g}–{seg['t1']:g} s)"

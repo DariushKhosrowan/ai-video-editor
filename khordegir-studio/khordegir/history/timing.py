@@ -163,7 +163,7 @@ def timeline_end(slide: Mapping[str, Any], width: float = 1920, height: float = 
     if p["track"]:
         add(CH.track_end(p["track"]), "the camera choreography")
     else:
-        cam = _parse(slide.get("camera")) or {}
+        cam = MP.active_camera(slide, width, height) or {}
         if isinstance(cam, Mapping) and _num(cam.get("duration_s")) and cam["duration_s"] > 0:
             add(float(cam.get("at_s") or 0) + float(cam["duration_s"]), "the camera move")
     bp = p["battle"]

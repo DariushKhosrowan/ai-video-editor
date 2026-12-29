@@ -129,3 +129,138 @@ def layout_issues(slide: Mapping[str, Any], fmt: str) -> List[Tuple[str, str]]:
         out.append(("WARN", f"{len(gone)} label(s) have no free position at {fmt} and are not drawn: {', '.join(gone)} "
                             "(raise their priority, shorten them or zoom in)"))
     return out
+
+
+# Phase 2.4 (HSD 1.10) — framing lint: what a 9:16 render crops out or hides under its fixed boxes. Closes the 2.4 lint
+# gap "unit tokens under fixed boxes (legend / sides key / phase card) are not checked (labels are)" and the 9:16
+# crop of history-map-sequence (Egypt, Susa, Persepolis outside the portrait frame).
+def _rest_times(track: Optional[Mapping[str, Any]], slide: Mapping[str, Any], width: float, height: float) -> List[float]:
+    """When the camera rests: t = 0 and the end of every camera segment (single move: its end)."""
+    from . import map_plan as MP
+    out = [0.0]
+    if track:
+        out.extend(float(sg["t1"]) for sg in track["segs"])
+    else:
+        raw = MP.active_camera(slide, width, height)
+        if isinstance(raw, Mapping) and isinstance(raw.get("duration_s"), (int, float)) and raw.get("duration_s"):
+            out.append(float(raw.get("at_s") or 0) + float(raw["duration_s"]))
+    return sorted(set(out))
+
+
+def _in_shot(x: float, y: float, width: float, height: float, boxes: Sequence[Tuple[str, Sequence[float]]]) -> Optional[str]:
+    """None when (x, y) is inside the safe frame and under no fixed box; else what hides it."""
+    m = L.MARGIN
+    if x < m or y < m or x > width - m or y > height - m:
+        return "outside the frame"
+    for name, b in boxes:
+        if b[0] <= x <= b[0] + b[2] and b[1] <= y <= b[1] + b[3]:
+            return f"under the {name}"
+    return None
+
+
+def _priorities(slide: Mapping[str, Any]) -> Dict[str, str]:
+    out: Dict[str, str] = {}
+    for coll in ("places", "features"):
+        for it in _parse(slide.get(coll)) or []:
+            if isinstance(it, Mapping) and it.get("id") is not None:
+                out[str(it["id"])] = str(it.get("priority") or "")
+    return out
+
+
+def _reveal_end(slide: Mapping[str, Any]) -> float:
+    """End of the slide's first `reveal` event (units and symbols are shown from then on; 0 without one)."""
+    from .choreo import event_window
+    for ev in _parse(slide.get("events")) or []:
+        if isinstance(ev, Mapping) and ev.get("action") == "reveal":
+            return event_window(ev)[1]
+    return 0.0
+
+
+def framing_state(slide: Mapping[str, Any], fmt: str) -> Optional[Dict[str, Any]]:
+    """At format fmt: {sites: {id: [why hidden at each rest time, None = in shot]}, units: [(unit id, t, why)], times}.
+    Key sites are the drawn point symbols (places, point features, hub sites) whose priority is not minor."""
+    from . import map_plan as MP
+    from .projection import MapFrame
+    from . import stage_math as M
+    width, height = FORMAT_SIZES.get(fmt, FORMAT_SIZES["16:9"])
+    p = MP.plan(slide, width, height)
+    if p is None:
+        return None
+    fr = MapFrame(_parse(slide["map"]))
+    vp = MP.slide_viewport(MP.active_camera(slide, width, height), width, height, fr)
+    cam_at = MP._camera_fn(slide, p["track"], vp)
+    times = _rest_times(p["track"], slide, width, height)
+    boxes = fixed_boxes(slide, p, width, height)
+    pri = _priorities(slide)
+    sites: Dict[str, List[Optional[str]]] = {}
+    cams = [cam_at(t) for t in times]
+    for sy in p["symbols"]:
+        if pri.get(str(sy.get("id"))) == "minor":
+            continue
+        sites[str(sy["id"])] = [_in_shot(*M.to_viewport(sy["u"], sy["v"], c, vp), width, height, boxes) for c in cams]
+    units: List[Tuple[str, float, str]] = []
+    bp = p.get("battle")
+    if bp is not None and bp["order"]:
+        from . import battle as B
+        from . import units as UN
+        items = {it["id"]: it for it in UN.plan(slide, fr.width / fr.height)}
+        shown = _reveal_end(slide)   # units appear with the map reveal
+        for uid in bp["order"]:
+            it, tr = items.get(uid), bp["units"][uid]
+            box = B.token_box(it, tr["versions"], bool(tr["states"])) if it is not None else None
+            if box is None:
+                continue
+            ts = sorted(set(t for t in times + [float(mv["t1"]) for mv in tr["moves"]] if t >= shown - 1e-9))
+            for t in ts:
+                st = B.unit_at(tr, t, bp["aspect"])
+                x, y = M.to_viewport(st["u"], st["v"], cam_at(t), vp)
+                r = (x + box[0], y + box[1], box[2], box[3])
+                if not (r[0] < width and r[1] < height and r[0] + r[2] > 0 and r[1] + r[3] > 0):
+                    continue   # off screen: the camera frames another part of the field (its choice, not a flaw)
+                why = None
+                for name, b in boxes:
+                    if L._hit(r, b):
+                        why = f"is under the {name}"
+                        break
+                if why is None and (r[0] < 0 or r[1] < 0 or r[0] + r[2] > width or r[1] + r[3] > height):
+                    why = "is cut by the frame edge"
+                if why:
+                    units.append((uid, t, why))
+                    break
+    return {"sites": sites, "units": units, "times": times}
+
+
+def framing_issues(slide: Mapping[str, Any], fmt: str, ref: Optional[str] = None) -> List[Tuple[str, str]]:
+    """WARN at format fmt for (a) a unit token on screen that sits under a fixed box (legend, sides key, phase card,
+    cartouche, date chip) or is cut by the frame edge where the camera rests or a move of the unit ends (after the map
+    reveal; a token wholly off screen is the camera's framing, not a flaw); (b) when ``ref`` (the reference format,
+    normally 16:9) is another format: a key site that is in shot at some camera rest at ``ref`` but at none at fmt —
+    the 9:16 frame crops out what the 16:9 frame shows (fit the beat with camera_formats + inset: boxes)."""
+    try:
+        st = framing_state(slide, fmt)
+    except Exception:  # noqa: BLE001 — malformed data is reported by the scene checks
+        return []
+    if st is None:
+        return []
+    out: List[Tuple[str, str]] = []
+    if st["units"]:
+        out.append(("WARN", f"{fmt}: {len(st['units'])} unit token(s) hidden where the camera rests: "
+                            + ", ".join(f"'{uid}' {why} at {t:g} s" for uid, t, why in st["units"])
+                            + " — frame the units clear of the fixed boxes (camera fit / focus with inset: boxes, "
+                              "legend.position)"))
+    if ref and ref != fmt:
+        try:
+            rs = framing_state(slide, ref)
+        except Exception:  # noqa: BLE001
+            rs = None
+        if rs is not None:
+            lost = []
+            for sid, whys in rs["sites"].items():
+                if any(w is None for w in whys) and sid in st["sites"] and all(w is not None for w in st["sites"][sid]):
+                    lost.append((sid, st["sites"][sid][-1]))
+            if lost:
+                out.append(("WARN", f"{fmt}: {len(lost)} key site(s) shown at {ref} are never in shot at {fmt} where the "
+                                    "camera rests: " + ", ".join(f"{s} ({w})" for s, w in lost)
+                                    + " — give camera_formats." + fmt + " a view that fits them (fit + inset: boxes; "
+                                    "min_zoom: contain for a wide frame)"))
+    return out

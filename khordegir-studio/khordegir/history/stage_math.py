@@ -94,21 +94,58 @@ def viewport(width: float, height: float, map_w: float, map_h: float, fit: str =
 
 
 def clamp_camera(cam: Mapping[str, float], vp: Mapping[str, float]) -> Dict[str, float]:
-    """Zoom into [1, 8]; centre kept so the view never leaves the map (centred when the map is smaller)."""
+    """Zoom into [1, 8]; centre kept so the view never leaves the map (centred when the map is smaller).
+
+    Phase 2.4 (HSD 1.10, camera ``min_zoom``): a viewport with ``zmin`` (``viewport_with_floor``) lets the zoom go down
+    to ``zmin`` < 1, below the cover scale, so a wide map frame can be fitted into a portrait frame. The map is then a
+    framed inset (the template draws a paper mat with a neatline around the frame) and the camera centre only has to
+    stay on the map: an edge of the frame may come into view (in a portrait frame typically under the legend or the
+    cartouche, where ``inset: boxes`` fits leave it). Box-independent, so a carry cut between two beats with the same min_zoom clamps alike. Without ``zmin``: the rule
+    above, unchanged."""
     z = float(cam.get("zoom", 1.0))
-    z = MIN_ZOOM if z < MIN_ZOOM else MAX_ZOOM if z > MAX_ZOOM else z
+    floor = vp["zmin"] if "zmin" in vp else MIN_ZOOM
+    z = floor if z < floor else MAX_ZOOM if z > MAX_ZOOM else z
     s = vp["base"] * z
     out = {"zoom": z}
+    inset = "zmin" in vp
     for axis, size, msize in (("x", vp["w"], vp["mw"]), ("y", vp["h"], vp["mh"])):
         half = size / (2.0 * s * msize)
         c = float(cam.get(axis, 0.5))
-        if half >= 0.5:
+        if inset:  # a framed inset: the camera centre stays on the map (an edge of the frame may show, typically
+            # under the legend or the cartouche of a portrait frame)
+            c = 0.0 if c < 0.0 else 1.0 if c > 1.0 else c
+        elif half >= 0.5:
             c = 0.5
         elif c < half:
             c = half
         elif c > 1.0 - half:
             c = 1.0 - half
         out[axis] = c
+    return out
+
+
+MIN_ZOOM_FLOOR = 0.1   # the lowest camera min_zoom (HSD 1.10)
+
+
+def contain_zoom(vp: Mapping[str, float]) -> float:
+    """The zoom at which the whole map frame fits inside the viewport (the contain scale over the cover scale)."""
+    sx = vp["w"] / vp["mw"]
+    sy = vp["h"] / vp["mh"]
+    return (sx if sx < sy else sy) / (sx if sx > sy else sy)
+
+
+def viewport_with_floor(vp: Mapping[str, float], min_zoom: Any) -> Dict[str, float]:
+    """The viewport with a zoom floor from a camera's ``min_zoom`` ("contain" or a number in [MIN_ZOOM_FLOOR, 1]);
+    anything else (absent, 1, invalid — lint reports it) → the viewport unchanged (no ``zmin`` key, the old clamp)."""
+    out = dict(vp)
+    if min_zoom == "contain":
+        z = contain_zoom(vp)
+    elif isinstance(min_zoom, (int, float)) and not isinstance(min_zoom, bool) and MIN_ZOOM_FLOOR <= min_zoom < 1:
+        z = float(min_zoom)
+    else:
+        return out
+    if z < MIN_ZOOM:
+        out["zmin"] = z
     return out
 
 
@@ -172,7 +209,7 @@ def parse_camera(value: Optional[Mapping[str, Any]]) -> Dict[str, float]:
     return out
 
 
-CAMERA_KEYS = ("from", "to", "at_s", "duration_s", "ease")
+CAMERA_KEYS = ("from", "to", "at_s", "duration_s", "ease", "min_zoom")  # min_zoom: HSD 1.10 (Phase 2.4)
 
 
 def camera_issues(value: Any) -> list:
@@ -183,6 +220,15 @@ def camera_issues(value: Any) -> list:
     if not isinstance(value, Mapping):
         return [("ERROR", "camera must be a mapping {from, to, at_s, duration_s, ease}")]
     res = [("ERROR", f"camera: unknown key '{k}' (expected {', '.join(CAMERA_KEYS)})") for k in value if k not in CAMERA_KEYS]
+    zmin = MIN_ZOOM
+    if "min_zoom" in value:
+        mz = value["min_zoom"]
+        if mz == "contain":
+            zmin = MIN_ZOOM_FLOOR
+        elif isinstance(mz, (int, float)) and not isinstance(mz, bool) and MIN_ZOOM_FLOOR <= mz <= MIN_ZOOM:
+            zmin = float(mz)
+        else:
+            res.append(("ERROR", f"camera.min_zoom must be \"contain\" or a number in [{MIN_ZOOM_FLOOR:g}, 1], got {mz!r}"))
     for end in ("from", "to"):
         c = value.get(end)
         if c is None:
@@ -197,8 +243,8 @@ def camera_issues(value: Any) -> list:
             if k in c and not C.is_unit(c[k]):
                 res.append(("ERROR", f"camera.{end}.{k} must be a normalised value in [0, 1], got {c[k]!r}"))
         z = c.get("zoom", 1.0)
-        if isinstance(z, bool) or not isinstance(z, (int, float)) or not MIN_ZOOM <= float(z) <= MAX_ZOOM:
-            res.append(("ERROR", f"camera.{end}.zoom must be a number in [{MIN_ZOOM:g}, {MAX_ZOOM:g}], got {z!r}"))
+        if isinstance(z, bool) or not isinstance(z, (int, float)) or not zmin <= float(z) <= MAX_ZOOM:
+            res.append(("ERROR", f"camera.{end}.zoom must be a number in [{zmin:g}, {MAX_ZOOM:g}], got {z!r}"))
     for k in ("at_s", "duration_s"):
         v = value.get(k, 0)
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= float(v) <= C.MAX_EVENT_DURATION_S:

@@ -79,7 +79,8 @@ window.HISTORY_CONTRACT = {
    "contain"
   ],
   "max_zoom": 8.0,
-  "min_zoom": 1.0
+  "min_zoom": 1.0,
+  "min_zoom_floor": 0.1
  },
  "carto": {
   "basemap_kinds": [
@@ -1214,7 +1215,7 @@ window.HISTORY_CONTRACT = {
   "uncertain_fill_factor": 0.6
  },
  "contract": "hsd",
- "contract_version": "1.9.0",
+ "contract_version": "1.10.0",
  "coordinate_spaces": [
   "map_viewbox"
  ],
@@ -1226,7 +1227,21 @@ window.HISTORY_CONTRACT = {
   "soft_in_out": "sine.inOut",
   "soft_out": "power2.out"
  },
- "engine_version": "1.10.0",
+ "engine_version": "1.11.0",
+ "formats": {
+  "16:9": [
+   1920,
+   1080
+  ],
+  "1:1": [
+   1080,
+   1080
+  ],
+  "9:16": [
+   1080,
+   1920
+  ]
+ },
  "network": {
   "actions": [
    "reveal_network",

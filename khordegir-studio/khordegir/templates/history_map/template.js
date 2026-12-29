@@ -424,7 +424,7 @@
     const frame = plan._frame, vp = plan._vp;
     const mapW = frame.width, mapH = frame.height;
     const spec = parse(s.map);
-    const camRaw = parse(s.camera) || {};
+    const camRaw = Cc.activeCamera(s, W, Hh) || {};   // Phase 2.4: camera_formats[format] or camera
     const move = {
       from: H.parseCamera(camRaw.from || camRaw.to), to: H.parseCamera(camRaw.to || camRaw.from),
       at_s: +camRaw.at_s || 0, duration_s: +camRaw.duration_s || 0, ease: camRaw.ease || H.contract.default_ease,
@@ -510,8 +510,28 @@
       const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, svgTop && i >= firstDyn ? svgTop : svg);
       layerG[l.id] = g;
     });
+    // Phase 2.4 (HSD 1.10): a camera with min_zoom may zoom out below the cover scale, so the viewport can show beyond
+    // the map frame (a wide frame fitted into 9:16). The map is then an inset: a paper mat with a neatline covers
+    // everything outside the frame's rectangle, right above the base layers (the data layers draw over it). Screen
+    // space, one path per frame from the camera matrix; absent without min_zoom (older scenes draw exactly as before).
+    let mat = null;
+    if (vp.zmin != null) {
+      let lastBase = null;
+      stack.forEach((l) => { if (K.transitions.base_layers.indexOf(l.id) >= 0 && layerG[l.id] && layerG[l.id].parentNode === svg) lastBase = layerG[l.id]; });
+      const mg = svgEl("g", { "data-map-mat": "1" }, null);
+      svg.insertBefore(mg, lastBase ? lastBase.nextSibling : svg.firstChild.nextSibling);
+      mat = {
+        paper: svgEl("path", { fill: col("atlasPaper"), "fill-rule": "evenodd", stroke: "none" }, mg),
+        line: svgEl("rect", { fill: "none", stroke: col(K.layer_styles.legend.stroke), "stroke-width": 2 }, mg),
+        key: null,
+      };
+      // every map-space layer is clipped to the frame (no territory, route or road drawn on the mat)
+      const fc = svgEl("clipPath", { id: "hm-frame", clipPathUnits: "userSpaceOnUse" }, defs);
+      svgEl("rect", { x: 0, y: 0, width: f2(mapW), height: f2(mapH) }, fc);
+    }
     const mapSpace = (lid) => {
       const g = svgEl("g", { "data-space": "map" }, layerG[lid]);
+      if (mat) g.setAttribute("clip-path", "url(#hm-frame)");
       mapGroups.push(g);
       return g;
     };
@@ -1122,6 +1142,17 @@
       const m = H.mapMatrix(cam, vp);
       const tr = `matrix(${m.scale},0,0,${m.scale},${m.tx},${m.ty})`;
       mapGroups.forEach((g) => g.setAttribute("transform", tr));
+      if (mat) {   // the map frame's screen rectangle; the mat covers the rest of the viewport
+        const x0 = f2(m.tx), y0 = f2(m.ty), x1 = f2(m.tx + mapW * m.scale), y1 = f2(m.ty + mapH * m.scale);
+        const key = [x0, y0, x1, y1].join(",");
+        if (key !== mat.key) {
+          mat.key = key;
+          mat.paper.setAttribute("d", `M-4 -4H${W + 4}V${Hh + 4}H-4Z M${x0} ${y0}H${x1}V${y1}H${x0}Z`);
+          // the neatline sits just outside the frame (stroke over [edge − 2, edge]): at a frame edge on the screen edge it is off-screen
+          mat.line.setAttribute("x", f2(+x0 - 1)); mat.line.setAttribute("y", f2(+y0 - 1));
+          mat.line.setAttribute("width", f2(+x1 - +x0 + 2)); mat.line.setAttribute("height", f2(+y1 - +y0 + 2));
+        }
+      }
       strokeGroups.forEach((sg) => {
         sg.g.setAttribute("stroke-width", (sg.width / m.scale).toFixed(4));
         if (sg.dash) sg.g.setAttribute("stroke-dasharray", sg.dash.map((d) => (d / m.scale).toFixed(4)).join(" "));
@@ -1159,6 +1190,7 @@
       Stage._historyRoutes = routeState;
       if (netView) Stage._historyNetwork = netState;
     };
+    if (mat) mapGroups.forEach((g) => g.setAttribute("clip-path", "url(#hm-frame)"));   // groups made without mapSpace
     apply(0);
     Stage.onSeek(apply);
     Stage._historyPlan = plan; // read by tests / the preview check
