@@ -92,9 +92,44 @@ def auto_install(log: Callable[[str], None] = _log_default) -> bool:
         return ok
 
 
-def launch_chromium(pw: Any, log: Callable[[str], None] = _log_default, **kw: Any) -> Any:
-    """``pw.chromium.launch(**kw)`` that installs or finds a browser when its build is missing."""
+# Frame export (render.py): Chromium switches that take the machine and its load out of a frame's pixels. A frame must be
+# a pure function of the DOM at its seek time; these remove the compositor paths whose result can depend on timing,
+# on tiles kept from earlier frames, or on the host:
+#   --run-all-compositor-stages-before-draw  every frame finishes main frame → commit → raster of ALL tiles → activate
+#                                            before it is drawn (no pipelining: what a frame shows cannot depend on
+#                                            how far raster got when the screenshot was taken);
+#   --disable-partial-raster                 an invalidated tile is rasterised from a cleared buffer, never on top of the
+#                                            pixels an earlier frame left in a recycled tile (which tile buffer is free
+#                                            depends on timing and memory);
+#   --num-raster-threads=1                   the same raster scheduling on 2 or 64 cores (the 2-CPU default);
+#   --disable-skia-runtime-opts              Skia's baseline code paths, not ones picked from the host CPU's features;
+#   --force-color-profile=srgb               no output colour profile taken from the host.
+# On the 2-CPU arm64 sandbox they change no pixel (every history reference hash is unchanged); see
+# docs/historical-visual-system/HANDOFF.md "trade-network render determinism".
+DETERMINISTIC_RENDER_ARGS = (
+    "--run-all-compositor-stages-before-draw",
+    "--disable-partial-raster",
+    "--num-raster-threads=1",
+    "--disable-skia-runtime-opts",
+    "--force-color-profile=srgb",
+)
+
+
+def deterministic_args(extra: Any = None) -> List[str]:
+    """``DETERMINISTIC_RENDER_ARGS`` followed by ``extra`` (duplicates dropped, order kept)."""
+    out: List[str] = []
+    for a in list(DETERMINISTIC_RENDER_ARGS) + list(extra or []):
+        if a not in out:
+            out.append(a)
+    return out
+
+
+def launch_chromium(pw: Any, log: Callable[[str], None] = _log_default, deterministic: bool = False, **kw: Any) -> Any:
+    """``pw.chromium.launch(**kw)`` that installs or finds a browser when its build is missing.
+    ``deterministic=True`` (frame export) adds ``DETERMINISTIC_RENDER_ARGS`` to ``args``."""
     kw.setdefault("headless", True)
+    if deterministic:
+        kw["args"] = deterministic_args(kw.get("args"))
     try:
         return pw.chromium.launch(**kw)
     except Exception as e:
