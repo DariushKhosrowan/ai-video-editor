@@ -182,7 +182,7 @@ SCENE_COLLECTIONS = {
     # annotations (Phase 5.2, history/annotate.py): a sourced claim drawn in image space on an evidence record —
     # point / circle / box / polygon / underline / detail inset, optional transcription / translation strip; geometry
     # is normalised to the image and checked by annotations.annotation_issues
-    "annotations": {"required": ("id", "on", "shape", "label", "certainty"),
+    "annotations": {"required": ("id", "record", "shape", "label", "certainty"),
                     "optional": ("point", "r", "box", "points", "zoom", "reading", "transcription", "translation",
                                  "credit", "source_refs"),
                     "factual": True},

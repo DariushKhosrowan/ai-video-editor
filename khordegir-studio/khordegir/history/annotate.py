@@ -7,7 +7,7 @@ width / height), so the same data fits every export format.
 
     annotations:
       - id: an.line2
-        on: ev.letter                     # the evidence record it is drawn on (never an asset without one)
+        record: ev.letter                     # the evidence record it is drawn on (never an asset without one)
         shape: underline                  # point | circle | box | polygon | underline | detail
         box: [0.125, 0.286, 0.616, 0.035] # box / underline / detail: [u, v, w, h]; point / circle: point: [u, v];
                                           # circle: r (fraction of the image width); polygon: points: [[u, v] …]
@@ -273,7 +273,7 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
         obst.append(list(ep["tag_box"]))
     if ep["caption_box"]:
         obst.append(list(ep["caption_box"]))
-    ans = [a for a in items(slide) if a.get("on") == shown]
+    ans = [a for a in items(slide) if a.get("record") == shown]
     out: List[Dict[str, Any]] = []
     for a in ans:
         mk = _mark(a, img, k)
@@ -304,7 +304,10 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             t, cut = _fit(text, size * k, weight, sw - 2 * pad - 2 * bd)
             lines.append({"role": role, "text": t, "cut": cut, "size": size * k, "weight": weight,
                           "h": size * k * L["strip_line"]})
-        sh = sum(ln["h"] for ln in lines) + 2 * pad + 2 * bd
+        sh = 0.0
+        for ln in lines:  # an explicit loop: Python 3.12's sum() of floats is compensated, JS adds plainly
+            sh += ln["h"]
+        sh = sh + 2 * pad + 2 * bd
         o["strip"] = {"box": [ix + sin, iy + ih - sin - sh, sw, sh], "lines": lines}
         obst.append(list(o["strip"]["box"]))
     # detail insets
@@ -320,11 +323,13 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
         if rh * z > cap:
             z = cap / rh
         ts, tp = L["inset_text"] * k, L["inset_pad"] * k
-        band = ts * 1.25 + 2 * tp
-        w, h = rw * z, rh * z + band
         q = o["qualifier"]
-        tail = " · " + zoom_text(z) + (" · " + q if q else "")
+        band = ts * 1.25 * (2 if q else 1) + 2 * tp   # label · ×zoom, then the qualifier on its own line
+        w, h = rw * z, rh * z + band
+        tail = " · " + zoom_text(z)
         lab, cut = _fit(str(a.get("label") or ""), ts, 400, w - 2 * tp - text_width(tail, ts, 400))
+        note, cut2 = _fit(q, ts, 400, w - 2 * tp) if q else ("", False)
+        cut = cut or cut2
         g, ins = L["inset_gap"] * k, L["inset_in"] * k
         cands = [(ix + iw + g, iy), (ix - g - w, iy), (ix + iw + g, iy + ih - h), (ix - g - w, iy + ih - h),
                  (ix + iw - w, iy - g - h), (ix + iw - w, iy + ih + g),
@@ -339,7 +344,7 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             box = b
             break
         o["inset"] = {"placed": box is not None, "box": box, "zoom": z, "zoom_text": zoom_text(z),
-                      "src": [mk["x"], mk["y"], rw, rh], "band": band, "text": lab + tail, "cut": cut,
+                      "src": [mk["x"], mk["y"], rw, rh], "band": band, "text": lab + tail, "note": note, "cut": cut,
                       "text_size": ts}
         if box is not None:
             obst.append(box)
@@ -404,9 +409,9 @@ def annotation_issues(scene: Mapping[str, Any], registry: Any = None) -> List[Tu
                 continue
             p = f"annotations[{i}]"
             ids.add(a.get("id"))
-            on = a.get("on")
+            on = a.get("record")
             if on not in ev_ids:
-                out.append(("ERROR", f"{p}.on", f"'{on}' is not an evidence record of this scene — an annotation is drawn "
+                out.append(("ERROR", f"{p}.record", f"'{on}' is not an evidence record of this scene — an annotation is drawn "
                                                 "only on an image whose provenance is recorded (evidence: [...])"))
             sh = a.get("shape")
             need = GEOMETRY_KEYS.get(sh)
@@ -523,7 +528,7 @@ def slide_issues(slide: Mapping[str, Any], fmt: str, width: float, height: float
         return out
     shown = ev.get("id")
     for a in anns:
-        if a.get("on") != shown and a.get("on") is not None:
+        if a.get("record") != shown and a.get("record") is not None:
             out.append(("WARN", f"annotation '{a.get('id')}' is on '{a.get('on')}', which this slide does not show — "
                                 "not drawn"))
     asset = asset_view(registry, ev.get("asset_ref"))
