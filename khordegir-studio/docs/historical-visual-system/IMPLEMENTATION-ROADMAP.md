@@ -21,7 +21,7 @@ design input and is mapped in the last column.
 | **3.2** | Battle movements and phases: `move_unit` (path / `to` by arc length on the 2.2 route math, short-way facing turns, formation morph or cross-fade), `unit_state` (routed / withdrawing / destroyed, honest tags), `unit_strength` (strength + casualties over time, never exact when uncertain), `engage` (attack arrow + contact marker following moving units), named `phases` with a phase card; overlap / map-edge lint during movement; camera `focus` / `fit` on units and keyframes `"on"` a phase; unit tokens + phase card as label obstacles; `battle.py` ↔ `Stage.history.units.battle` parity; example `history-battle-phases` (Gaugamela, Arrian 3.13–15) | **Done** — merged into the feature branch after 2.3 (contract `hsd/1.7.0`: `phases` + battle event keys in `FIELD_SINCE`, actions in `ACTION_SINCE`; engine `1.8.0`) | Phase 4 |
 | **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
 | **4.2** | Historical networks: trade and migration — scene `network` settings, `hubs` at sites (importance, kind), `links` between hubs (goods / migrating groups, direction, ordinal volume claim with its own certainty — never an invented number; via / curve geometry on the 2.2 arc-length code), `reveal_network` (listed / date order, stagger) and `highlight_path` events, deterministic flow marks, hub pulses, legend rows; JS twin `stage/history-network.js` with node parity; drawn in `history_map` map mode; example `history-trade-network` (Red Sea and caravan trade of the Roman Near East) | **Done** — merged into the feature branch after 2.3 and 3.2 (contract `hsd/1.8.0`: `network`, `hubs`, `links`, event `order` in `FIELD_SINCE`, event `path` shared with 3.2 at 1.7; engine `1.9.0`; SCENE-DATA-CONTRACT §11.15) | Phase 3 |
-| **5.1** | Evidence / reconstruction provenance + on-screen labels: a scene's `evidence` records (what each still / document / object is — authentic, replica, restoration, reconstruction, illustrative, synthetic — its asset, source, rights, date of the object vs date of the image), an honest on-screen provenance label drawn by a new `history_evidence` template (never by the frozen `evidence_doc` / `parallax_photo`), lint that no reconstruction is presented as evidence | Planned — next (branch `feat/history-5.1-evidence`) | Phase 5 |
+| **5.1** | Evidence / reconstruction provenance + on-screen labels: a scene's `evidence` records (what each still / document / object is — authentic, replica, restoration, reconstruction, illustrative, synthetic — its asset, sources, the date of the thing (not of the image), where it is held or what it is based on), an honest on-screen provenance label drawn by a new `history_evidence` template (never by the frozen `evidence_doc` / `parallax_photo`), lint that no reconstruction is presented as evidence | **Done** — branch `feat/history-5.1-evidence` (for review; not merged): contract `hsd/1.12.0` (`evidence`, `evidence_view` in `FIELD_SINCE`), engine `1.13.0`, template `history_evidence`, SCENE-DATA-CONTRACT §11.19, example `history-evidence` | Phase 5 |
 | **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | Planned | Phase 5 |
 | **5.3** | Documentary scene transitions: map ↔ evidence ↔ timeline hand-overs (match cut on a place, push into a document, carry the paper), lint for continuity | Planned | Phase 5 |
 | **5.4** | Living-scene template reuse: everyday-life beats from the existing layers / parallax / photo templates through additive `history_*` wrappers (no edits to viral-v1/v2-locked templates), with reconstruction labels | Planned | Phase 5 |
@@ -39,6 +39,20 @@ checkpoint" and "Phase 2.4 portrait framing"). Next: **5** documentary visual sy
 above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and the other viral-v1/v2-locked
 templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
 did for `stage/core.js`).
+
+### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
+
+- [x] Scene collection `evidence` (kind, status, label, asset, date of the thing, holder / accession, basis, certainty,
+      sources) and slide key `evidence_view`; contract `hsd/1.12.0`, engine `1.13.0`.
+- [x] New template `history_evidence` (no viral-v1/v2-locked file or template edited: `evidence_doc`,
+      `parallax_photo` untouched; `catalog --check` lock OK): image + provenance tag in one group (the tag fades with
+      the image) + caption card; 16:9 and 9:16.
+- [x] Lint: no image shown as more authentic than its registry record; reconstruction never a photograph; holder +
+      sources for originals; accession only with a museum / archive record; basis + sources for reconstructions; tag
+      hidden only on originals.
+- [x] Python ↔ JS plan bit-identical (3 sizes, 9 variants incl. every status); real stage draws the planned boxes.
+- [x] Example `history-evidence` lints clean and renders the same bytes twice per format (HANDOFF "Phase 5.1").
+- [ ] Not yet: an authentic original from a verified-rights asset (needs a rights-cleared image; 5.5 demos).
 
 ### Phase 2.4 acceptance (verified 2026-12-29, branch `feat/history-2.4-export`)
 
