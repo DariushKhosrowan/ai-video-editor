@@ -458,7 +458,7 @@
       Object.assign(svgTop.style, { position: "absolute", left: "0px", top: "0px", overflow: "hidden", willChange: "transform" });
       svg.style.willChange = "transform";
       box.appendChild(svgTop);
-      svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-transformed every frame: see apply()
+      svgTop = svgEl("g", { "data-frame-wrap": "1" }, svgTop); // re-inserted every frame: see apply()
     }
     stack.forEach((l, i) => {
       const g = svgEl("g", { "data-layer": l.id, opacity: l.opacity }, svgTop && i >= firstDyn ? svgTop : svg);
@@ -1067,9 +1067,12 @@
       if (terrView) { terrView.apply(t, m); Stage._historyTerritories = terrView.state; }
       if (netView) drawNetwork(t, cam, m);
       // The route layer changes in part every frame; a partly invalidated layer is re-rasterised only inside the damaged
-      // rect, and Chromium's antialiasing there depends on earlier frames. A sub-pixel shift that differs for every
-      // time (< 1e-4 px, a pure function of t) invalidates the whole layer, so each frame is rasterised from scratch.
-      if (svgTop) svgTop.setAttribute("transform", `translate(${(((t * 1000) % 97) * 1e-6).toFixed(9)} 0)`);
+      // rect, and Chromium's antialiasing there depends on earlier frames. Re-inserting the wrapper gives every shape in
+      // it a new paint client, so the whole layer is re-rasterised each frame, and nothing moves. (Phase 2.2 shifted the
+      // wrapper by a per-time sub-pixel amount instead: that moved text across Skia's sub-pixel glyph bins and let a glyph
+      // run cached at another frame's shift be reused, so a label could depend on earlier frames — history-trade-network
+      // rendered twice differed in "… ships to India". A whole-pixel shift is not raster-exact either.)
+      if (svgTop) { const host = svgTop.parentNode; host.removeChild(svgTop); host.appendChild(svgTop); }
       Stage._historyCam = cam;
       Stage._historyRoutes = routeState;
       if (netView) Stage._historyNetwork = netState;

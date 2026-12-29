@@ -688,3 +688,86 @@ def test_real_stage_draws_network_with_a_battle_sharing_the_path_key():
     moved = {e["target"] for e in bevs if e.get("action") == B.MOVE}
     assert moved <= set(seen[16.0]["battle"]["units"])
     assert [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e] == []
+
+
+def test_real_stage_draws_territories_units_battle_network_and_a_route_together():
+    """Round 2 closeout: every round-two layer in one scene — changing territories (2.3), a battle with unit moves and
+    phases (3.1 / 3.2), a network (4.2) and an animated route (2.2). Nothing may throw at any seek time, the layers keep
+    their order in the per-frame <svg>, the network keeps the Python plan, and the DOM and the pixels at a time do not
+    depend on the seeks before it."""
+    pw = pytest.importorskip("playwright.sync_api")
+    from khordegir.history import battle as B
+    from khordegir.project import load_project
+    from khordegir.render import _prepare_stage_slide
+    terr_dir = ROOT / "examples" / "history-territories"
+    tproj = load_project(terr_dir, auto_lipsync=False, fps=30)
+    raw = yaml.safe_load((terr_dir / "video.yaml").read_text(encoding="utf-8"))["slides"][0]
+    nraw = _example_slide()
+    braw = yaml.safe_load((ROOT / "examples" / "history-battle-phases" / "video.yaml").read_text(encoding="utf-8"))["slides"][0]
+    tids = {f["id"] for f in raw["features"]}
+    sites = {h["site"] for h in nraw["hubs"]}
+    raw["features"] = raw["features"] + [f for f in nraw["features"] if f["id"] in sites and f["id"] not in tids] + [
+        {"id": "route.test", "kind": "trade_route", "label": "Test road", "certainty": "medium", "priority": "secondary",
+         "geometry": {"type": "line", "coordinates": [[30, 31], [35.4, 30.3], [38.3, 34.5]]}}]
+    for k in ("network", "hubs", "links"):
+        raw[k] = copy.deepcopy(nraw[k])
+    for k in ("unit_pack", "sides", "units", "phases"):
+        raw[k] = copy.deepcopy(braw[k])
+    bevs = [copy.deepcopy(e) for e in braw["events"] if e.get("action") in B.BATTLE_ACTIONS and float(e.get("at_s", 0)) < 22]
+    raw["events"] = raw["events"] + [e for e in nraw["events"] if e["action"] in NW.NETWORK_ACTIONS] + bevs + [
+        {"id": "ev.rt", "action": "reveal_route", "target": "route.test", "at_s": 2, "duration_s": 15}]
+    raw["phases"] = [ph for ph in raw["phases"] if float(ph["at_s"]) + float(ph["duration_s"]) <= 22]
+    lay = raw["layers"]
+    raw["layers"] = lay[:lay.index("territories") + 1] + ["routes"] + lay[lay.index("territories") + 1:]
+    slide = copy.deepcopy(tproj["slides"][0])
+    for k in ("layers", "features", "network", "hubs", "links", "events", "unit_pack", "sides", "units", "phases"):
+        slide[k] = copy.deepcopy(raw[k])
+    slide = _prepare_stage_slide(slide, "16:9", fps=30)
+    plan = MP.plan(raw, 1920, 1080)
+    assert plan["territories"] and plan["territories"]["dynamic"] and plan["network"] and plan["battle"] and plan["routes"]
+    js = """() => {
+      const top = document.querySelector('#stage svg[data-svg="routes"]');
+      return { order: top ? Array.from(top.querySelectorAll('g[data-layer]')).map(g => g.getAttribute('data-layer')) : [],
+               units: document.querySelectorAll('#stage [data-unit]').length, net: Stage._historyNetwork,
+               routes: (Stage._historyRoutes || []).map(r => [r.id, r.p]), terr: !!Stage._historyTerritories,
+               battle: Stage._historyBattle || null, err: document.body.innerText.includes('history_map:'),
+               dom: document.querySelector('#stage').innerHTML };
+    }"""
+    times = (0.0, 3.0, 9.0, 13.5, 17.6, 21.0, 9.0, 17.6, 3.0)
+    try:
+        with pw.sync_playwright() as p:
+            from khordegir.browser import launch_chromium
+            b = launch_chromium(p)
+            page = b.new_page(viewport={"width": 1920, "height": 1080})
+            page.add_init_script("window.__KHORDEGIR_CAPTURE__ = true")
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+            page.route(re.compile(r"^https?://"), lambda r: r.abort())
+            page.goto((STAGE / "stage.html").as_uri() + "?format=16:9", wait_until="load")
+            page.evaluate("async ([s, th]) => await Stage.load(s, {theme: th, format: '16:9', fps: 30})", [slide, tproj["theme"]])
+            seen = {}
+            for t in times:
+                page.evaluate("t => Stage.seek(t)", t)
+                got = page.evaluate(js)
+                got["png"] = page.screenshot(type="png")
+                if t in seen:
+                    assert got["dom"] == seen[t]["dom"], f"DOM at {t}s depends on earlier seeks"
+                    assert got["png"] == seen[t]["png"], f"pixels at {t}s depend on earlier seeks"
+                seen[t] = got
+            b.close()
+    except Exception as exc:
+        if "Executable doesn't exist" in str(exc) or "playwright install" in str(exc):
+            pytest.skip("Playwright Chromium not installed")
+        raise
+    n = plan["network"]
+    for t in (3.0, 9.0, 13.5, 17.6, 21.0):
+        g = seen[t]
+        assert not g["err"] and g["terr"] and g["battle"] and g["units"] >= len(braw["units"])
+        o = g["order"]
+        assert o == ["territories", "routes", "network", "symbols", "units", "labels", "legend"], o
+        assert g["routes"] and g["routes"][0][0] == "route.test"
+        for x, l in zip(g["net"]["links"], n["links"]):
+            assert x["a"] == pytest.approx(NW.drawn(l, t), abs=1e-9)
+    assert 0 < seen[9.0]["routes"][0][1] < 1
+    assert [e for e in errors if "net::ERR" not in e and "Failed to load resource" not in e] == []
