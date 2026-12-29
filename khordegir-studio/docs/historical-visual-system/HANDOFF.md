@@ -7,6 +7,86 @@ Newest checkpoint first.
 
 ---
 
+## Round 2 closeout (2026-12-29)
+
+Closes round two (2.2 routes, 2.3 territories, 3.1 units, 3.2 battles, 4.1 timeline, 4.2 networks — all merged on PR
+#77). Commits on `feat/historical-visual-system-spec-v1` after the 4.2 merge `00d659d`: `effd1cd` timing fix, then the
+network-flake fix + ffmpeg stderr drain + battle label offset + this checkpoint (see `git log`).
+
+* **Clips end at their declared durations** (`effd1cd`). `Stage.load` makes a clip `max(duration, last timeline tween +
+  theme clip.hold)` (2.4 s in `mazda-living-atlas`). history-territories rendered 24.4 s / 18.8 s for 24 / 18 s slides
+  and history-battle-phases 38.2 s for 36 s. Now: territories' Egypt change at 17.4 s and `kf.out` at 13.8 s
+  (`tools/build_territory_example.py` regenerates the YAML; `--check` current); battle's last phase 4.8 s with its final
+  events moved earlier. `tests/test_history_example_timing.py` (4) checks every beat of the round-two examples ends a
+  hold before its slide ends (a Python estimate; lint does not check it yet).
+* **Determinism finding — the copy's folder name is a seed.** `project.py` seeds the paper grain / dust with the project
+  directory's NAME, so a render is only comparable with a reference when it is made from a folder named exactly like the
+  example (`/tmp/x/history-territories/`, not `/tmp/ht/`). Earlier checkpoints' hashes made from copies named `ht`,
+  `ex`, … are not comparable with the table below.
+* **history-trade-network flake — root cause and fix.** Two renders differed (`fd0fc7d8…` vs `06658674…`): from about
+  frame 237 the link label "Strabo: up to 120 ships to India" differed by up to 40 levels at the "I" of "India"
+  (x 874–878, y 852–869); x264 carried it to the end. DOM identical, raster not. Cause: the dynamic layers' `<svg>`
+  (2.2 step 7) was re-rasterised whole each frame by a per-time SUB-PIXEL `translate` of its wrapper (`< 1e-4 px`).
+  That shift moves text across Skia's sub-pixel glyph bins, and a glyph run cached at an earlier frame's shift can be
+  reused, so a glyph sitting at a bin edge depended on which frames were rasterised before it (and on cache timing):
+  a png-seq render starting at frame 200 differed from one starting at 0. Not the link geometry (hidden / collapsed
+  segments and dash arrays were fine). A whole-pixel shift (0 / 1 px by frame parity, undone on the `<svg>`) was tried
+  and rejected: Chromium's raster is not exact under a 1 px translation (≤ 30 levels on route edges, alternating
+  frames). Fix (`templates/history_map/template.js`): the wrapper `<g data-frame-wrap>` is removed and re-appended
+  every frame — every shape gets a new paint client, so the layer is re-rasterised whole and nothing moves. Cost:
+  territories render ~9 % slower (272 → 297 s). Regression tests: `tests/test_history_raster_determinism.py` (2:
+  frames 236–245 byte-identical whether 0, 40 or no frames were rasterised before them and in shuffled seek order — fails
+  on the old template; the wrapper has no transform and is re-inserted on every seek).
+* **render.py drains ffmpeg stderr while streaming** (`StderrDrain`, a daemon thread keeping the last 64 KiB): a full
+  64 KiB stderr pipe used to block ffmpeg, then `stdin.write` for ever. `tests/test_render_stderr_drain.py` (3; a
+  chatty child blocks without the drain, not with it). Render output unchanged (hashes below).
+* **Battle label collision fixed in the example**: "Baggage camp" and "Persian & Indian horse" overlapped at 27 s
+  and after the camera pulled out (33 s). Camp anchor `0.2 → 0.185`, the breakthrough's last path point
+  `0.275 → 0.295` (schematic positions; sources unchanged). Still overlapping, not fixed (open): "Mazaeus" unit label
+  vs the "The hardest cavalry fight" engagement label around 31–33 s.
+* **Combined scene**: `test_real_stage_draws_territories_units_battle_network_and_a_route_together` (territories +
+  Gaugamela units / phases / battle moves + the trade network + an animated route): no page or console error at 0, 3,
+  9, 13.5, 17.6, 21 s, layer order `territories < routes < network < symbols < units < labels < legend`, network on the
+  Python plan, DOM and screenshot identical when 9 / 17.6 / 3 s are revisited. No bug found.
+
+**Verified** (`khordegir-studio/`, 2-CPU arm64 sandbox, Playwright Chromium): history tests (`test_history_*.py` +
+`test_news_history*.py`) **649 passed / 1 skipped** (`NATURAL_EARTH_DIR`); render-path tests (every non-history test
+importing `khordegir.render`, 9 files incl. the drain test) **102 passed**; `validate_examples.py` OK; `build_unit_packs.py --check`
+exit 0; `build_territory_example.py --check` current; `catalog --check` lock OK; `npm run lint` OK; `node --check` on all
+history JS; `khordegir lint` 0 errors on all nine history examples (battle 1 WARN, territories / trade-network /
+units-formations 2 WARNs each, rest 0). Note: `khordegir lint` writes `script.md` into the example folder — lint copies
+or delete them, they are not tracked.
+
+**Render hashes** (`render <copy> --fps 30 -o … --no-frame-cache`, one render at a time, each from a copy named exactly
+like the example; sha256 of the MP4):
+
+| Example | Clip(s) | sha256 | Runs | vs previous reference |
+|---|---|---|---|---|
+| history-foundation | 01 / 02 | `409ffa61…` / `5880370c…` | 1 (+1 before the fix) | unchanged |
+| history-stage-smoke | 01 | `c6965d35…` | 1 (+1) | unchanged |
+| history-map-layers | 01 | `c18b47a4…` | 1 (+1) | unchanged |
+| history-units-formations | 01 / 02 | `46b2e881…` / `9def2c8c…` | 1 (+1) | unchanged |
+| history-parallel-timeline | 01 | `0eea037a…` | 1 (+1) | unchanged |
+| history-route-campaign | 01 | `5041c8a9…` | 2 / 2 | was `a03519ec…`: no sub-pixel shift any more (≤ 6 levels on ≤ 83 px a frame, text / line edges) |
+| history-territories | 01 / 02 | `fe69e6bc…` / `a20dcefd…` | 2 / 2 | was `93976bb4…` / `71b6ab23…` (same reason) |
+| history-battle-phases | 01 | `028cf6b7…` | 2 / 2 | was `2ae33279…` (same reason + label offsets) |
+| history-trade-network | 01 | `d949956d…` | 2 / 2 | was flaky (`fd0fc7d8…` / `06658674…`) |
+
+Only scenes with a per-frame `<svg>` (animated routes, changing territories, battle motion, networks) changed;
+static map / timeline / units scenes are byte-identical.
+
+**Open items**
+* x264 threads: every reference above is from a 2-CPU sandbox. libx264 output can depend on its thread count
+  (`-threads` is not pinned in `build_ffmpeg_command`), so a machine with more cores may produce different MP4 bytes
+  from identical frames. Compare frames (`ffmpeg -f framemd5`) there, or pin threads in a later phase.
+* Unit / engagement label collision "Mazaeus" vs "The hardest cavalry fight" (battle example, ~31–33 s).
+* Lint does not check that beats end a theme hold before the slide ends (only `test_history_example_timing.py`).
+* Carried over: networks in image mode; no rendered 9:16 check of the round-two examples (2.4).
+
+**Next:** 2.4 map integration & export, then 5.
+
+---
+
 ## Merge checkpoint: Phase 4.2 (2026-12-28)
 
 Phase 4.2 (`78c6c18`, branch `feat/history-4.2-networks`, kept) merged into `feat/historical-visual-system-spec-v1`
