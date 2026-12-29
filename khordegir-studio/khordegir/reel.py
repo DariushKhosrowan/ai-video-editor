@@ -22,6 +22,7 @@ from typing import Any, Dict, List, Optional
 from .browser import launch_chromium
 from .project import PKG_DIR, load_project
 from . import perf
+from .ffstream import FfmpegError, FfmpegStream, quiet
 from .render import _prepare_stage_slide
 
 WPS = 2.5  # words per second of calm narration (~150 wpm)
@@ -161,12 +162,15 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
     all_cues: List[Dict[str, Any]] = []
     with sync_playwright() as pw:
         browser, page = _open(pw)
+        ffs: Optional[FfmpegStream] = None
+        sps: Optional[FfmpegStream] = None
         try:
             ff = None
             if seg_dir is None:
                 ff_cmd = [ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
                           *perf.cpu_args(crf, "medium", upload, 1080, fps), "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out_path)]
-                ff, ff_dec = perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                ff, ff_dec = perf.popen_stream(quiet(ff_cmd), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                ffs = FfmpegStream(ff, label=f"ffmpeg ({out_path.name})")  # stderr drained; killed on stall / error
             # every beat of the plan is visited in order so transition choice + ghost match a full run: beats before the
             # first target, and beats already rendered by an earlier (crashed) run, are replayed without frames
             first = targets[0]["index"]
@@ -194,11 +198,16 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                     # between two segments, and the concat re-encodes them into one consistent file
                     sp_cmd = [ffmpeg, "-y", "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "pipe:0",
                               *perf.cpu_args(16, "fast"), "-pix_fmt", "yuv420p", str(seg_tmp)]
-                    sp, sp_dec = perf.popen_stream(sp_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                sink = sp or ff
+                    sp, sp_dec = perf.popen_stream(quiet(sp_cmd), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    sps = FfmpegStream(sp, label=f"ffmpeg (beat {b['index']})")
+                sink = sps if sp is not None else ffs
                 for f in range(n):
                     page.evaluate("t => Stage.seek(t)", f / fps)
-                    sink.stdin.write(page.screenshot(type="jpeg", quality=92))
+                    try:
+                        sink.write(page.screenshot(type="jpeg", quality=92))
+                    except FfmpegError as e:
+                        perf.stream_failed(sp_dec if sp is not None else ff_dec, sp_cmd if sp is not None else ff_cmd, e.stderr)
+                        raise
                     rendered += 1
                     if progress and (f % 5 == 0 or f == n - 1):
                         el = _time.time() - t0
@@ -208,10 +217,12 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                 for c in cues:
                     all_cues.append({"at": b["start"] + float(c["t"]), "beat": b["index"], "t": float(c["t"]), "type": c["type"], "label": c.get("label", "")})
                 if sp is not None:
-                    sp.stdin.close()
-                    if sp.wait() != 0:
-                        perf.stream_failed(sp_dec, sp_cmd, "")  # GPU: remembered; the retry of this beat runs on the CPU
-                        raise RuntimeError(f"ffmpeg failed encoding beat {b['index']}")
+                    try:
+                        sps.finish()
+                    except FfmpegError as e:
+                        perf.stream_failed(sp_dec, sp_cmd, e.stderr)  # GPU: remembered; the retry of this beat runs on the CPU
+                        raise
+                    sp = sps = None
                     os.replace(seg_tmp, seg_mp4)
                     sj = seg_dir / f"seg-{b['index']:03d}.json"
                     tmpj = sj.with_name(".part-" + sj.name)
@@ -223,12 +234,16 @@ def render_reel(project_dir, *, start: int = 1, end: Optional[int] = None, out: 
                     _pause_check(f"after beat {b['index']}")
                 b["cine"] = info.get("cine")
             if ff is not None:
-                ff.stdin.close()
-                if ff.wait() != 0:
-                    perf.stream_failed(ff_dec, ff_cmd, "")
-                    raise RuntimeError("ffmpeg failed encoding the reel")
+                try:
+                    ffs.finish()
+                except FfmpegError as e:
+                    perf.stream_failed(ff_dec, ff_cmd, e.stderr)
+                    raise
                 res["cues"] = write_cues(all_cues)
         finally:
+            for s_ in (sps, ffs):  # an error left an encoder running: kill and reap it (no-op after finish)
+                if s_ is not None and s_.code is None:
+                    s_.abort()
             browser.close()
     if skip_done and seg_dir is not None and out and beat is None:  # resumable full render: join the beats
         return render_reel(project_dir, start=start, end=end, out=out, segments=segments, concat=True, fps=fps, crf=crf,

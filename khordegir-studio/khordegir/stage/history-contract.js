@@ -410,6 +410,16 @@ window.HISTORY_CONTRACT = {
     "top": 56.0
    },
    "gap": 6.0,
+   "key": {
+    "gap": 14.0,
+    "note": 24.0,
+    "pad": 14.0,
+    "row": 30.0,
+    "ss": 16.0,
+    "sub": 22.0,
+    "sw": 22.0,
+    "ts": 20.0
+   },
    "legend": {
     "margin": 40.0,
     "pad": 18.0,

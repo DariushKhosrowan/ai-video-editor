@@ -1,0 +1,500 @@
+{
+  "version": 1,
+  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room \u2014 photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops.",
+  "defaults": {
+    "key": {
+      "chroma": 0.05,
+      "luma": 0.3,
+      "shadow": 0.62,
+      "softness": 0.06,
+      "choke": 0.04,
+      "feather": 1.2,
+      "temporal": 0.55,
+      "despill": 0.85,
+      "segTrust": 0.85,
+      "alphaGamma": 1.0
+    },
+    "grade": {
+      "exposure": 0.0,
+      "warmth": 0.0,
+      "tint": 0.0,
+      "contrast": 1.0,
+      "saturation": 1.0,
+      "autoMatch": 0.7
+    },
+    "light": {
+      "dir": [
+        -0.6,
+        -0.3
+      ],
+      "color": [
+        1.0,
+        0.95,
+        0.88
+      ],
+      "strength": 0.1,
+      "rim": 0.1,
+      "rimColor": [
+        1.0,
+        0.92,
+        0.8
+      ],
+      "wrap": 0.35
+    },
+    "shadow": {
+      "contact": 0.3,
+      "drop": 0.0,
+      "dropOffset": [
+        0.012,
+        0.018
+      ],
+      "dropBlur": 0.03
+    },
+    "grain": 0.02,
+    "framing": {
+      "headroom": 0.09,
+      "eyeLine": 0.33,
+      "tau": 1.2,
+      "tauCalm": 3.0,
+      "deadzone": 0.03
+    }
+  },
+  "presets": [
+    {
+      "id": "dark-studio",
+      "name": "Dark studio",
+      "for": "a dark natural room you record in \u2014 default for the full layout",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.05,
+        "warmth": 0.02,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          -0.62,
+          -0.42
+        ],
+        "color": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          1.0,
+          0.9,
+          0.78
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.34
+    },
+    {
+      "id": "dark-studio-warm",
+      "name": "Dark studio \u2013 warm lamp",
+      "for": "night, warm practical bulbs behind \u2014 calm & cosy",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio-warm",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.08,
+        "warmth": 0.06,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          0.55,
+          -0.55
+        ],
+        "color": [
+          1.0,
+          0.8,
+          0.58
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          1.0,
+          0.78,
+          0.52
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.33
+    },
+    {
+      "id": "dark-studio-cool",
+      "name": "Dark studio \u2013 cool",
+      "for": "blue hour, cool window light \u2014 explainers & tech",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio-cool",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.08,
+        "warmth": -0.04,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          -0.7,
+          -0.3
+        ],
+        "color": [
+          0.88,
+          0.94,
+          1.0
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          0.82,
+          0.9,
+          1.0
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.33
+    },
+    {
+      "id": "black",
+      "name": "Black",
+      "for": "simple & natural \u2014 any episode",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:black",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.06,
+        "feather": 1.6,
+        "temporal": 0.65,
+        "alphaGamma": 1.5
+      },
+      "grade": {
+        "contrast": 1.02,
+        "saturation": 0.97,
+        "autoMatch": 0.6
+      },
+      "light": {
+        "dir": [
+          -0.55,
+          -0.4
+        ],
+        "color": [
+          1.0,
+          0.97,
+          0.93
+        ],
+        "strength": 0.08,
+        "rim": 0.03,
+        "rimColor": [
+          1.0,
+          0.96,
+          0.9
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "grain": 0.008,
+      "scale": 1.0,
+      "subjectLuma": 0.42
+    },
+    {
+      "id": "neutral",
+      "name": "Neutral",
+      "for": "portrait-studio paper backdrop \u2014 default for the full layout",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:neutral",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.5,
+        "temporal": 0.65,
+        "alphaGamma": 1.25
+      },
+      "grade": {
+        "contrast": 1.0,
+        "saturation": 0.97,
+        "warmth": 0.02,
+        "autoMatch": 0.65
+      },
+      "light": {
+        "dir": [
+          -0.55,
+          -0.4
+        ],
+        "color": [
+          1.0,
+          0.97,
+          0.93
+        ],
+        "strength": 0.08,
+        "rim": 0.0,
+        "wrap": 0.14
+      },
+      "shadow": {
+        "contact": 0.16,
+        "drop": 0.0
+      },
+      "grain": 0.012,
+      "scale": 1.0,
+      "subjectLuma": 0.46
+    },
+    {
+      "id": "calm-study",
+      "name": "Calm study",
+      "for": "Mazda Media \u00b7 calm history",
+      "layout": "full",
+      "pos": "right",
+      "bg": "set:calm-study",
+      "grade": {
+        "warmth": 0.16,
+        "tint": 0.01,
+        "contrast": 0.94,
+        "saturation": 0.92,
+        "exposure": -0.12
+      },
+      "light": {
+        "dir": [
+          -0.85,
+          -0.25
+        ],
+        "color": [
+          1.0,
+          0.78,
+          0.52
+        ],
+        "strength": 0.22,
+        "rim": 0.16,
+        "rimColor": [
+          1.0,
+          0.72,
+          0.42
+        ],
+        "wrap": 0.45
+      },
+      "shadow": {
+        "contact": 0.35
+      },
+      "grain": 0.035,
+      "scale": 1.0
+    },
+    {
+      "id": "library-window",
+      "name": "Library by window",
+      "for": "calm history \u00b7 daytime chapters",
+      "layout": "full",
+      "pos": "left",
+      "bg": "set:library-window",
+      "grade": {
+        "warmth": 0.04,
+        "contrast": 0.96,
+        "saturation": 0.94,
+        "exposure": -0.04
+      },
+      "light": {
+        "dir": [
+          0.9,
+          -0.35
+        ],
+        "color": [
+          0.92,
+          0.96,
+          1.0
+        ],
+        "strength": 0.2,
+        "rim": 0.2,
+        "rimColor": [
+          0.9,
+          0.95,
+          1.0
+        ],
+        "wrap": 0.4
+      },
+      "shadow": {
+        "contact": 0.3
+      },
+      "grain": 0.03,
+      "scale": 1.0
+    },
+    {
+      "id": "modern-studio",
+      "name": "Modern studio",
+      "for": "English Convey",
+      "layout": "full",
+      "pos": "right",
+      "bg": "set:modern-studio",
+      "grade": {
+        "warmth": 0.0,
+        "contrast": 1.04,
+        "saturation": 1.02,
+        "exposure": 0.02
+      },
+      "light": {
+        "dir": [
+          -0.5,
+          -0.5
+        ],
+        "color": [
+          1.0,
+          0.98,
+          0.96
+        ],
+        "strength": 0.1,
+        "rim": 0.14,
+        "rimColor": [
+          0.75,
+          0.85,
+          1.0
+        ],
+        "wrap": 0.3
+      },
+      "shadow": {
+        "contact": 0.25
+      },
+      "grain": 0.015,
+      "scale": 1.0
+    },
+    {
+      "id": "slide",
+      "name": "In front of the slide",
+      "for": "any explainer part",
+      "layout": "full",
+      "pos": "right",
+      "bg": "stage-blur",
+      "grade": {
+        "contrast": 1.0
+      },
+      "light": {
+        "strength": 0.06,
+        "rim": 0.18,
+        "wrap": 0.5
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.28
+      },
+      "grain": 0.02,
+      "scale": 0.92
+    },
+    {
+      "id": "corner-bubble",
+      "name": "Corner bubble",
+      "for": "while slides carry the story",
+      "layout": "corner",
+      "pos": "br",
+      "bg": "none",
+      "size": 0.24,
+      "shape": "cutout",
+      "light": {
+        "strength": 0.04,
+        "rim": 0.12,
+        "wrap": 0.3
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.35
+      },
+      "grain": 0.015
+    }
+  ],
+  "channelDefaults": {
+    "calm": "calm-study",
+    "default": "corner-bubble",
+    "full": "dark-studio"
+  }
+}

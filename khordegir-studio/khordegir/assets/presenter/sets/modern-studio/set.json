@@ -1,0 +1,35 @@
+{
+ "name": "Modern studio",
+ "light": {
+  "dir": [
+   -0.5,
+   -0.5
+  ],
+  "color": [
+   1.0,
+   0.98,
+   0.96
+  ]
+ },
+ "pos": "right",
+ "deskY": 0.925,
+ "grain": 0.015,
+ "flicker": 0.0,
+ "mood": "clean modern studio, soft panels",
+ "id": "modern-studio",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg",
+  "mid": "mid.png",
+  "fg": "fg.png"
+ },
+ "mean": [
+  0.2689,
+  0.2798,
+  0.2759
+ ],
+ "licence": "Original procedural artwork (khordegir/presenter_sets.py), MIT \u2014 no third-party images"
+}

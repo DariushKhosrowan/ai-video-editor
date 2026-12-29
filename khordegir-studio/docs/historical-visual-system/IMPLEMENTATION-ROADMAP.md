@@ -10,8 +10,9 @@ design input and is mapped in the last column.
 **Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
 (`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
 tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
-stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
-explicit approval.
+stranded on a side branch. Each next phase branches from the updated PR #77 head. With the owner's approval, PR #77 (phases 1.1–5.1)
+was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
+(`fix/history-<topic>`) and is merged back into `master` once tested.
 
 | Phase | Scope | Status | Older plan (§3) |
 |---|---|---|---|
@@ -36,6 +37,11 @@ explicit approval.
 | 7 | Studio integration (editor panels, asset browser, validation feedback, preview/export) | Planned | Phase 6 |
 | 8 | Production verification (all tests, determinism, preview/export parity, real video exports) | Planned | Phase 7 |
 
+**Polish — render determinism (2026-12-29):** `history_map` re-inserts its whole map box every frame, so each frame is
+rasterised from scratch and its PNG no longer depends on the frames drawn before it (map-layers frame 15 had three
+variants); most history reference hashes changed once (trade-network stays `d949956d…`). HANDOFF.md "Polish: render
+determinism".
+
 **Round 2 closeout (2026-12-29)** — round two (2.2, 2.3, 3.1, 3.2, 4.1, 4.2) is merged and closed: example clips end
 at their declared durations; the history-trade-network render flake is fixed (the per-frame `<svg>` is re-rasterised
 by re-inserting its wrapper instead of a sub-pixel shift that made glyphs depend on earlier frames); `render.py`
@@ -45,6 +51,15 @@ checkpoint" and "Phase 2.4 portrait framing"). Next: **5** documentary visual sy
 above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and the other viral-v1/v2-locked
 templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
 did for `stage/core.js`).
+
+### Polish: map overlay layout (2026-12-29, branch `fix/history-legend-layout`)
+- [x] Legend + sides key placed collision-aware around cartouche / date chip / phase card (`layout.arrange_boxes`,
+      twin `H.carto.arrangeBoxes`, bit-identical): key stacked below a top legend instead of off the top, beside it /
+      free corner otherwise, always inside the safe frame; legend moves under top boxes, shrinks to two columns or
+      changes corner only when needed; camera-independent (no jitter).
+- [x] Map labels and engagement labels avoid the sides key.
+- [x] Tests `tests/test_history_legend_layout.py` (plan math, twins, real stage across a zoom at 16:9 / 9:16);
+      example 16:9 layouts unchanged (render hashes kept).
 
 ### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
 
