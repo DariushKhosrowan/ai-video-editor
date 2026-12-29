@@ -127,7 +127,7 @@ slides:
       - {id: u.mac.companions, side: side.mac, type: cavalry_heavy, label: Alexander, anchor: [0.395, 0.776], facing: east, formation: {type: wedge, blocks: 6, frontage: 0.0348, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
       - {id: u.mac.flank, label: "Menidas · Aristo · Aretes", side: side.mac, type: cavalry_light, anchor: [0.405, 0.885], facing: east, formation: {type: line, blocks: 3, frontage: 0.05, depth: 0.014}, certainty: medium, source_refs: [src.arrian, src.arrian_battle]}
       - {id: u.mac.second_line, label: Second line, side: side.mac, type: infantry_heavy, anchor: [0.331, 0.583], facing: east, formation: {type: line, blocks: 4, frontage: 0.0986, depth: 0.0174}, certainty: medium, source_refs: [src.arrian, src.britannica]}
-      - {id: u.mac.camp, label: "Baggage camp", side: side.mac, type: baggage, anchor: [0.2, 0.5], facing: east, formation: {type: single, frontage: 0.03, depth: 0.03}, certainty: medium, source_refs: [src.arrian, src.arrian_battle]}
+      - {id: u.mac.camp, label: "Baggage camp", side: side.mac, type: baggage, anchor: [0.185, 0.5], facing: east, formation: {type: single, frontage: 0.03, depth: 0.03}, certainty: medium, source_refs: [src.arrian, src.arrian_battle]}
     events:
       - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.6, ease: soft_out}
       - {id: ev.p.break, action: place, target: u.per.breakthrough, at_s: 22.4, duration_s: 0.6, ease: gentle_settle}
@@ -156,7 +156,7 @@ slides:
       - {id: ev.s.bessus, action: unit_state, target: u.per.left, state: routed, at_s: 19.6, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle]}
       - {id: ev.m.bessus3, action: move_unit, target: u.per.left, at_s: 19.8, duration_s: 2.2, ease: soft_in_out, to: [0.66, 0.92]}
       # 4 — breakthrough to the baggage camp (3.14.4–6)
-      - {id: ev.m.break, action: move_unit, target: u.per.breakthrough, at_s: 23.0, duration_s: 2.6, ease: soft_in_out, path: [[0.44, 0.508], [0.31, 0.508], [0.275, 0.5]]}
+      - {id: ev.m.break, action: move_unit, target: u.per.breakthrough, at_s: 23.0, duration_s: 2.6, ease: soft_in_out, path: [[0.44, 0.508], [0.31, 0.508], [0.295, 0.5]]}
       - {id: ev.e.camp, action: engage, target: u.per.breakthrough, against: u.mac.camp, at_s: 25.4, duration_s: 2.6, certainty: medium, source_refs: [src.arrian_battle, src.livius], label: "Attack on the baggage"}
       - {id: ev.m.second2, action: move_unit, target: u.mac.second_line, at_s: 25.0, duration_s: 1.8, ease: soft_in_out, to: [0.3, 0.62], facing: west}
       - {id: ev.e.reserve, action: engage, target: u.mac.second_line, against: u.per.breakthrough, at_s: 26.6, duration_s: 2.0, certainty: disputed, source_refs: [src.arrian_battle, src.livius], label: "The reserve turns about"}
