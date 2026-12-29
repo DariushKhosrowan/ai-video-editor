@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. Black and Neutral are the simple, natural looks (top of the list); Neutral is the default background whenever the layout becomes full without a background of its own.",
+  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room \u2014 photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops.",
   "defaults": {
     "key": {
       "chroma": 0.05,
@@ -60,6 +60,192 @@
     }
   },
   "presets": [
+    {
+      "id": "dark-studio",
+      "name": "Dark studio",
+      "for": "a dark natural room you record in \u2014 default for the full layout",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.05,
+        "warmth": 0.02,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          -0.62,
+          -0.42
+        ],
+        "color": [
+          1.0,
+          0.93,
+          0.84
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          1.0,
+          0.9,
+          0.78
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.34
+    },
+    {
+      "id": "dark-studio-warm",
+      "name": "Dark studio \u2013 warm lamp",
+      "for": "night, warm practical bulbs behind \u2014 calm & cosy",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio-warm",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.08,
+        "warmth": 0.06,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          0.55,
+          -0.55
+        ],
+        "color": [
+          1.0,
+          0.8,
+          0.58
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          1.0,
+          0.78,
+          0.52
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.33
+    },
+    {
+      "id": "dark-studio-cool",
+      "name": "Dark studio \u2013 cool",
+      "for": "blue hour, cool window light \u2014 explainers & tech",
+      "layout": "full",
+      "pos": "center",
+      "bg": "set:dark-studio-cool",
+      "key": {
+        "despill": 1.0,
+        "choke": 0.05,
+        "feather": 1.4,
+        "temporal": 0.65,
+        "alphaGamma": 1.2
+      },
+      "grade": {
+        "exposure": -0.08,
+        "warmth": -0.04,
+        "tint": 0.0,
+        "contrast": 1.05,
+        "saturation": 0.92,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "dir": [
+          -0.7,
+          -0.3
+        ],
+        "color": [
+          0.88,
+          0.94,
+          1.0
+        ],
+        "strength": 0.14,
+        "rim": 0.05,
+        "rimColor": [
+          0.82,
+          0.9,
+          1.0
+        ],
+        "wrap": 0.06
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "integrate": {
+        "edgeExtend": 1.0,
+        "edgeSoften": 0.8,
+        "falloff": 0.24,
+        "ambient": 0.22,
+        "ao": 0.22,
+        "aoRadius": 0.06,
+        "contact": 0.05,
+        "frameGrain": 0.011,
+        "vignette": 0.1,
+        "breathe": 0.004,
+        "breathePeriod": 26
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.33
+    },
     {
       "id": "black",
       "name": "Black",
@@ -309,6 +495,6 @@
   "channelDefaults": {
     "calm": "calm-study",
     "default": "corner-bubble",
-    "full": "neutral"
+    "full": "dark-studio"
   }
 }

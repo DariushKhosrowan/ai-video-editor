@@ -640,7 +640,7 @@
   {
    "id": "presenter_cutout",
    "before": "(new) — the webcam was a rectangle picture-in-picture over the slides; no way to stand in front of the slides or sit in a set without a green screen",
-   "after": "Record → Camera & cutout… (Alt+0 on/off): live white-wall cutout in the stage preview (GPU), looks Calm study / Library by window / Modern studio / In front of the slide / Corner bubble, layouts off/corner/side/full (Alt+1…4, Alt+5 next look), backgrounds (slide, blurred slide, sets, image, video, colour), Calibrate wall, Before/Matte views, guides, auto-frame, edge/light/colour sliders; raw camera recorded beside the take for the export's HQ cutout; video.yaml presenter / presenter_look / presenter_bg / presenter_pos per beat",
+   "after": "Record → Camera & cutout… (Alt+0 on/off): live white-wall cutout in the stage preview (GPU), looks Dark studio (default for full: a real dim room, CC0 photo plate, lens-blurred, presenter relit / edge-cleaned / grained into it) / Dark studio – warm lamp / Dark studio – cool / Black / Neutral / Calm study / Library by window / Modern studio / In front of the slide / Corner bubble, layouts off/corner/side/full (Alt+1…4, Alt+5 next look), backgrounds (slide, blurred slide, sets, image, video, colour), Calibrate wall, Before/Matte views, guides, auto-frame, edge/light/colour sliders; raw camera recorded beside the take for the export's HQ cutout; video.yaml presenter / presenter_look / presenter_bg / presenter_pos per beat",
    "selector": "[data-feature='record.camera_panel']"
   }
  ]

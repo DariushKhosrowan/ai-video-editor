@@ -160,7 +160,8 @@ virtual set, switchable per part of the video, and redone at full quality on Exp
 | Feature | Where |
 |---|---|
 | **Live white-wall cutout** (GPU, WebGL2): wall key against the calibrated empty wall + a person model (MediaPipe selfie segmenter, vendored, offline) so a white shirt stays and wall shadows go; edge snap, temporal smoothing (no flicker), de-halo, white balance from the wall, light wrap, shadow, grain. Nothing runs while the layout is Off; Low-power preview halves the work | Record → **Camera & cutout — show me in the video…** (`Alt+0`) |
-| **Looks**: Black · Neutral (default for the full layout) · Calm study · Library by window · Modern studio · In front of the slide · Corner bubble | Camera panel → Look; `Alt+5` cycles |
+| **Looks**: **Dark studio** (default for the full layout) · Dark studio – warm lamp · Dark studio – cool · Black · Neutral · Calm study · Library by window · Modern studio · In front of the slide · Corner bubble | Camera panel → Look; `Alt+5` cycles |
+| **Dark studio** — you look like you are *in* a dimly lit room, not pasted on a background: three views of a real photographed dark studio (CC0 HDRI "Colorful Studio", Poly Haven), re-projected through a ~35 mm "lens" and **lens-blurred on linear light** so the practical lights become real bokeh; **warm lamp** = a row of Edison bulbs and a softly lit shelf, **cool** = plank wall, plant, blue-hour window. The presenter is integrated into it: the wall-coloured matte tail is choked (no glow / pale halo), edge colours come from just inside you (no white-wall rim, no dark line on dark hair, no pale fringe at the ear), the edge is as soft as the camera, relight from the set's lamp (warm on its side, a falloff away from it, a touch of the room's colour), a faint rim, soft occlusion of the room low around the shoulders (never a dark aura round the head), one vignette and **one grain over the whole frame**; in calm episodes the room breathes very slowly. Same in the live preview (cutout-gl.js draws the room itself) and on Export | Camera panel → Look / Background; `presenter_bg: dark-studio` · `set:dark-studio-warm` · `set:dark-studio-cool`; re-bake: `python3 -m khordegir presenter plates` |
 | **Layouts**: Off · Corner bubble · Side presenter · Full ("in front of the screen"), calm 1.6 s transitions with `edit_style: calm` | Camera panel → Layout; hotkeys below; per beat in `video.yaml` |
 | **Calibrate wall** (empty frame, ~2 s) · **Lock exposure** · Cutout / Before / Matte views · edge and colour sliders | Camera panel → Wall, View, Fine-tune |
 | **Raw camera beside every take**: `<take>.camera.webm` (high bitrate) + `<take>.presenter.json` (camera offset, settings, the layout switches you made) | automatic while the cutout is on |
@@ -172,7 +173,7 @@ virtual set, switchable per part of the video, and redone at full quality on Exp
 **`video.yaml` keys** (project default at the top, or per beat under `slides:`):
 
 ```yaml
-presenter_look: neutral          # black | neutral | calm-study | library-window | modern-studio | slide | corner-bubble
+presenter_look: dark-studio      # dark-studio | dark-studio-warm | dark-studio-cool | black | neutral | calm-study | library-window | modern-studio | slide | corner-bubble
 slides:
   - say: ...
     presenter: corner            # off | corner | side | full  (old hidden / visible still work)
@@ -181,7 +182,7 @@ slides:
   - say: ...
     presenter: full
     presenter_look: library-window
-    presenter_bg: stage-blur     # stage | stage-blur | set:<id> | image:<file> | video:<file> | color:#hex | none
+    presenter_bg: stage-blur     # dark-studio | stage | stage-blur | set:<id> | image:<file> | video:<file> | color:#hex | none
 ```
 
 **Lighting tips for a white wall** (they matter more than any slider):
@@ -196,3 +197,5 @@ slides:
 * **Avoid white clothing if you can** — a white shirt is handled (the person model fills it), but a coloured or dark top
   gives the cleanest edges.
 * Fine single hair strands far from the head can soften in the live preview; Export's high-quality pass keeps them.
+* **For the Dark studio look**, light your face from the side the set's lamp is on (the left for Dark studio and cool,
+  the right for warm lamp) and keep the light soft — the relight does the rest; a dark or mid-tone top sits best in a dark room.
