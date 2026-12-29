@@ -7,6 +7,79 @@ Newest checkpoint first.
 
 ---
 
+## Phase 2.4 checkpoint — map integration & export (2026-12-29)
+
+Branch `feat/history-2.4-export` (based on PR #77 head `6cbd418`; master and the PR branch untouched, no PR opened).
+Contract **`hsd/1.9.0`** (`map_transition`, `history.formats`), engine **`1.10.0`**. Commits: `b532191` x264 threads
+pinned + clip-timing lint + networks-in-image-mode lint error · `b4a2122` engagement-label placer (fixes "Mazaeus" vs
+"The hardest cavalry fight") · `5dc610b` 9:16 layouts + layout lint · `1646867` `map_transition` + carry-cut grain fix +
+example `history-map-sequence` · `93625a7` / `7c0135e` / `0b6cf97` / `6710e2b` tests (multi-beat, vertical, parity,
+perf) · `2eb7878` docs · `51cd847` viral-v1/v2 lock re-frozen for `stage/core.js` only · this checkpoint.
+
+* **Multi-beat map sequences** (SCENE-DATA-CONTRACT §11.16): `map_transition: {in: carry | reveal, out: clear | hold,
+  duration_s}`. `clear` fades every data layer + cartouche to 0 on the clip's last frame; `carry` opens on the bare
+  base map with no clip fade (`Stage._noClipFade`) and fades the data layers in. Cross-slide lint: same `map:` frame,
+  previous slide clears, base layers equal, camera continuous at every format of `history.formats`.
+* **Carry-cut continuity.** Last frame of beat k vs first frame of beat k+1 differed by up to **27 levels** (~750 px per
+  cut: the land paper grain was seeded per slide, `H.rng(s, "paper")`; also the out-fade ended one frame late, leaving
+  α ≈ 0.007). Fix: with a `map_transition` the grain is seeded from project + canonical map frame
+  (`transitions.canonical_map_key`), the out-fade ends at `duration − 1/fps`. Theme fx (glow, dust, leak) are under the
+  opaque map frame and do not show. Result (`cuts.py`, raster): **max 0 / mean 0** on all three cuts at 16:9 and 9:16.
+  In the encoded MP4s the cut frames differ by mean 0.2–0.4 levels (max 36–39 on edge pixels) — x264 / yuv420
+  quantisation only: each clip's own frame 0 differs from its raster by mean 2.1 (max 41–44). Scenes without
+  `map_transition` keep the per-slide grain (all older renders unchanged).
+* **Tests** (new): `test_history_multibeat.py` 14 (cut pixel parity, overlay α Python ↔ DOM, shared grain, carry lint
+  cases, `build_sequence_example --check`), `test_history_vertical.py` 5 (whole map plan bit-identical Python ↔ JS at
+  1080×1920 and 1920×1080 on all 12 map slides, sides key box = drawn DOM at 9:16 and 16:9, every history_map slide incl.
+  image mode draws at 9:16 with no page error and its layers present), `test_history_parity.py` 2 (Studio preview path —
+  iframe, editor bridge `load` / `seek`, not capture mode — vs `render --format-type png-seq`, 12 frames incl. fades:
+  **identical, tolerance 0**; editor/project `_seed` formula guard), `test_history_perf.py` 3.
+* **Performance** (stress: territories + battle phases + network + routes, crowded to 112 labels, 36 units, 51 links,
+  7 routes; 2-CPU arm64): Python plan **33 ms**; `Stage.load` **265–332 ms**; per-frame `Stage.seek` median
+  **17.7–19.5 ms** (p95 21–31 ms); seek + screenshot **292–328 ms** (raster + PNG encode dominate). Budgets ~4×
+  (200 / 1500 / 80 / 150 / 1200 ms). Nothing needed optimising.
+* **Lint** of all history examples: 0 errors (battle 1 WARN; map-sequence 2 WARN = one dropped label each at 16:9
+  (`site.gordium`) and 9:16 (`site.babylon`); territories / trade-network / units-formations 2 WARNs each).
+
+**Verified** (`khordegir-studio/`): history tests **691 passed / 1 skipped** (`NATURAL_EARTH_DIR`); render-path tests
+(9 files) **102 passed**; `validate_examples.py` OK; `build_unit_packs.py --check` 0; `build_territory_example.py
+--check` current; `build_sequence_example.py --check` current; `catalog --check` lock OK (v1 and v2; was failing on
+`stage/core.js` until `51cd847`); `npm run lint` OK; `node --check` on history JS / core.js / templates.
+
+**Render hashes** (`render <copy named like the example> --fps 30 --no-frame-cache`, serial, x264 threads 1):
+
+| Example | Clip(s) | sha256 | ffprobe duration | Runs | vs round-2 reference |
+|---|---|---|---|---|---|
+| history-foundation | 01 / 02 | `409ffa61…` / `5880370c…` | 6.0 / 8.4 s | 1 | unchanged |
+| history-stage-smoke | 01 | `c6965d35…` | 5.0 s | 1 | unchanged |
+| history-map-layers | 01 | `c18b47a4…` | 5.0 s | 1 | unchanged |
+| history-units-formations | 01 / 02 | `46b2e881…` / `9def2c8c…` | 7.0 / 11.1 s | 1 | unchanged |
+| history-parallel-timeline | 01 | `0eea037a…` | 15.0 s | 1 | unchanged |
+| history-route-campaign | 01 | `5041c8a9…` | 24.0 s | 1 | unchanged |
+| history-territories | 01 / 02 | `fe69e6bc…` / `a20dcefd…` | 24.0 / 18.0 s | 1 | unchanged |
+| history-trade-network | 01 | `d949956d…` | 24.0 s | 1 | unchanged |
+| history-battle-phases | 01 | `782d9a14…` | 36.0 s | 2 / 2 | was `028cf6b7…`: engagement labels now placed by the label placer (expected) |
+| history-map-sequence 16:9 | 01–04 | `3954409c…` / `ab96d025…` / `868b713e…` / `f2843c15…` | 12.0 / 14.4 / 13.0 / 13.0 s | 2 / 2 | new |
+| history-map-sequence 9:16 | 01–04 | `ba786d73…` / `3b4b14f9…` / `6e77cd0b…` / `b13d58e2…` | 12.0 / 14.4 / 13.0 / 13.0 s | 2 / 2 | new (1080×1920) |
+
+Frames inspected: battle at 32 s (Mazaeus and "The hardest cavalry fight" apart); map-sequence beats at 16:9 (all four
+read well) and 9:16 (see open items).
+
+**Open items**
+* **9:16 framing of `history-map-sequence`.** A landscape map frame at zoom ≥ 1 (cover) shows a central vertical strip
+  in 9:16: beat 4 (roads) has Sardis, Babylon, Susa, Persepolis outside the frame after the camera widens (only the
+  Royal Road's middle is visible); beat 1 shows the Persian territory but not Egypt / Babylon / Pasargadae labels;
+  beat 3's Alexander token at Babylon sits under the sides key + legend (bottom-left). Fix: author the beats' cameras
+  with `fit` views shared across each cut (fit adapts per format and stays continuous) or a per-format camera, and move
+  the 9:16 legend; then re-render. Lint gap: unit tokens under fixed boxes (legend / sides key / phase card) are not
+  checked (labels are).
+* `history.formats` only drives lint; rendering 9:16 still needs `-f 9:16` per run.
+* Carried over: label placement along curved lines; antimeridian frames; non-Latin label metrics.
+
+**Next:** Phase 5 documentary visual system.
+
+---
+
 ## Round 2 closeout (2026-12-29)
 
 Closes round two (2.2 routes, 2.3 territories, 3.1 units, 3.2 battles, 4.1 timeline, 4.2 networks — all merged on PR
