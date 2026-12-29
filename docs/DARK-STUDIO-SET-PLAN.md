@@ -48,7 +48,7 @@ for the full layout, that reads as a real dimly lit room the presenter is sittin
 ## Phases & progress
 
 - [x] P0 — plan doc pushed
-- [ ] P1 — plate builder (`presenter_plates.py`): HDRI fetch, reprojection, lens blur, grade → 3 sets baked + licence log
+- [x] P1 — plate builder (`presenter_plates.py`): HDRI fetch, reprojection, lens blur, grade → 3 sets baked + licence log
 - [ ] P2 — integration functions (numpy) + export compositor wiring + presets (3 looks, default for full)
 - [ ] P3 — live path: cutout-gl.js (edge extension, falloff relight, AO, grain), presenter-core / camera panel / layer
 - [ ] P4 — tests (asset loading, relight / grain / shadow, edge residue on dark bg < 0.01, no regressions)

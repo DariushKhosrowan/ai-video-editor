@@ -601,11 +601,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     c.add_argument("take"); c.add_argument("--visuals"); c.add_argument("--out"); c.add_argument("--project")
     c.add_argument("--quality", choices=("hq", "fast"), default="hq"); c.add_argument("--no-model", action="store_true")
     sub.add_parser("sets", help="re-paint the virtual sets (assets/presenter/sets)")
+    sub.add_parser("plates", help="re-bake the photographic Dark studio sets from their CC0 HDRI (downloads ~100 MB once)")
     sub.add_parser("model", help="download the MODNet matting model now (26 MB)")
     a = ap.parse_args(argv)
     if a.cmd == "sets":
         from . import presenter_sets
         for p in presenter_sets.render_all():
+            print(p)
+        return 0
+    if a.cmd == "plates":
+        from . import presenter_plates
+        for p in presenter_plates.render_all():
             print(p)
         return 0
     if a.cmd == "model":

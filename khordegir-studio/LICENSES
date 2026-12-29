@@ -108,6 +108,13 @@ Khordegir Studio — Third-Party & Original Component Licenses
     `khordegir/presenter_sets.py`, `khordegir/presenter_composite.py`, `khordegir/live_ui/presenter/*`):
     - Virtual sets `khordegir/assets/presenter/sets/*` (Calm study, Library by window, Modern studio): original artwork
       painted procedurally by `khordegir/presenter_sets.py` (no photographs, no third-party images) — MIT, same as `/LICENSE`.
+    - Photographic "Dark studio" sets `khordegir/assets/presenter/sets/dark-studio*/bg.jpg` (Dark studio, Dark studio –
+      warm lamp, Dark studio – cool): three views re-projected from the HDRI "Colorful Studio" by Sergej Majboroda,
+      Poly Haven (https://polyhaven.com/a/colorful_studio), CC0 1.0 public-domain dedication
+      (https://polyhaven.com/license); file https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/colorful_studio_8k.hdr
+      (SHA-256 cce42bcf…c84064, not redistributed in the repo — downloaded by `khordegir/presenter_plates.py`), then
+      lens-blurred, graded and tone-mapped by `khordegir/presenter_plates.py` (MIT). Per-asset log:
+      `khordegir/assets/presenter/sets/LICENSES.md`.
     - White-wall key, mask fusion, guided-filter refine (He, Sun & Tang 2010, published method), temporal smoothing,
       de-halo, light wrap, relight, compositor: clean original implementation — MIT.
     - Synthetic test footage (`khordegir/presenter_synth.py`): generated, MIT.
