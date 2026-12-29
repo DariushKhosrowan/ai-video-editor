@@ -358,7 +358,7 @@
     $("cpErrTest").hidden = !!P.test;
     if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
     else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
-    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall not calibrated"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · wall calibrated" : " · wall learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
   // why the presenter cannot be seen right now (null = nothing wrong): the camera failed, or the stage preview — where the
   // cutout is drawn — is not running / not on screen. Shown as a red box at the top of the panel, never a silent blank
@@ -589,7 +589,7 @@
       if (PV.eng.process()) { PV.eng.composite(); PV.frames += 1; }
       if (PV.frames % 30 === 1) {
         const st = PV.eng.stats() || {};
-        $("cpTestCutInfo").textContent = `${PV.mode === "matte" ? "Matte" : "Cutout"} preview · ${PV.look.name} · person model ${PV.seg ? "on" : "loading / off"} · ${PV.plate ? "wall calibrated" : "wall not calibrated (Calibrate wall makes the cut cleaner)"}` +
+        $("cpTestCutInfo").textContent = `${PV.mode === "matte" ? "Matte" : "Cutout"} preview · ${PV.look.name} · person model ${PV.seg ? "on" : "loading / off"} · ${PV.plate ? "wall calibrated" : "wall learned from the picture (Calibrate wall is cleaner still)"}` +
           (st.coverage != null ? ` · you fill ${Math.round(st.coverage * 100)}% of the picture` : "");
       }
     };
