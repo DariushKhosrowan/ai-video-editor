@@ -13,6 +13,11 @@ tests pass and its HANDOFF checkpoint is committed — *before* the next phase s
 stranded on a side branch. Each next phase branches from the updated PR #77 head. `master` still needs the owner's
 explicit approval.
 
+**Owner rule (2026-12-29): never wait for the owner's approval between phases.** When a phase or sub-phase is done
+(tests green, HANDOFF checkpoint committed), always merge it `--no-ff` into `feat/historical-visual-system-spec-v1`
+(PR #77), push, and immediately start the next phase from the updated head. Roadmap rows never say "for review; not
+merged": a finished row says where it was merged. Merging into `master` still needs the owner's explicit approval.
+
 | Phase | Scope | Status | Older plan (§3) |
 |---|---|---|---|
 | 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
