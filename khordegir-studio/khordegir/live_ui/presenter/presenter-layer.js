@@ -189,7 +189,7 @@
     // person-model matte + real-room backgrounds + Presenter polish (Camera panel; null = the look's own)
     if (o.matte === "ml" || o.matte === "key") p.matte = o.matte;
     ["bgBlur", "bgDim", "bgDesat", "polish", "plateFuse", "mlTemporal", "edgeSoft"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
-    if (o.edgeSoft != null && isFinite(o.edgeSoft)) { const e = Math.max(0, Math.min(1, +o.edgeSoft)); p.gfEps = 0.0004 + e * 0.004; p.edgeLo = 0.08 - e * 0.08; p.edgeHi = 0.92 + e * 0.08; }
+    if (o.edgeSoft != null && isFinite(o.edgeSoft)) { const e = Math.max(0, Math.min(1, +o.edgeSoft)); p.gfEps = 0.0002 + e * 0.002; p.edgeLo = 0.06 * (1 - e); p.edgeHi = 1 - 0.06 * (1 - e); }   // 0.5 = the look's own
     if (o.polishOn != null) p.polishOn = !!o.polishOn;
     const rbg = PC().parseBg(L.state && L.state.bg) || {};
     p.bgMode = rbg.kind === "room" && L.state.layout !== "corner" ? rbg.ref : "none";
@@ -399,15 +399,22 @@
     // Calibrate room: ~24 frames of the empty room at the processing size → the plate (mean) as a PNG data URL; the
     // per-pixel sensor noise σ (each frame's brightness matched first, smoothed 5×5) goes to the engine and to
     // L.calNoise (grey PNG, σ × 4) / L.calInfo {luma, noise, dark} for the Camera panel to save beside the plate
-    async calibrate(frames) {
+    async calibrate(frames, opts) {
       if (!(await ensureEngine()) || !(await ensureCamera())) throw new Error(L.error || "no camera");
       const v = L.video, w = 640, h = 360, c = document.createElement("canvas"); c.width = w; c.height = h;
       const g = c.getContext("2d", { willReadFrequently: true }), acc = new Float32Array(w * h * 3);
-      const n = frames || 24, lum = [], means = [];
+      const n = frames || 24, lum = [], means = [], raws = [];
+      let person = 0, personFrames = 0;
       for (let i = 0; i < n; i++) {
         await new Promise((r) => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(() => r()) : setTimeout(r, 34)));
+        if (opts && opts.spacingMs) await new Promise((r) => setTimeout(r, opts.spacingMs));
+        // someone still in the picture? the person model's share of the frame while scanning
+        const st = L.engine.stats && L.engine.stats();
+        if (L.seg && st && st.coverage != null) { person = Math.max(person, st.coverage); if (st.coverage > 0.03) personFrames += 1; }
+        if (opts && opts.onProgress) opts.onProgress((i + 1) / n);
         g.drawImage(v, 0, 0, w, h);
         const d = g.getImageData(0, 0, w, h).data, y = new Float32Array(w * h);
+        if (opts && opts.median) raws.push(new Uint8Array(d.buffer.slice(0)));
         let m = 0;
         for (let k = 0, j = 0, q = 0; k < d.length; k += 4, j += 3, q++) {
           acc[j] += d[k]; acc[j + 1] += d[k + 1]; acc[j + 2] += d[k + 2];
@@ -420,6 +427,15 @@
       for (let k = 0, j = 0, q = 0; k < out.data.length; k += 4, j += 3, q++) {
         out.data[k] = acc[j] / n; out.data[k + 1] = acc[j + 1] / n; out.data[k + 2] = acc[j + 2] / n; out.data[k + 3] = 255;
         ym[q] = (acc[j] * 0.299 + acc[j + 1] * 0.587 + acc[j + 2] * 0.114) / n / 255;
+      }
+      // Scan background: the per-pixel MEDIAN of the frames (someone walking through for a moment, a flicker, a
+      // passing shadow are not in it), each frame's brightness matched first
+      if (opts && opts.median && raws.length >= 5) {
+        const m = raws.length, col = new Uint8Array(m), mid = m >> 1, gn = means.map((x) => (x > 1e-4 ? means.reduce((a, b) => a + b, 0) / n / x : 1));
+        for (let k = 0; k < out.data.length; k += 4) for (let ch = 0; ch < 3; ch++) {
+          for (let f = 0; f < m; f++) col[f] = Math.min(255, raws[f][k + ch] * gn[f]);
+          col.sort(); out.data[k + ch] = col[mid];
+        }
       }
       g.putImageData(out, 0, 0);
       // noise σ per pixel: residual of each frame against the mean, after matching that frame's overall brightness
@@ -444,7 +460,9 @@
       for (let q = 0, k = 0; q < w * h; q++, k += 4) { const e = Math.min(255, Math.round(sm[q] * 4 * 255)); nd.data[k] = nd.data[k + 1] = nd.data[k + 2] = e; nd.data[k + 3] = 255; }
       ng.putImageData(nd, 0, 0);
       L.calNoise = nc.toDataURL("image/png");
-      L.calInfo = { luma: +mAll.toFixed(3), noise: +med.toFixed(4), dark: mAll < 0.22 || med / Math.max(mAll, 1e-3) > 0.08 };
+      const drift = means.length > 2 ? Math.abs(Math.log2(Math.max(1e-3, means[means.length - 1]) / Math.max(1e-3, means[0]))) : 0;
+      L.calInfo = { luma: +mAll.toFixed(3), noise: +med.toFixed(4), dark: mAll < 0.22 || med / Math.max(mAll, 1e-3) > 0.08,
+        person: +person.toFixed(3), personFrames, frames: n, exposureDrift: +drift.toFixed(3), at: Date.now() };
       L.engine.setPlate(c); L.engine.setNoise(nc); L.engine.reset();
       return c.toDataURL("image/png");
     },

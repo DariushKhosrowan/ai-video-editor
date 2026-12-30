@@ -16,7 +16,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const S = () => root.studio || {};
-  const LOOKS = [["dark-studio", "Dark studio"], ["dark-studio-warm", "Dark studio – warm lamp"], ["dark-studio-cool", "Dark studio – cool"], ["neutral", "Neutral"], ["black", "Black"], ["calm-study", "Calm study"], ["library-window", "Library by window"], ["modern-studio", "Modern studio"], ["slide", "In front of the slide"], ["corner-bubble", "Corner bubble"]];
+  const LOOKS = [["blur-room", "Blur background"], ["dim-room", "Dim & blur"], ["dark-studio", "Dark studio"], ["dark-studio-warm", "Dark studio – warm lamp"], ["dark-studio-cool", "Dark studio – cool"], ["neutral", "Neutral"], ["black", "Black"], ["calm-study", "Calm study"], ["library-window", "Library by window"], ["modern-studio", "Modern studio"], ["slide", "In front of the slide"], ["corner-bubble", "Corner bubble"]];
   const LAYOUTS = [["off", "Off", "Alt+1"], ["corner", "Corner", "Alt+2"], ["side", "Side", "Alt+3"], ["full", "Full", "Alt+4"]];
   const SLIDERS = [
     // [key, label, min, max, step, tip]
@@ -190,7 +190,15 @@
   }
 
   // ---------------------------------------------------------------- UI
+  function cssScan() {
+    if (document.getElementById("cpScanCss")) return;
+    const st = document.createElement("style"); st.id = "cpScanCss";
+    st.textContent = `#camPanel .cp-count { font: 700 64px/1.1 system-ui, sans-serif; text-align: center; padding: 6px 0; color: var(--k-accent, #f5c84c); }
+      #camPanel .chip.big { font-weight: 700; } #camPanel .stat.bad { color: var(--k-bad, #ff8a7a); } #camPanel #cpResetAll { margin-left: auto; }`;
+    document.head.appendChild(st);
+  }
   function css() {
+    cssScan();
     if ($("camPanelCss")) return;
     const st = document.createElement("style"); st.id = "camPanelCss";
     st.textContent = `
@@ -236,12 +244,13 @@
     el.id = "camPanel"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Camera and cutout"); el.hidden = true;
     el.dataset.feature = "record.camera_panel";
     const looks = LOOKS.map(([id, name], i) => {
-      const thumb = ["dark-studio", "dark-studio-warm", "dark-studio-cool", "neutral", "black", "calm-study", "library-window", "modern-studio"].includes(id) ? `<img alt="" src="/assets/presenter/sets/${id}/thumb.jpg">`
+      const roomSw = id === "blur-room" ? "linear-gradient(135deg,#8a8f96,#c9c3b8 55%,#6f7378)" : id === "dim-room" ? "linear-gradient(135deg,#2a2c30,#4a4a4c 55%,#1d1e21)" : "";
+      const thumb = roomSw ? `<span class="sw" style="background:${roomSw}"></span>` : ["dark-studio", "dark-studio-warm", "dark-studio-cool", "neutral", "black", "calm-study", "library-window", "modern-studio"].includes(id) ? `<img alt="" src="/assets/presenter/sets/${id}/thumb.jpg">`
         : `<span class="sw" style="background:${id === "slide" ? "linear-gradient(135deg,#334,#556 60%,#223)" : "linear-gradient(135deg,#2b3240,#1a1d24)"}"></span>`;
       return `<button type="button" class="chip look" data-look="${id}" data-i="${i}">${thumb}<b>${esc(name)}</b></button>`;
     }).join("");
     el.innerHTML = `
-      <header data-drag>🎥 Camera &amp; cutout <button type="button" class="chip" id="cpTestBtn" title="See the raw camera, pick a camera, check resolution / fps">Test camera<kbd>Alt+9</kbd></button><button type="button" class="x" data-close aria-label="Close">×</button></header>
+      <header data-drag>🎥 Camera &amp; cutout <button type="button" class="chip" id="cpTestBtn" title="See the raw camera, pick a camera, check resolution / fps">Test camera<kbd>Alt+9</kbd></button><button type="button" class="chip" id="cpResetAll" title="Every camera &amp; cutout setting back to the defaults: look, background, sliders, background scan, exposure lock, view">↺ Reset</button><button type="button" class="x" data-close aria-label="Close">×</button></header>
       <div class="cp-err" id="cpErr" role="alert" hidden><b id="cpErrT"></b><span id="cpErrM"></span><div class="row"><button type="button" class="chip fix" id="cpFix" hidden></button><button type="button" class="chip" id="cpRetry">Retry</button><button type="button" class="chip" id="cpErrTest">Test camera</button></div></div>
       <section id="cpTest" hidden><h4>Test camera — the raw feed</h4>
         <div class="row" id="cpTestViews" style="margin-bottom:6px"><button type="button" class="chip on" data-tv="raw" title="Exactly what the camera sends">Raw feed</button><button type="button" class="chip" data-tv="cutout" title="You cut out of the wall, over the look's background — judged right here, no stage needed">Cutout</button><button type="button" class="chip" data-tv="matte" title="White = kept, black = removed: holes in you or wall left over show at once">Matte</button></div>
@@ -258,28 +267,45 @@
         <div class="row" id="cpPos" style="margin-top:6px"></div>
         <label class="sl" id="cpSizeRow"><span>Bubble size</span><input type="range" id="cpSize" min="0.14" max="0.40" step="0.01"><output id="cpSizeV"></output></label></section>
       <section><h4>Background</h4><select id="cpBg" style="width:100%">
-          <option value="">The look's own</option><option value="dark-studio">Dark studio — a real dim room (default)</option><option value="set:dark-studio-warm">Dark studio — warm lamp</option><option value="set:dark-studio-cool">Dark studio — cool</option><option value="neutral">Neutral — warm-grey paper backdrop</option><option value="black">Black — clean deep black</option><option value="stage">The slide (sharp)</option><option value="stage-blur">The slide, depth-blurred</option>
+          <option value="">The look's own</option><option value="room-blur">Your room, softly blurred (default when talking)</option><option value="room-dim">Your room — dimmed, quieted &amp; blurred</option><option value="dark-studio">Dark studio — a real dim room</option><option value="set:dark-studio-warm">Dark studio — warm lamp</option><option value="set:dark-studio-cool">Dark studio — cool</option><option value="neutral">Neutral — warm-grey paper backdrop</option><option value="black">Black — clean deep black</option><option value="stage">The slide (sharp)</option><option value="stage-blur">The slide, depth-blurred</option>
           <option value="set:calm-study">Set: Calm study</option><option value="set:library-window">Set: Library by window</option><option value="set:modern-studio">Set: Modern studio</option>
           <option value="#101418">Plain dark</option><option value="#f2efe8">Plain light</option><option value="custom">Image / video from the project…</option></select>
         <input type="text" id="cpBgFile" placeholder="img/room.jpg or loops/fire.mp4 (in the project folder)" hidden style="width:100%;margin-top:6px"></section>
       <section><h4>View</h4><div class="row" id="cpViews"><button type="button" class="chip" data-view="cutout">Cutout</button><button type="button" class="chip" data-view="before">Before</button><button type="button" class="chip" data-view="matte">Matte</button>
         <button type="button" class="chip" id="cpGuides">Guides</button><button type="button" class="chip" id="cpAuto">Auto-frame</button></div></section>
-      <section data-feature="presenter.room"><h4>Room</h4>
+      <section id="cpRoomBg"><h4>Your room behind you</h4>
+        <label class="sl" title="How much the room behind you is blurred (0.6 ≈ Google Meet)"><span>Blur</span><input type="range" data-q="bgBlur" min="0" max="1" step="0.05"><output data-qo="bgBlur"></output></label>
+        <label class="sl" title="Dim & blur: how much darker the room gets"><span>Dim</span><input type="range" data-q="bgDim" min="0" max="0.8" step="0.05"><output data-qo="bgDim"></output></label>
+        <label class="sl" title="Dim & blur: how much colour is taken out of the room (a calm, simple backdrop)"><span>Desaturate</span><input type="range" data-q="bgDesat" min="0" max="1" step="0.05"><output data-qo="bgDesat"></output></label></section>
+      <section><label class="toggle"><input type="checkbox" id="cpPolish"> Presenter polish — natural exposure, skin, a sharp face</label>
+        <label class="sl" title="0 = the camera as it is · 0.6 = default · 1 = the most (still natural, never a beauty filter)"><span>Strength</span><input type="range" data-q="polish" min="0" max="1" step="0.05"><output data-qo="polish"></output></label></section>
+      <section data-feature="presenter.scan"><h4>Background scan</h4>
+        <div class="row"><button type="button" class="chip big" id="cpScan" title="Step out of the picture: 5 s to walk away, then ~3 s of the empty room">Scan background (step out)</button><button type="button" class="chip" id="cpForget" title="Forget the scan of the empty room">Forget scan</button><button type="button" class="chip" id="cpLock">Lock exposure</button></div>
+        <div class="cp-count" id="cpCount" hidden aria-live="assertive"></div>
+        <div class="stat" id="cpScanStat">Optional: scan the empty room once (lights as you will record). The person model then also uses it to remove the room cleanly around your hair, shoulders and hands.</div>
+        <div class="stat bad" id="cpScanWarn" hidden></div></section>
+      <section><details id="cpAdv"><summary>Advanced</summary>
+        <label class="sl" title="Person model (default): an AI model finds you, the picture's own edges shape the cut. Room key: the old white-wall / dark-room key"><span>Matte engine</span><select id="cpMatte"><option value="">Person model (recommended)</option><option value="key">Room key (old)</option></select><output></output></label>
+        <label class="sl" title="Fast = least CPU (default, like Google Meet) · Balanced = a little more detail · Best = the hair model (needs a GPU)"><span>Person model</span><select id="cpModel"><option value="">Fast (default)</option><option value="square">Balanced</option><option value="multiclass">Best — hair (GPU)</option></select><output></output></label>
+        <label class="sl" title="Steadier edges when you hold still; anything that moves is never smoothed (no ghosting hand)"><span>Stability</span><input type="range" data-q="mlTemporal" min="0" max="0.8" step="0.05"><output data-qo="mlTemporal"></output></label>
+        <label class="sl" title="0 = crisp edges that follow every hair · 1 = softer"><span>Edge softness</span><input type="range" data-q="edgeSoft" min="0" max="1" step="0.05"><output data-qo="edgeSoft"></output></label>
+        <label class="sl" title="How much the background scan may correct the person model (0 = ignore the scan)"><span>Use of the scan</span><input type="range" data-q="plateFuse" min="0" max="1.5" step="0.05"><output data-qo="plateFuse"></output></label>
+        <label class="toggle" style="font-weight:400"><input type="checkbox" id="cpMirror"> Mirror the camera</label>
+        <label class="toggle" style="font-weight:400"><input type="checkbox" id="cpHd"> Camera 1080p (sharper, more CPU)</label>
+        <details id="cpKeyAdv"><summary>Room key (old engine) — used only when Matte engine = Room key</summary>
+      <div data-feature="presenter.room"><h4>Room</h4>
         <div class="row" id="cpRoom" role="radiogroup" aria-label="Room">
           <button type="button" class="chip" data-room="auto" title="Picks the dark-room key by itself when the picture is dim or noisy">Auto</button>
           <button type="button" class="chip" data-room="wall" title="A plain, lit wall behind you (the classic white-wall key)">White wall</button>
           <button type="button" class="chip" data-room="dark" title="Lights off / the phone lamp off: a statistical key that measures the camera's noise, follows auto exposure and keeps a black hoodie on a black sofa">Dark room</button></div>
-        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpCal">Calibrate room</button><button type="button" class="chip" id="cpLock">Lock exposure</button></div>
+        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpCal">Calibrate room</button></div>
         <div class="stat" id="cpCalStat">Step out of the picture and click Calibrate room: 3 s of the empty room (lights as you will record) make the cut much cleaner — in a dark room it also measures the camera's noise.</div>
         <div class="stat" id="cpRoomStat" aria-live="polite"></div>
         <label class="sl" title="Dark room: higher sees fainter differences (more of a dark hoodie), lower ignores more noise"><span>Sensitivity</span><input type="range" id="cpSens" min="0.5" max="2" step="0.05"><output id="cpSensV"></output></label>
         <label class="sl" title="Dark room: how strongly the still room is cleaned of sensor noise before the key (0 = off)"><span>Denoise</span><input type="range" id="cpDen" min="0" max="0.95" step="0.05"><output id="cpDenV"></output></label>
-        <label class="sl" title="The person model sees a brightened copy of a dark frame (the cutout keys the real picture)"><span>Lift for the model</span><select id="cpLift"><option value="auto">When dark (recommended)</option><option value="on">Always</option><option value="off">Off</option></select><output></output></label></section>
-      <section><details id="cpAdv"><summary>Edges, light &amp; colour</summary>
+        <label class="sl" title="The person model sees a brightened copy of a dark frame (the cutout keys the real picture)"><span>Lift for the model</span><select id="cpLift"><option value="auto">When dark (recommended)</option><option value="on">Always</option><option value="off">Off</option></select><output></output></label></div>
         ${SLIDERS.map(([k, n, a, b, st, tip]) => `<label class="sl" title="${esc(tip)}"><span>${esc(n)}</span><input type="range" data-p="${k}" min="${a}" max="${b}" step="${st}"><output data-o="${k}"></output></label>`).join("")}
-        <label class="toggle" style="font-weight:400"><input type="checkbox" id="cpMirror"> Mirror the camera</label>
-        <label class="toggle" style="font-weight:400"><input type="checkbox" id="cpHd"> Camera 1080p (sharper, more CPU)</label>
-        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpReset">Reset to the look</button></div></details></section>`;
+        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpReset">Reset sliders to the look</button></div></details></details></section>`;
     document.body.appendChild(el);
     P.el = el;
     el.querySelector("[data-close]").onclick = close;
@@ -300,6 +326,16 @@
       P.state.params[r.dataset.p] = +r.value; el.querySelector(`[data-o="${r.dataset.p}"]`).textContent = (+r.value).toFixed(2);
       persist(); sendSoon({ params: P.state.params }); previewRefresh();
     }));
+    el.querySelectorAll("[data-q]").forEach((r) => (r.oninput = () => {
+      P.state.params[r.dataset.q] = +r.value; el.querySelector(`[data-qo="${r.dataset.q}"]`).textContent = (+r.value).toFixed(2);
+      persist(); sendSoon({ params: P.state.params }); previewRefresh();
+    }));
+    $("cpPolish").onchange = () => { P.state.params.polishOn = $("cpPolish").checked; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
+    $("cpMatte").onchange = () => { const v = $("cpMatte").value; if (v) P.state.params.matte = v; else delete P.state.params.matte; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
+    $("cpModel").onchange = () => { const v = $("cpModel").value; if (v) P.state.params.segModel = v; else delete P.state.params.segModel; persist(); post({ params: P.state.params }); render(); };
+    $("cpScan").onclick = () => scanBackground();
+    $("cpForget").onclick = () => forgetScan();
+    $("cpResetAll").onclick = () => resetAll();
     $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); previewRefresh(); };
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
     $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); previewRefresh(); };
@@ -327,6 +363,73 @@
       addEventListener("pointermove", mv); addEventListener("pointerup", up);
     });
     return el;
+  }
+  // ---------------------------------------------------------------- Scan background (the empty room, once)
+  // One button: a big 5…1 countdown to walk out of the picture, ~3 s of frames (per-pixel median + the camera's noise
+  // + its exposure), "Background saved ✓". Warns when someone was still in the picture, and later (engine read-out)
+  // when the camera moved or the light changed a lot since — with a Re-scan right there.
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function scanBackground() {
+    const l = layer(); if (!l) { say("The stage is not loaded yet", true); return; }
+    if (P.scanning) return;
+    P.scanning = true;
+    if (!P.state.enabled) setEnabled(true);
+    const st = $("cpScanStat"), cnt = $("cpCount"), warn = $("cpScanWarn"), btn = $("cpScan");
+    warn.hidden = true; btn.disabled = true; cnt.hidden = false;
+    try {
+      for (let n = 5; n >= 1; n--) { cnt.textContent = String(n); st.textContent = "Step out of the picture…"; await sleep(1000); }
+      cnt.textContent = "●"; st.textContent = "Scanning the empty room… stay out of the picture";
+      const url = await l.calibrate(36, { median: true, spacingMs: 50, onProgress: (f) => { cnt.textContent = Math.round(f * 100) + " %"; } });
+      const info = (l._L && l._L.calInfo) || {};
+      if (l._L && l._L.calNoise) {
+        const nb = await (await fetch(l._L.calNoise)).blob();
+        await fetch("/live/presenter/plate-noise", { method: "POST", body: nb }).catch(() => null);
+      }
+      const blob = await (await fetch(url)).blob();
+      const r = await (await fetch("/live/presenter/plate", { method: "POST", body: blob })).json();
+      const pr = prefs(); pr.presenter.scan = { at: Date.now(), luma: info.luma, noise: info.noise, person: info.person || 0 }; if (S().savePrefs) S().savePrefs();
+      st.textContent = r.ok ? `Background saved ✓ — brightness ${Math.round((info.luma || 0) * 100)} %, camera noise ${((info.noise || 0) * 255).toFixed(1)} levels. Step back in.` : "Scanned for now (not saved: " + r.error + ")";
+      btn.textContent = "Re-scan background";
+      if ((info.personFrames || 0) > 3 || (info.person || 0) > 0.06) {
+        warn.textContent = "⚠ Someone was still in the picture during the scan — the scan may contain them. Step fully out and Re-scan.";
+        warn.hidden = false;
+      } else if ((info.exposureDrift || 0) > 0.25) {
+        warn.textContent = "⚠ The camera's exposure changed during the scan — Lock exposure, then Re-scan for the cleanest result.";
+        warn.hidden = false;
+      }
+    } catch (e) { st.textContent = "Could not scan: " + e.message; }
+    finally { cnt.hidden = true; btn.disabled = false; P.scanning = false; render(); }
+  }
+  async function forgetScan(quiet) {
+    const r = await fetch("/live/presenter/plate/clear", { method: "POST" }).then((x) => x.json()).catch(() => ({ ok: false }));
+    const l = layer(); if (l && l.setPlate) l.setPlate("");
+    const pr = prefs(); delete pr.presenter.scan; if (S().savePrefs) S().savePrefs();
+    if (!quiet) { $("cpScanStat").textContent = r.ok ? "Scan forgotten — the person model works on its own." : "Could not forget the scan"; $("cpScan").textContent = "Scan background (step out)"; $("cpScanWarn").hidden = true; }
+    return r;
+  }
+  // ---------------------------------------------------------------- Reset: everything back to the out-of-the-box defaults
+  // sliders and toggles, room / matte / model, the stored background scan, the exposure lock, the view, guides and
+  // auto-frame, the camera size, and the look for the current layout (full → Blur background, corner → Corner bubble,
+  // side → Blur background in the side panel). The camera chosen in Test camera is kept (it is not a cutout setting).
+  async function resetAll(skipConfirm) {
+    if (!skipConfirm && !(root.confirm ? root.confirm("Reset every camera & cutout setting to the defaults?\n\nLook and background, all sliders, the background scan, the exposure lock and the view go back to how they were out of the box.") : true)) return false;
+    P.state.params = {}; P.state.view = "cutout"; P.state.autoFrame = true; P.state.guides = false;
+    const pr = prefs(); pr.presenter.quality = "720p";
+    if (P.locked) { try { await lockExposure(false); } catch (_) {} }
+    P.locked = false;
+    await forgetScan(true);
+    const l = layer(); if (l) l.guides(false);
+    persist();
+    await post({ params: {}, view: "cutout", autoFrame: true });
+    const ls0 = l && l.status ? l.status() : null;
+    const lay = (ls0 && ls0.state && ls0.state.layout) || (P.spec && P.spec.layout) || "full";
+    const look = lay === "corner" ? "corner-bubble" : lay === "off" ? null : "blur-room";
+    if (look) switchTo({ look, layout: lay }, "Reset — " + (look === "blur-room" ? "Blur background" : "Corner bubble"));
+    $("cpScanStat").textContent = "Reset ✓ — every camera setting is back to its default (background scan forgotten).";
+    $("cpScan").textContent = "Scan background (step out)"; $("cpScanWarn").hidden = true;
+    if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: {}, view: "cutout", autoFrame: true })).catch(() => {}); }
+    render(); previewRefresh();
+    return true;
   }
   async function calibrate() {
     const l = layer(); if (!l) { say("The stage is not loaded yet", true); return; }
@@ -368,6 +471,20 @@
       el.querySelector(`[data-o="${k}"]`).textContent = v != null ? (+v).toFixed(2) : "look";
     });
     $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
+    // the new controls: the look's own value until moved
+    const lk = root.PresenterCore && st.look ? (() => { try { return root.PresenterCore.resolveLook(st.look); } catch (_) { return null; } })() : null;
+    const room = (lk && lk.room) || {}, pol = (lk && lk.polish) || {}, mat = (lk && lk.matte) || {};
+    const own = { bgBlur: room.blur != null ? room.blur : 0.6, bgDim: room.dim != null ? room.dim : 0.45, bgDesat: room.desat != null ? room.desat : 0.55,
+      polish: pol.strength != null ? pol.strength : 0.6, mlTemporal: mat.temporal != null ? mat.temporal : 0.5, edgeSoft: 0.5, plateFuse: mat.plateFuse != null ? mat.plateFuse : 1 };
+    el.querySelectorAll("[data-q]").forEach((r) => { const k = r.dataset.q, v = P.state.params[k]; r.value = v != null ? v : own[k]; el.querySelector(`[data-qo="${k}"]`).textContent = (+(v != null ? v : own[k])).toFixed(2); });
+    const bgk = root.PresenterCore ? root.PresenterCore.parseBg(st.bg) || {} : {};
+    $("cpRoomBg").hidden = !(P.state.enabled && bgk.kind === "room");
+    el.querySelectorAll('[data-q="bgDim"],[data-q="bgDesat"]').forEach((r) => { r.closest("label").hidden = bgk.ref !== "dim"; });
+    $("cpPolish").checked = P.state.params.polishOn != null ? !!P.state.params.polishOn : pol.on !== false;
+    $("cpMatte").value = P.state.params.matte === "key" ? "key" : ""; $("cpModel").value = P.state.params.segModel || "";
+    const sc = ls && ls.room && ls.room.scan;
+    if (sc && sc.stale && ls.plate && !P.scanning) { $("cpScanWarn").textContent = `⚠ ${sc.reason ? sc.reason[0].toUpperCase() + sc.reason.slice(1) : "The room changed"} since the background scan — Re-scan, or Forget scan.`; $("cpScanWarn").hidden = false; }
+    if (!P.scanning) $("cpScan").textContent = ls && ls.plate ? "Re-scan background" : "Scan background (step out)";
     // Room: the chosen mode, the dark-room sliders, and what the engine measures right now
     const rm = P.state.params.room || "auto";
     el.querySelectorAll("[data-room]").forEach((b) => { b.classList.toggle("on", rm === b.dataset.room); b.setAttribute("aria-checked", rm === b.dataset.room ? "true" : "false"); });
@@ -662,5 +779,5 @@
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
-    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, _P: P, _PV: () => PV };
+    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, _P: P, _PV: () => PV };
 })(window);

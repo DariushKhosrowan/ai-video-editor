@@ -2897,6 +2897,21 @@ class LiveApp:
         atomic_write_bytes(d / "plate-noise.png", data)
         return {"noise": "/project/presenter/plate-noise.png?v=%d" % int(time.time()), "file": str(d / "plate-noise.png")}
 
+    def clear_plate(self) -> Dict[str, Any]:
+        """Camera panel → Reset / Forget the scan: remove the background scan (plate + noise map) of this project, so
+        the cutout no longer compares against an empty room that may be stale."""
+        d = self.pdir / "presenter"
+        removed = []
+        for name in ("plate.png", "plate-noise.png"):
+            f = d / name
+            if f.is_file():
+                f.unlink()
+                removed.append(name)
+        if isinstance(self.meta.get("presenter"), dict):
+            self.meta["presenter"]["plate"] = ""
+        self.state.set_presenter({"plate": ""})
+        return {"removed": removed}
+
     def presenter_info(self) -> Dict[str, Any]:
         from . import presenter_studio as _ps
         sets = []
@@ -3657,6 +3672,11 @@ class LiveApp:
                     try:
                         return self._json({"ok": True, **app.save_plate(self.rfile.read(n) if n else b"")})
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate/clear":
+                    try:
+                        return self._json({"ok": True, **app.clear_plate()})
+                    except OSError as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/presenter/plate-noise":
                     try:

@@ -635,7 +635,7 @@
     setOpacity(a) { this.opacity = Math.max(0, Math.min(1, +a)); }
     _upload(t, src) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
-    setPlate(src) { this.ap = null; if (this.dk) { this.dk.plateDirty = true; this.dk.init = false; this._modeVotes = 0; this.roomInfo.decided = false; }
+    setPlate(src) { this.ap = null; this.mlGains = [1, 1, 1]; this.plateStale = false; this.plateOff = 0; this.plateStaleVotes = 0; if (this.roomInfo) delete this.roomInfo.scan; if (this.dk) { this.dk.plateDirty = true; this.dk.init = false; this._modeVotes = 0; this.roomInfo.decided = false; }
       if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
     // Calibrate room's noise map: a grey picture, R = σ × 4 (σ 0..0.25); null = measure the noise live
     setNoise(src) { if (!src) { this.hasNoise = false; this._fill(this.tNoise, [8, 8, 8, 255]); return; } this._upload(this.tNoise, src); this.hasNoise = true; }
@@ -1068,7 +1068,9 @@
       for (let i = 0; i < a.length; i++) a[i] = px[i * 4]; // processing targets are stored top row first
       return a;
     }
-    reset() { this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; this.dk.init = false; this.dk.hasPrev = false; this.gains = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
+    reset() { this.mlGains = [1, 1, 1]; this.plateStale = false; this.plateOff = 0; this.plateStaleVotes = 0; if (this.M) { this.M.hasPrev = false; this.M.rbHas = false; }
+      if (this.roomInfo) delete this.roomInfo.scan;
+      this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; this.dk.init = false; this.dk.hasPrev = false; this.gains = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
   }
   KhCutout.DEFAULTS = DEF;
   // look (presets.json, resolved by PresenterCore.resolveLook) → engine params
