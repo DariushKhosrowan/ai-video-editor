@@ -89,9 +89,12 @@ def test_framing_eye_line_and_room_cover():
 def test_js_core_agrees_with_python():
     """presenter-core.js (the live layer) and presenter_studio.py (export) give the same backgrounds and framing."""
     js = f"""
-    const M0 = require({json.dumps(str(PRES / 'presenter-core.js'))});
-    const PC = M0 && M0.setPresets ? M0 : globalThis.PresenterCore;   // a "type": "module" package loads it as a script
-    PC.setPresets(require({json.dumps(str(PKG_DIR / 'assets' / 'presenter' / 'presets.json'))}));
+    // the repo is "type": "module", so require() of a .js file fails: load the UMD file in a vm context like
+    // tests/test_presenter_studio.py does
+    const vm = require("vm"), fs = require("fs"); const m = {{ exports: {{}} }};
+    vm.runInNewContext(fs.readFileSync({json.dumps(str(PRES / 'presenter-core.js'))}, "utf8"), {{ module: m, globalThis: {{}} }});
+    const PC = m.exports;
+    PC.setPresets(JSON.parse(fs.readFileSync({json.dumps(str(PKG_DIR / 'assets' / 'presenter' / 'presets.json'))}, "utf8")));
     const out = {{
       bg: ["room-blur", "room:dim", "dim-and-blur", "blur"].map((v) => PC.parseBg(v)),
       look: ["meet", "dim & blur"].map((v) => (PC.findPreset(v) || {{}}).id),
@@ -102,7 +105,9 @@ def test_js_core_agrees_with_python():
       r3: PC.frameTarget([0.25, 0.2, 0.7, 1.0], 1280, 720, {{ look: "blur-room", layout: "side", pos: "right", bg: "room-dim" }}),
     }};
     process.stdout.write(JSON.stringify(out));"""
-    r = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    p = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30, cwd="/")
+    assert p.returncode == 0, p.stderr
+    r = json.loads(p.stdout)
     assert r["bg"] == [{"kind": "room", "ref": "blur"}, {"kind": "room", "ref": "dim"}, {"kind": "room", "ref": "dim"}, {"kind": "stage-blur"}]
     assert r["look"] == ["blur-room", "dim-room"]
     assert r["calm"]["look"] == ps.initial_state({"edit_style": "calm"})["look"] == "blur-room"
@@ -250,12 +255,16 @@ def test_fast_hand_never_ghosts(browser):
         frames.append(img); masks.append(seg); gts.append(a)
     al, _, _ = _run(browser, frames, masks, w, h, {"matte": "ml", "mlTemporal": 0.8})
     ghosts = []
+    from khordegir import matting as mt
     for i in range(3, 10):
-        left = (gts[i - 1] > 0.5) & (gts[i] < 0.02)
-        ghosts.append(al[i][left].mean())
+        # where the hand was and is no longer, away from his outline (the guided-filter edge band is ~2 px): when the
+        # hand crosses in front of him that area is a few pixels next to his edge and says nothing about ghosting
+        left = (gts[i - 1] > 0.5) & (mt.grey_dilate(gts[i], 3) < 0.02)
+        if left.sum() >= 200:
+            ghosts.append(al[i][left].mean())
         hand_now = gts[i] > 0.98
         assert al[i][hand_now].mean() > 0.9                 # the hand is all there where it is now
-    assert max(ghosts) < 0.08, ghosts
+    assert len(ghosts) >= 5 and max(ghosts) < 0.08, ghosts
 
 
 @browser_only

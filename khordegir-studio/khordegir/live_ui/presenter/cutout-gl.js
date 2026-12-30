@@ -201,8 +201,12 @@
     }
     a = pow(a, u_gamma); // > 1 on dark backdrops: the thin semi-transparent rim (where white-wall residue lives) gets thinner
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
+    // his own room behind him (Blur background / Dim & blur): an edge pixel already holds the real room mixed in, and
+    // the blurred room behind it is that same room → no un-mix and no inner-colour guard (they turned a slightly wide
+    // soft matte into a dark ring of his jacket colour on the wall)
+    bool unmix = u_room == 0;
     // de-halo: take the wall's colour out of the semi-transparent edge pixels
-    if (a > 0.002 && a < 0.985) {
+    if (unmix && a > 0.002 && a < 0.985) {
       vec3 pl = texture(u_plate, q).rgb * u_plateGain;
       if (ww > 0.2) pl = wo;   // the wall right beside this pixel beats a global plate guess
       vec3 f = clamp((c - (1.0 - a) * pl) / max(a, 0.08), 0.0, 1.0);
@@ -210,7 +214,7 @@
     }
     // guard on the un-mix, every look: brighter than the person just inside = wall residue (the pale fringe at the ear),
     // much darker at low alpha = the un-mix clip (the faint dark line on dark hair) → the inner colour
-    if (wi > 0.2 && nearEdge) {   // on the hard live key the wall-mixed camera pixels often sit at alpha 1, just inside
+    if (unmix && wi > 0.2 && nearEdge) {   // on the hard live key the wall-mixed camera pixels often sit at alpha 1, just inside
       float yc = Y(c), yi = Y(ci);
       float wgt = max(clamp((yc - yi - 0.01) / 0.02, 0.0, 1.0), clamp((yi * 0.6 - yc) / max(yi * 0.1, 0.005), 0.0, 1.0) * step(a, 0.7));
       wgt = max(wgt, clamp((0.6 - a) / 0.5, 0.0, 1.0) * u_extend);
