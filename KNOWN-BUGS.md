@@ -6,7 +6,7 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2026-12-29T11:13:21Z · 3 open · 1 fixed in the last 30 days_
+_Updated 2026-12-30T10:53:22Z · 3 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
