@@ -2,6 +2,7 @@
 
 | File | What | Licence | Size | SHA-256 |
 |---|---|---|---|---|
+| `bmv2_hd.onnx` | BackgroundMattingV2 MobileNetV2-HD (PeterL1n/BackgroundMattingV2), ONNX export by onnx-community (huggingface.co/onnx-community/BackgroundMattingV2-hd, `onnx/model.onnx`); export engine when a fresh background scan exists (P9) | MIT (`LICENSE-BMV2.txt`) | 20.0 MB | `6d6c3fbecbc330d070c3d89c7542ef476f849e7d5e7e8c914f85ba5730d744dd` |
 | `modnet.onnx` | MODNet portrait matting (ZHKKKe/MODNet), ONNX export by Xenova (huggingface.co/Xenova/modnet, `onnx/model.onnx`) | Apache-2.0 | 25.9 MB | `07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9` |
 
 Bundled so the export never needs the network (`presenter_composite.fetch_model` uses this file first, checked

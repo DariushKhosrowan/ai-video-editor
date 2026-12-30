@@ -65,7 +65,7 @@ def test_new_looks_and_defaults():
     assert ps.find_preset("corner-bubble")["bg"] == "none"
     assert ps.find_preset("slide")["bg"] == "stage-blur"
     d = ps.resolve_look("blur-room")
-    assert d["matte"]["mode"] == "ml" and d["matte"]["model"] == "square" and d["polish"]["on"] is True
+    assert d["matte"]["mode"] == "ml" and d["matte"]["model"] == "auto" and d["polish"]["on"] is True   # P9: Best on a GPU, else Balanced
 
 
 def test_framing_eye_line_and_room_cover():
@@ -347,10 +347,10 @@ _SYNC = """async () => {
     constructor() { this.onmessage = null; }
     postMessage(d) {
       if (d.init) { setTimeout(() => this.onmessage({ data: { ready: true } }), 0); return; }
-      if (d.frame) {
+      if (d.frame) {   // P9 protocol: the full frame comes in and is handed back with its mask
         const c = new OffscreenCanvas(1, 1), g = c.getContext("2d"); g.drawImage(d.frame, 0, 0, 1, 1);
         const r = g.getImageData(0, 0, 1, 1).data[0];
-        setTimeout(() => this.onmessage({ data: { mask: new Uint8Array([r]), w: 1, h: 1, ms: 30 } }), 30);
+        setTimeout(() => this.onmessage({ data: { mask: new Uint8Array([r]), w: 1, h: 1, ms: 30, frame: d.frame } }), 30);
       }
     }
     terminate() {}

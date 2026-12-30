@@ -123,9 +123,12 @@
   // 1.8× the landscape model's rows on a 16:9 frame, so a raised hand's fingers and the gap to the head stay apart;
   // Fast = the landscape 256×144 one (least CPU, Low power always uses it), Best =
   // the square one, Best = multiclass on the GPU delegate; Low power always Fast). A change reloads it.
+  // P9: "auto" (the default) = Best (multiclass + the hand detail pass) when WebGL runs on a real GPU, else Balanced
+  // (square); Low power always Fast. Best measured too slow here (> 30 ms a frame after 2 s) steps down to Balanced.
   function segWanted() {
-    const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "square";
-    return m === "auto" ? "square" : L.low && m !== "landscape" ? "landscape" : m;
+    const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "auto";
+    if (L.low && m !== "landscape") return "landscape";
+    return m === "auto" && L.segDown ? "square" : m;
   }
   function ensureSeg() {
     if (!root.KhSegmenter || L.params.model === false) return;
@@ -135,7 +138,14 @@
     const old = L.seg; L.seg = null; if (old) { try { old.close(); } catch (_) {} }
     L.segFailed = false;
     const failed = () => { if (L.segModel !== want) return; L.segFailed = true; if (L.engine && L.state) L.engine.setParams(lookParams()); };
-    root.KhSegmenter.create({ base: "/vendor/mediapipe", model: want }).then((s) => { if (L.segModel === want) { L.seg = s; if (!s) failed(); } else if (s) s.close(); }, failed);
+    root.KhSegmenter.create({ base: "/vendor/mediapipe", model: want }).then((s) => {
+      if (L.segModel !== want) { if (s) s.close(); return; }
+      L.seg = s; if (!s) { failed(); return; }
+      L.segN = 0; L.lag = { n: 0, e2e: 0, model: 0 };
+      // a result lands → composite it NOW (not at the next animation tick): the picture is the model's run behind
+      // the camera and nothing more (P9 — the P8 sync waited up to a whole tick on top)
+      if (s.worker) s.onresult = (m) => { L.pending = m; if (L.running && !L.inTick) drawFresh(performance.now()); };
+    }, failed);
   }
   async function openOwn(dev) {
     const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
@@ -311,8 +321,51 @@
     if (keepStream === true) return;
     if (L.ownStream && L.stream && !L.enabled) { L.stream.getTracks().forEach((t) => t.stop()); L.stream = null; L.ownStream = false; }
   }
+  // the result's frame + mask into the engine (P8 sync: that frame, never a newer one — except in lag mode)
+  function takeResult(e, v, m) {
+    const old = L.frameBm;
+    if (m.frame && !L.lagMode) { L.frameBm = m.frame; e.setSource(m.frame); }
+    else { if (m.frame) m.frame.close(); if (e.src !== v) { L.frameBm = null; e.setSource(v); } }
+    e.setMask(m.data, m.w, m.h, m);
+    L.oldBm = old && old !== L.frameBm ? old : null;
+    L.resCap = m.cap; L.segN = (L.segN || 0) + 1;
+    // Best (auto) too slow on this computer: Balanced from now on (status says so)
+    if (L.seg && L.seg.auto && L.seg.model === "multiclass" && L.segN > 60 && L.seg.ms > 30 && !L.segDown) { L.segDown = "Best was " + Math.round(L.seg.ms) + " ms a frame here"; L.segTried = false; setTimeout(ensureSeg, 0); }
+    if (L.seg && L.seg.lat) { const want = L.seg.lat > 48 && L.segN > 30; if (want !== !!L.lagMode && (want || L.seg.lat < 34)) { L.lagMode = want; if (L.engine) L.engine.setParams({ maskLag: want ? 1 : 0 }); } }
+  }
+  // the camera's frame clock drives the model: each new camera frame goes to the worker the moment it is decoded
+  function feedSeg(v, now, meta) {
+    if (!L.seg || !L.seg.worker) return;
+    const cap = meta && meta.captureTime ? meta.captureTime : now;
+    L.seg.run(v, now, cap);
+  }
+  function startRvfc() {
+    const v = L.video; if (!v || !v.requestVideoFrameCallback || L.rvfcOn) return;
+    L.rvfcOn = true; L.rvfc = true;
+    const cb = (now, meta) => { if (!L.running || L.video !== v) { L.rvfcOn = false; L.rvfc = false; return; } feedSeg(v, now, meta); v.requestVideoFrameCallback(cb); };
+    v.requestVideoFrameCallback(cb);
+  }
+  // a fresh result outside the animation tick: process + composite at once
+  function drawFresh(now) {
+    const e = L.engine, v = L.video;
+    if (!e || !v || !L.pending || L.fadeTo === 0) return;
+    const t0 = performance.now();
+    takeResult(e, v, L.pending); L.pending = null;
+    const ok = e.process();
+    if (L.oldBm) { L.oldBm.close(); L.oldBm = null; }
+    if (!ok) return;
+    L.processed = true; L.lastFresh = now;
+    if (L.rect) { e.setRect(L.rect); e.composite(); }
+    noteLatency(t0);
+  }
+  function noteLatency(t0) {
+    const t1 = performance.now();
+    if (L.resCap != null) { const d = t1 - L.resCap; if (d > 0 && d < 2000) L.stats.e2e = L.stats.e2e ? L.stats.e2e * 0.9 + d * 0.1 : d; L.resCap = null; }
+    L.stats.drawMs = (t1 - t0);
+  }
   function tick(now) {
     if (!L.running) return;
+    if (L.seg && L.seg.worker && !L.rvfcOn) startRvfc();
     L.raf = requestAnimationFrame(tick);
     const minDt = 1000 / (L.low ? 24 : L.fpsCap) - 1;
     if (L.last && now - L.last < minDt) return;
@@ -333,26 +386,33 @@
     // model saw (the worker hands it back with its mask; the main-thread model runs on the current video frame) and
     // nothing in between — an older mask on a newer frame was the wall halo round a moving head and hand
     let fresh = !L.seg;
-    if (L.seg && L.frame % segEvery === 0) {
+    if (L.seg && L.seg.worker) {
+      // the worker is fed from the camera's own frame clock (requestVideoFrameCallback, below); a result that landed
+      // during this tick is taken here
+      if (!L.rvfc) feedSeg(v, now);
+      const m = L.pending; L.pending = null;
+      if (m) { takeResult(e, v, m); fresh = true; }
+      L.stats.segMs = L.seg.ms;
+    } else if (L.seg && L.frame % segEvery === 0) {
       const m = L.seg.run(v, now);
-      if (m) {
-        const old = L.frameBm;
-        if (m.frame) { L.frameBm = m.frame; e.setSource(m.frame); } else if (e.src !== v) { L.frameBm = null; e.setSource(v); }
-        e.setMask(m.data, m.w, m.h); fresh = true;
-        L.oldBm = old && old !== L.frameBm ? old : null;
-      }
+      if (m) { takeResult(e, v, m); fresh = true; }
       L.stats.segMs = L.seg.ms;
     }
+    // slow computer (model run > ~1.5 frames): the newest camera frame with the last mask (choked where he moves)
+    // rather than a picture that trails the camera
+    if (L.lagMode && L.seg) { if (e.src !== v) { L.oldBm = L.frameBm; L.frameBm = null; e.setSource(v); } fresh = true; }
     if (!L.seg && e.src !== v) { if (L.frameBm) { L.frameBm.close(); L.frameBm = null; } e.setSource(v); }
     if (L.flicker) e.setParams({ lightStrength: (L.look.light.strength || 0) * (1 + L.flicker * (Math.sin(now / 170) * 0.6 + Math.sin(now / 53) * 0.4)) });
     // the model stalled (worker busy or failing for > 0.4 s): the live picture rather than a frozen one
     if (!fresh && L.seg && now - (L.lastFresh || (L.lastFresh = now)) > 400) { if (e.src !== v) { L.oldBm = L.frameBm; L.frameBm = null; e.setSource(v); } fresh = true; }
     else if (fresh) L.lastFresh = now;
+    L.inTick = true;
     if (fresh) {
       const ok = e.process();
       if (L.oldBm) { L.oldBm.close(); L.oldBm = null; }   // uploaded: the frame before is free
-      if (!ok) return;
-    } else if (!L.processed) return;
+      if (!ok) { L.inTick = false; return; }
+    } else if (!L.processed) { L.inTick = false; return; }
+    L.inTick = false;
     L.processed = true;
     if (L.frame % 30 === 7) checkPlateCam();
     // composition: target from the person's box, slow follow; during a layout change, an eased glide to it
@@ -368,6 +428,7 @@
     L.rect = rect;
     e.setRect(rect);
     e.composite();
+    if (fresh) noteLatency(t0);
     L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
     L.stats.fps = L.stats.fps * 0.9 + (1 / dt) * 0.1;
   }
@@ -522,7 +583,9 @@
         model: L.seg ? "on" : L.segFailed ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate,
         scanStale: !!(L.plate && L.engine && L.engine.plateStale), scanWhy: L.plate && L.engine && L.engine.plateStale ? ((L.engine.roomInfo && L.engine.roomInfo.scan && L.engine.roomInfo.scan.reason) || L.plateWhy || "") : "",
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
-        ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
+        ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), segModel: L.seg ? L.seg.model || "" : "", segGpu: L.seg ? L.seg.delegate || "" : "",
+        segDown: L.segDown || "", noGpu: L.seg && L.seg.noGpu ? L.seg.noGpu : "", detail: !!(L.seg && L.seg.detail),
+        latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
         visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
     },

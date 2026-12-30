@@ -341,7 +341,7 @@ def room_key(frame: np.ndarray, plate: np.ndarray, sigma: np.ndarray, gains: np.
     return key.astype(F32), dn.astype(F32)
 
 
-def lift_low_light(img: np.ndarray, mode: str = "auto") -> Tuple[np.ndarray, Dict[str, Any]]:
+def lift_low_light(img: np.ndarray, mode: str = "auto", min_gamma: float = 0.35) -> Tuple[np.ndarray, Dict[str, Any]]:
     """The person model's copy of a dark frame, lifted to a normal exposure: auto levels (1st → 99.5th percentile of
     luma) and a gamma that brings the median near 0.42 — mirror of live_ui/presenter/lowlight.js. A normally lit frame
     (median > 0.30) is returned as it is in ``auto``."""
@@ -353,7 +353,7 @@ def lift_low_light(img: np.ndarray, mode: str = "auto") -> Tuple[np.ndarray, Dic
         return img, {"lifted": False, "median": med}
     hi = max(hi, lo + 8 / 255)
     mn = float(np.clip((med - lo) / (hi - lo), 0.02, 0.98))
-    gamma = float(np.clip(np.log(0.42) / np.log(mn), 0.35, 1.0))
+    gamma = float(np.clip(np.log(0.42) / np.log(mn), min_gamma, 1.0))   # multiclass: 0.6 (lowlight.js, P9)
     out = np.power(np.clip((img - lo) / (hi - lo), 0, 1), gamma) * 0.96
     return out.astype(F32), {"lifted": True, "gamma": gamma, "median": med}
 

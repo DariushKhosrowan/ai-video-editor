@@ -151,9 +151,9 @@
     // no person found (the model still loading, a test pattern, he stepped out or turned away): the plain camera
     // picture fades in instead of an empty / broken frame
     a = mix(a, 1.0, u_whole);
-    vec3 rb = vec3(0.0);
+    vec3 rb = vec3(0.0), rbRaw = vec3(0.0);
     if (u_room > 0) {   // the real room, blurred (Blur background) · + darkened and desaturated (Dim & blur)
-      rb = texture(u_roomBg, uv).rgb;
+      rb = texture(u_roomBg, uv).rgb; rbRaw = rb;
       if (u_room == 2) { rb = mix(vec3(Y(rb)), rb, 1.0 - u_bgDesat); rb *= 1.0 - u_bgDim; }
       vec2 vc = uv - 0.5; rb *= 1.0 - (0.10 + (u_room == 2 ? 0.25 : 0.0)) * u_polish * ss(0.35, 0.95, length(vc * vec2(1.0, 0.75)) * 1.4);
       rb *= mix(vec3(1.0), vec3(0.985, 1.0, 1.02), u_polish);   // a touch cooler than him: warm separation
@@ -182,17 +182,21 @@
       inner = min(inner, s); g += d * s;
     }
     vec2 nout = length(g) > 1e-4 ? -normalize(g) : vec2(0.0);
-    vec3 ci = vec3(0.0), wo = vec3(0.0); float wi = 0.0, ww = 0.0;
+    vec3 ci = vec3(0.0), wo = vec3(0.0), cl = vec3(0.0); float wi = 0.0, ww = 0.0, wl = 0.0;
+    vec3 c0 = c;
     bool nearEdge = a > 0.003 && (a < 0.999 || inner < 0.985) && length(g) > 1e-4;  // the edge + a thin band inside it
     if (nearEdge) {
       for (int k = 2; k <= 6; k += 2) {
         vec2 d = nout * u_px * float(k);
         float ai = texture(u_alpha, uv - d * 1.5).r, ao = texture(u_alpha, uv + d * 1.5).r;
         float w1 = smoothstep(0.93, 0.99, ai), w2 = 1.0 - smoothstep(0.01, 0.04, ao);
-        ci += texture(u_cam, q - camOff(d * 1.5)).rgb * w1; wi += w1;
+        vec3 cin = texture(u_cam, q - camOff(d * 1.5)).rgb;
+        ci += cin * w1; wi += w1;
+        // the "loose" inside colour: on a thin finger nothing is at alpha 0.93 within 9 px — its most opaque neighbours count
+        float w3 = smoothstep(0.5, 0.9, ai) * ai; cl += cin * w3; wl += w3;
         wo += texture(u_cam, q + camOff(d * 1.5)).rgb * w2; ww += w2;
       }
-      ci /= max(wi, 1e-4); wo /= max(ww, 1e-4);
+      ci /= max(wi, 1e-4); wo /= max(ww, 1e-4); cl = wl > 0.05 ? cl / wl : c;
       // wall choke: a soft tail on pixels that look just like the wall beside them is wall light, not him (a glow /
       // pale halo on a dark set). Hair over the wall is darker than the wall, so it keeps its alpha.
       if (u_extend > 0.0 && ww > 0.2 && a < 0.999) {
@@ -202,18 +206,38 @@
         a *= 1.0 - like * (1.0 - keep) * u_extend;
       }
     }
+    // his own room behind him (P9): the matte's soft tail on pixels that look just like the room there IS the room —
+    // drawn at alpha 0.1–0.3 it was the undimmed wall glowing as a light band round him in Dim & blur
+    if (u_room > 0 && a < 0.999) {
+      vec3 dd = c0 - rbRaw, d2 = c0 - wo;
+      float like = max(exp(-dot(dd, dd) / (2.0 * 0.045 * 0.045)), ww > 0.2 ? exp(-dot(d2, d2) / (2.0 * 0.045 * 0.045)) : 0.0);
+      a *= 1.0 - like * (1.0 - clamp((a - 0.5) / 0.4, 0.0, 1.0));
+    }
     a = pow(a, u_gamma); // > 1 on dark backdrops: the thin semi-transparent rim (where white-wall residue lives) gets thinner
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
     // his own room behind him (Blur background / Dim & blur): an edge pixel already holds the real room mixed in, and
     // the blurred room behind it is that same room → no un-mix and no inner-colour guard (they turned a slightly wide
     // soft matte into a dark ring of his jacket colour on the wall)
     bool unmix = u_room == 0;
+    // the un-mix may never make a pixel much darker than the person's own colour here (P9): where the matte is too soft
+    // on his real skin (a thin finger, the knuckles), "skin minus most of a bright wall" clipped to black — the dark
+    // bites / specks along the top of the hand. Dark hair over a bright wall still un-mixes (its own colour is dark).
+    float fl = 0.6 * min(Y(c0), Y(cl));
     // de-halo: take the wall's colour out of the semi-transparent edge pixels
     if (unmix && a > 0.002 && a < 0.985) {
       vec3 pl = texture(u_plate, q).rgb * u_plateGain;
       if (ww > 0.2) pl = wo;   // the wall right beside this pixel beats a global plate guess
       vec3 f = clamp((c - (1.0 - a) * pl) / max(a, 0.08), 0.0, 1.0);
+      if (Y(f) < fl) f = mix(cl, f, clamp(Y(f) / max(fl, 1e-3), 0.0, 1.0));
       c = mix(c, f, u_despill);
+    }
+    // his own room behind him (Blur / Dim & blur, P9): an edge pixel holds his colour AND the sharp room behind it; the
+    // room drawn there is blurred, darkened and desaturated (Dim) — so the room is taken out of the edge pixel and the
+    // drawn room goes in (else a light band of undimmed wall glowed round him in Dim & blur)
+    if (u_room > 0 && a > 0.002 && a < 0.985) {
+      vec3 f = clamp((c - (1.0 - a) * rbRaw) / max(a, 0.05), 0.0, 1.0);
+      if (Y(f) < fl) f = mix(cl, f, clamp(Y(f) / max(fl, 1e-3), 0.0, 1.0));
+      c = f;
     }
     // guard on the un-mix, every look: brighter than the person just inside = wall residue (the pale fringe at the ear),
     // much darker at low alpha = the un-mix clip (the faint dark line on dark hair) → the inner colour
@@ -464,7 +488,8 @@
   const FS_MLFUSE = HEAD + SIG + `
   uniform sampler2D u_cam, u_mask, u_plate, u_noise, u_prev; uniform vec2 u_px, u_mpx; uniform vec3 u_gains;
   uniform int u_mirror, u_hasMask, u_hasPlate, u_hasNoise, u_hasPrev; uniform float u_plateW, u_s0, u_temporal, u_mlo, u_mhi, u_sens;
-  uniform float u_bandT, u_bs, u_colorT, u_plateAgree;
+  uniform float u_bandT, u_bs, u_colorT, u_plateAgree, u_lag;
+  uniform sampler2D u_mask2; uniform vec4 u_roi; uniform int u_hasRoi;
   // the hair-aware band's 16 taps: 8 directions × 2 radii, processing pixels at 640 wide (presenter_ml.BAND_TAPS)
   const vec2 BT[16] = vec2[16](vec2(5, 0), vec2(4, 4), vec2(0, 5), vec2(-4, 4), vec2(-5, 0), vec2(-4, -4), vec2(0, -5), vec2(4, -4),
     vec2(11, 0), vec2(8, 8), vec2(0, 11), vec2(-8, 8), vec2(-11, 0), vec2(-8, -8), vec2(0, -11), vec2(8, -8));
@@ -477,8 +502,23 @@
   float lum(vec2 q) { // the camera's luma at this processing pixel (4 taps: no aliasing from a 1080p camera)
     vec2 h = u_px * 0.25; return 0.25 * (Y(texture(u_cam, q + vec2(h.x, h.y)).rgb) + Y(texture(u_cam, q + vec2(-h.x, h.y)).rgb) +
       Y(texture(u_cam, q + vec2(h.x, -h.y)).rgb) + Y(texture(u_cam, q - h).rgb)); }
+  // P9 hand detail pass: inside the crop round his raised hand (u_roi, camera uv) the model's second run (u_mask2,
+  // 256×256 of the crop: ≈1.3 camera px a texel) replaces the full-frame mask, faded in over the crop's outer 8 %; it may
+  // open gaps but never reach further out than the full-frame mask did (+1.5 of its texels): a crop the model misread
+  // cannot add a slab of wall
+  float roiW(vec2 q, out vec2 r) { r = (q - u_roi.xy) / u_roi.zw; vec2 e = min(r, 1.0 - r); return u_hasRoi == 1 ? ss(0.0, 0.08, min(e.x, e.y)) : 0.0; }
+  float capR(vec2 q, float m2) { vec2 h = u_mpx * 1.5;
+    float d = max(max(texture(u_mask, q).r, max(texture(u_mask, q + vec2(h.x, 0.0)).r, texture(u_mask, q - vec2(h.x, 0.0)).r)),
+                  max(texture(u_mask, q + vec2(0.0, h.y)).r, texture(u_mask, q - vec2(0.0, h.y)).r));
+    return min(m2, max(d, 0.0)); }
+  float mk(vec2 q) { float m = texture(u_mask, q).r; vec2 r; float w = roiW(q, r); return w > 0.0 ? mix(m, capR(q, texture(u_mask2, r).r), w) : m; }
   float msk(vec2 q) { // the low-res mask, tent-filtered (bilinear alone shows the model's texel grid)
-    vec2 h = u_mpx * 0.5; return 0.25 * (texture(u_mask, q + h).r + texture(u_mask, q - h).r + texture(u_mask, q + vec2(h.x, -h.y)).r + texture(u_mask, q + vec2(-h.x, h.y)).r); }
+    vec2 h = u_mpx * 0.5; float m = 0.25 * (texture(u_mask, q + h).r + texture(u_mask, q - h).r + texture(u_mask, q + vec2(h.x, -h.y)).r + texture(u_mask, q + vec2(-h.x, h.y)).r);
+    vec2 r; float w = roiW(q, r);
+    if (w > 0.0) { vec2 h2 = vec2(0.5 / 256.0);
+      float m2 = 0.25 * (texture(u_mask2, r + h2).r + texture(u_mask2, r - h2).r + texture(u_mask2, r + vec2(h2.x, -h2.y)).r + texture(u_mask2, r + vec2(-h2.x, h2.y)).r);
+      m = mix(m, capR(q, m2), w); }
+    return m; }
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     float y = lum(q);
@@ -515,7 +555,7 @@
       float z = length(d) / s * u_sens;
       float fg = ss(2.5, 6.0, z);                      // 1 = differs from the empty room
       float band = 0.0;                                // where the model allows him to be: its mask, dilated
-      for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; band = max(band, texture(u_mask, q + vec2(cos(an), sin(an)) * u_mpx * 3.0).r); }
+      for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; band = max(band, mk(q + vec2(cos(an), sin(an)) * u_mpx * 3.0)); }
       band = ss(0.03, 0.3, mix(max(band, m), m, moving));   // moving: the model's own extent, never dilated
       // the model is sure only deep inside him (≈1.0): there a grey shirt matching a grey wall stays; anywhere it is
       // less sure, a pixel that matches the empty room IS the room (the owner's kept wall patches)
@@ -526,7 +566,7 @@
       // scan's agreement on the whole frame (_plateStats).
       float nb = 0.0, ok = 0.0;
       for (int i = 0; i < 8; i++) { vec2 qt = q + floor(CT[i + 8] * u_bs + 0.5) * u_px;
-        float sb = 1.0 - ss(0.03, 0.08, texture(u_mask, qt).r);
+        float sb = 1.0 - ss(0.03, 0.08, mk(qt));
         vec3 dd = texture(u_cam, qt).rgb - texture(u_plate, qt).rgb * u_gains;
         nb += sb; ok += sb * (1.0 - ss(3.0, 5.0, length(dd) / (s * 1.6))); }
       float agree = nb > 0.5 ? ok / nb : u_plateAgree;
@@ -540,7 +580,7 @@
       float u = ss(0.04, 0.12, m) * (1.0 - ss(0.6, 0.75, m));
       if (u > 0.0) {
         float nf = 0.0;
-        for (int i = 0; i < 16; i++) nf += ss(0.65, 0.85, texture(u_mask, q + floor(BT[i] * u_bs + 0.5) * u_px).r);
+        for (int i = 0; i < 16; i++) nf += ss(0.65, 0.85, mk(q + floor(BT[i] * u_bs + 0.5) * u_px));
         L -= u_bandT * u * 3.0 * (1.0 - ss(0.5, 3.0, nf));
       }
     }
@@ -558,7 +598,7 @@
         if (flt > 0.0) {
           vec3 c = col2(q);
           float dB = 9.0, dF = 9.0, nB = 0.0, nF = 0.0;
-          for (int i = 0; i < 32; i++) { vec2 qt = q + floor(CT[i] * u_bs + 0.5) * u_px; float mt = texture(u_mask, qt).r;
+          for (int i = 0; i < 32; i++) { vec2 qt = q + floor(CT[i] * u_bs + 0.5) * u_px; float mt = mk(qt);
             vec3 ct = col2(qt);
             if (mt < 0.04) { dB = min(dB, length(c - ct)); nB += 1.0; }
             else if (mt > 0.96) { dF = min(dF, length(c - ct)); nF += 1.0; } }
@@ -567,6 +607,9 @@
         }
       }
     }
+    // P9: the mask is older than the picture (a slow computer: the newest camera frame shown with the last mask) —
+    // where the picture moves the matte is choked so no wall band rides along with a moving hand
+    L -= u_lag * 6.0 * moving;
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
     if (u_hasPrev == 1 && u_temporal > 0.0) {
@@ -724,11 +767,18 @@
     // Calibrate room's noise map: a grey picture, R = σ × 4 (σ 0..0.25); null = measure the noise live
     setNoise(src) { if (!src) { this.hasNoise = false; this._fill(this.tNoise, [8, 8, 8, 255]); return; } this._upload(this.tNoise, src); this.hasNoise = true; }
     room() { return Object.assign({}, this.roomInfo, { active: this.dark ? "dark" : "wall", gains: this.gains.slice(), s0: +this.s0.toFixed(4) }); }
-    setMask(data, w, h) {
+    // extra (P9): {data2: Uint8Array 256×256, roi: [x, y, w, h] camera 0..1} — the hand detail pass (segmenter.js)
+    setMask(data, w, h, extra) {
       const gl = this.gl;
-      if (!data) { this.hasMask = false; return; }
+      if (!data) { this.hasMask = false; this.hasRoi = false; return; }
       gl.bindTexture(gl.TEXTURE_2D, this.tMask); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data); this.hasMask = true; this.maskW = w; this.maskH = h;
+      const x = extra || {};
+      if (x.data2 && x.roi) {
+        if (!this.tMask2) this.tMask2 = this._tex(true);
+        gl.bindTexture(gl.TEXTURE_2D, this.tMask2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, x.data2); this.hasRoi = true; this.roi = x.roi.slice(0, 4);
+      } else this.hasRoi = false;
     }
     setBackground(src, color) {
       if (color) this.bgColor = color.slice(0, 3);
@@ -1021,6 +1071,8 @@
       let P = this.P.mlfuse; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_mask", this.tMask, 1); this._bind(P, "u_plate", this.tPlate, 2);
       this._bind(P, "u_noise", this.tNoise, 3); this._bind(P, "u_prev", M.cur.t, 4);
+      this._bind(P, "u_mask2", this.hasRoi ? this.tMask2 : this.tMask, 5); gl.uniform1i(P.u.u_hasRoi, this.hasRoi ? 1 : 0);
+      gl.uniform4fv(P.u.u_roi, this.hasRoi ? this.roi : [0, 0, 1, 1]); gl.uniform1f(P.u.u_lag, p.maskLag ? 1 : 0);
       gl.uniform2fv(P.u.u_px, px); gl.uniform2fv(P.u.u_mpx, [1 / (this.maskW || 256), 1 / (this.maskH || 144)]); gl.uniform3fv(P.u.u_gains, this.mlGains || [1, 1, 1]);
       gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_hasPlate, this.hasPlate && !this.plateStale ? 1 : 0);
       gl.uniform1i(P.u.u_hasNoise, this.hasNoise ? 1 : 0); gl.uniform1i(P.u.u_hasPrev, M.hasPrev ? 1 : 0);

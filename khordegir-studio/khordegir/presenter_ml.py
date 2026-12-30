@@ -145,10 +145,109 @@ def plate_agree(m: np.ndarray, cam: np.ndarray, plg: np.ndarray, sig_s: np.ndarr
 
 
 # ------------------------------------------------------------------------------------------------ person models
-class MediaPipeModel:
-    """The live engine's person model on a full frame → its confidence mask (model size, e.g. 256×144)."""
+# ------------------------------------------------------------------------------------- P9: hands (hand-roi.js)
+def islands(person: np.ndarray, skin: Optional[np.ndarray], face: Optional[np.ndarray]) -> np.ndarray:
+    """Mirror of KhHandRoi.islands: drop the model's blobs apart from him that are not a person (a dark room's lifted
+    noise / a door frame at full confidence). ``person`` 0..1 at the model size; returns a copy."""
+    from scipy import ndimage as ndi
+    lab, n = ndi.label(person >= 64 / 255.0)
+    if n < 2:
+        return person
+    idx = np.arange(1, n + 1)
+    area = ndi.sum(np.ones_like(person), lab, idx)
+    sk = ndi.sum((skin > 0.5).astype(F32), lab, idx) if skin is not None else np.zeros(n)
+    fc = ndi.sum((face > 0.5).astype(F32), lab, idx) if face is not None else np.zeros(n)
+    big = area.max()
+    keep = (area == big) | (area >= 0.3 * big) | (fc >= 4) | ((sk >= 0.3 * area) & (area >= 6))
+    out = person.copy()
+    out[np.isin(lab, idx[~keep])] = 0
+    return out
 
-    def __init__(self, model: str = "landscape") -> None:
+
+def hand_roi(skin: np.ndarray, person: np.ndarray, W: int, H: int, face: Optional[np.ndarray] = None) -> Optional[Tuple[int, int, int]]:
+    """Mirror of KhHandRoi.find: the square crop (x, y, s) in camera pixels round his raised hand, or None."""
+    from scipy import ndimage as ndi
+    mh, mw = skin.shape
+    sel = (skin > 0.5) & (person > 128 / 255.0)
+    lab, n = ndi.label(sel)
+    if n == 0:
+        return None
+    if face is not None and (face > 0.5).any():
+        fy, fx = np.where(face > 0.5)
+        fx0, fx1, fy0, fy1 = fx.min(), fx.max(), fy.min(), fy.max()
+    else:
+        fx0 = fx1 = fy0 = fy1 = None
+    best = None
+    for i, sl in enumerate(ndi.find_objects(lab), 1):
+        comp = lab[sl] == i
+        area = int(comp.sum())
+        if area < 24:
+            continue
+        y0, x0, y1, x1 = sl[0].start, sl[1].start, sl[0].stop - 1, sl[1].stop - 1
+        if fx0 is not None:
+            cx, fw = (x0 + x1) / 2, fx1 - fx0 + 1
+            if fx0 - 0.15 * fw < cx < fx1 + 0.15 * fw and y0 >= (fy0 + fy1) / 2:
+                continue   # his neck under the face
+        if best is None or y0 < best[1]:
+            best = (i, y0)
+    if best is None:
+        return None
+    i, y0 = best
+    sx, sy, kH = W / mw, H / mh, H / 720.0
+    comp = lab == i
+    rows_top = max(2, int(math.floor(min(330 * kH, max(110 * kH, 0)) / sy + 0.5)))
+    cols = np.where(comp[y0:min(mh, y0 + rows_top)].any(0))[0]
+    w_top = 0.0
+    for y in range(y0, min(mh, y0 + rows_top)):
+        xs = np.where(comp[y])[0]
+        if xs.size:
+            w_top = max(w_top, (xs.max() - xs.min() + 1) * sx)
+    hand_h = max(110 * kH, min(330 * kH, w_top * 1.3))
+    y_end = min(mh - 1, y0 + int(math.ceil(hand_h / sy)))
+    ys, xs = np.where(comp[y0:y_end + 1])
+    if xs.size == 0 or cols.size == 0:
+        return None
+    bx0, bx1, by0, by1 = xs.min() * sx, (xs.max() + 1) * sx, y0 * sy, (y0 + ys.max() + 1) * sy
+    big = max(bx1 - bx0, by1 - by0)
+    if big > 0.62 * H:
+        return None
+    rnd = lambda v: int(math.floor(v + 0.5))   # Math.round (JS), not banker's rounding
+    s = rnd(min(max(160 * kH, min(big * 1.6, 0.62 * H)), W, H))
+    x = rnd((bx0 + bx1) / 2 - s / 2); y = rnd((by0 + by1) / 2 - s / 2)
+    return max(0, min(W - s, x)), max(0, min(H - s, y)), s
+
+
+def merge_roi(m: np.ndarray, m2: np.ndarray, box: Tuple[int, int, int], W: int, H: int, out_w: int = 640) -> np.ndarray:
+    """The full-frame mask (model size) upsampled to out_w and the detail pass's crop mask pasted in — faded in over
+    the crop's outer 8 %, capped by the full mask's reach (+1.5 of its texels): mirror of FS_MLFUSE mk()/msk()."""
+    oh = max(2, int(round(H * out_w / W)))
+    mh, mw = m.shape
+    up = mt.resize(m.astype(F32), out_w, oh)
+    k = max(1, int(round(1.5 * out_w / mw)))
+    cap = mt.resize(mt.grey_dilate(m.astype(F32), 1), out_w, oh)
+    cap = np.maximum(cap, mt.grey_dilate(up, k))
+    x, y, s = box
+    fx, fy = out_w / W, oh / H
+    X0, Y0 = int(round(x * fx)), int(round(y * fy))
+    X1, Y1 = min(out_w, int(round((x + s) * fx))), min(oh, int(round((y + s) * fy)))
+    if X1 - X0 < 4 or Y1 - Y0 < 4:
+        return up
+    r2 = mt.resize(m2.astype(F32), X1 - X0, Y1 - Y0)
+    u = (np.arange(X1 - X0) + 0.5) / (X1 - X0); v = (np.arange(Y1 - Y0) + 0.5) / (Y1 - Y0)
+    e = np.minimum(np.minimum(u, 1 - u)[None, :], np.minimum(v, 1 - v)[:, None])
+    w = ss(0.0, 0.08, e)
+    seg = up[Y0:Y1, X0:X1]
+    up[Y0:Y1, X0:X1] = seg + (np.minimum(r2, cap[Y0:Y1, X0:X1]) - seg) * w
+    return up.astype(F32)
+
+
+class MediaPipeModel:
+    """The live engine's person model on a full frame → its confidence mask (model size, e.g. 256×144). The
+    multiclass model (P9): its islands dropped, and the raised hand's detail pass merged in (a 640-wide mask then)."""
+
+    def __init__(self, model: str = "landscape", detail: bool = True) -> None:
+        self.detail = detail
+        self.skip_detail = False   # set per frame: the frame was lifted (a dark room) — no detail pass, as live
         self.model = model if model in MP_FILES else "landscape"
         path = MP_DIR / MP_FILES[self.model]
         self.kind = ""
@@ -181,21 +280,39 @@ class MediaPipeModel:
             self.kind = "litert"
         self.provider = self.kind
 
-    def __call__(self, frame: np.ndarray) -> np.ndarray:
+    def _classes(self, frame: np.ndarray) -> np.ndarray:
+        """Per-class confidence at the model size (H×W×C; C = 1 for the selfie models, 6 for multiclass)."""
         if self._seg is not None:
             img = self._mp.Image(image_format=self._mp.ImageFormat.SRGB, data=np.ascontiguousarray(mt.to_u8(frame)))
-            r = self._seg.segment(img)
-            masks = r.confidence_masks
-            if self.model == "multiclass":   # 0 = background: person = 1 − background
-                return (1.0 - np.asarray(masks[0].numpy_view(), F32)).squeeze()
-            return np.asarray(masks[0].numpy_view(), F32).squeeze()
-        x = mt.resize(frame, self.w, self.h)[None].astype(F32)
-        self._it.set_tensor(self._in["index"], x)
+            masks = self._seg.segment(img).confidence_masks
+            return np.stack([np.asarray(mk.numpy_view(), F32).squeeze() for mk in masks], -1)
+        x = mt.resize(frame, self.w, self.h).astype(F32)
+        if self.model == "multiclass":
+            x = x * 2.0 - 1.0   # the multiclass model reads [-1, 1] (the selfie models [0, 1]) — the P8 bake-off's bug
+        self._it.set_tensor(self._in["index"], x[None])
         self._it.invoke()
         out = np.asarray(self._it.get_tensor(self._out[0]["index"]), F32)[0]
-        if out.shape[-1] > 1:   # multiclass: channel 0 = background
-            return np.clip(1.0 - out[..., 0], 0, 1).astype(F32)
-        return np.clip(out[..., 0], 0, 1).astype(F32)
+        if out.shape[-1] > 1:   # multiclass: logits → softmax (it does not output probabilities)
+            e = np.exp(out - out.max(-1, keepdims=True))
+            return (e / e.sum(-1, keepdims=True)).astype(F32)
+        return np.clip(out, 0, 1).astype(F32)
+
+    def __call__(self, frame: np.ndarray) -> np.ndarray:
+        c = self._classes(frame)
+        if c.shape[-1] == 1:
+            return c[..., 0]
+        if self.model != "multiclass":
+            return c[..., -1]
+        person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
+        if not self.detail or self.skip_detail:
+            return person
+        H, W = frame.shape[:2]
+        box = hand_roi(c[..., 2], person, W, H, c[..., 3])
+        if box is None:
+            return person
+        x, y, s = box
+        c2 = self._classes(frame[y:y + s, x:x + s])
+        return merge_roi(person, np.clip(1.0 - c2[..., 0], 0, 1), box, W, H)
 
 
 class RvmModel:
@@ -226,6 +343,95 @@ class RvmModel:
         _, pha, *self.rec = out
         a = np.asarray(pha[0, 0], F32)
         return mt.resize(a, w, h) if (iw, ih) != (w, h) else a
+
+
+BMV2 = {"file": "bmv2_hd.onnx", "sha256": "6d6c3fbecbc330d070c3d89c7542ef476f849e7d5e7e8c914f85ba5730d744dd"}
+BUNDLED_BMV2 = PKG_DIR / "vendor" / "models" / BMV2["file"]
+
+
+def bmv2_path() -> Optional[Path]:
+    """The bundled BackgroundMattingV2 MobileNetV2-HD (MIT, 20 MB, vendor/models/MODELS.md), verified; None if absent."""
+    p = BUNDLED_BMV2
+    if p.is_file() and (os.environ.get("KHORDEGIR_BMV2_NOCHECK") == "1" or _sha256(p) == BMV2["sha256"]):
+        return p
+    return None
+
+
+class Bmv2Model:
+    """BackgroundMattingV2 (P9 export engine): the camera frame AND the background scan in, alpha out at full
+    resolution — the best matte measured in the P8 bake-off (IoU 0.989, 0.3 % wall in the hand gap). The scan is
+    matched to the current exposure / white balance on surely-room pixels first. Its alpha is used as it is (our guided
+    filter on top made its edges worse). A frame where the scan no longer describes the room (the light changed — a lamp
+    on or off —, the camera moved: the matched residual on the sure room stays large, or the gains drift beyond 1.6×)
+    goes to the fallback model (multiclass + the live refinement) instead; ``used`` says which ran. The fallback model's
+    sure core is kept in any case (camouflage: a white shirt on a white wall reads as wall to a background matte)."""
+
+    kind = "bmv2"
+
+    def __init__(self, path: Path, plate: np.ndarray, fallback: Any = None) -> None:
+        import onnxruntime as ort  # type: ignore
+        prov = [p for p in ("CUDAExecutionProvider", "DmlExecutionProvider", "CoreMLExecutionProvider") if p in ort.get_available_providers()]
+        o = ort.SessionOptions(); o.log_severity_level = 3
+        self.sess = ort.InferenceSession(str(path), o, providers=prov + ["CPUExecutionProvider"])
+        self.provider = self.sess.get_providers()[0]
+        self.plate = plate.astype(F32)
+        self.fallback = fallback
+        self.model = "bmv2"
+        self.reset()
+
+    def reset(self) -> None:
+        self.prev: Optional[np.ndarray] = None
+        self.g = np.ones(3, F32)
+        self.used = "bmv2"
+        self.stale = 0
+        self.frames = {"bmv2": 0, "fallback": 0}
+
+    def scan_ok(self, frame: np.ndarray) -> bool:
+        """Gain-match the scan on surely-room pixels; False when it no longer describes the room."""
+        H, W = frame.shape[:2]
+        pl = self.plate if self.plate.shape[:2] == (H, W) else mt.resize(self.plate, W, H)
+        self._pl = pl
+        sw, sh = 160, max(2, int(round(160 * H / W)))
+        f, p = mt.resize(frame, sw, sh), mt.resize(pl, sw, sh)
+        if self.prev is not None:
+            sure = mt.grey_dilate(mt.resize(self.prev, sw, sh), 4) < 0.05
+        else:   # first frame: the frame's outer border (he sits in the middle)
+            sure = np.zeros((sh, sw), bool); b = max(2, sw // 12); sure[:, :b] = sure[:, -b:] = True; sure[:b] = True
+        if sure.sum() < 40:
+            return self.stale < 3
+        g = np.median(f[sure], 0) / np.maximum(np.median(p[sure], 0), 1e-3)
+        self.g = np.clip(g, 0.3, 3.0).astype(F32)
+        res = float(np.median(np.abs(f[sure] - p[sure] * self.g).mean(-1)))
+        drift = max(abs(math.log2(max(float(self.g.mean()), 1e-3))), abs(math.log2(max(float(self.g[0] / max(self.g[2], 1e-3)), 1e-3))) * 2)
+        bad = res > 0.06 or drift > 0.7
+        self.stale = self.stale + 1 if bad else 0
+        return self.stale < 3
+
+    def __call__(self, frame: np.ndarray, lifted: Optional[np.ndarray] = None) -> np.ndarray:
+        if not self.scan_ok(frame) and self.fallback is not None:
+            self.used = "fallback"; self.frames["fallback"] += 1
+            m = self.fallback(lifted if lifted is not None else frame)
+            return m
+        bg = np.clip(self._pl * self.g[None, None, :], 0, 1)
+        H, W = frame.shape[:2]
+        src = frame
+        if (H // 4) * (W // 4) < 5200:   # the HD refiner picks 5000 patches at 1/4 size: a tiny frame is scaled up first
+            k = math.sqrt(5200 * 16 / float(H * W)); tw, th = int(math.ceil(W * k / 4) * 4), int(math.ceil(H * k / 4) * 4)
+            src, bg = mt.resize(frame, tw, th), mt.resize(bg, tw, th)
+        o = self.sess.run(["pha"], {"src": src.transpose(2, 0, 1)[None].astype(F32), "bgr": bg.transpose(2, 0, 1)[None].astype(F32)})[0]
+        a = np.clip(o[0, 0], 0, 1).astype(F32)
+        if a.shape != (H, W):
+            a = mt.resize(a, W, H)
+        if self.fallback is not None:
+            # camouflage guard: where the person model is SURE of him (a white shirt on a white wall, which a background
+            # matte reads as wall), he stays — its sure core only, eroded, so the edges remain BMV2's
+            mm = self.fallback(lifted if lifted is not None else frame)
+            mm = mt.resize(mm.astype(F32), W, H) if mm.shape[:2] != (H, W) else mm.astype(F32)
+            core = np.clip((mm - 0.85) / 0.1, 0, 1)
+            core = 1.0 - mt.grey_dilate(1.0 - core, max(2, W // 160))
+            a = np.maximum(a, core).astype(F32)
+        self.prev = a; self.used = "bmv2"; self.frames["bmv2"] += 1
+        return a
 
 
 def rvm_path(variant: Optional[str] = None) -> Optional[Path]:
@@ -273,13 +479,42 @@ def install_rvm(variant: str = "fp16", log: Callable[[str], None] = print, src: 
     return dst
 
 
-def load_engine(engine: str, log: Callable[[str], None], seg_model: str = "square") -> Tuple[str, Any]:
-    """(kind, model) for the export matte. kind ∈ rvm | mediapipe | modnet | key."""
+def export_seg_model(recorded: Optional[str]) -> str:
+    """The export's person model. The live choice (Fast / Balanced) is about the laptop's CPU while recording; the
+    export has no such limit and is never lower quality than live, so it runs Best (multiclass + the hand detail pass)
+    unless KHORDEGIR_EXPORT_SEG names another (P9)."""
+    env = os.environ.get("KHORDEGIR_EXPORT_SEG", "").strip().lower()
+    if env in MP_FILES:
+        return env
+    return "multiclass"
+
+
+def load_engine(engine: str, log: Callable[[str], None], seg_model: str = "auto", plate: Optional[np.ndarray] = None,
+                fresh_scan: bool = False) -> Tuple[str, Any]:
+    """(kind, model) for the export matte. kind ∈ bmv2 | rvm | mediapipe | modnet | key. Auto (P9): BMV2 when a fresh
+    background scan exists (``plate`` + ``fresh_scan``: its camera / size match the recording) > RVM (if installed) >
+    the person model (multiclass + the hand detail pass + the live refinement) > MODNet > the room key."""
     engine = (engine or "auto").lower()
-    order = {"auto": ["rvm", "mediapipe", "modnet"], "best": ["rvm", "mediapipe", "modnet"], "rvm": ["rvm", "mediapipe", "modnet"],
+    seg_model = export_seg_model(seg_model)
+    order = {"auto": ["bmv2", "rvm", "mediapipe", "modnet"], "best": ["bmv2", "rvm", "mediapipe", "modnet"], "bmv2": ["bmv2", "rvm", "mediapipe", "modnet"],
+             "rvm": ["rvm", "mediapipe", "modnet"],
              "mediapipe": ["mediapipe", "modnet"], "ml": ["mediapipe", "modnet"], "modnet": ["modnet", "mediapipe"], "key": []}.get(engine, ["mediapipe", "modnet"])
     for k in order:
         try:
+            if k == "bmv2":
+                p = bmv2_path()
+                if p is None or plate is None or not fresh_scan:
+                    if engine == "bmv2":
+                        log("presenter: BMV2 needs a fresh background scan (Camera panel → Scan background) — using the next engine")
+                    continue
+                fb = None
+                try:
+                    fb = MediaPipeModel(seg_model)
+                except Exception as e:  # no person model: BMV2 alone (a stale frame then keeps BMV2)
+                    log(f"presenter: no fallback person model for BMV2 ({e})")
+                m = Bmv2Model(p, plate, fb)
+                log(f"presenter: BMV2 matting with the background scan on {m.provider} (fallback: {'person model' if fb else 'none'})")
+                return "bmv2", m
             if k == "rvm":
                 p = rvm_path()
                 if not p:
@@ -471,6 +706,7 @@ class RoomBlur:
             rb = self.prev + (rb - self.prev) * k[..., None]
         self.prev = rb.astype(F32)
         out = mt.resize(rb, W, H)
+        self.raw = out.astype(F32)   # the blurred room before dim / vignette: what an edge pixel of him holds (room_unmix)
         if mode == "dim":
             y = mt.luma(out)[..., None]
             out = y + (out - y) * (1 - float(p.get("bgDesat", 0.55)))
@@ -480,6 +716,22 @@ class RoomBlur:
         out = out * (1 - (0.10 + (0.25 if mode == "dim" else 0)) * polish * ss(0.35, 0.95, vc))[..., None]
         out = out * (1 + (np.array([0.985, 1.0, 1.02], F32) - 1) * polish)
         return np.clip(out, 0, 1).astype(F32)
+
+
+def room_unmix(pic: np.ndarray, alpha: np.ndarray, room_raw: np.ndarray) -> np.ndarray:
+    """His edge pixels over his own room (Blur / Dim & blur, P9): they hold his colour AND the sharp room behind; the room
+    drawn there is blurred, and in Dim darkened + desaturated — so the room is taken out of the edge (F = (I − (1−α)·R)/α,
+    R = the blurred room without him) before the drawn room goes in. Without it, a light band of undimmed wall glowed round
+    him in Dim & blur. Out-of-range colours (the matte too soft on his real skin) take his own nearby colour (unmix_edges)."""
+    return mt.unmix_edges(pic, alpha, room_raw, 1.0)
+
+
+def room_choke(cam: np.ndarray, alpha: np.ndarray, room_raw: np.ndarray) -> np.ndarray:
+    """Mirror of the FS_COMP room choke (P9): the soft tail of the matte on pixels that look just like the (blurred)
+    room there is the room — it glowed as a light band round him in Dim & blur."""
+    d2 = ((cam - room_raw) ** 2).sum(-1)
+    like = np.exp(-d2 / (2 * 0.045 ** 2))
+    return (alpha * (1 - like * (1 - np.clip((alpha - 0.5) / 0.4, 0, 1)))).astype(F32)
 
 
 def polish(c: np.ndarray, alpha: np.ndarray, strength: float, face: Optional[Tuple[float, float, float]] = None) -> np.ndarray:

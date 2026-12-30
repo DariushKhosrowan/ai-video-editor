@@ -286,8 +286,8 @@
         <div class="stat bad" id="cpScanWarn" hidden></div></section>
       <section><details id="cpAdv"><summary>Advanced</summary>
         <label class="sl" title="Person model (default): an AI model finds you, the picture's own edges shape the cut. Room key: the old white-wall / dark-room key"><span>Matte engine</span><select id="cpMatte"><option value="">Person model (recommended)</option><option value="key">Room key (old)</option></select><output></output></label>
-        <label class="sl" title="Balanced = the default: fingers and the gap between a raised hand and your head stay apart · Fast = least CPU (Low power) · Best = the hair model (needs a GPU)"><span>Person model</span><select id="cpModel"><option value="">Balanced (default)</option><option value="landscape">Fast — least CPU</option><option value="multiclass">Best — hair (GPU)</option></select><output></output></label>
-        <label class="sl" title="The matte Export redoes from the recorded raw camera. Auto = Best (RVM) when installed on this computer, else the same person model as here, at full resolution"><span>Export matte</span><select id="cpExport"><option value="">Auto (default)</option><option value="mediapipe">Person model (as live)</option><option value="modnet">MODNet</option><option value="rvm">Best (RVM, installed locally)</option></select><output></output></label>
+        <label class="sl" title="Auto = the default: Best (hair + hand detail) on a real GPU, else Balanced · Balanced = fingers and the gap between a raised hand and your head stay apart, CPU · Fast = least CPU (Low power) · Best = always the hair + hand model"><span>Person model</span><select id="cpModel"><option value="">Auto (default)</option><option value="square">Balanced — CPU</option><option value="landscape">Fast — least CPU</option><option value="multiclass">Best — hair + hands (GPU)</option></select><output></output></label>
+        <label class="sl" title="The matte Export redoes from the recorded raw camera. Auto = BMV2 with your background scan when the scan is fresh, else Best (RVM) when installed on this computer, else the Best person model with the hand detail pass, at full resolution"><span>Export matte</span><select id="cpExport"><option value="">Auto (default)</option><option value="bmv2">BMV2 + background scan</option><option value="mediapipe">Person model (Best + hand detail)</option><option value="modnet">MODNet</option><option value="rvm">Best (RVM, installed locally)</option></select><output></output></label>
         <label class="sl" title="Steadier edges when you hold still; anything that moves is never smoothed (no ghosting hand)"><span>Stability</span><input type="range" data-q="mlTemporal" min="0" max="0.8" step="0.05"><output data-qo="mlTemporal"></output></label>
         <label class="sl" title="0 = crisp edges that follow every hair · 1 = softer"><span>Edge softness</span><input type="range" data-q="edgeSoft" min="0" max="1" step="0.05"><output data-qo="edgeSoft"></output></label>
         <label class="sl" title="How much the background scan may correct the person model (0 = ignore the scan)"><span>Use of the scan</span><input type="range" data-q="plateFuse" min="0" max="1.5" step="0.05"><output data-qo="plateFuse"></output></label>
@@ -512,7 +512,7 @@
     $("cpErrTest").hidden = !!P.test;
     if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
     else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
-    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? (ls.scanStale ? " · background scan out of date — re-scan" : " · room calibrated") : " · room learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model === "on" && ls.segModel ? ({ multiclass: "Best", square: "Balanced", landscape: "Fast" }[ls.segModel] || ls.segModel) + (ls.segGpu === "GPU" ? " (GPU)" : "") + (ls.detail ? " + hand detail" : "") : ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.latency ? " · camera→picture " + ls.latency + " ms" : ""}${ls.lagMode ? " (slow computer: newest frame, last mask)" : ""}${ls.segDown ? " · " + ls.segDown + " → Balanced" : ""}${ls.plate ? (ls.scanStale ? " · background scan out of date — re-scan" : " · room calibrated") : " · room learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
   // one line on the room the engine is keying against: which key, how dark, how noisy, the exposure it is following,
   // and the one thing that would help most
@@ -642,11 +642,18 @@
     v.srcObject = s; await v.play().catch(() => {});
     $("cpTestInfo").textContent = fmtInfo(st, null, t && t.label);
     testMsg("✓ Camera works — this is exactly what the cutout gets.", "ok");
-    // the frame rate actually delivered, over about a second
-    let n = 0; const t0 = performance.now();
-    const count = () => { if (!P.test || myRun !== P.testRun) return; n += 1; if (performance.now() - t0 < 1100) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(count) : requestAnimationFrame(count)); else done(); };
+    // the frame rate actually delivered: counted from the FIRST frame (P9 — counting from play() took the camera's
+    // start-up half second in and read "9 fps measured" on a 28 fps camera), over 2 s of the camera's own frames
+    let n = 0, t0 = 0, tl = 0, f0 = -1, fl = -1;
+    const count = (now, meta) => {
+      if (!P.test || myRun !== P.testRun) return;
+      const t = performance.now();
+      if (!t0) { t0 = t; f0 = meta && meta.presentedFrames != null ? meta.presentedFrames : -1; } else { n += 1; tl = t; fl = meta && meta.presentedFrames != null ? meta.presentedFrames : -1; }
+      if (!t0 || t - t0 < 2000) (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(count) : requestAnimationFrame(count)); else done();
+    };
     const done = () => {
-      const fps = Math.round(n / ((performance.now() - t0) / 1000));
+      const frames = f0 >= 0 && fl > f0 ? fl - f0 : n;
+      const fps = Math.round(frames / Math.max(0.001, (tl - t0) / 1000));
       $("cpTestInfo").textContent = fmtInfo(Object.assign({}, st, { width: v.videoWidth || st.width, height: v.videoHeight || st.height }), fps, t && t.label);
       if (!v.videoWidth) testMsg("The camera opened but sends no picture — it may be covered, switched off, or held by another app. Press Retry.", "bad");
     };
@@ -734,7 +741,7 @@
     if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
     info.hidden = false; info.textContent = "Starting the cutout preview…";
     try {
-      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261230p8");
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261231p9");
       if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
       PV.eng.setOpacity(1); PV.eng.reset();
       PV.eng.setSource($("cpTestVideo"));
@@ -748,7 +755,7 @@
     c.hidden = false;
     if (!PV.segTried) {   // the person model (fills a white shirt): optional — the key alone works without it
       PV.segTried = true;
-      loadScript("/live_ui/presenter/segmenter.js?v=20261230p8").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe", model: "square" })).then((sg) => { PV.seg = sg; }).catch(() => {});
+      loadScript("/live_ui/presenter/segmenter.js?v=20261231p9").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe", model: "auto" })).then((sg) => { PV.seg = sg; }).catch(() => {});
     }
     previewStart();
     return true;
@@ -765,7 +772,7 @@
       let fresh = !PV.seg;
       if (PV.seg) {
         const mk = PV.seg.run(v, now);
-        if (mk) { const old = PV.bm; PV.bm = mk.frame || null; PV.eng.setSource(mk.frame || v); PV.eng.setMask(mk.data, mk.w, mk.h); fresh = true; PV.old = old; }
+        if (mk) { const old = PV.bm; PV.bm = mk.frame || null; PV.eng.setSource(mk.frame || v); PV.eng.setMask(mk.data, mk.w, mk.h, mk); fresh = true; PV.old = old; }
       } else if (PV.eng.src !== v) PV.eng.setSource(v);
       if (fresh && PV.eng.process()) { PV.eng.composite(); PV.frames += 1; }
       if (PV.old) { PV.old.close(); PV.old = null; }
