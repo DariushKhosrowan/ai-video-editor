@@ -208,7 +208,9 @@ square model (+0.0003 IoU, not worth a second set of defaults).
 | P7 | fc2b45f | edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion (JS + Python) |
 | P7 | (docs commit) | this file: Resume here, P7 section and numbers; merged to master |
 | P8 | 4c672e3 | matte/picture sync, stale-scan guard (+ plate.json), colour choke, shrink-only in motion, square model default, tests |
-| P8 | (docs commit) | this file: Resume here, P8 section and numbers, on-camera guide, STUDIO-FEATURES; merged to master |
+| P8 | de9d90d | this file: Resume here, P8 section and numbers, on-camera guide, STUDIO-FEATURES; plate.json server test |
+| P8 | d4869f6 | panel render guard (status null before the stage loads); live picture if the model stalls > 0.4 s |
+| P8 | (docs commit) | this table; merged to master |
 
 ## Left / ideas
 
