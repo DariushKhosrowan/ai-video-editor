@@ -228,7 +228,7 @@ class Look:
         if o.get("edgeSoft") is not None:
             e = max(0.0, min(1.0, float(o["edgeSoft"])))
             self.ml.update(gfEps=0.0002 + e * 0.002, edgeLo=0.06 * (1 - e), edgeHi=1 - 0.06 * (1 - e))
-        self.seg_model = str(o.get("segModel") or ma.get("model") or "landscape")
+        self.seg_model = str(o.get("segModel") or ma.get("model") or "square")
         on = po.get("on", True) if o.get("polishOn") is None else bool(o.get("polishOn"))
         self.polish = float(o.get("polish", po.get("strength", 0.6))) if on else 0.0
 
@@ -694,7 +694,7 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     want = engine or os.environ.get("KHORDEGIR_PRESENTER_ENGINE") or str((side.get("params") or {}).get("exportEngine") or "auto")
     if (side.get("params") or {}).get("matte") == "key" and not engine:
         want = "modnet"   # the owner picked the old room key live: the export keeps its MODNet-fused key
-    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "landscape"))
+    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "square"))
     offset = float(side.get("offset") or 0)
     ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
     ck.mkdir(parents=True, exist_ok=True)

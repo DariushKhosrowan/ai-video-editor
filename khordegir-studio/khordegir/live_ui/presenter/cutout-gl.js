@@ -464,10 +464,16 @@
   const FS_MLFUSE = HEAD + SIG + `
   uniform sampler2D u_cam, u_mask, u_plate, u_noise, u_prev; uniform vec2 u_px, u_mpx; uniform vec3 u_gains;
   uniform int u_mirror, u_hasMask, u_hasPlate, u_hasNoise, u_hasPrev; uniform float u_plateW, u_s0, u_temporal, u_mlo, u_mhi, u_sens;
-  uniform float u_bandT, u_bs;
+  uniform float u_bandT, u_bs, u_colorT, u_plateAgree;
   // the hair-aware band's 16 taps: 8 directions × 2 radii, processing pixels at 640 wide (presenter_ml.BAND_TAPS)
   const vec2 BT[16] = vec2[16](vec2(5, 0), vec2(4, 4), vec2(0, 5), vec2(-4, 4), vec2(-5, 0), vec2(-4, -4), vec2(0, -5), vec2(4, -4),
     vec2(11, 0), vec2(8, 8), vec2(0, 11), vec2(-8, 8), vec2(-11, 0), vec2(-8, -8), vec2(0, -11), vec2(8, -8));
+  // the colour choke's 32 taps: 8 directions × 4 radii (processing pixels at 640 wide; presenter_ml.COLOR_TAPS)
+  const vec2 CT[32] = vec2[32](vec2(8, 0), vec2(6, 6), vec2(0, 8), vec2(-6, 6), vec2(-8, 0), vec2(-6, -6), vec2(0, -8), vec2(6, -6),
+    vec2(18, 0), vec2(13, 13), vec2(0, 18), vec2(-13, 13), vec2(-18, 0), vec2(-13, -13), vec2(0, -18), vec2(13, -13),
+    vec2(34, 0), vec2(24, 24), vec2(0, 34), vec2(-24, 24), vec2(-34, 0), vec2(-24, -24), vec2(0, -34), vec2(24, -24),
+    vec2(60, 0), vec2(42, 42), vec2(0, 60), vec2(-42, 42), vec2(-60, 0), vec2(-42, -42), vec2(0, -60), vec2(42, -42));
+  vec3 col2(vec2 q) { return texture(u_cam, q).rgb; }   // bilinear: a 2×2 mean of the camera at the processing size
   float lum(vec2 q) { // the camera's luma at this processing pixel (4 taps: no aliasing from a 1080p camera)
     vec2 h = u_px * 0.25; return 0.25 * (Y(texture(u_cam, q + vec2(h.x, h.y)).rgb) + Y(texture(u_cam, q + vec2(-h.x, h.y)).rgb) +
       Y(texture(u_cam, q + vec2(h.x, -h.y)).rgb) + Y(texture(u_cam, q - h).rgb)); }
@@ -480,6 +486,18 @@
     // the model's confidence → a firmer logit (its soft 256×144 ramp would otherwise be a wide grey band)
     float mm = clamp((m - u_mlo) / max(1e-3, u_mhi - u_mlo), 0.002, 0.998);
     float L = log(mm / (1.0 - mm));
+    // camera motion here (frame difference, 4 neighbours, 3× on dark pixels): where he moves the matte may only
+    // SHRINK — no dilated band, no temporal hold that keeps the wall where he just was
+    vec4 pv = texture(u_prev, uv);
+    float mo = 0.0;
+    if (u_hasPrev == 1) {
+      mo = abs(y - pv.g);
+      for (int i = 0; i < 4; i++) { vec2 o2 = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * u_px * 2.0;
+        vec2 q2 = u_mirror == 1 ? vec2(1.0 - (uv.x + o2.x), uv.y + o2.y) : uv + o2;
+        mo = max(mo, abs(lum(q2) - texture(u_prev, uv + o2).g)); }
+      mo *= 1.0 + 2.0 * (1.0 - ss(0.05, 0.3, max(y, pv.g)));
+    }
+    float moving = ss(0.012, 0.03, mo);
     if (u_hasPlate == 1 && u_plateW > 0.0) {
       // background scan: the 3×3-mean colour difference to the plate re-lit with the tracked exposure / white balance,
       // in units of the camera's noise; chroma counts as much as luma (a grey wall vs a beige face at equal brightness)
@@ -498,11 +516,21 @@
       float fg = ss(2.5, 6.0, z);                      // 1 = differs from the empty room
       float band = 0.0;                                // where the model allows him to be: its mask, dilated
       for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; band = max(band, texture(u_mask, q + vec2(cos(an), sin(an)) * u_mpx * 3.0).r); }
-      band = ss(0.03, 0.3, max(band, m));
+      band = ss(0.03, 0.3, mix(max(band, m), m, moving));   // moving: the model's own extent, never dilated
       // the model is sure only deep inside him (≈1.0): there a grey shirt matching a grey wall stays; anywhere it is
       // less sure, a pixel that matches the empty room IS the room (the owner's kept wall patches)
       float core = ss(0.93, 0.99, m);
-      L += u_plateW * (5.0 * fg * band * (1.0 - shade) - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
+      // the scan may ADD only where it still describes the room here: the taps around this pixel that the model is
+      // sure are room must match the scan (an old scan, another camera, the light changed: the scan "differs" from
+      // the wall everywhere, and adding there kept the wall between his hand and head). No sure room in reach: the
+      // scan's agreement on the whole frame (_plateStats).
+      float nb = 0.0, ok = 0.0;
+      for (int i = 0; i < 8; i++) { vec2 qt = q + floor(CT[i + 8] * u_bs + 0.5) * u_px;
+        float sb = 1.0 - ss(0.03, 0.08, texture(u_mask, qt).r);
+        vec3 dd = texture(u_cam, qt).rgb - texture(u_plate, qt).rgb * u_gains;
+        nb += sb; ok += sb * (1.0 - ss(3.0, 5.0, length(dd) / (s * 1.6))); }
+      float agree = nb > 0.5 ? ok / nb : u_plateAgree;
+      L += u_plateW * (5.0 * fg * band * (1.0 - shade) * ss(0.6, 0.9, agree) - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
     }
     if (u_bandT > 0.0 && u_hasMask == 1) {
       // hair-aware band: the model's weaker guesses (≤ 0.7) far from anything it is fairly sure of are not him — a dark
@@ -516,20 +544,37 @@
         L -= u_bandT * u * 3.0 * (1.0 - ss(0.5, 3.0, nf));
       }
     }
+    if (u_colorT > 0.0 && u_hasMask == 1) {
+      // colour choke: where the model is unsure (its 256×144 blob between the raised hand and the head, the band
+      // round a moving hand) a FLAT pixel whose colour matches the room the model is sure of nearby, and none of the
+      // person it is sure of nearby, is the room. Flat only (an edge pixel is a mix: the guided filter places it),
+      // so real edges are not thinned (a plain nearest-colour test cost 0.0008 IoU in P7).
+      float u = ss(0.03, 0.1, m) * (1.0 - ss(0.985, 0.998, m));
+      if (u > 0.0) {
+        vec2 h2 = u_px * 2.0;
+        float gr = max(max(abs(lum(q + vec2(h2.x, 0.0)) - lum(q - vec2(h2.x, 0.0))), abs(lum(q + vec2(0.0, h2.y)) - lum(q - vec2(0.0, h2.y)))),
+                       max(abs(lum(q + h2) - lum(q - h2)), abs(lum(q + vec2(h2.x, -h2.y)) - lum(q + vec2(-h2.x, h2.y)))));
+        float flt = 1.0 - ss(0.025, 0.06, gr);
+        if (flt > 0.0) {
+          vec3 c = col2(q);
+          float dB = 9.0, dF = 9.0, nB = 0.0, nF = 0.0;
+          for (int i = 0; i < 32; i++) { vec2 qt = q + floor(CT[i] * u_bs + 0.5) * u_px; float mt = texture(u_mask, qt).r;
+            vec3 ct = col2(qt);
+            if (mt < 0.04) { dB = min(dB, length(c - ct)); nB += 1.0; }
+            else if (mt > 0.96) { dF = min(dF, length(c - ct)); nF += 1.0; } }
+          float push = nB > 0.5 && nF > 0.5 ? (1.0 - ss(0.05, 0.1, dB)) * ss(0.14, 0.26, dF) : 0.0;
+          L -= u_colorT * 7.0 * u * flt * push;
+        }
+      }
+    }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
     if (u_hasPrev == 1 && u_temporal > 0.0) {
-      // motion-adaptive: anything moving (or the mask changing a lot where the picture moves) takes the new value
-      vec4 pv = texture(u_prev, uv);
-      float mo = abs(y - pv.g);
-      for (int i = 0; i < 4; i++) { vec2 o2 = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * u_px * 2.0;
-        vec2 q2 = u_mirror == 1 ? vec2(1.0 - (uv.x + o2.x), uv.y + o2.y) : uv + o2;
-        mo = max(mo, abs(lum(q2) - texture(u_prev, uv + o2).g)); }
-      // dark pixels move by small luma steps (a dark sleeve over a dark room): up to 3× as sensitive there, so the
-      // hold never keeps a dark strip where the arm was
-      mo *= 1.0 + 2.0 * (1.0 - ss(0.05, 0.3, max(y, pv.g)));
+      // motion-adaptive: anything moving takes the new value; and where the picture moves the hold may only shrink
+      // the matte, never keep the wall where he just was (min with the new value)
       float k = mix(1.0 - u_temporal, 1.0, ss(0.012, 0.045, mo));
-      a = pv.r + (a - pv.r) * k;
+      float held = pv.r + (a - pv.r) * k;
+      a = mix(held, min(held, a), moving);
     }
     o = vec4(a, y, 0.0, 1.0);
   }`;
@@ -594,7 +639,7 @@
     extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
     breathe: 0, breathePeriod: 26, drawBg: false,
     room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03, personDenoise: 0.7,
-    matte: "ml", plateFuse: 1, mlTemporal: 0.5, gfRadius: 4, gfEps: 0.0012, edgeLo: 0.03, edgeHi: 0.97, mlLo: 0.2, mlHi: 0.8, bandTight: 1,
+    matte: "ml", plateFuse: 1, mlTemporal: 0.5, gfRadius: 4, gfEps: 0.0012, edgeLo: 0.03, edgeHi: 0.97, mlLo: 0.2, mlHi: 0.8, bandTight: 1, colorChoke: 1,
     bgMode: "none", bgBlur: 0.6, bgDim: 0.45, bgDesat: 0.55, bgStill: 0.2, polishOn: true, polish: 0.6 };
 
   class KhCutout {
@@ -671,7 +716,10 @@
     setOpacity(a) { this.opacity = Math.max(0, Math.min(1, +a)); }
     _upload(t, src) { const gl = this.gl; gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); }
-    setPlate(src) { this.ap = null; this.mlGains = [1, 1, 1]; this.plateStale = false; this.plateOff = 0; this.plateStaleVotes = 0; if (this.roomInfo) delete this.roomInfo.scan; if (this.dk) { this.dk.plateDirty = true; this.dk.init = false; this._modeVotes = 0; this.roomInfo.decided = false; }
+    // the scan was made with another camera / at another size (presenter-layer.js compares plate.json with the
+    // camera): it is ignored at once, the Camera panel says "Background scan out of date — re-scan"
+    setPlateStale(reason) { this.plateForced = reason || ""; if (reason) { this.plateStale = true; this.plateAgree = 0; if (this.roomInfo) this.roomInfo.scan = Object.assign({}, this.roomInfo.scan || {}, { stale: true, reason }); } else if (this.plateStale) { this.plateStale = false; this.plateStaleVotes = 0; } }
+    setPlate(src) { this.ap = null; this.mlGains = [1, 1, 1]; this.plateStale = !!this.plateForced; this.plateOff = 0; this.plateStaleVotes = 0; this.plateAgree = 0.5; if (this.roomInfo) delete this.roomInfo.scan; if (this.dk) { this.dk.plateDirty = true; this.dk.init = false; this._modeVotes = 0; this.roomInfo.decided = false; }
       if (!src) { this.hasPlate = false; this._fill(this.tPlate, [236, 233, 226, 255]); return; } this._upload(this.tPlate, src); this.hasPlate = true; this.hasPrev = false; }
     // Calibrate room's noise map: a grey picture, R = σ × 4 (σ 0..0.25); null = measure the noise live
     setNoise(src) { if (!src) { this.hasNoise = false; this._fill(this.tNoise, [8, 8, 8, 255]); return; } this._upload(this.tNoise, src); this.hasNoise = true; }
@@ -981,6 +1029,7 @@
       gl.uniform1f(P.u.u_mlo, p.mlLo == null ? 0.2 : +p.mlLo); gl.uniform1f(P.u.u_mhi, p.mlHi == null ? 0.8 : +p.mlHi);
       gl.uniform1f(P.u.u_sens, p.sensitivity || 1);
       gl.uniform1f(P.u.u_bandT, p.bandTight == null ? 1 : +p.bandTight); gl.uniform1f(P.u.u_bs, this.pw / 640);
+      gl.uniform1f(P.u.u_colorT, p.colorChoke == null ? 1 : +p.colorChoke); gl.uniform1f(P.u.u_plateAgree, this.plateAgree == null ? 0.5 : this.plateAgree);
       const nxt = M.cur === M.a ? M.b : M.a;
       this._draw(P, nxt); M.prev = M.cur; M.cur = nxt; M.hasPrev = true;
       const out = this.cur === this.T.tA ? this.T.tB : this.T.tA;
@@ -1042,13 +1091,21 @@
       // residual after the gains: the share of room cells that still differ clearly from the scan
       let off = 0;
       for (const k of cells) { let d = 0; for (let c = 0; c < 3; c++) d += Math.abs(a[k + c] - b[k + c] * this.mlGains[c]) / 255; if (d / 3 > 0.09) off += 1; }
-      const frac = cells.length > 40 ? off / cells.length : 0;
-      this.plateOff = (this.plateOff || 0) * 0.7 + frac * 0.3;
-      if (!this.plateStale && this.plateOff > 0.35) this.plateStaleVotes = (this.plateStaleVotes || 0) + 1; else if (this.plateOff < 0.2) this.plateStaleVotes = 0;
-      this.plateStale = (this.plateStaleVotes || 0) >= 6 || (this.plateStale && this.plateOff > 0.2);
+      // (he sits close to the camera: few room cells — 12 are enough to judge; fewer: no verdict this round)
+      if (cells.length >= 12) {
+        const frac = off / cells.length;
+        this.plateOff = (this.plateOff || 0) * 0.7 + frac * 0.3;
+        this.plateAgree = 1 - this.plateOff;
+        if (!this.plateStale && this.plateOff > 0.35) this.plateStaleVotes = (this.plateStaleVotes || 0) + 1; else if (this.plateOff < 0.2) this.plateStaleVotes = 0;
+      }
       const gm = (this.mlGains[0] + this.mlGains[1] + this.mlGains[2]) / 3;
-      this.roomInfo.scan = { gains: this.mlGains.map((v) => +v.toFixed(3)), off: +this.plateOff.toFixed(3), stale: !!this.plateStale,
-        reason: this.plateStale ? (Math.abs(Math.log2(gm)) > 0.8 ? "the light changed a lot" : "the camera moved or the room changed") : "" };
+      // the exposure / white balance moved far from the scan's (another camera, a lamp on or off): re-lighting a scan
+      // that far is a guess, so it no longer counts
+      const drift = Math.max(Math.abs(Math.log2(gm)), Math.abs(Math.log2(this.mlGains[0] / this.mlGains[2])) * 2);
+      this.plateStale = !!this.plateForced || (this.plateStaleVotes || 0) >= 6 || (this.plateStale && this.plateOff > 0.2) || drift > 0.7;
+      if (this.plateStale) this.plateAgree = 0;
+      this.roomInfo.scan = { gains: this.mlGains.map((v) => +v.toFixed(3)), off: +(this.plateOff || 0).toFixed(3), stale: !!this.plateStale,
+        reason: !this.plateStale ? "" : this.plateForced ? this.plateForced : drift > 0.7 || Math.abs(Math.log2(gm)) > 0.8 ? "the light changed a lot" : "the camera moved or the room changed" };
     }
     stats() { return this.lastStats; }
     composite() {
@@ -1114,7 +1171,7 @@
       for (let i = 0; i < a.length; i++) a[i] = px[i * 4]; // processing targets are stored top row first
       return a;
     }
-    reset() { this.mlGains = [1, 1, 1]; this.plateStale = false; this.plateOff = 0; this.plateStaleVotes = 0; if (this.M) { this.M.hasPrev = false; this.M.rbHas = false; }
+    reset() { this.mlGains = [1, 1, 1]; this.plateStale = !!this.plateForced; this.plateOff = 0; this.plateAgree = 0.5; this.plateStaleVotes = 0; if (this.M) { this.M.hasPrev = false; this.M.rbHas = false; }
       if (this.roomInfo) delete this.roomInfo.scan;
       this.hasPrev = false; this.autoExp = 0; this.wb = [1, 1, 1]; this.dk.init = false; this.dk.hasPrev = false; this.gains = [1, 1, 1]; if (!this.hasPlate) { this.ap = null; this._fill(this.tPlate, [236, 233, 226, 255]); } }
   }

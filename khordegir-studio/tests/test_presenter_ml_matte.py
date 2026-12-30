@@ -65,7 +65,7 @@ def test_new_looks_and_defaults():
     assert ps.find_preset("corner-bubble")["bg"] == "none"
     assert ps.find_preset("slide")["bg"] == "stage-blur"
     d = ps.resolve_look("blur-room")
-    assert d["matte"]["mode"] == "ml" and d["matte"]["model"] == "landscape" and d["polish"]["on"] is True
+    assert d["matte"]["mode"] == "ml" and d["matte"]["model"] == "square" and d["polish"]["on"] is True
 
 
 def test_framing_eye_line_and_room_cover():
@@ -317,3 +317,73 @@ def test_blur_background_is_opaque_blurred_and_has_no_halo(browser):
     ring = room & (mt.grey_dilate(gt, 12) > 0.5)
     ref = room & (mt.grey_dilate(gt, 40) > 0.5) & ~(mt.grey_dilate(gt, 24) > 0.5)
     assert lum[ring].mean() > lum[ref].mean() - 0.06, (lum[ring].mean(), lum[ref].mean())
+
+
+# ------------------------------------------------------------------------------------------------ P8: hand gap, sync
+@browser_only
+def test_live_colour_choke_and_stale_scan_keep_no_wall_in_the_hand_gap(browser):
+    """The owner's frame: an open hand raised beside his head in front of a bright wall. The model's blob between
+    hand and head goes (colour choke), and a stale scan (another room) adds no wall there."""
+    from test_presenter_export_ml import hand_gap_scene
+    img, gt, seg, gap, stale = hand_gap_scene()
+    w, h = 640, 360
+    a0, _, _ = _run(browser, [img] * 3, [seg] * 3, w, h, {"matte": "ml", "colorChoke": 0})
+    a1, _, _ = _run(browser, [img] * 3, [seg] * 3, w, h, {"matte": "ml"})
+    assert a0[-1][gap].mean() > 0.5 and a1[-1][gap].mean() < 0.3, (a0[-1][gap].mean(), a1[-1][gap].mean())
+    assert a1[-1][gt > 0.98].mean() > 0.97
+    from khordegir import matting as mt
+    full = mt.resize(seg, w, h)
+    full[70:200, 300:352] = np.minimum(full[70:200, 300:352], 0.45)
+    weak = mt.resize(full, 256, 144)
+    a2, _, _ = _run(browser, [img] * 4, [weak] * 4, w, h, {"matte": "ml", "colorChoke": 0}, plate=stale)
+    assert a2[-1][gap].mean() < 0.15, a2[-1][gap].mean()
+    assert _iou(a2[-1], gt) >= 0.97
+
+
+_SYNC = """async () => {
+  // a stand-in for the person-model worker: answers each frame ~30 ms later with a 1×1 "mask" = the frame's red value,
+  // while the camera moves on every 8 ms (a fast hand: the newest video frame is always newer than the mask)
+  class FakeWorker {
+    constructor() { this.onmessage = null; }
+    postMessage(d) {
+      if (d.init) { setTimeout(() => this.onmessage({ data: { ready: true } }), 0); return; }
+      if (d.frame) {
+        const c = new OffscreenCanvas(1, 1), g = c.getContext("2d"); g.drawImage(d.frame, 0, 0, 1, 1);
+        const r = g.getImageData(0, 0, 1, 1).data[0];
+        setTimeout(() => this.onmessage({ data: { mask: new Uint8Array([r]), w: 1, h: 1, ms: 30 } }), 30);
+      }
+    }
+    terminate() {}
+  }
+  window.Worker = FakeWorker;
+  const seg = await KhSegmenter.create({ base: "/x", workerUrl: "/x.js", lowlightUrl: "data:text/javascript," });
+  const cam = document.createElement("canvas"); cam.width = 64; cam.height = 36; const g = cam.getContext("2d");
+  const red = (src) => { const c = new OffscreenCanvas(1, 1), x = c.getContext("2d"); x.drawImage(src, 0, 0, 1, 1); return x.getImageData(0, 0, 1, 1).data[0]; };
+  const out = [];
+  for (let i = 0; i < 60; i++) {
+    const v = (i * 4) % 256; g.fillStyle = `rgb(${v},0,0)`; g.fillRect(0, 0, 64, 36);
+    const m = seg.run(cam, i * 8);
+    if (m) out.push({ mask: m.data[0], frame: m.frame ? red(m.frame) : -1, now: v });
+    await new Promise((r) => setTimeout(r, 8));
+  }
+  return { worker: !!seg.worker, out };
+}"""
+
+
+@browser_only
+def test_mask_comes_back_with_the_frame_it_was_made_from(browser):
+    """The wall halo round a moving head and hand (P8): the worker's mask is a frame or two old, and it was applied to
+    the NEWEST video frame. The segmenter now hands back the frame it sent with the mask, and the layer composites
+    that one — never an older mask on a newer picture."""
+    page = browser.new_page()
+    page.set_content("<html><body></body></html>")
+    page.add_script_tag(path=str(PRES / "segmenter.js"))
+    r = page.evaluate(_SYNC)
+    page.close()
+    assert r["worker"], r
+    out = r["out"]
+    assert len(out) >= 8, out
+    assert all(abs(o["frame"] - o["mask"]) <= 2 for o in out), out          # the mask and its frame are one moment
+    assert sum(abs(o["now"] - o["mask"]) > 2 for o in out) >= len(out) // 2  # (the camera had moved on: the old bug)
+    src = (PRES / "presenter-layer.js").read_text()
+    assert "e.setSource(m.frame)" in src and "if (fresh)" in src             # the stage composites the model's frame

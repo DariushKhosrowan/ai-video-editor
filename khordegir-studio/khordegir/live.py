@@ -2897,12 +2897,30 @@ class LiveApp:
         atomic_write_bytes(d / "plate-noise.png", data)
         return {"noise": "/project/presenter/plate-noise.png?v=%d" % int(time.time()), "file": str(d / "plate-noise.png")}
 
+    def save_plate_meta(self, data: bytes) -> Dict[str, Any]:
+        """Scan background: which camera made the scan and at what size ({cam: {label, w, h}, luma, at}) →
+        presenter/plate.json beside the plate. Every stage compares it with its own camera and ignores a scan made with
+        another one ("Background scan out of date — re-scan"). Posted just before the plate."""
+        if len(data) > 64 << 10:
+            raise ValueError("plate meta too large")
+        meta = json.loads(data or b"{}")
+        if not isinstance(meta, dict):
+            raise ValueError("expected a JSON object")
+        cam = meta.get("cam") if isinstance(meta.get("cam"), dict) else {}
+        clean = {"cam": {"label": str(cam.get("label", ""))[:200], "w": int(cam.get("w") or 0), "h": int(cam.get("h") or 0)},
+                 "luma": float(meta.get("luma") or 0), "at": int(meta.get("at") or 0)}
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate.json", json.dumps(clean).encode())
+        return {"meta": clean}
+
     def clear_plate(self) -> Dict[str, Any]:
         """Camera panel → Reset / Forget the scan: remove the background scan (plate + noise map) of this project, so
         the cutout no longer compares against an empty room that may be stale."""
         d = self.pdir / "presenter"
         removed = []
-        for name in ("plate.png", "plate-noise.png"):
+        for name in ("plate.png", "plate-noise.png", "plate.json"):
             f = d / name
             if f.is_file():
                 f.unlink()
@@ -3677,6 +3695,11 @@ class LiveApp:
                     try:
                         return self._json({"ok": True, **app.clear_plate()})
                     except OSError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate-meta":
+                    try:
+                        return self._json({"ok": True, **app.save_plate_meta(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/presenter/plate-noise":
                     try:

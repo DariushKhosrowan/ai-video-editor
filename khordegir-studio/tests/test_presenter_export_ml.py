@@ -267,3 +267,65 @@ def test_engine_choice_falls_back_cleanly(monkeypatch, tmp_path):
     kind, model = pml.load_engine("rvm", logs.append)        # not installed → the person model (or MODNet / key)
     assert kind in ("mediapipe", "modnet", "key")
     assert any("RVM is not installed" in m for m in logs)
+
+
+# ------------------------------------------------------------------------------------------------ hand gap (P8)
+def hand_gap_scene(seed=3):
+    """The owner's frame (P8, docs/camera-cutout.md): an open hand raised beside his head in front of a bright wall.
+    → (image 640×360, true alpha, the model's mask 256×144 with its blob: the wall between hand and head at 0.8,
+    the gap region box, the old room's scan = a stale plate from another room)."""
+    rng = np.random.default_rng(seed)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    wall = np.array([0.86, 0.86, 0.84], np.float32) * (0.92 + 0.08 * (1 - yy / H))[..., None]
+    head = np.hypot(xx - 420, (yy - 150) * 0.85) < 62
+    body = (yy > 230) & (np.abs(xx - 420) < 150 - (360 - yy) * 0.2)
+    arm = (np.abs(xx - (250 + (yy - 120) * 0.25)) < 18) & (yy > 120) & (yy < 300)
+    palm = (np.abs(xx - 255) < 34) & (yy > 60) & (yy < 150)
+    a = (head | body | arm | palm).astype(np.float32)
+    from scipy.ndimage import gaussian_filter
+    a = gaussian_filter(a, 0.7)
+    skin, shirt = np.array([0.72, 0.52, 0.42], np.float32), np.array([0.16, 0.17, 0.2], np.float32)
+    person = np.where(body[..., None], shirt, skin)
+    img = np.clip(a[..., None] * person + (1 - a[..., None]) * wall + rng.normal(0, 0.01, (H, W, 3)).astype(np.float32), 0, 1)
+    gap = (xx > 300) & (xx < 352) & (yy > 70) & (yy < 200)          # wall between the hand and the head
+    blob = np.maximum(gaussian_filter(a, 6), gap * 0.8)                   # the 256×144 model blurs them into one
+    seg = mt.resize(np.clip(blob, 0, 1).astype(np.float32), 256, 144)
+    stale = np.clip(np.stack([0.45 + 0.3 * ((xx // 40) % 2), 0.42 + 0.0 * xx, 0.38 + 0.2 * ((yy // 30) % 2)], -1), 0, 1).astype(np.float32)
+    return img.astype(np.float32), a, seg, gap & (a < 0.02), stale
+
+
+def test_export_colour_choke_opens_the_gap_between_hand_and_head():
+    img, gt, seg, gap, _ = hand_gap_scene()
+    a0 = a1 = None
+    m0, m1 = pml.MlMatter(params={"colorChoke": 0}), pml.MlMatter()
+    for _ in range(3):
+        a0, a1 = m0.alpha(img, seg), m1.alpha(img, seg)
+    assert a0[gap].mean() > 0.5, a0[gap].mean()                          # the model's blob shows without it (sanity)
+    assert a1[gap].mean() < 0.3, a1[gap].mean()                          # most of the wall between hand and head goes
+    assert a1[gt > 0.98].mean() > 0.97                                   # the hand and the head stay whole
+    # and on the standard synthetic person (white shirt on a white wall) it thins nothing
+    s = Synth(w=W, h=H, seed=7)
+    fr = [s.frame(1.0 + i / 30) for i in range(5)]
+    n0, n1 = pml.MlMatter(params={"colorChoke": 0}), pml.MlMatter()
+    for f in fr:
+        b0, b1 = n0.alpha(f["image"], f["seg"]), n1.alpha(f["image"], f["seg"])
+    g = fr[-1]["alpha"]
+    assert _iou(b1, g) >= _iou(b0, g) - 0.001, (_iou(b0, g), _iou(b1, g))
+    shirt = fr[-1]["shirt"] > 0.5
+    assert ((b1 > 0.5) & shirt).sum() / shirt.sum() >= 0.9
+
+
+def test_export_stale_scan_never_adds_the_wall():
+    """A scan from another room / camera ("room calibrated" from before): it differs from the wall everywhere, so the
+    old rule ADDED the wall inside the model's band (the grey patch between his hand and head). The scan's own sure
+    room no longer matches it → it adds nothing; the person model decides."""
+    img, gt, seg, gap, stale = hand_gap_scene()
+    full = mt.resize(seg, W, H)
+    full[70:200, 300:352] = np.minimum(full[70:200, 300:352], 0.45)       # the model is unsure in the gap
+    weak = mt.resize(full, 256, 144)
+    m0, m1 = pml.MlMatter(params={"colorChoke": 0}), pml.MlMatter(plate=stale, params={"colorChoke": 0})
+    for _ in range(4):
+        a0, a1 = m0.alpha(img, weak), m1.alpha(img, weak)
+    assert a1[gap].mean() <= a0[gap].mean() + 0.05, (a0[gap].mean(), a1[gap].mean())
+    assert a1[gap].mean() < 0.15, a1[gap].mean()                         # the old rule added ~0.33 here
+    assert _iou(a1, gt) >= 0.97, _iou(a1, gt)

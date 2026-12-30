@@ -36,19 +36,30 @@
     constructor(w) {
       this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true; this.mw = MW; this.mh = MH;
       this.lowlight = "auto"; this.lift = null;
-      w.onmessage = (ev) => { const d = ev.data || {}; this.busy = false; if (d.mask) this.latest = { data: d.mask, w: d.w, h: d.h }; if (d.ms) this.ms = this.ms * 0.8 + d.ms * 0.2; if (d.lift) this.lift = d.lift; };
+      w.onmessage = (ev) => {
+        const d = ev.data || {}; this.busy = false;
+        const fr = this.inflight; this.inflight = null;
+        if (d.mask) { if (this.latest && this.latest.frame) this.latest.frame.close(); this.latest = { data: d.mask, w: d.w, h: d.h, frame: fr }; }
+        else if (fr) fr.close();
+        if (d.ms) this.ms = this.ms * 0.8 + d.ms * 0.2; if (d.lift) this.lift = d.lift;
+      };
     }
-    // non-blocking: sends a frame when the worker is free and returns the newest mask it has (a frame or two old)
+    // non-blocking: sends a frame when the worker is free and returns the newest mask it has, TOGETHER with the
+    // full-resolution camera frame it was made from ({data, w, h, frame: ImageBitmap}). The caller composites that
+    // frame, never the newer video frame: a mask a frame or two old on a newer picture was the wall halo round a
+    // moving head and hand (docs/camera-cutout.md, P8). The picture is one model run behind the camera (~10–15 ms).
     run(src, ts) {
       if (!this.busy && root.createImageBitmap) {
         this.busy = true;
         const t = Math.max(this.last + 1, Math.round(ts == null ? performance.now() : ts)); this.last = t;
-        createImageBitmap(src, { resizeWidth: this.mw, resizeHeight: this.mh, resizeQuality: "medium" })
-          .then((bm) => this.w.postMessage({ frame: bm, ts: t, lowlight: this.lowlight }, [bm])).catch(() => { this.busy = false; });
+        createImageBitmap(src)
+          .then((full) => createImageBitmap(full, { resizeWidth: this.mw, resizeHeight: this.mh, resizeQuality: "medium" })
+            .then((bm) => { this.inflight = full; this.w.postMessage({ frame: bm, ts: t, lowlight: this.lowlight }, [bm]); }, (e) => { full.close(); throw e; }))
+          .catch(() => { this.busy = false; });
       }
       const m = this.latest; this.latest = null; return m;
     }
-    close() { try { this.w.terminate(); } catch (_) {} }
+    close() { try { this.w.terminate(); } catch (_) {} if (this.inflight) { this.inflight.close(); this.inflight = null; } if (this.latest && this.latest.frame) this.latest.frame.close(); this.latest = null; }
   }
   class KhSegmenter {
     static async create(opts) {

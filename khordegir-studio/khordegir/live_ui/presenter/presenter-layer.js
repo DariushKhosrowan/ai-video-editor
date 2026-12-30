@@ -119,11 +119,13 @@
     ensureSeg();
     return true;
   }
-  // the person model: Camera panel → Advanced → Person model (auto / Fast = the landscape selfie model, Balanced =
+  // the person model: Camera panel → Advanced → Person model (default / Balanced = the square 256×256 selfie model —
+  // 1.8× the landscape model's rows on a 16:9 frame, so a raised hand's fingers and the gap to the head stay apart;
+  // Fast = the landscape 256×144 one (least CPU, Low power always uses it), Best =
   // the square one, Best = multiclass on the GPU delegate; Low power always Fast). A change reloads it.
   function segWanted() {
-    const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "landscape";
-    return m === "auto" ? "landscape" : L.low && m !== "landscape" ? "landscape" : m;
+    const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "square";
+    return m === "auto" ? "square" : L.low && m !== "landscape" ? "landscape" : m;
   }
   function ensureSeg() {
     if (!root.KhSegmenter || L.params.model === false) return;
@@ -167,10 +169,30 @@
     clearError();
     return s;
   }
+  // which camera is on now (label + size): a background scan made with another camera, or at another size, no longer
+  // matches the room as this camera sees it — it is ignored at once ("Background scan out of date — re-scan")
+  function camNow() {
+    const v = L.video, t = L.stream && L.stream.getVideoTracks()[0];
+    return { label: (t && t.label) || "", w: (v && v.videoWidth) || 0, h: (v && v.videoHeight) || 0 };
+  }
+  function checkPlateCam() {
+    if (!L.engine || !L.engine.setPlateStale) return;
+    const pm = L.plateMeta && L.plateMeta.cam, c = camNow();
+    let why = "";
+    if (L.plate && pm && c.w) {
+      if (pm.label && c.label && pm.label !== c.label) why = `it was made with another camera (${pm.label})`;
+      else if (pm.w && pm.h && (pm.w !== c.w || pm.h !== c.h)) why = `it was made at ${pm.w}×${pm.h}, the camera is now ${c.w}×${c.h}`;
+    }
+    if (why !== (L.plateWhy || "")) { L.plateWhy = why; L.engine.setPlateStale(why); }
+  }
   function setPlateUrl(url) {
     L.plate = url || "";
+    L.plateMeta = null; L.plateWhy = ""; if (L.engine && L.engine.setPlateStale) L.engine.setPlateStale("");
     if (!L.engine) return;
     if (!url) { L.engine.setPlate(null); L.engine.setNoise(null); return; }
+    // the scan's camera (plate.json beside it; an older scan has none → judged by the picture alone, _plateStats)
+    const mu = url.replace(/plate\.png/, "plate.json");
+    if (mu !== url) fetch(mu, { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (L.plate === url) { L.plateMeta = j; checkPlateCam(); } }).catch(() => {});
     const im = new Image(); im.onload = () => L.engine && L.engine.setPlate(im); im.src = url;
     // Calibrate room's noise map lives beside the plate (plate.png → plate-noise.png); an old calibration has none
     const nu = url.replace(/plate\.png/, "plate-noise.png");
@@ -307,13 +329,29 @@
     // the person model runs every frame when it is fast; a slow computer runs it every few frames (a mask a few
     // frames old still fills a white shirt) so the picture keeps its frame rate
     const segEvery = (L.low ? 2 : 1) * (L.seg && L.seg.worker ? 1 : Math.max(1, Math.ceil((L.seg ? L.seg.ms : 0) / 14)));
+    // the matte and the picture are ONE moment: with the person model on, the engine processes the very frame the
+    // model saw (the worker hands it back with its mask; the main-thread model runs on the current video frame) and
+    // nothing in between — an older mask on a newer frame was the wall halo round a moving head and hand
+    let fresh = !L.seg;
     if (L.seg && L.frame % segEvery === 0) {
       const m = L.seg.run(v, now);
-      if (m) e.setMask(m.data, m.w, m.h);
+      if (m) {
+        const old = L.frameBm;
+        if (m.frame) { L.frameBm = m.frame; e.setSource(m.frame); } else if (e.src !== v) { L.frameBm = null; e.setSource(v); }
+        e.setMask(m.data, m.w, m.h); fresh = true;
+        L.oldBm = old && old !== L.frameBm ? old : null;
+      }
       L.stats.segMs = L.seg.ms;
     }
+    if (!L.seg && e.src !== v) { if (L.frameBm) { L.frameBm.close(); L.frameBm = null; } e.setSource(v); }
     if (L.flicker) e.setParams({ lightStrength: (L.look.light.strength || 0) * (1 + L.flicker * (Math.sin(now / 170) * 0.6 + Math.sin(now / 53) * 0.4)) });
-    if (!e.process()) return;
+    if (fresh) {
+      const ok = e.process();
+      if (L.oldBm) { L.oldBm.close(); L.oldBm = null; }   // uploaded: the frame before is free
+      if (!ok) return;
+    } else if (!L.processed) return;
+    L.processed = true;
+    if (L.frame % 30 === 7) checkPlateCam();
     // composition: target from the person's box, slow follow; during a layout change, an eased glide to it
     const st = e.stats();
     const bbox = L.autoFrame && st && st.bbox ? st.bbox : [0.3, 0.12, 0.7, 1.0];
@@ -467,7 +505,8 @@
       L.calNoise = nc.toDataURL("image/png");
       const drift = means.length > 2 ? Math.abs(Math.log2(Math.max(1e-3, means[means.length - 1]) / Math.max(1e-3, means[0]))) : 0;
       L.calInfo = { luma: +mAll.toFixed(3), noise: +med.toFixed(4), dark: mAll < 0.22 || med / Math.max(mAll, 1e-3) > 0.08,
-        person: +person.toFixed(3), personFrames, frames: n, exposureDrift: +drift.toFixed(3), at: Date.now() };
+        person: +person.toFixed(3), personFrames, frames: n, exposureDrift: +drift.toFixed(3), at: Date.now(), cam: camNow() };
+      L.plateMeta = { cam: L.calInfo.cam }; L.plateWhy = ""; if (L.engine.setPlateStale) L.engine.setPlateStale("");
       L.engine.setPlate(c); L.engine.setNoise(nc); L.engine.reset();
       // the layer has a plate from now on (status().plate): the server's plate URL arrives a moment later with the
       // state push and replaces this one — until then the Camera panel would read "no scan" and say "Scan background"
@@ -478,6 +517,7 @@
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
         model: L.seg ? "on" : L.segFailed ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate,
+        scanStale: !!(L.plate && L.engine && L.engine.plateStale), scanWhy: L.plate && L.engine && L.engine.plateStale ? ((L.engine.roomInfo && L.engine.roomInfo.scan && L.engine.roomInfo.scan.reason) || L.plateWhy || "") : "",
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,

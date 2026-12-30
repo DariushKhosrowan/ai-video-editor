@@ -286,7 +286,7 @@
         <div class="stat bad" id="cpScanWarn" hidden></div></section>
       <section><details id="cpAdv"><summary>Advanced</summary>
         <label class="sl" title="Person model (default): an AI model finds you, the picture's own edges shape the cut. Room key: the old white-wall / dark-room key"><span>Matte engine</span><select id="cpMatte"><option value="">Person model (recommended)</option><option value="key">Room key (old)</option></select><output></output></label>
-        <label class="sl" title="Fast = least CPU (default, like Google Meet) · Balanced = a little more detail · Best = the hair model (needs a GPU)"><span>Person model</span><select id="cpModel"><option value="">Fast (default)</option><option value="square">Balanced</option><option value="multiclass">Best — hair (GPU)</option></select><output></output></label>
+        <label class="sl" title="Balanced = the default: fingers and the gap between a raised hand and your head stay apart · Fast = least CPU (Low power) · Best = the hair model (needs a GPU)"><span>Person model</span><select id="cpModel"><option value="">Balanced (default)</option><option value="landscape">Fast — least CPU</option><option value="multiclass">Best — hair (GPU)</option></select><output></output></label>
         <label class="sl" title="The matte Export redoes from the recorded raw camera. Auto = Best (RVM) when installed on this computer, else the same person model as here, at full resolution"><span>Export matte</span><select id="cpExport"><option value="">Auto (default)</option><option value="mediapipe">Person model (as live)</option><option value="modnet">MODNet</option><option value="rvm">Best (RVM, installed locally)</option></select><output></output></label>
         <label class="sl" title="Steadier edges when you hold still; anything that moves is never smoothed (no ghosting hand)"><span>Stability</span><input type="range" data-q="mlTemporal" min="0" max="0.8" step="0.05"><output data-qo="mlTemporal"></output></label>
         <label class="sl" title="0 = crisp edges that follow every hair · 1 = softer"><span>Edge softness</span><input type="range" data-q="edgeSoft" min="0" max="1" step="0.05"><output data-qo="edgeSoft"></output></label>
@@ -387,6 +387,8 @@
         const nb = await (await fetch(l._L.calNoise)).blob();
         await fetch("/live/presenter/plate-noise", { method: "POST", body: nb }).catch(() => null);
       }
+      // which camera made the scan (every stage ignores it once another camera / size is on)
+      await fetch("/live/presenter/plate-meta", { method: "POST", body: JSON.stringify({ cam: info.cam || {}, luma: info.luma || 0, at: Date.now() }) }).catch(() => null);
       const blob = await (await fetch(url)).blob();
       const r = await (await fetch("/live/presenter/plate", { method: "POST", body: blob })).json();
       const pr = prefs(); pr.presenter.scan = { at: Date.now(), luma: info.luma, noise: info.noise, person: info.person || 0 }; if (S().savePrefs) S().savePrefs();
@@ -447,6 +449,8 @@
         const nb = await (await fetch(l._L.calNoise)).blob();
         await fetch("/live/presenter/plate-noise", { method: "POST", body: nb }).catch(() => null);
       }
+      // which camera made the scan (every stage ignores it once another camera / size is on)
+      await fetch("/live/presenter/plate-meta", { method: "POST", body: JSON.stringify({ cam: info.cam || {}, luma: info.luma || 0, at: Date.now() }) }).catch(() => null);
       const blob = await (await fetch(url)).blob();
       const r = await (await fetch("/live/presenter/plate", { method: "POST", body: blob })).json();
       const what = info.dark ? `dark room (brightness ${Math.round((info.luma || 0) * 100)} %, camera noise ${((info.noise || 0) * 255).toFixed(1)} levels)` : "wall";
@@ -485,7 +489,7 @@
     $("cpPolish").checked = P.state.params.polishOn != null ? !!P.state.params.polishOn : pol.on !== false;
     $("cpMatte").value = P.state.params.matte === "key" ? "key" : ""; $("cpModel").value = P.state.params.segModel || ""; $("cpExport").value = P.state.params.exportEngine || "";
     const sc = ls && ls.room && ls.room.scan;
-    if (sc && sc.stale && ls.plate && !P.scanning) { $("cpScanWarn").textContent = `⚠ ${sc.reason ? sc.reason[0].toUpperCase() + sc.reason.slice(1) : "The room changed"} since the background scan — Re-scan, or Forget scan.`; $("cpScanWarn").hidden = false; }
+    if (((sc && sc.stale) || ls.scanStale) && ls.plate && !P.scanning) { const why = ls.scanWhy || (sc && sc.reason) || ""; $("cpScanWarn").textContent = `⚠ Background scan out of date — re-scan${why ? " (" + why + ")" : ""}. It is ignored until then; the person model works on its own.`; $("cpScanWarn").hidden = false; }
     if (!P.scanning) $("cpScan").textContent = ls && ls.plate ? "Re-scan background" : "Scan background (step out)";
     // the person model finds nobody (model still loading, stepped out, turned away): the plain camera is shown instead
     // of an empty frame — say so, once, under the scan row
@@ -508,7 +512,7 @@
     $("cpErrTest").hidden = !!P.test;
     if (P.state.enabled && !ls) stat.textContent = prob ? "⚠ " + prob.title : "Waiting for the stage preview…";
     else if (!P.state.enabled) stat.textContent = "Off — nothing runs while it is off.";
-    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? " · room calibrated" : " · room learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
+    else if (ls) stat.textContent = (ls.error ? "⚠ " + ls.error + " · " : "") + `${lay} · ${ls.fps || 0} fps · ${ls.ms} ms a frame · person model ${ls.model}${ls.segMs ? " " + ls.segMs + " ms" : ""}${ls.plate ? (ls.scanStale ? " · background scan out of date — re-scan" : " · room calibrated") : " · room learned from the picture"}${ls.low ? " · low power" : ""}${P.raw ? " · ● recording raw camera" : ""}`;
   }
   // one line on the room the engine is keying against: which key, how dark, how noisy, the exposure it is following,
   // and the one thing that would help most
@@ -730,7 +734,7 @@
     if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
     info.hidden = false; info.textContent = "Starting the cutout preview…";
     try {
-      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261230a");
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261230p8");
       if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
       PV.eng.setOpacity(1); PV.eng.reset();
       PV.eng.setSource($("cpTestVideo"));
@@ -744,7 +748,7 @@
     c.hidden = false;
     if (!PV.segTried) {   // the person model (fills a white shirt): optional — the key alone works without it
       PV.segTried = true;
-      loadScript("/live_ui/presenter/segmenter.js?v=20261230a").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe" })).then((sg) => { PV.seg = sg; }).catch(() => {});
+      loadScript("/live_ui/presenter/segmenter.js?v=20261230p8").then(() => root.KhSegmenter.create({ base: "/vendor/mediapipe", model: "square" })).then((sg) => { PV.seg = sg; }).catch(() => {});
     }
     previewStart();
     return true;
@@ -757,8 +761,14 @@
       if (PV.last && now - PV.last < 40) return;  // ~25 fps is plenty for a preview
       PV.last = now;
       const v = $("cpTestVideo"); if (!v.videoWidth) return;
-      if (PV.seg) { const mk = PV.seg.run(v, now); if (mk) PV.eng.setMask(mk.data, mk.w, mk.h); }
-      if (PV.eng.process()) { PV.eng.composite(); PV.frames += 1; }
+      // the matte and the picture are one moment (presenter-layer.js tick): the frame the model saw, with its mask
+      let fresh = !PV.seg;
+      if (PV.seg) {
+        const mk = PV.seg.run(v, now);
+        if (mk) { const old = PV.bm; PV.bm = mk.frame || null; PV.eng.setSource(mk.frame || v); PV.eng.setMask(mk.data, mk.w, mk.h); fresh = true; PV.old = old; }
+      } else if (PV.eng.src !== v) PV.eng.setSource(v);
+      if (fresh && PV.eng.process()) { PV.eng.composite(); PV.frames += 1; }
+      if (PV.old) { PV.old.close(); PV.old = null; }
       if (PV.frames % 30 === 1) {
         const st = PV.eng.stats() || {};
         $("cpTestCutInfo").textContent = `${PV.mode === "matte" ? "Matte" : "Cutout"} preview · ${PV.look.name} · person model ${PV.seg ? "on" : "loading / off"} · ${PV.plate ? "wall calibrated" : "wall learned from the picture (Calibrate wall is cleaner still)"}` +
