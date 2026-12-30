@@ -6,10 +6,13 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-30):** P0–P8 done; merged to `master` (fast-forward). P8 = the owner's raised-hand frames (Iriun
-  720p, bright wall): the wall kept between his open hand and his head, and the thick wall halo round head and hand
-  while he moves, are fixed. Cause and numbers under "P8 — hand gap and moving halo" below. Commits in the table.
-* **Next step:** nothing blocking. Optional follow-ups under "Left / ideas" at the bottom.
+* **Status (2026-12-31):** P0–P8 merged to `master` (29aa852). **P9 is on the branch (a5ddea5 + docs), NOT merged:**
+  latency is fixed (camera→picture 57.9 → 21.4 ms over a 17.9 ms model) and motion halo/ghost hold, but two harness
+  regressions block the merge — grey-room clip with the new default *Best* (multiclass) model IoU 0.981 / ghost 0.0205
+  (gate ≥0.984 / ≤0.02; *Balanced* square still 0.9841), and lag mode (slow computer, model slower than the camera)
+  loses the person in motion (person lost 77.6 %, IoU 0.807). See "P9" below.
+* **Next step:** fix lag mode (the motion choke on the stale mask is far too strong) and the multiclass grey-room
+  edge (or keep *Balanced* as default until it passes), re-run `/workspace/work/perf/p9/final.sh`, then merge.
 * **For the owner:** **re-scan the background** once with the camera you use now (Camera panel → Re-scan background):
   his "room calibrated" scan was made before (another camera / light). P8 ignores it on its own ("Background scan out
   of date — re-scan"), but a fresh scan is what makes the cut cleanest. The default person model is now *Balanced*
@@ -18,7 +21,7 @@ background scan; Presenter polish; auto-framing; one Reset button.
   ```bash
   cd khordegir-studio
   PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
-  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py
   npm run lint                                    # from the repo root
   ```
   Harness (outside the repo): `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
@@ -190,6 +193,48 @@ scan guard add a few texture taps on band pixels only (not measurable in SwiftSh
 framing (he fills the frame); a colour choke on the model's sure core (≥ 0.985) — it cannot tell a white shirt on a
 white wall from wall between the fingers (both "look like the room and like his sure pixels"); a lower `mlLo` for the
 square model (+0.0003 IoU, not worth a second set of defaults).
+
+### P9 — hands, low light and latency (what was wrong, what changed)
+
+**Causes.** (1) The live loop waited an extra tick: a camera frame was copied, segmented, and only composited on the
+next animation frame, so the picture ran ~35–58 ms behind the camera and dropped every other frame once the model
+took >1 frame. (2) The square/landscape models are coarse on fingers; in dim rooms the low-light lift pushed the
+room into the hand edge (dark bites, wall between fingers). (3) Export used the multiclass LiteRT model with the
+wrong input range / no softmax.
+
+**Changes.** Each camera frame goes to the worker on `requestVideoFrameCallback` and is composited the moment its
+mask lands (one transfer, no extra copy). *Best* (multiclass, GPU) is the default on a real GPU, plus a **hand detail
+pass** (second model run on a crop round the raised hand) and small islands dropped. Gentler low-light lift for
+multiclass, un-mix floor (no dark bites on soft finger edges), "Dim & blur" light band (room taken out of edge
+pixels + soft-tail choke). **Lag mode** when the model is slower than the camera: newest frame + last mask, choked in
+motion. Export: multiclass [-1,1]+softmax fix, always Best, hand detail + islands in Python, BMV2 (MIT) as first
+engine with a fresh scan and a per-frame light-change guard → fallback; room unmix/choke parity.
+
+| Latency (harness, 28 fps camera) | P8 camera→picture (mean / p95 / frames shown) | P9 |
+|---|---|---|
+| model 12 ms | 52.5 / 66.7 ms / 100 % | 16.0 / 18.7 ms / 100 % |
+| **model 17.9 ms** (Best on the owner's GPU) | **52.8 / 65.4 ms** — 34.9 ms over the model | **21.3 / 21.5 ms** — 3.4 ms over |
+| model 30 ms | 87.9 / 103 ms / 50 % (57.9 ms over) | 33.6 / 34.4 ms / 100 % |
+| model 45 ms (slow computer) | 87.9 / 104.6 ms / 50 % | 69.8 / 85.4 ms / 70 % |
+
+| Quality (live engine) | P8 (Balanced, square) | P9 (Best, multiclass) |
+|---|---|---|
+| bright, raised hand: IoU / gap kept / hand edge | 0.9743 / 3.1 % / 22.6 | 0.9940 / 0.01 % / 8.1 |
+| dim warm room: IoU / gap kept / hand edge | 0.9743 / 10.3 % / 33.3 | 0.9792 / 3.0 % / 30.2 |
+| dark face: IoU / gap kept | 0.9674 / 11.1 % | 0.9695 / 9.7 % |
+| fist, dark: IoU / gap kept | 0.9702 / 9.3 % | 0.9719 / 8.3 % |
+| fist, bright: IoU / gap kept | 0.9656 / 1.8 % | 0.9933 / 0.01 % |
+| dim-room blur halo | 4.92 | 0.15 |
+| fast move: halo px / ghost (gate ≤0.1 / ≤0.02) | — | 0.003 / 0.003 (square 0.024 / 0.017) ✔ |
+| hand-gap clip: IoU / gap kept | 0.9850 / 3.4 % | 0.9822 / 0 % (square 0.9850 / 3.4 %) |
+| grey-room clip: IoU / ghost (gate ≥0.984) | 0.9864 / 0.0122 | **0.9810 / 0.0205 ✘** (square 0.9841 / 0.0186 ✔) |
+| lag mode, fast move (model 1 frame late) | no lag mode: IoU 0.855, ghost 0.53, halo 2.7 px | **IoU 0.807, person lost 77.6 % ✘**, ghost 0.11, halo 0.26 px |
+
+**Open problem:** hands in dim / dark rooms are still weak (dim-warm hand edge 30, dark fist/face gap kept 8–10 %);
+lag mode over-chokes; multiclass grey-room edge just under the gate. **Next idea:** guided-filter `eps` following scene
+brightness (larger eps in the dark so the filter stops following sensor noise, smaller in bright light), and a much
+softer lag-mode choke scaled by measured motion. Harness: `/workspace/work/perf/p9/` (`final.sh`, `runset.sh`,
+`run9.py`; results in `out/final.txt`, `out/fin-*.txt`, `out/latency.txt`).
 
 ## Commits
 
