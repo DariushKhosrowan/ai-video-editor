@@ -6,8 +6,11 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Done:** see the commit table at the bottom.
-* **Next step:** see the first unchecked phase below.
+* **Status (2026-12-30):** P0–P6 done; merged to `master` (fast-forward). Commits in the table at the bottom.
+* **Next step:** nothing blocking. Optional follow-ups under "Left / ideas" at the bottom.
+* **For the owner:** `docs/on-camera-guide.md` (light, clothes, which look, Scan background, ↺ Reset, Export matte /
+  RVM, the GPU check on Linux). Comparison image (old vs new, looks, matte, fast hand) was made with the harness
+  outside the repo (`/workspace/work/perf/cutout-harness`: `run_live.py`, `montage.py`, clip Pexels 8135343).
 * **Verify:**
   ```bash
   cd khordegir-studio
@@ -64,15 +67,32 @@ The old room key stays, selectable as Matte → "Room key (old)".
 
 ## Phases
 
-- [ ] P0 — diagnosis (this file)
-- [ ] P1 — evaluation harness + clips + old-pipeline baseline images
-- [ ] P2 — live ML matte (fusion, guided filter, motion-aware temporal) in cutout-gl.js
-- [ ] P3 — Blur background / Dim & blur looks (live), Presenter polish
-- [ ] P4 — Camera panel: Reset, Scan background flow, Advanced section, new controls; defaults per layout
-- [ ] P5 — export: bundled MODNet, ML matte + plate fusion + guided filter + temporal, blur/dim looks, polish
-- [ ] P6 — tests, comparison image, docs (STUDIO-FEATURES, on-camera guide), podcast layouts, merge
+- [x] P0 — diagnosis (this file)
+- [x] P1 — evaluation harness + clips + old-pipeline baseline images (outside the repo: `/workspace/work/perf/cutout-harness`)
+- [x] P2 — live ML matte (fusion, guided filter, motion-aware temporal) in cutout-gl.js
+- [x] P3 — Blur background / Dim & blur looks (live), Presenter polish
+- [x] P4 — Camera panel: Reset, Scan background flow, Advanced section, new controls; defaults per layout (Blur background for Full / calm)
+- [x] P5 — export: vendored MODNet (pinned sha256), person-model matte + scan fusion + guided filter + temporal (`presenter_ml.py`), blur/dim looks, polish, engine choice, optional RVM
+- [x] P6 — tests, comparison image, docs (STUDIO-FEATURES, `docs/on-camera-guide.md`), merge to master
 
 ## Commits
 
 | Phase | Commit | What |
 |---|---|---|
+| P0 | d44de9d | diagnosis of the old pipeline + plan (this file) |
+| P2 | dcf0443 | person-model matte in the live engine — scan fusion, guided filter at full camera resolution, motion-aware temporal |
+| P3 | b79b710 | Blur background + Dim & blur looks, person-model params in presets, eye-line + cover framing (JS + Python) |
+| P4 | 5f35908 | Camera panel — ↺ Reset, Scan background (5…1 countdown, warnings, stale scan), room blur/dim + polish controls, Advanced |
+| P4/P5 | 8e873d4 | ML matte tests + stronger scan removal rule |
+| P4/P5 | 8f8ef5e | JS↔Python parity test (presenter-core.js in a vm); room looks skip the edge un-mix |
+| P4 | 2ea12d3 | no-person fallback (model loading / unavailable / stepped out → plain camera); scan no longer adds his cast shadow |
+| P5 | 570bbc2 | export parity: `presenter_ml.py`, room looks + polish on Export, engine choice (auto: RVM > person model > MODNet > key), `install-rvm`, vendored MODNet |
+| P6 | f89a6d4 | scan → status().plate at once (the panel no longer flips back to "Scan background" after "Background saved ✓") |
+| P6 | (docs commit) | `docs/on-camera-guide.md`, STUDIO-FEATURES camera section, this table; merged to master |
+
+## Left / ideas
+
+* Real-webcam check on the owner's ROG Strix (RTX 3050): ms a frame with the Fast vs Best person model, and an RVM
+  export with onnxruntime-gpu — not measurable in the sandbox (SwiftShader, no CUDA).
+* The comparison clips are stock footage (Pexels 8135343 and a synthetic composite of it over a grey room); a short
+  clip of the owner in his own room would be the best regression clip.
