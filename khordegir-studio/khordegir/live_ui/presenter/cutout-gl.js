@@ -480,8 +480,10 @@
       float band = 0.0;                                // where the model allows him to be: its mask, dilated
       for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; band = max(band, texture(u_mask, q + vec2(cos(an), sin(an)) * u_mpx * 3.0).r); }
       band = ss(0.03, 0.3, max(band, m));
-      float core = ss(0.9, 0.99, m);                   // deep inside him: a grey shirt matching a grey wall stays
-      L += u_plateW * (4.0 * fg * band - 4.0 * (1.0 - fg) * (1.0 - 0.8 * core));
+      // the model is sure only deep inside him (≈1.0): there a grey shirt matching a grey wall stays; anywhere it is
+      // less sure, a pixel that matches the empty room IS the room (the owner's kept wall patches)
+      float core = ss(0.93, 0.99, m);
+      L += u_plateW * (5.0 * fg * band - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
     }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
