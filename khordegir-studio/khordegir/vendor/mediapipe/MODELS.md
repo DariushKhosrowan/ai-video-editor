@@ -6,8 +6,8 @@ Byte-identical to the files Google serves from `storage.googleapis.com/mediapipe
 
 | File | Model | Input | Size | SHA-256 | Used for |
 |---|---|---|---|---|---|
-| `selfie_segmenter_landscape.tflite` | SelfieSegmenter (landscape), float16 | 144×256 | 250 177 B | `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e` | Low power |
-| `selfie_segmenter.tflite` | SelfieSegmenter (square), float16 | 256×256 | 249 537 B | `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b` | live default ("Balanced") |
+| `selfie_segmenter_landscape.tflite` | SelfieSegmenter (landscape), float16 | 144×256 | 250 177 B | `490e9ea734313e0de10fa0cd9e3c6133e36ea4db2b7a49bde9ef019f72796b8e` | live default ("Fast", the model class Google Meet's blur uses) |
+| `selfie_segmenter.tflite` | SelfieSegmenter (square), float16 | 256×256 | 249 537 B | `191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b` | "Balanced" |
 | `selfie_multiclass_256x256.tflite` | SelfieMulticlass (hair / skin / clothes / others), float32 | 256×256 | 16 371 837 B | `c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0` | "Best" (hair), GPU delegate when available |
 
 Model cards: https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square ·

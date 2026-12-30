@@ -75,7 +75,9 @@ def find_preset(v: Any) -> Optional[Dict[str, Any]]:
                "charcoal": "neutral", "backdrop": "neutral", "study": "calm-study", "candle": "calm-study", "scriptorium": "calm-study", "library": "library-window",
                "window": "library-window", "studio": "modern-studio", "modern": "modern-studio",
                "in-front-of-the-slide": "slide", "stage": "slide", "slide-behind": "slide", "bubble": "corner-bubble",
-               "corner": "corner-bubble"}
+               "corner": "corner-bubble", "blur-background": "blur-room", "background-blur": "blur-room", "meet": "blur-room",
+               "real-room": "blur-room", "my-room": "blur-room", "dim-blur": "dim-room", "dim-and-blur": "dim-room",
+               "dim": "dim-room", "background-dimmer": "dim-room", "dimmer": "dim-room"}
     k = aliases.get(k, k)
     for p in _presets_doc()["presets"]:
         if k in (p["id"], _slug(p["name"])):
@@ -133,6 +135,11 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
     if low in ("none", "off", "transparent"):
         return {"kind": "none"}
     ds = _slug(s)
+    # his real room behind him (the person-model matte): blurred, or blurred + dimmed + desaturated
+    if ds in ("room-blur", "room", "blur-room", "blur-background", "background-blur", "real-room", "my-room"):
+        return {"kind": "room", "ref": "blur"}
+    if ds in ("room-dim", "dim-room", "dim-blur", "dim-and-blur", "background-dimmer", "dimmer"):
+        return {"kind": "room", "ref": "dim"}
     if ds in ("dark-studio", "studio-dark", "dark-room", "darkstudio"):  # the photographic dark rooms
         return {"kind": "set", "ref": "dark-studio"}
     if ds in ("dark-studio-warm", "dark-studio-warm-lamp", "warm-lamp", "dark-warm", "warm-studio"):
@@ -143,7 +150,9 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
         return {"kind": "set", "ref": "black" if low == "black" else "neutral"}
     if re.fullmatch(r"#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?", s):
         return {"kind": "color", "ref": s}
-    m = re.match(r"(set|image|video|color|img|clip|loop)\s*:\s*(.+)$", s, re.I)
+    m = re.match(r"(set|image|video|color|img|clip|loop|room)\s*:\s*(.+)$", s, re.I)
+    if m and m.group(1).lower() == "room":
+        return {"kind": "room", "ref": "dim" if m.group(2).strip().lower().startswith("dim") else "blur"}
     if m:
         kind = {"img": "image", "clip": "video", "loop": "video"}.get(m.group(1).lower(), m.group(1).lower())
         return {"kind": kind, "ref": m.group(2).strip()}
@@ -217,7 +226,8 @@ def apply_spec(state: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, Any]:
             st[k] = spec[k]
     # going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
     if st.get("layout") == "full" and not spec.get("bg") and st.get("bg") in (None, "", "none"):
-        st["bg"] = "set:" + str(_presets_doc()["channelDefaults"].get("full", "dark-studio"))
+        cd = _presets_doc()["channelDefaults"]
+        st["bg"] = str(cd["fullBg"]) if cd.get("fullBg") else "set:" + str(cd.get("full", "dark-studio"))
     if st.get("layout") == "corner" and st.get("pos") not in CORNER_POS:
         st["pos"] = "br"
     if st.get("layout") in ("full", "side") and st.get("pos") not in FULL_POS:
@@ -400,6 +410,22 @@ def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str,
     cx = (x0 + x1) / 2
     x = tx - cx * cw
     y = H * headroom - y0 * ch if cut else H * 0.97 - y1 * ch
+    eye_line = fr.get("eyeLine")
+    if cut and eye_line:
+        # eyes on the upper third: the eyes sit about half a head below the head top, a head ≈ 0.45 × the shoulder
+        # width (the matte box of a seated talking head); headroom kept between 4 % and 14 % of the frame
+        eye = y0 + 0.5 * 0.45 * (x1 - x0) * aspect
+        y = H * float(eye_line) - eye * ch
+        y = min(H * 0.14 - y0 * ch, max(H * 0.04 - y0 * ch, y))
+    if look.get("cover") or (parse_bg(state.get("bg")) or {}).get("kind") == "room":
+        # his own room behind him: the camera picture always covers the whole frame (no empty edge)
+        if ch < H or cw < (px + pw) - px:
+            k = max(H / ch, pw / cw)
+            ch, cw = ch * k, cw * k
+            x = tx - cx * cw
+            y = H * float(eye_line or 0.33) - (y0 + 0.5 * 0.45 * (x1 - x0) * aspect) * ch if cut else y * k
+        x = min(px, max(px + pw - cw, x))
+        y = min(0.0, max(H - ch, y))
     return {"x": x, "y": y, "w": cw, "h": ch}
 
 

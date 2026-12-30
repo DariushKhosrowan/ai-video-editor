@@ -116,11 +116,22 @@
       catch (e) { showError(PC().cameraErrorInfo({ name: "WebGL", message: "WebGL2 unavailable: " + e.message })); return false; }
       if (L.plate) setPlateUrl(L.plate);
     }
-    if (!L.segTried && root.KhSegmenter && L.params.model !== false) {
-      L.segTried = true;
-      root.KhSegmenter.create({ base: "/vendor/mediapipe" }).then((s) => { L.seg = s; });
-    }
+    ensureSeg();
     return true;
+  }
+  // the person model: Camera panel → Advanced → Person model (auto / Fast = the landscape selfie model, Balanced =
+  // the square one, Best = multiclass on the GPU delegate; Low power always Fast). A change reloads it.
+  function segWanted() {
+    const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "landscape";
+    return m === "auto" ? "landscape" : L.low && m !== "landscape" ? "landscape" : m;
+  }
+  function ensureSeg() {
+    if (!root.KhSegmenter || L.params.model === false) return;
+    const want = segWanted();
+    if (L.segTried && L.segModel === want) return;
+    L.segTried = true; L.segModel = want;
+    const old = L.seg; L.seg = null; if (old) { try { old.close(); } catch (_) {} }
+    root.KhSegmenter.create({ base: "/vendor/mediapipe", model: want }).then((s) => { if (L.segModel === want) L.seg = s; else if (s) s.close(); });
   }
   async function openOwn(dev) {
     const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
@@ -175,6 +186,15 @@
       if (o[k] != null && isFinite(o[k])) p[k] = k in { exposure: 1, warmth: 1 } ? (p[k] || 0) + +o[k] : +o[k];
     });
     if (o.autoMatch != null) p.autoMatch = +o.autoMatch;
+    // person-model matte + real-room backgrounds + Presenter polish (Camera panel; null = the look's own)
+    if (o.matte === "ml" || o.matte === "key") p.matte = o.matte;
+    ["bgBlur", "bgDim", "bgDesat", "polish", "plateFuse", "mlTemporal", "edgeSoft"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
+    if (o.edgeSoft != null && isFinite(o.edgeSoft)) { const e = Math.max(0, Math.min(1, +o.edgeSoft)); p.gfEps = 0.0004 + e * 0.004; p.edgeLo = 0.08 - e * 0.08; p.edgeHi = 0.92 + e * 0.08; }
+    if (o.polishOn != null) p.polishOn = !!o.polishOn;
+    const rbg = PC().parseBg(L.state && L.state.bg) || {};
+    p.bgMode = rbg.kind === "room" && L.state.layout !== "corner" ? rbg.ref : "none";
+    if (p.bgMode !== "none") p.matte = "ml";   // his own room behind him needs the person model
+    if (!p.plateFuse && p.plateFuse !== 0) p.plateFuse = 1;
     // Room (Camera panel → Room): auto | wall | dark, and the dark-room key's sensitivity / denoise
     if (o.room === "auto" || o.room === "wall" || o.room === "dark") p.room = o.room;
     ["sensitivity", "denoise"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
@@ -237,6 +257,7 @@
     if (on) {
       if (!(await ensureEngine())) return;
       L.engine.setParams(lookParams());
+      ensureSeg();
       L.flicker = (L.setMeta && L.setMeta.flicker) || 0;
       if (setInfo && setInfo.img.complete) L.engine.setBackground(setInfo.img, L.setMeta.mean);
       else L.engine.setBackground(null, bg.kind === "color" ? hex(bg.ref) : [0.22, 0.22, 0.26]);
@@ -325,6 +346,7 @@
     if (low === L.low) return;
     L.low = low;
     if (L.engine) L.engine.resizeProc(low ? 480 : 640, low ? 270 : 360);
+    if (L.engine) ensureSeg();
   }
   const API = {
     init(meta) {
@@ -351,7 +373,7 @@
       L.liveSeq = p.seq;
       let changed = false;
       if (p.enabled !== undefined && !!p.enabled !== L.enabled) { L.enabled = !!p.enabled; changed = true; }
-      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; }
+      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine) ensureSeg(); }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
       if (p.plate !== undefined && p.plate !== L.plate) setPlateUrl(p.plate);
@@ -362,7 +384,7 @@
     },
     setEnabled(on) { L.enabled = !!on; return applyState(true); },
     setSpec(spec) { L.override = spec; L.state = PC().applySpec(L.state || PC().initialState({}), spec || {}); return applyState(true); },
-    setParams(p) { L.params = Object.assign({}, L.params, p || {}); if (L.engine && L.state) L.engine.setParams(lookParams()); },
+    setParams(p) { L.params = Object.assign({}, L.params, p || {}); if (L.engine && L.state) { L.engine.setParams(lookParams()); ensureSeg(); } },
     setView(v) { L.view = v || "cutout"; if (L.engine) L.engine.setView(L.view); },
     setLow,
     guides(on) { build(); els.guides.classList.toggle("on", !!on && !capture); },

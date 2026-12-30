@@ -557,7 +557,9 @@
     shadowOff: [0.012, 0.018], grain: 0.02, mirror: false, subjectLuma: 0.46, alphaGamma: 1,
     extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
     breathe: 0, breathePeriod: 26, drawBg: false,
-    room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03, personDenoise: 0.7 };
+    room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03, personDenoise: 0.7,
+    matte: "ml", plateFuse: 1, mlTemporal: 0.5, gfRadius: 4, gfEps: 0.0012, edgeLo: 0.03, edgeHi: 0.97, mlLo: 0.2, mlHi: 0.8,
+    bgMode: "none", bgBlur: 0.6, bgDim: 0.45, bgDesat: 0.55, bgStill: 0.2, polishOn: true, polish: 0.6 };
 
   class KhCutout {
     constructor(canvas, opts) {
@@ -1086,8 +1088,15 @@
       extend: it.edgeExtend || 0, soften: (it.edgeSoften || 0) * 1.5, falloff: it.falloff || 0, ambientK: it.ambient || 0,
       ambient: setMeta && setMeta.mean ? setMeta.mean : [0.5, 0.5, 0.5], ao: it.ao || 0, contact: it.contact || 0,
       frameGrain: it.frameGrain || 0, vignette: it.vignette || 0, breathe: it.breathe || 0, breathePeriod: it.breathePeriod || 26,
-      drawBg: !!look.integrate };
+      drawBg: !!look.integrate,
+      // person-model matte, the real-room backgrounds and Presenter polish (presets.json defaults.matte / room / polish)
+      matte: (look.matte || {}).mode || "ml", plateFuse: num((look.matte || {}).plateFuse, 1), mlTemporal: num((look.matte || {}).temporal, 0.5),
+      gfRadius: num((look.matte || {}).gfRadius, 4), gfEps: num((look.matte || {}).gfEps, 0.0012), edgeLo: num((look.matte || {}).edgeLo, 0.03),
+      edgeHi: num((look.matte || {}).edgeHi, 0.97), mlLo: num((look.matte || {}).mlLo, 0.2), mlHi: num((look.matte || {}).mlHi, 0.8),
+      bgMode: "none", bgBlur: num((look.room || {}).blur, 0.6), bgDim: num((look.room || {}).dim, 0.45), bgDesat: num((look.room || {}).desat, 0.55),
+      bgStill: num((look.room || {}).still, 0.2), polishOn: (look.polish || {}).on !== false, polish: num((look.polish || {}).strength, 0.6) };
   };
+  const num = (v, d) => (v == null || !isFinite(+v) ? d : +v);
   if (typeof module !== "undefined" && module.exports) module.exports = KhCutout;
   else root.KhCutout = KhCutout;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -14,7 +14,9 @@
   const ALIASES = { "dark-studio-warm-lamp": "dark-studio-warm", "warm-lamp": "dark-studio-warm", "dark-warm": "dark-studio-warm", "warm-studio": "dark-studio-warm",
     "dark-cool": "dark-studio-cool", "cool-studio": "dark-studio-cool", "studio-dark": "dark-studio", "dark-room": "dark-studio", darkstudio: "dark-studio", dark: "black", noir: "black", grey: "neutral", gray: "neutral", paper: "neutral", charcoal: "neutral", backdrop: "neutral", study: "calm-study", candle: "calm-study", scriptorium: "calm-study", library: "library-window",
     window: "library-window", studio: "modern-studio", modern: "modern-studio", "in-front-of-the-slide": "slide",
-    stage: "slide", "slide-behind": "slide", bubble: "corner-bubble", corner: "corner-bubble" };
+    stage: "slide", "slide-behind": "slide", bubble: "corner-bubble", corner: "corner-bubble",
+    "blur-background": "blur-room", "background-blur": "blur-room", meet: "blur-room", "real-room": "blur-room", "my-room": "blur-room",
+    "dim-blur": "dim-room", "dim-and-blur": "dim-room", dim: "dim-room", "background-dimmer": "dim-room", dimmer: "dim-room" };
   const CORNER_POS = ["tl", "tr", "bl", "br"], FULL_POS = ["left", "right", "center"];
   let DOC = null;
 
@@ -57,12 +59,16 @@
     if (["stage-blur", "blur", "slide-blur", "blurred-stage", "stage_blur"].includes(low)) return { kind: "stage-blur" };
     if (["none", "off", "transparent"].includes(low)) return { kind: "none" };
     const ds = slug(s);
+    // his real room behind him (person-model matte): blurred, or blurred + dimmed + desaturated
+    if (["room-blur", "room", "blur-room", "blur-background", "background-blur", "real-room", "my-room"].includes(ds)) return { kind: "room", ref: "blur" };
+    if (["room-dim", "dim-room", "dim-blur", "dim-and-blur", "background-dimmer", "dimmer"].includes(ds)) return { kind: "room", ref: "dim" };
     if (["dark-studio", "studio-dark", "dark-room", "darkstudio"].includes(ds)) return { kind: "set", ref: "dark-studio" };
     if (["dark-studio-warm", "dark-studio-warm-lamp", "warm-lamp", "dark-warm", "warm-studio"].includes(ds)) return { kind: "set", ref: "dark-studio-warm" };
     if (["dark-studio-cool", "dark-cool", "cool-studio"].includes(ds)) return { kind: "set", ref: "dark-studio-cool" };
     if (["black", "neutral", "grey", "gray", "charcoal", "paper", "backdrop"].includes(low)) return { kind: "set", ref: low === "black" ? "black" : "neutral" };
     if (/^#[0-9a-f]{3}([0-9a-f]{3})?$/i.test(s)) return { kind: "color", ref: s };
-    const m = s.match(/^(set|image|video|color|img|clip|loop)\s*:\s*(.+)$/i);
+    const m = s.match(/^(set|image|video|color|img|clip|loop|room)\s*:\s*(.+)$/i);
+    if (m && m[1].toLowerCase() === "room") return { kind: "room", ref: /^dim/i.test(m[2].trim()) ? "dim" : "blur" };
     if (m) { const kind = ({ img: "image", clip: "video", loop: "video" })[m[1].toLowerCase()] || m[1].toLowerCase(); return { kind, ref: m[2].trim() }; }
     if (["calm-study", "library-window", "modern-studio", "black", "neutral", "dark-studio", "dark-studio-warm", "dark-studio-cool"].includes(slug(s))) return { kind: "set", ref: slug(s) };
     if (/\.(mp4|webm|mov|mkv)$/i.test(low)) return { kind: "video", ref: s };
@@ -102,7 +108,7 @@
     }
     ["layout", "bg", "pos", "size"].forEach((k) => { if (spec[k] !== undefined && spec[k] !== null) st[k] = spec[k]; });
     // going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
-    if (st.layout === "full" && !spec.bg && (!st.bg || st.bg === "none")) st.bg = "set:" + ((DOC && DOC.channelDefaults.full) || "dark-studio");
+    if (st.layout === "full" && !spec.bg && (!st.bg || st.bg === "none")) st.bg = DOC && DOC.channelDefaults.fullBg ? DOC.channelDefaults.fullBg : "set:" + ((DOC && DOC.channelDefaults.full) || "dark-studio");
     if (st.layout === "corner" && !CORNER_POS.includes(st.pos)) st.pos = "br";
     if ((st.layout === "full" || st.layout === "side") && !FULL_POS.includes(st.pos)) st.pos = "right";
     return st;
@@ -153,8 +159,26 @@
     else tx = ({ left: W / 3, right: W * 2 / 3, center: W / 2 })[pos] || W * 2 / 3;
     let ch = cut ? (H * (1 - headroom)) / Math.max(0.15, 1 - y0) * k : (H * 0.85) / Math.max(0.15, y1 - y0) * k;
     ch = Math.max(H * 0.8, Math.min(H * 2.4, ch));
-    const cw = ch * aspect, cx = (x0 + x1) / 2;
-    return { x: tx - cx * cw, y: cut ? H * headroom - y0 * ch : H * 0.97 - y1 * ch, w: cw, h: ch };
+    let cw = ch * aspect; const cx = (x0 + x1) / 2;
+    let x = tx - cx * cw, y = cut ? H * headroom - y0 * ch : H * 0.97 - y1 * ch;
+    const eyeLine = fr.eyeLine;
+    if (cut && eyeLine) {   // eyes on the upper third (half a head below the head top; a head ≈ 0.45 × the shoulder width)
+      const eye = y0 + 0.5 * 0.45 * (x1 - x0) * aspect;
+      y = H * eyeLine - eye * ch;
+      y = Math.min(H * 0.14 - y0 * ch, Math.max(H * 0.04 - y0 * ch, y));
+    }
+    const [px, , pw] = layout === "side" ? sidePanel(pos) : [0, 0, W, H];
+    if (look.cover || (parseBg(state.bg) || {}).kind === "room") {   // his own room: the picture always covers the frame
+      if (ch < H || cw < pw) {
+        const k = Math.max(H / ch, pw / cw);
+        ch *= k; cw *= k;
+        x = tx - cx * cw;
+        y = cut ? H * (eyeLine || 0.33) - (y0 + 0.5 * 0.45 * (x1 - x0) * aspect) * ch : y * k;
+      }
+      x = Math.min(px, Math.max(px + pw - cw, x));
+      y = Math.min(0, Math.max(H - ch, y));
+    }
+    return { x, y, w: cw, h: ch };
   }
   // a matte box that can be a person: at least 15 % of the camera's height and 5 % of its width (a speck of matte noise
   // is not one). Same rule as presenter_studio.plausible_person.
