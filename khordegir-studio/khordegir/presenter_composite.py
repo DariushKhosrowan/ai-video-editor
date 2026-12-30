@@ -282,8 +282,9 @@ class Grader:
 
 
 def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: Look, gr: Grader, rng: np.random.Generator,
-                 raw: Optional[np.ndarray] = None) -> Tuple[np.ndarray, np.ndarray]:
-    """(premultiplied rgb, alpha) of the person at camera resolution, with the look applied."""
+                 raw: Optional[np.ndarray] = None, ml: bool = False) -> Tuple[np.ndarray, np.ndarray]:
+    """(premultiplied rgb, alpha) of the person at camera resolution, with the look applied. ``ml``: the alpha is the
+    person-model matte (cutout-gl.js u_ml) — the edge colour guard then touches its soft tail only."""
     a = np.clip(alpha, 0, 1).astype(F32)
     c = frame.astype(F32)
     # ``frame`` is already de-haloed (Matter.foreground / matting.unmix_edges): un-mixing it a second time pushed dark
@@ -294,7 +295,7 @@ def grade_person(frame: np.ndarray, alpha: np.ndarray, plate: np.ndarray, look: 
     if look.edge_soften > 0:  # the matte edge as soft as the camera picture (before the colour fix: it widens the edge)
         a = pi.soften_alpha(a, look.edge_soften * w / 1280)
     if look.edge_extend > 0:  # wall residue / un-mix clip on the edge → the person's own colour from just inside
-        c = pi.edge_extend(c, a, look.edge_extend)
+        c = pi.edge_extend(c, a, look.edge_extend, ml=ml)
     # grade
     c = c * gr.wb[None, None, :] * (2.0 ** (look.exposure + gr.exp))
     c = c * np.array([1 + look.warmth * 0.5, 1 + look.tint * 0.5, 1 - look.warmth * 0.5], F32)
@@ -616,7 +617,7 @@ class Renderer:
             a = self.matter.alpha(cam, seg, model=self.engine in ("modnet", "rvm"))
             fgc = self.matter.foreground(self.matter.person_picture(cam, float(self.params.get("personDenoise", 0.7))), a)
             self.grader.update(cam, a, lk)
-        prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam)
+        prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam, ml=use_ml)
         # framing (same rules as live), eased across a layout change
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
         bbox = ps.bbox_from_alpha(mt.resize(a, 64, 36)) if self.auto_frame else (0.3, 0.12, 0.7, 1.0)

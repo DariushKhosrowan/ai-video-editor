@@ -46,7 +46,7 @@ def edge_ring(a: np.ndarray, px: float) -> np.ndarray:
 
 
 def edge_extend(c: np.ndarray, a: np.ndarray, strength: float = 1.0, px: Optional[float] = None,
-                est: Optional[np.ndarray] = None) -> np.ndarray:
+                est: Optional[np.ndarray] = None, ml: bool = False) -> np.ndarray:
     """Inner-colour edge extension. On the ring: a pixel brighter than the person just inside it is wall residue
     (pulled to the inner colour); a pixel much darker than it at low alpha is the un-mix clip (the dark line on dark
     hair, lifted to it); the thinnest alpha takes the inner colour outright. A white shirt's edge stays white (its
@@ -59,6 +59,9 @@ def edge_extend(c: np.ndarray, a: np.ndarray, strength: float = 1.0, px: Optiona
     ring = edge_ring(a, px)
     yc, ye = mt.luma(c), mt.luma(est)
     brighter = np.clip((yc - ye - 0.01) / 0.02, 0, 1)                 # wall residue: pale fringe, white rim
+    if ml:  # person-model matte: a pixel it is sure of is him (a white cuff beside his dark wrist) → soft tail only
+        t = np.clip((a - 0.5) / 0.3, 0, 1)
+        brighter = brighter * (1 - t * t * (3 - 2 * t))
     darker = np.clip((ye * 0.6 - yc) / np.maximum(ye * 0.1, 0.005), 0, 1) * (a < 0.7)  # un-mix clip: black line on dark hair
     thin = np.clip((0.6 - a) / 0.5, 0, 1)                            # the outermost soft alpha: mostly wall light
     wgt = np.clip(np.maximum.reduce([brighter, darker, thin]) * ring * strength, 0, 1)[..., None]

@@ -42,7 +42,7 @@ RVM = {
 }
 # the live engine's defaults (cutout-gl.js DEF / paramsFromLook)
 DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
-            "sensitivity": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
+            "sensitivity": 1.0, "bandTight": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
 
 
 def ss(e0: float, e1: float, x):
@@ -56,6 +56,27 @@ def _sha256(p: Path) -> str:
         for b in iter(lambda: f.read(1 << 20), b""):
             h.update(b)
     return h.hexdigest()
+
+
+# the hair-aware band's 16 taps: 8 directions × 2 radii (processing pixels at 640 wide) — cutout-gl.js BT
+BAND_TAPS = [(int(round(math.cos(i * math.pi / 4) * r)), int(round(math.sin(i * math.pi / 4) * r))) for r in (5, 11) for i in range(8)]
+
+
+def far_guess(m: np.ndarray, pw: int) -> np.ndarray:
+    """Hair-aware band (mirror of FS_MLFUSE): how much of the model's confidence here is a weak guess (≤ 0.7) far from
+    anything it is fairly sure of — a dark mural curl it half-took for hair. Real hair sits a few pixels from its
+    sure head; a sleeve the model gives 0.7 counts as sure for its neighbours. Only the band's pixels are computed."""
+    u = ss(0.04, 0.12, m) * (1 - ss(0.6, 0.75, m))
+    out = np.zeros(m.shape, F32)
+    ys, xs = np.nonzero(u > 0)
+    if ys.size:
+        h, w = m.shape
+        s = pw / 640.0
+        nf = np.zeros(ys.shape, F32)
+        for dx, dy in BAND_TAPS:
+            nf += ss(0.65, 0.85, m[np.clip(ys + int(math.floor(dy * s + 0.5)), 0, h - 1), np.clip(xs + int(math.floor(dx * s + 0.5)), 0, w - 1)])
+        out[ys, xs] = u[ys, xs] * (1 - ss(0.5, 3.0, nf))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ person models
@@ -292,6 +313,11 @@ class MlMatter:
             pn = pm / np.maximum(pm.sum(-1, keepdims=True), 1e-3)
             shade = ss(0.22, 0.38, rt) * (1 - ss(0.93, 0.985, rt)) * (1 - ss(0.012, 0.03, np.sqrt(((cn - pn) ** 2).sum(-1))))
             L = L + plate_w * (5.0 * fg * band * (1 - shade) - 9.0 * (1 - fg) * (1 - 0.85 * core))
+        bt = float(p.get("bandTight", 1.0))
+        if bt > 0 and mask is not None:
+            # the model's weak guesses far from its sure person are not him (a colour test against its sure room /
+            # person nearby was tried and dropped: it thinned every edge by a pixel, IoU −0.0008 on the test clip)
+            L = L - bt * 3.0 * far_guess(m, pw)
         a = 1.0 / (1.0 + np.exp(-L))
         if mask is None and self.plate_full is None:
             a = np.zeros_like(a)
@@ -301,6 +327,9 @@ class MlMatter:
             k2 = max(1, int(round(2 * pw / 640)))
             for dy, dx in ((0, k2), (0, -k2), (k2, 0), (-k2, 0)):
                 mo = np.maximum(mo, np.abs(np.roll(y, (dy, dx), (0, 1)) - np.roll(self.prev_y, (dy, dx), (0, 1))))
+            # dark pixels move by small luma steps (a dark sleeve over a dark room): up to 3× as sensitive there, so
+            # the hold never keeps a dark strip where the arm was
+            mo = mo * (1 + 2 * (1 - ss(0.05, 0.3, np.maximum(y, self.prev_y))))
             k = (1 - tmp) + tmp * ss(0.012, 0.045, mo)
             a = self.prev_a + (a - self.prev_a) * k
         self.prev_a, self.prev_y = a.astype(F32), y

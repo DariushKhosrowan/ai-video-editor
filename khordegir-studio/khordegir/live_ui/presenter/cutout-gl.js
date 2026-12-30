@@ -219,7 +219,10 @@
     // much darker at low alpha = the un-mix clip (the faint dark line on dark hair) → the inner colour
     if (unmix && wi > 0.2 && nearEdge) {   // on the hard live key the wall-mixed camera pixels often sit at alpha 1, just inside
       float yc = Y(c), yi = Y(ci);
-      float wgt = max(clamp((yc - yi - 0.01) / 0.02, 0.0, 1.0), clamp((yi * 0.6 - yc) / max(yi * 0.1, 0.005), 0.0, 1.0) * step(a, 0.7));
+      // on the person-model matte a pixel it is sure of is him: a white cuff beside his dark wrist is brighter than the
+      // "inside" too, and was painted with the wrist (the dark sliver beside the fast hand) → soft tail only
+      float bri = clamp((yc - yi - 0.01) / 0.02, 0.0, 1.0) * (u_ml == 1 ? 1.0 - ss(0.5, 0.8, a) : 1.0);
+      float wgt = max(bri, clamp((yi * 0.6 - yc) / max(yi * 0.1, 0.005), 0.0, 1.0) * step(a, 0.7));
       wgt = max(wgt, clamp((0.6 - a) / 0.5, 0.0, 1.0) * u_extend);
       c = mix(c, ci, clamp(wgt, 0.0, 1.0));
     }
@@ -461,6 +464,10 @@
   const FS_MLFUSE = HEAD + SIG + `
   uniform sampler2D u_cam, u_mask, u_plate, u_noise, u_prev; uniform vec2 u_px, u_mpx; uniform vec3 u_gains;
   uniform int u_mirror, u_hasMask, u_hasPlate, u_hasNoise, u_hasPrev; uniform float u_plateW, u_s0, u_temporal, u_mlo, u_mhi, u_sens;
+  uniform float u_bandT, u_bs;
+  // the hair-aware band's 16 taps: 8 directions × 2 radii, processing pixels at 640 wide (presenter_ml.BAND_TAPS)
+  const vec2 BT[16] = vec2[16](vec2(5, 0), vec2(4, 4), vec2(0, 5), vec2(-4, 4), vec2(-5, 0), vec2(-4, -4), vec2(0, -5), vec2(4, -4),
+    vec2(11, 0), vec2(8, 8), vec2(0, 11), vec2(-8, 8), vec2(-11, 0), vec2(-8, -8), vec2(0, -11), vec2(8, -8));
   float lum(vec2 q) { // the camera's luma at this processing pixel (4 taps: no aliasing from a 1080p camera)
     vec2 h = u_px * 0.25; return 0.25 * (Y(texture(u_cam, q + vec2(h.x, h.y)).rgb) + Y(texture(u_cam, q + vec2(-h.x, h.y)).rgb) +
       Y(texture(u_cam, q + vec2(h.x, -h.y)).rgb) + Y(texture(u_cam, q - h).rgb)); }
@@ -497,6 +504,18 @@
       float core = ss(0.93, 0.99, m);
       L += u_plateW * (5.0 * fg * band * (1.0 - shade) - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
     }
+    if (u_bandT > 0.0 && u_hasMask == 1) {
+      // hair-aware band: the model's weaker guesses (≤ 0.7) far from anything it is fairly sure of are not him — a dark
+      // mural curl it half-took for hair (the grey blob at his hairline). Real hair sits a few pixels from its sure
+      // head; a sleeve the model gives 0.7 counts as sure for its neighbours. (A colour test against the model's sure
+      // room / person nearby was tried and dropped: it thinned every edge by a pixel, IoU −0.0008 on the test clip.)
+      float u = ss(0.04, 0.12, m) * (1.0 - ss(0.6, 0.75, m));
+      if (u > 0.0) {
+        float nf = 0.0;
+        for (int i = 0; i < 16; i++) nf += ss(0.65, 0.85, texture(u_mask, q + floor(BT[i] * u_bs + 0.5) * u_px).r);
+        L -= u_bandT * u * 3.0 * (1.0 - ss(0.5, 3.0, nf));
+      }
+    }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
     if (u_hasPrev == 1 && u_temporal > 0.0) {
@@ -506,6 +525,9 @@
       for (int i = 0; i < 4; i++) { vec2 o2 = vec2(i == 0 ? 1.0 : i == 1 ? -1.0 : 0.0, i == 2 ? 1.0 : i == 3 ? -1.0 : 0.0) * u_px * 2.0;
         vec2 q2 = u_mirror == 1 ? vec2(1.0 - (uv.x + o2.x), uv.y + o2.y) : uv + o2;
         mo = max(mo, abs(lum(q2) - texture(u_prev, uv + o2).g)); }
+      // dark pixels move by small luma steps (a dark sleeve over a dark room): up to 3× as sensitive there, so the
+      // hold never keeps a dark strip where the arm was
+      mo *= 1.0 + 2.0 * (1.0 - ss(0.05, 0.3, max(y, pv.g)));
       float k = mix(1.0 - u_temporal, 1.0, ss(0.012, 0.045, mo));
       a = pv.r + (a - pv.r) * k;
     }
@@ -572,7 +594,7 @@
     extend: 0, soften: 0, falloff: 0, ambientK: 0, ambient: [0.5, 0.5, 0.5], ao: 0, contact: 0, frameGrain: 0, vignette: 0,
     breathe: 0, breathePeriod: 26, drawBg: false,
     room: "auto", sensitivity: 1, kLo: 2.5, kHi: 5, denoise: 0.8, learn: 0.03, personDenoise: 0.7,
-    matte: "ml", plateFuse: 1, mlTemporal: 0.5, gfRadius: 4, gfEps: 0.0012, edgeLo: 0.03, edgeHi: 0.97, mlLo: 0.2, mlHi: 0.8,
+    matte: "ml", plateFuse: 1, mlTemporal: 0.5, gfRadius: 4, gfEps: 0.0012, edgeLo: 0.03, edgeHi: 0.97, mlLo: 0.2, mlHi: 0.8, bandTight: 1,
     bgMode: "none", bgBlur: 0.6, bgDim: 0.45, bgDesat: 0.55, bgStill: 0.2, polishOn: true, polish: 0.6 };
 
   class KhCutout {
@@ -958,6 +980,7 @@
       gl.uniform1f(P.u.u_temporal, Math.max(0, Math.min(0.9, p.mlTemporal == null ? 0.5 : +p.mlTemporal)));
       gl.uniform1f(P.u.u_mlo, p.mlLo == null ? 0.2 : +p.mlLo); gl.uniform1f(P.u.u_mhi, p.mlHi == null ? 0.8 : +p.mlHi);
       gl.uniform1f(P.u.u_sens, p.sensitivity || 1);
+      gl.uniform1f(P.u.u_bandT, p.bandTight == null ? 1 : +p.bandTight); gl.uniform1f(P.u.u_bs, this.pw / 640);
       const nxt = M.cur === M.a ? M.b : M.a;
       this._draw(P, nxt); M.prev = M.cur; M.cur = nxt; M.hasPrev = true;
       const out = this.cur === this.T.tA ? this.T.tB : this.T.tA;
