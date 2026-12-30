@@ -131,7 +131,9 @@
     if (L.segTried && L.segModel === want) return;
     L.segTried = true; L.segModel = want;
     const old = L.seg; L.seg = null; if (old) { try { old.close(); } catch (_) {} }
-    root.KhSegmenter.create({ base: "/vendor/mediapipe", model: want }).then((s) => { if (L.segModel === want) L.seg = s; else if (s) s.close(); });
+    L.segFailed = false;
+    const failed = () => { if (L.segModel !== want) return; L.segFailed = true; if (L.engine && L.state) L.engine.setParams(lookParams()); };
+    root.KhSegmenter.create({ base: "/vendor/mediapipe", model: want }).then((s) => { if (L.segModel === want) { L.seg = s; if (!s) failed(); } else if (s) s.close(); }, failed);
   }
   async function openOwn(dev) {
     const v = { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
@@ -194,6 +196,9 @@
     const rbg = PC().parseBg(L.state && L.state.bg) || {};
     p.bgMode = rbg.kind === "room" && L.state.layout !== "corner" ? rbg.ref : "none";
     if (p.bgMode !== "none") p.matte = "ml";   // his own room behind him needs the person model
+    // the person model could not load (no WebAssembly / blocked): a cut-out look falls back to the room key, which
+    // needs no model; the room looks show the plain camera (the engine's no-person fallback) — never an empty frame
+    else if ((L.segFailed || !root.KhSegmenter || o.model === false) && o.matte !== "ml") p.matte = "key";
     if (!p.plateFuse && p.plateFuse !== 0) p.plateFuse = 1;
     // Room (Camera panel → Room): auto | wall | dark, and the dark-room key's sensitivity / denoise
     if (o.room === "auto" || o.room === "wall" || o.room === "dark") p.room = o.room;
@@ -468,10 +473,10 @@
     },
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
-        model: L.seg ? "on" : L.segTried ? "unavailable" : "not loaded", plate: !!L.plate,
+        model: L.seg ? "on" : L.segFailed ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate,
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), rect: L.rect, error: L.error || "", calm: L.calm,
-        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, cameraError: L.camError || null,
+        bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
         visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
     },
     _L: L,

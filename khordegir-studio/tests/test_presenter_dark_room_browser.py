@@ -25,7 +25,9 @@ _RUN = """async ([frames, plate, noise, masks, w, h, params]) => {
   const load = (u) => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; });
   const c = document.createElement("canvas"); c.width = w; c.height = h; document.body.appendChild(c);
   const e = new KhCutout(c, { procW: w, procH: h });
-  e.setParams(params);
+  // these tests are about the room KEY (dark mode); since 2026-12-30 the default matte is the person model, the key
+  // stays selectable as Matte → "Room key (old)"
+  e.setParams(Object.assign({ matte: "key" }, params));
   if (plate) e.setPlate(await load(plate));
   if (noise) e.setNoise(await load(noise));
   e.setOpacity(1);

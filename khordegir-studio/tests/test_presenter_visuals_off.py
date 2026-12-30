@@ -331,12 +331,12 @@ def _room(t, wall_level, seed=11):
     return img.astype(np.float32), L["alpha"], s.fake_segmentation(L["alpha"], t), box, core > 0.05
 
 
-_ENGINE = """async ([frames, masks, presets, look, auto]) => {
+_ENGINE = """async ([frames, masks, presets, look, auto, matte]) => {
   const load = (u) => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = u; });
   PresenterCore.setPresets(presets);
   const c = document.createElement("canvas"); c.width = 640; c.height = 360; document.body.appendChild(c);
   const e = new KhCutout(c, { procW: 640, procH: 360, autoPlate: auto }); e.setOpacity(1);
-  const p = KhCutout.paramsFromLook(PresenterCore.resolveLook(look), null); p.drawBg = false; e.setParams(p);
+  const p = KhCutout.paramsFromLook(PresenterCore.resolveLook(look), null); p.drawBg = false; if (matte) p.matte = matte; e.setParams(p);
   for (let i = 0; i < frames.length; i++) {
     e.setSource(await load(frames[i]));
     const m = masks[i]; if (m) e.setMask(Uint8Array.from(atob(m[0]), (ch) => ch.charCodeAt(0)), m[1], m[2]);
@@ -346,7 +346,7 @@ _ENGINE = """async ([frames, masks, presets, look, auto]) => {
 }"""
 
 
-def _matte(browser, look, wall_level, seg=True, auto=True, blank_mask=False, n=24):
+def _matte(browser, look, wall_level, seg=True, auto=True, blank_mask=False, n=24, matte=None):
     fr = [_room(1 + i / 30, wall_level) for i in range(n)]
     presets = json.loads((PKG_DIR / "assets" / "presenter" / "presets.json").read_text(encoding="utf-8"))
     page = browser.new_page()
@@ -357,7 +357,7 @@ def _matte(browser, look, wall_level, seg=True, auto=True, blank_mask=False, n=2
         def mk(m):
             m = np.zeros_like(m) if blank_mask else m
             return [base64.b64encode((np.clip(m, 0, 1) * 255).astype(np.uint8).tobytes()).decode(), m.shape[1], m.shape[0]]
-        r = page.evaluate(_ENGINE, [[_png(f[0]) for f in fr], [mk(f[2]) if seg else None for f in fr], presets, look, auto])
+        r = page.evaluate(_ENGINE, [[_png(f[0]) for f in fr], [mk(f[2]) if seg else None for f in fr], presets, look, auto, matte])
     finally:
         page.close()
     a = np.asarray(r, np.float32).reshape(360, 640) / 255
@@ -378,16 +378,16 @@ def test_uncalibrated_dim_wall_with_lamp_is_cut_cleanly(browser, look, level):
 
 def test_old_fixed_plate_kept_the_dim_wall(browser):
     """The reason for the learned wall: with the fixed off-white plate the same room keeps a large part of the wall."""
-    q = _matte(browser, "dark-studio", 0.5, auto=False, n=6)
+    q = _matte(browser, "dark-studio", 0.5, auto=False, n=6, matte="key")   # the old room key (Matte → Room key)
     assert q["wall"] > 0.3, q
 
 
 def test_key_alone_learns_the_wall_too(browser):
-    q = _matte(browser, "dark-studio", 0.66, seg=False)
+    q = _matte(browser, "dark-studio", 0.66, seg=False, matte="key")
     assert q["wall"] < 0.02, q
 
 
 def test_person_the_model_misses_is_not_learned_into_the_wall(browser):
     # the person model returns nothing (turned away, a cartoon): the dark jacket / hair never fade into the plate
-    q = _matte(browser, "dark-studio", 0.66, blank_mask=True, n=36)
+    q = _matte(browser, "dark-studio", 0.66, blank_mask=True, n=36, matte="key")
     assert q["recall"] >= 0.6, q

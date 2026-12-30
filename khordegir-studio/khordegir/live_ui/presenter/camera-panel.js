@@ -485,6 +485,10 @@
     const sc = ls && ls.room && ls.room.scan;
     if (sc && sc.stale && ls.plate && !P.scanning) { $("cpScanWarn").textContent = `⚠ ${sc.reason ? sc.reason[0].toUpperCase() + sc.reason.slice(1) : "The room changed"} since the background scan — Re-scan, or Forget scan.`; $("cpScanWarn").hidden = false; }
     if (!P.scanning) $("cpScan").textContent = ls && ls.plate ? "Re-scan background" : "Scan background (step out)";
+    // the person model finds nobody (model still loading, stepped out, turned away): the plain camera is shown instead
+    // of an empty frame — say so, once, under the scan row
+    if (ls && ls.noPerson && P.state.enabled && !P.scanning && $("cpScanWarn").hidden) { $("cpScanWarn").textContent = "No person found in the picture — showing the plain camera until you are back in frame."; $("cpScanWarn").hidden = false; $("cpScanWarn").dataset.np = "1"; }
+    else if (ls && !ls.noPerson && $("cpScanWarn").dataset.np === "1") { $("cpScanWarn").hidden = true; delete $("cpScanWarn").dataset.np; }
     // Room: the chosen mode, the dark-room sliders, and what the engine measures right now
     const rm = P.state.params.room || "auto";
     el.querySelectorAll("[data-room]").forEach((b) => { b.classList.toggle("on", rm === b.dataset.room); b.setAttribute("aria-checked", rm === b.dataset.room ? "true" : "false"); });

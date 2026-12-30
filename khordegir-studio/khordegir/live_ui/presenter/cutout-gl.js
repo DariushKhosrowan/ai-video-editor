@@ -135,7 +135,7 @@
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
-  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room; uniform float u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face;
+  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
   float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
     float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
@@ -148,6 +148,9 @@
     if (u_view == 1) { o = vec4(c, 1.0) * u_opacity; return; }
     // person-model matte: the guided filter's coefficients applied to THIS pixel's luma (full camera resolution)
     if (u_ml == 1) { vec4 cf = texture(u_coef, uv); a = ss(u_edgeLo, u_edgeHi, clamp(cf.r * (Y(c) - 0.5) + cf.g, 0.0, 1.0)); }
+    // no person found (the model still loading, a test pattern, he stepped out or turned away): the plain camera
+    // picture fades in instead of an empty / broken frame
+    a = mix(a, 1.0, u_whole);
     vec3 rb = vec3(0.0);
     if (u_room > 0) {   // the real room, blurred (Blur background) · + darkened and desaturated (Dim & blur)
       rb = texture(u_roomBg, uv).rgb;
@@ -243,7 +246,7 @@
       float fd = length((uv - u_face.xy) * vec2(1.7778, 1.0)) / max(u_face.z, 0.05);
       c *= 1.0 + 0.05 * u_polish * (1.0 - ss(0.4, 1.8, fd)) - 0.05 * u_polish * ss(1.6, 3.4, fd);
     }
-    float edge = clamp(a * (1.0 - inner) * 1.6, 0.0, 1.0);
+    float edge = clamp(a * (1.0 - inner) * 1.6, 0.0, 1.0) * (1.0 - u_whole);
     // relight across the person's box toward the key light, rim on the edges that face it
     vec2 pc = (uv - (u_box.xy + u_box.zw * 0.5)) / max(u_box.zw, vec2(0.05));
     float dl = clamp(dot(pc, u_lightDir) * 1.4, -1.0, 1.0);
@@ -270,7 +273,7 @@
       if (u_frameGrain > 0.0) rb += (hash(gl_FragCoord.xy + 7.0) - 0.5) * 3.4 * u_frameGrain * 0.5;
       o = vec4(mix(clamp(rb, 0.0, 1.0), c, a), 1.0) * u_opacity; return;
     }
-    float sh = u_shadow > 0.0 ? textureLod(u_alpha, uv - u_shadowOff, 3.0).r * u_shadow : 0.0;
+    float sh = u_shadow > 0.0 ? textureLod(u_alpha, uv - u_shadowOff, 3.0).r * u_shadow * (1.0 - u_whole) : 0.0;
     float oa = a + sh * (1.0 - a);
     o = vec4(c * a, oa) * u_opacity;
   }`;
@@ -473,10 +476,15 @@
     if (u_hasPlate == 1 && u_plateW > 0.0) {
       // background scan: the 3×3-mean colour difference to the plate re-lit with the tracked exposure / white balance,
       // in units of the camera's noise; chroma counts as much as luma (a grey wall vs a beige face at equal brightness)
-      vec3 d = vec3(0.0);
+      vec3 d = vec3(0.0), cm = vec3(0.0), pm = vec3(0.0);
       for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 o2 = vec2(i, j) * u_px;
-        d += texture(u_cam, q + o2).rgb - texture(u_plate, q + o2).rgb * u_gains; }
-      d /= 9.0;
+        vec3 cc = texture(u_cam, q + o2).rgb, pp = texture(u_plate, q + o2).rgb * u_gains; cm += cc; pm += pp; d += cc - pp; }
+      d /= 9.0; cm /= 9.0; pm /= 9.0;
+      // his cast shadow on the wall differs from the empty room too, but only by getting darker in the same colour:
+      // such a pixel is no evidence FOR him (it was the band of shadow kept beside his shoulder) — the model decides
+      float rt = Y(cm) / max(Y(pm), 0.02);
+      vec3 cn = cm / max(cm.r + cm.g + cm.b, 1e-3), pn = pm / max(pm.r + pm.g + pm.b, 1e-3);
+      float shade = ss(0.22, 0.38, rt) * (1.0 - ss(0.93, 0.985, rt)) * (1.0 - ss(0.012, 0.03, length(cn - pn)));
       vec3 pc = texture(u_plate, q).rgb * u_gains;
       float s = sig(u_noise, q, Y(pc), u_hasNoise, u_s0) / 2.2 + 0.012;
       float z = length(d) / s * u_sens;
@@ -487,7 +495,7 @@
       // the model is sure only deep inside him (≈1.0): there a grey shirt matching a grey wall stays; anywhere it is
       // less sure, a pixel that matches the empty room IS the room (the owner's kept wall patches)
       float core = ss(0.93, 0.99, m);
-      L += u_plateW * (5.0 * fg * band - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
+      L += u_plateW * (5.0 * fg * band * (1.0 - shade) - 9.0 * (1.0 - fg) * (1.0 - 0.85 * core));
     }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
@@ -583,7 +591,7 @@
       this.tCam = this._tex(true); this.tPlate = this._tex(true); this.tMask = this._tex(true); this.tBg = this._tex(true, true);
       this._fill(this.tPlate, [236, 233, 226, 255]); this._fill(this.tMask, [0, 0, 0, 255]);
       this.hasMask = false; this.hasPlate = false; this.hasBg = false; this.bgColor = [0.5, 0.5, 0.5];
-      this.hasPrev = false; this.src = null; this.gate = 0; // the model earns the right to gate (see _stats)
+      this.hasPrev = false; this.src = null; this.gate = 0; this.whole = 0; this.noPerson = false; this.lostVotes = 0; // the model earns the right to gate (see _stats)
       // no calibrated wall: the wall is learned from the picture itself (_autoPlate) — opts.autoPlate === false keeps
       // the fixed off-white plate of old
       this.autoOn = opts.autoPlate !== false; this.ap = null;
@@ -853,6 +861,11 @@
           const want = Math.max(-0.35, Math.min(0.5, Math.log2(Math.max(0.02, this.p.subjectLuma || 0.42) / Math.max(0.02, yl)))) * pol;
           this.autoExp += (want - this.autoExp) * 0.2;
         }
+        // nobody in the picture for ~1 s (3 read-outs) → the plain camera (see u_whole); someone back → at once
+        const nobody = !this.hasMask && !this.hasPlate ? true : sa < 6;
+        this.lostVotes = nobody ? this.lostVotes + 1 : 0;
+        this.noPerson = nobody && (this.lostVotes >= 3 || !this.hasMask);
+        st.noPerson = this.noPerson;
         this.lastStats = st;
         return st;
       }
@@ -1037,6 +1050,10 @@
       gl.uniform1f(P.u.u_extend, p.extend || 0); gl.uniform1f(P.u.u_soften, p.soften || 0); gl.uniform1f(P.u.u_falloff, p.falloff || 0);
       gl.uniform1f(P.u.u_ambientK, p.ambientK || 0); gl.uniform3fv(P.u.u_ambient, p.ambient || [0.5, 0.5, 0.5]);
       const ml = p.matte !== "key" && this.M, rmode = this.view === 0 && ml && (p.bgMode === "blur" || p.bgMode === "dim") && this.M.rbHas ? (p.bgMode === "dim" ? 2 : 1) : 0;
+      // no-person fallback: ease toward the plain camera picture (≈0.4 s) when the person model finds nobody
+      // (no model mask at all: there is no cut-out to fade from → at once)
+      this.whole = ml && this.noPerson && !this.hasMask ? 1 : this.whole + ((ml && this.noPerson ? 1 : 0) - this.whole) * 0.12; if (this.whole < 0.003) this.whole = 0;
+      gl.uniform1f(P.u.u_whole, this.view === 0 || this.view === 2 ? this.whole : 0);
       gl.uniform1i(P.u.u_ml, ml && this.M.hf ? 1 : 0); this._bind(P, "u_coef", ml ? this.M.cm.t : this.tMask, 5);
       gl.uniform1i(P.u.u_room, rmode); this._bind(P, "u_roomBg", ml && this.M.rbPrev ? this.M.rbPrev.t : this.tMask, 6);
       gl.uniform1f(P.u.u_edgeLo, p.edgeLo == null ? 0.03 : +p.edgeLo); gl.uniform1f(P.u.u_edgeHi, p.edgeHi == null ? 0.97 : +p.edgeHi);

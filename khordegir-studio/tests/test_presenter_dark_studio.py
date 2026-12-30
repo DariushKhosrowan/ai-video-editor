@@ -64,9 +64,13 @@ def test_plates_and_looks_agree():
 
 
 # ------------------------------------------------------------------------------------------- selecting it
-def test_dark_studio_is_the_full_default_and_selectable():
+def test_dark_studio_is_selectable_and_blur_background_is_the_full_default():
+    # since the camera-cutout upgrade (2026-12-30) full screen from the corner bubble shows his own room, blurred;
+    # the Dark studio is one word away
     st = ps.apply_spec({"layout": "corner", "bg": "none", "look": "corner-bubble"}, {"layout": "full"})
-    assert st["bg"] == "set:dark-studio"
+    assert st["bg"] == "room-blur"
+    assert ps.apply_spec(st, {"bg": "dark-studio"})["bg"] == "dark-studio"
+    assert ps.parse_bg(ps.apply_spec(st, {"bg": "dark-studio"})["bg"]) == {"kind": "set", "ref": "dark-studio"}
     for v, ref in (("dark-studio", "dark-studio"), ("Dark studio", "dark-studio"), ("set:dark-studio-warm", "dark-studio-warm"),
                    ("warm lamp", "dark-studio-warm"), ("dark-studio-cool", "dark-studio-cool"), ("cool studio", "dark-studio-cool")):
         assert ps.parse_bg(v) == {"kind": "set", "ref": ref}, v

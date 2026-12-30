@@ -73,9 +73,10 @@ def test_timeline_follows_the_beats_and_inherits():
     assert ps.state_at(segs, 25)["look"] == "library-window"
 
 
-def test_calm_episode_defaults_to_calm_study_with_slow_transitions():
+def test_calm_episode_defaults_to_blur_background_with_slow_transitions():
     segs = ps.timeline(_data(edit_style="calm"), [{"t": 0, "beat": 1}])
-    assert segs[0]["look"] == "calm-study" and segs[0]["layout"] == "full"
+    # since the camera-cutout upgrade (2026-12-30) the podcast opens on his own room, softly blurred (Blur background)
+    assert segs[0]["look"] == "blur-room" and segs[0]["layout"] == "full"
     assert segs[0]["transition"] == ps.TRANSITION_S["calm"] > ps.TRANSITION_S["normal"]
     assert ps.transition_seconds({}) == 0.6
 
@@ -104,7 +105,11 @@ def test_framing_full_right_third_headroom():
     r = ps.frame_target((0.35, 0.12, 0.65, 1.0), 1280, 720, st)
     look = ps.resolve_look("calm-study")
     head_y = r["y"] + 0.12 * r["h"]
-    assert abs(head_y - 1080 * look["framing"]["headroom"]) < 1.0
+    # eye-line framing (2026-12-30): the eyes aim at the upper third, the headroom stays between 4 % and 14 %
+    assert look["framing"]["eyeLine"] == 0.33
+    eye = 0.12 + 0.5 * 0.45 * 0.3 * 1280 / 720
+    want = min(1080 * 0.14, max(1080 * 0.04, 1080 * 0.33 - (eye - 0.12) * r["h"]))
+    assert abs(head_y - want) < 1.0 and 1080 * 0.04 - 1 <= head_y <= 1080 * 0.14 + 1
     cx = r["x"] + 0.5 * r["w"]
     assert abs(cx - 1920 * 2 / 3) < 1.0
     assert r["y"] + r["h"] >= 1080 - 1  # the camera's bottom edge never shows inside the frame
