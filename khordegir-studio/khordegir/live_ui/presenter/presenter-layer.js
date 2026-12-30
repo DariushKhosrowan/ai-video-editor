@@ -469,7 +469,11 @@
       L.calInfo = { luma: +mAll.toFixed(3), noise: +med.toFixed(4), dark: mAll < 0.22 || med / Math.max(mAll, 1e-3) > 0.08,
         person: +person.toFixed(3), personFrames, frames: n, exposureDrift: +drift.toFixed(3), at: Date.now() };
       L.engine.setPlate(c); L.engine.setNoise(nc); L.engine.reset();
-      return c.toDataURL("image/png");
+      // the layer has a plate from now on (status().plate): the server's plate URL arrives a moment later with the
+      // state push and replaces this one — until then the Camera panel would read "no scan" and say "Scan background"
+      // again right after "Background saved ✓"
+      const du = c.toDataURL("image/png"); L.plate = du;
+      return du;
     },
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
