@@ -287,6 +287,7 @@
       <section><details id="cpAdv"><summary>Advanced</summary>
         <label class="sl" title="Person model (default): an AI model finds you, the picture's own edges shape the cut. Room key: the old white-wall / dark-room key"><span>Matte engine</span><select id="cpMatte"><option value="">Person model (recommended)</option><option value="key">Room key (old)</option></select><output></output></label>
         <label class="sl" title="Fast = least CPU (default, like Google Meet) · Balanced = a little more detail · Best = the hair model (needs a GPU)"><span>Person model</span><select id="cpModel"><option value="">Fast (default)</option><option value="square">Balanced</option><option value="multiclass">Best — hair (GPU)</option></select><output></output></label>
+        <label class="sl" title="The matte Export redoes from the recorded raw camera. Auto = Best (RVM) when installed on this computer, else the same person model as here, at full resolution"><span>Export matte</span><select id="cpExport"><option value="">Auto (default)</option><option value="mediapipe">Person model (as live)</option><option value="modnet">MODNet</option><option value="rvm">Best (RVM, installed locally)</option></select><output></output></label>
         <label class="sl" title="Steadier edges when you hold still; anything that moves is never smoothed (no ghosting hand)"><span>Stability</span><input type="range" data-q="mlTemporal" min="0" max="0.8" step="0.05"><output data-qo="mlTemporal"></output></label>
         <label class="sl" title="0 = crisp edges that follow every hair · 1 = softer"><span>Edge softness</span><input type="range" data-q="edgeSoft" min="0" max="1" step="0.05"><output data-qo="edgeSoft"></output></label>
         <label class="sl" title="How much the background scan may correct the person model (0 = ignore the scan)"><span>Use of the scan</span><input type="range" data-q="plateFuse" min="0" max="1.5" step="0.05"><output data-qo="plateFuse"></output></label>
@@ -332,6 +333,7 @@
     }));
     $("cpPolish").onchange = () => { P.state.params.polishOn = $("cpPolish").checked; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
     $("cpMatte").onchange = () => { const v = $("cpMatte").value; if (v) P.state.params.matte = v; else delete P.state.params.matte; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
+    $("cpExport").onchange = () => { const v = $("cpExport").value; if (v) P.state.params.exportEngine = v; else delete P.state.params.exportEngine; persist(); post({ params: P.state.params }); render(); };
     $("cpModel").onchange = () => { const v = $("cpModel").value; if (v) P.state.params.segModel = v; else delete P.state.params.segModel; persist(); post({ params: P.state.params }); render(); };
     $("cpScan").onclick = () => scanBackground();
     $("cpForget").onclick = () => forgetScan();
@@ -481,7 +483,7 @@
     $("cpRoomBg").hidden = !(P.state.enabled && bgk.kind === "room");
     el.querySelectorAll('[data-q="bgDim"],[data-q="bgDesat"]').forEach((r) => { r.closest("label").hidden = bgk.ref !== "dim"; });
     $("cpPolish").checked = P.state.params.polishOn != null ? !!P.state.params.polishOn : pol.on !== false;
-    $("cpMatte").value = P.state.params.matte === "key" ? "key" : ""; $("cpModel").value = P.state.params.segModel || "";
+    $("cpMatte").value = P.state.params.matte === "key" ? "key" : ""; $("cpModel").value = P.state.params.segModel || ""; $("cpExport").value = P.state.params.exportEngine || "";
     const sc = ls && ls.room && ls.room.scan;
     if (sc && sc.stale && ls.plate && !P.scanning) { $("cpScanWarn").textContent = `⚠ ${sc.reason ? sc.reason[0].toUpperCase() + sc.reason.slice(1) : "The room changed"} since the background scan — Re-scan, or Forget scan.`; $("cpScanWarn").hidden = false; }
     if (!P.scanning) $("cpScan").textContent = ls && ls.plate ? "Re-scan background" : "Scan background (step out)";

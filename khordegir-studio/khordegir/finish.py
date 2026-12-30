@@ -854,7 +854,7 @@ def run_finish_job(fj: "_FinishJob", *, resume: bool = True, only: Optional[str]
         res["music"] = r["music"]
     if "presenter" in job.steps:
         pr = r.get("presenter") or {}
-        res["presenter"] = {k: pr.get(k) for k in ("matte", "camera", "timeline", "fallback") if pr.get(k) is not None}
+        res["presenter"] = {k: pr.get(k) for k in ("matte", "engine", "camera", "timeline", "fallback") if pr.get(k) is not None}
     res.update(project=str(fj.pdir) if fj.pdir else "", provenance=str(job.output_path(job.steps["provenance"], "json")),
                picture=(r.get("provenance") or {}).get("picture"), job=job.id, manifest=str(job.path))
     if fj.crisp and "picture" not in res:

@@ -28,6 +28,7 @@ import numpy as np
 
 from . import matting as mt
 from . import presenter_integrate as pi
+from . import presenter_ml as pml
 from . import presenter_studio as ps
 from .ffstream import FfmpegStream
 
@@ -36,6 +37,7 @@ OUT_W, OUT_H = 1920, 1080
 MODEL_URL = os.environ.get("KHORDEGIR_MODNET_URL", "https://huggingface.co/Xenova/modnet/resolve/main/onnx/model.onnx")
 MODEL_SHA256 = "07c308cf0fc7e6e8b2065a12ed7fc07e1de8febb7dc7839d7b7f15dd66584df9"
 CHUNK_S = 10.0
+BUNDLED_MODNET = Path(__file__).resolve().parent / "vendor" / "models" / "modnet.onnx"
 
 
 def sidecar_path(take: Path) -> Path:
@@ -76,6 +78,10 @@ def _sha256(p: Path) -> str:
 
 def fetch_model(log: Callable[[str], None] = lambda m: None, allow_download: bool = True) -> Optional[Path]:
     """MODNet ONNX in the models folder (downloaded once, checked against its SHA-256). None when unavailable."""
+    # bundled with the app (Apache-2.0, sha256 pinned in vendor/models/MODELS.md): no network at export time
+    b = BUNDLED_MODNET
+    if b.is_file() and _sha256(b) == MODEL_SHA256:
+        return b
     p = models_dir() / "modnet.onnx"
     if p.is_file() and (os.environ.get("KHORDEGIR_MODNET_NOCHECK") == "1" or _sha256(p) == MODEL_SHA256):
         return p
@@ -209,6 +215,22 @@ class Look:
         self.vignette = float(it.get("vignette", 0))
         self.breathe = float(it.get("breathe", 0))
         self.breathe_period = float(it.get("breathePeriod", 26))
+        # person-model matte, real-room looks, Presenter polish (camera-cutout upgrade; mirror of paramsFromLook +
+        # presenter-layer.js lookParams: the Camera panel's recorded params override the look)
+        ma, rm, po = L.get("matte") or {}, L.get("room") or {}, L.get("polish") or {}
+        self.matte = "key" if o.get("matte") == "key" else (o.get("matte") or ma.get("mode") or "ml")
+        self.ml = {"plateFuse": ma.get("plateFuse"), "mlTemporal": ma.get("temporal"), "gfRadius": ma.get("gfRadius"), "gfEps": ma.get("gfEps"),
+                   "edgeLo": ma.get("edgeLo"), "edgeHi": ma.get("edgeHi"), "mlLo": ma.get("mlLo"), "mlHi": ma.get("mlHi"),
+                   "bgBlur": rm.get("blur"), "bgDim": rm.get("dim"), "bgDesat": rm.get("desat"), "bgStill": rm.get("still")}
+        for k in ("plateFuse", "mlTemporal", "bgBlur", "bgDim", "bgDesat", "sensitivity"):
+            if o.get(k) is not None:
+                self.ml[k] = float(o[k])
+        if o.get("edgeSoft") is not None:
+            e = max(0.0, min(1.0, float(o["edgeSoft"])))
+            self.ml.update(gfEps=0.0002 + e * 0.002, edgeLo=0.06 * (1 - e), edgeHi=1 - 0.06 * (1 - e))
+        self.seg_model = str(o.get("segModel") or ma.get("model") or "landscape")
+        on = po.get("on", True) if o.get("polishOn") is None else bool(o.get("polishOn"))
+        self.polish = float(o.get("polish", po.get("strength", 0.6))) if on else 0.0
 
 
 class Grader:
@@ -218,6 +240,24 @@ class Grader:
         self.wb = np.ones(3, F32)
         self.exp = 0.0
         self.n = 0
+
+    def update_ml(self, frame: np.ndarray, alpha: np.ndarray, look: Look) -> None:
+        """Person-model matte (mirror of the live _stats): the room is not a white reference. Presenter polish keeps
+        exposure and white balance safe for skin — a partial grey world (at most ±6 %) and the face toward a natural
+        level (−0.35 … +0.5 stop); with polish off, nothing moves."""
+        pol = max(0.0, min(1.0, look.polish))
+        small_f, small_a = mt.resize(frame, 64, 36), mt.resize(alpha, 64, 36)
+        allc = small_f.reshape(-1, 3).mean(0)
+        gy = float(allc.mean())
+        g = 1 + np.clip(gy / np.maximum(allc, 1e-3) - 1, -0.06, 0.06) * 0.6 * pol
+        self.wb = g.astype(F32) if self.n == 0 else (self.wb + (g - self.wb) * 0.3).astype(F32)
+        fw = small_a[..., None]
+        if fw.sum() > 4:
+            fg = (small_f * fw).reshape(-1, 3).sum(0) / fw.sum()
+            y = 0.299 * fg[0] + 0.587 * fg[1] + 0.114 * fg[2]
+            want = float(np.clip(math.log2(max(0.02, look.subject) / max(0.02, y)), -0.35, 0.5)) * pol
+            self.exp = want if self.n == 0 else self.exp + (want - self.exp) * 0.2
+        self.n += 1
 
     def update(self, frame: np.ndarray, alpha: np.ndarray, look: Look) -> None:
         small_f, small_a = mt.resize(frame, 64, 36), mt.resize(alpha, 64, 36)
@@ -503,8 +543,8 @@ class Writer:
 class Renderer:
     """One take's presenter composite, frame by frame (stateful: temporal matte, reframer, colour match)."""
 
-    def __init__(self, data: Dict[str, Any], side: Dict[str, Any], plate: Optional[np.ndarray], model: Optional[Modnet], project: Optional[Path],
-                 cam_size: Tuple[int, int], fps: float, quality: str = "hq", noise: Optional[np.ndarray] = None) -> None:
+    def __init__(self, data: Dict[str, Any], side: Dict[str, Any], plate: Optional[np.ndarray], model: Any, project: Optional[Path],
+                 cam_size: Tuple[int, int], fps: float, quality: str = "hq", noise: Optional[np.ndarray] = None, engine: Optional[str] = None) -> None:
         self.data, self.side, self.model, self.fps, self.quality = data, side, model, fps, quality
         self.cw, self.ch = cam_size
         self.bgs = Backgrounds(project)
@@ -523,7 +563,15 @@ class Renderer:
         self.trans_s = ps.transition_seconds(data)
         self.last_seg: Optional[np.ndarray] = None
         self.n = 0
-        self.matte_kind = "modnet" if model else "key"
+        # the matte engine: mediapipe (the live person model) | modnet | rvm | key
+        self.engine = engine or ("modnet" if model is not None else "key")
+        if hasattr(model, "reset"):   # a recurrent model (RVM) starts each chunk fresh (the chunk's warm-up second settles it)
+            model.reset()
+        self.matte_kind = self.engine
+        self.ml = pml.MlMatter(plate=plate, noise=noise)
+        self.room = pml.RoomBlur()
+        self.whole = 0.0
+        self.lost = 0
 
     def look(self, look_id: str, meta: Optional[Dict[str, Any]]) -> Look:
         k = f"{look_id}|{(meta or {}).get('id', '')}"
@@ -536,16 +584,38 @@ class Renderer:
         bg, fg, blur, meta = self.bgs.compose(state, stage)
         lk = self.look(state.get("look") or "corner-bubble", meta)
         self.matter.params = lk.key
-        # the matte: the model every frame (hq) or every 2nd frame (fast), fused with the white-wall key
+        bgk = ps.parse_bg(state.get("bg")) or {}
+        room_mode = bgk.get("ref") if bgk.get("kind") == "room" and lay in ("full", "side") else None
+        use_ml = self.model is not None and self.engine != "key" and (lk.matte != "key" or room_mode)
+        # the matte: the model every frame (hq) or every 2nd frame (fast)
         seg = None
         if self.model is not None:
             if self.quality == "hq" or self.n % 2 == 0 or self.last_seg is None:
                 # a dark frame (the phone lamp off) is lifted to a normal exposure for the model only
                 self.last_seg = self.model(mt.lift_low_light(cam, getattr(lk, "lowlight", "auto"))[0])
             seg = self.last_seg
-        a = self.matter.alpha(cam, seg, model=self.model is not None)
-        fgc = self.matter.foreground(self.matter.person_picture(cam, float(self.params.get("personDenoise", 0.7))), a)
-        self.grader.update(cam, a, lk)
+        if use_ml:
+            # the live engine's person-model matte (presenter_ml.py): fused with the scan, motion-aware, guided
+            self.ml.p.update({k: v for k, v in lk.ml.items() if v is not None})
+            a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"))
+            # nobody in the picture for ~1 s → the plain camera eases in (the live no-person fallback)
+            self.lost = self.lost + 1 if pml.no_person(a) else 0
+            self.whole += ((1.0 if self.lost >= self.fps else 0.0) - self.whole) * 0.12
+            if self.whole > 0.003:
+                a = a + (1 - a) * self.whole
+            pic = cam
+            if lk.polish > 0:
+                pic = pml.polish(cam, a, lk.polish, pml.face_from_bbox(ps.bbox_from_alpha(mt.resize(a, 64, 36))))
+            # his own room behind him: the edge pixels already hold that room → no un-mix (it made a dark ring);
+            # a cut-out over a set / the slide: de-halo against the scan (or the wall model)
+            fgc = pic if room_mode else self.matter.foreground(pic, a)
+            self.grader.update_ml(cam, a, lk)
+        else:
+            if seg is not None and seg.shape != cam.shape[:2]:
+                seg = mt.resize(seg, cam.shape[1], cam.shape[0])
+            a = self.matter.alpha(cam, seg, model=self.engine in ("modnet", "rvm"))
+            fgc = self.matter.foreground(self.matter.person_picture(cam, float(self.params.get("personDenoise", 0.7))), a)
+            self.grader.update(cam, a, lk)
         prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam)
         # framing (same rules as live), eased across a layout change
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
@@ -574,6 +644,13 @@ class Renderer:
         if opacity <= 0.001:
             return stage if stage is not None else bg
         P, A = place(prgb, pa, rect, mirror=lk.mirror)
+        if room_mode and use_ml:
+            # Blur background / Dim & blur: his real room, blurred (normalised convolution, never his colour), placed
+            # with the same rect as him; the framing makes the picture cover the frame
+            rb = self.room(cam, a, room_mode, self.ml.p, lk.polish)
+            Rp, Ra = place(rb, np.ones(a.shape, F32), rect, mirror=lk.mirror)
+            bg = Rp + bg * (1 - Ra[..., None])
+            blur = Backgrounds.blur_small(bg, 3.0)
         if lk.breathe > 0 and self.calm and lay == "full":  # calm episodes only: the room breathes, very slowly
             bg = pi.breathe(bg, t, lk.breathe, lk.breathe_period)
         return composite(bg, blur, P, A, lk, fg, opacity, rng=self.rng)
@@ -581,7 +658,7 @@ class Renderer:
 
 def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optional[Path] = None, quality: str = "hq", use_model: bool = True,
                 checkpoint: Optional[Path] = None, log: Callable[[str], None] = lambda m: None,
-                progress: Optional[Callable[..., None]] = None, project: Optional[Path] = None) -> Dict[str, Any]:
+                progress: Optional[Callable[..., None]] = None, project: Optional[Path] = None, engine: Optional[str] = None) -> Dict[str, Any]:
     """Render the presenter composite for a take → ``out`` (video only, 1920×1080). ``visuals``: the crisp stage
     (re-rendered slides) on the take clock; without it the stage behind is a dark frame (set layouts are unaffected).
     Resumable: 10-second chunks in ``checkpoint``."""
@@ -611,7 +688,12 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     if pp and pp.is_file():
         plate = mt.resize(np.asarray(Image.open(pp).convert("RGB"), F32) / 255, cw, ch)
         noise = load_noise(pp.with_name(pp.stem + "-noise.png"), cw, ch)
-    model = load_model(use_model, log)
+    # the matte engine: the take's recorded choice (Camera panel), else auto = Best (RVM) when installed, else the live
+    # person model (MediaPipe) at full resolution, else MODNet; --no-model / use_model=False = the room key
+    want = engine or os.environ.get("KHORDEGIR_PRESENTER_ENGINE") or str((side.get("params") or {}).get("exportEngine") or "auto")
+    if (side.get("params") or {}).get("matte") == "key" and not engine:
+        want = "modnet"   # the owner picked the old room key live: the export keeps its MODNet-fused key
+    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "landscape"))
     offset = float(side.get("offset") or 0)
     ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
     ck.mkdir(parents=True, exist_ok=True)
@@ -629,7 +711,7 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
             continue
         # each chunk starts its temporal state a second early (warm-up frames are not written) → seamless joins
         warm = min(t0, 1.0)
-        rend = Renderer(data, side, plate, model, project, (cw, ch), fps, quality, noise)
+        rend = Renderer(data, side, plate, model, project, (cw, ch), fps, quality, noise, engine=kind)
         w = Writer(part, fps)
         cam_it = frames(cam, cw, ch, fps, start=t0 - warm - offset if t0 - warm - offset > 0 else 0.0)
         lead = max(0, int(round((offset - (t0 - warm)) * fps)))  # camera started after this point: no picture yet
@@ -659,7 +741,8 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     tmp = out.with_name(out.stem + ".tmp" + out.suffix)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(tmp)], check=True)
     os.replace(tmp, out)
-    return {"out": str(out), "frames": total_frames, "matte": "modnet" if model else "key (live quality)", "timeline": ps.describe(segs),
+    names = {"rvm": "Best (RVM)", "mediapipe": "person model (live engine, full resolution)", "modnet": "modnet", "key": "key (live quality)"}
+    return {"out": str(out), "frames": total_frames, "matte": names.get(kind, kind), "engine": kind, "timeline": ps.describe(segs),
             "camera": cam.name}
 
 
@@ -671,6 +754,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     c = sub.add_parser("composite", help="redo the cutout of a take at full quality and composite it at 1920×1080")
     c.add_argument("take"); c.add_argument("--visuals"); c.add_argument("--out"); c.add_argument("--project")
     c.add_argument("--quality", choices=("hq", "fast"), default="hq"); c.add_argument("--no-model", action="store_true")
+    c.add_argument("--engine", choices=("auto", "mediapipe", "modnet", "rvm", "key"), default=None,
+                   help="matte engine (default: the take's choice, else auto = RVM when installed, else the live person model)")
+    r_ = sub.add_parser("install-rvm", help="install Robust Video Matting locally (GPL-3.0, not bundled) as the Best (RVM) export engine")
+    r_.add_argument("--variant", choices=("fp16", "fp32"), default="fp16"); r_.add_argument("--from", dest="src", help="a downloaded .onnx to verify and install")
     sub.add_parser("sets", help="re-paint the virtual sets (assets/presenter/sets)")
     sub.add_parser("plates", help="re-bake the photographic Dark studio sets from their CC0 HDRI (downloads ~100 MB once)")
     sub.add_parser("model", help="download the MODNet matting model now (26 MB)")
@@ -685,6 +772,13 @@ def main(argv: Optional[List[str]] = None) -> int:
         for p in presenter_plates.render_all():
             print(p)
         return 0
+    if a.cmd == "install-rvm":
+        try:
+            pml.install_rvm(a.variant, print, Path(a.src) if a.src else None)
+        except Exception as e:
+            print(f"install-rvm failed: {e}")
+            return 1
+        return 0
     if a.cmd == "model":
         p = fetch_model(print)
         print(p or "model unavailable")
@@ -698,7 +792,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         pass
     out = Path(a.out) if a.out else take.with_name(take.stem + ".presenter.mp4")
     r = render_take(take, out, data=data, visuals=Path(a.visuals) if a.visuals else None, quality=a.quality, use_model=not a.no_model,
-                    log=print, project=pdir, progress=lambda d, t, u: print(f"PROGRESS {d}/{t} {u}", flush=True))
+                    engine=a.engine, log=print, project=pdir, progress=lambda d, t, u: print(f"PROGRESS {d}/{t} {u}", flush=True))
     print(json.dumps(r, ensure_ascii=False))
     return 0
 

@@ -2,3 +2,8 @@
 PyYAML>=6.0
 playwright>=1.45.0
 numpy>=1.24          # Smart mix (background music levels, khordegir/smart_mix.py); without it the manual music mix runs
+# Presenter export matte (khordegir/presenter_ml.py) — all optional, the export falls back step by step to the room key:
+#   mediapipe            runs the live person model (vendored .tflite) at full resolution — the default export matte
+#   onnxruntime          MODNet (bundled in khordegir/vendor/models) and Best (RVM); NVIDIA: onnxruntime-gpu instead
+#   ai-edge-litert       alternative runner for the same .tflite where mediapipe cannot load (headless Linux, no GL)
+# RVM (GPL-3.0) is never bundled: python3 -m khordegir.presenter_composite install-rvm

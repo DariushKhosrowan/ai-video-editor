@@ -35,6 +35,11 @@ def take(tmp_path, monkeypatch):
     from khordegir import presenter_composite as pc
     monkeypatch.setattr(reel, "render_reel", Reel())
     monkeypatch.setattr(pc, "load_model", lambda use, log: None)  # never download the model in tests
+    from khordegir import presenter_ml as pml
+
+    def _no_mp(*a, **k):
+        raise RuntimeError("mediapipe not installed (test)")
+    monkeypatch.setattr(pml, "MediaPipeModel", _no_mp)            # these tests are about the step: the key matte
     proj = tmp_path / "proj"
     proj.mkdir()
     (proj / "video.yaml").write_text("title: Presenter export\nslides: []\n")
@@ -123,3 +128,38 @@ def test_crash_in_mux_resumes_without_redoing_the_cutout(take, monkeypatch):
     monkeypatch.setattr(fin, "mux_visuals", real_mux)
     r = _finish(rec)
     assert n["render"] == 1 and Path(r["out"]).is_file()  # the presenter step was reused, not re-rendered
+
+
+def test_export_uses_the_live_person_model_and_the_room_look(take, monkeypatch):
+    """Export parity: with the person model available the export takes the live engine's path (presenter_ml) and his
+    real room, blurred, is behind him (Blur background) — not the virtual set, not the key."""
+    import numpy as np
+    from khordegir import matting as mt
+    from khordegir import presenter_ml as pml
+    proj, rec = take
+
+    class FakeMP:
+        model, kind, provider = "landscape", "test", "test"
+
+        def __init__(self, *a, **k):
+            pass
+
+        def __call__(self, frame):   # the drawn box is the person (120..200 × 40..180 of 320×180)
+            h, w = frame.shape[:2]
+            m = np.zeros((h, w), np.float32)
+            m[int(h * 40 / 180):, int(w * 120 / 320):int(w * 200 / 320)] = 1
+            return mt.resize(m, 256, 144)
+    monkeypatch.setattr(pml, "MediaPipeModel", FakeMP)
+    rec.with_name("take-p.presenter.json").write_text(json.dumps(
+        {"version": 1, "camera": "take-p.camera.webm", "offset": 0, "enabled": True,
+         "events": [{"t": 0, "enabled": True, "layout": "full", "look": "blur-room", "bg": "room-blur"}]}))
+    logs = []
+    r = _finish(rec, log=logs.append)
+    assert r["presenter"]["engine"] == "mediapipe" and r["presenter"]["matte"].startswith("person model")
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", "1", "-i", str(r["out"]), "-frames:v", "1", "-s", "64x36", "-f", "rawvideo",
+                          "-pix_fmt", "rgb24", "-"], capture_output=True, check=True).stdout
+    img = np.frombuffer(raw, np.uint8).reshape(36, 64, 3).astype(np.float32)
+    # the off-white wall of his room fills the frame edges (blurred room), the brown box (him) is in the middle
+    assert img[:, :4].mean() > 180 and img[:, -4:].mean() > 180
+    mid = img[12:36, 26:38]
+    assert mid.mean() < 140, mid.mean()
