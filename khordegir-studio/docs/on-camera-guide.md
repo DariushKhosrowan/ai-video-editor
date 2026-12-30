@@ -43,8 +43,12 @@ edge noticeably cleaner (no wall halo round the head and shoulders, steadier han
 4. Walk back in. A warning appears if you were still in the frame or the exposure changed during the scan —
    *Lock exposure* and **Re-scan background**.
 
-**Re-scan when the light changes** (a lamp switched on or off, daylight going down, the camera or the chair moved).
-The panel says "⚠ … since the background scan — Re-scan, or Forget scan" when the room no longer matches.
+**Re-scan when the light changes** (a lamp switched on or off, daylight going down, the camera or the chair moved)
+and **whenever you switch camera** (e.g. the phone via Iriun instead of the webcam): a scan belongs to one camera at
+one size. The Studio now notices on its own: a scan made with another camera / at another size, or one the room no
+longer matches, is **ignored** and the panel says "⚠ Background scan out of date — re-scan" (the status line under
+*Show me* says the same instead of "room calibrated"). Until you re-scan, the person model works alone — fine, just a
+little less clean than with a fresh scan.
 **Forget scan** goes back to the person model alone — never worse than no scan.
 
 ## 4. ↺ Reset

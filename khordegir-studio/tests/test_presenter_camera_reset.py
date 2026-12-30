@@ -45,13 +45,17 @@ def test_scan_saved_then_forgotten_on_the_server(tmp_path):
     app = LiveApp(_proj(tmp_path))
     r = app.save_plate_noise(PNG1)
     assert r["noise"].startswith("/project/presenter/plate-noise.png")
+    # which camera made the scan (P8: every stage ignores a scan from another camera / size)
+    m = app.save_plate_meta(json.dumps({"cam": {"label": "Iriun Webcam", "w": 1280, "h": 720}, "luma": 0.6, "at": 5}).encode())
+    assert m["meta"]["cam"] == {"label": "Iriun Webcam", "w": 1280, "h": 720}
     r = app.save_plate(PNG1)
     d = tmp_path / "proj" / "presenter"
     assert (d / "plate.png").is_file() and (d / "plate-noise.png").is_file()
+    assert json.loads((d / "plate.json").read_text())["cam"]["w"] == 1280
     assert app.state.presenter["plate"].startswith("/project/presenter/plate.png")
     out = app.clear_plate()
-    assert sorted(out["removed"]) == ["plate-noise.png", "plate.png"]
-    assert not (d / "plate.png").exists() and not (d / "plate-noise.png").exists()
+    assert sorted(out["removed"]) == ["plate-noise.png", "plate.json", "plate.png"]
+    assert not (d / "plate.png").exists() and not (d / "plate-noise.png").exists() and not (d / "plate.json").exists()
     assert app.state.presenter["plate"] == ""
     assert app.clear_plate()["removed"] == []          # forgetting twice is harmless
 
