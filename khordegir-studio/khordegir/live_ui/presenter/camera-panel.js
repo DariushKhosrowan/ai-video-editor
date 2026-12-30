@@ -489,7 +489,7 @@
     $("cpPolish").checked = P.state.params.polishOn != null ? !!P.state.params.polishOn : pol.on !== false;
     $("cpMatte").value = P.state.params.matte === "key" ? "key" : ""; $("cpModel").value = P.state.params.segModel || ""; $("cpExport").value = P.state.params.exportEngine || "";
     const sc = ls && ls.room && ls.room.scan;
-    if (((sc && sc.stale) || ls.scanStale) && ls.plate && !P.scanning) { const why = ls.scanWhy || (sc && sc.reason) || ""; $("cpScanWarn").textContent = `⚠ Background scan out of date — re-scan${why ? " (" + why + ")" : ""}. It is ignored until then; the person model works on its own.`; $("cpScanWarn").hidden = false; }
+    if (ls && ((sc && sc.stale) || ls.scanStale) && ls.plate && !P.scanning) { const why = ls.scanWhy || (sc && sc.reason) || ""; $("cpScanWarn").textContent = `⚠ Background scan out of date — re-scan${why ? " (" + why + ")" : ""}. It is ignored until then; the person model works on its own.`; $("cpScanWarn").hidden = false; }
     if (!P.scanning) $("cpScan").textContent = ls && ls.plate ? "Re-scan background" : "Scan background (step out)";
     // the person model finds nobody (model still loading, stepped out, turned away): the plain camera is shown instead
     // of an empty frame — say so, once, under the scan row

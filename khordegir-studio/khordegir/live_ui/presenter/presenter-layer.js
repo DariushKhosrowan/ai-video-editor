@@ -345,6 +345,9 @@
     }
     if (!L.seg && e.src !== v) { if (L.frameBm) { L.frameBm.close(); L.frameBm = null; } e.setSource(v); }
     if (L.flicker) e.setParams({ lightStrength: (L.look.light.strength || 0) * (1 + L.flicker * (Math.sin(now / 170) * 0.6 + Math.sin(now / 53) * 0.4)) });
+    // the model stalled (worker busy or failing for > 0.4 s): the live picture rather than a frozen one
+    if (!fresh && L.seg && now - (L.lastFresh || (L.lastFresh = now)) > 400) { if (e.src !== v) { L.oldBm = L.frameBm; L.frameBm = null; e.setSource(v); } fresh = true; }
+    else if (fresh) L.lastFresh = now;
     if (fresh) {
       const ok = e.process();
       if (L.oldBm) { L.oldBm.close(); L.oldBm = null; }   // uploaded: the frame before is free
