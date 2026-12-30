@@ -8,9 +8,17 @@
 (function (root) {
   "use strict";
   const MW = 256, MH = 144;
+  // the person models (vendored in khordegir/vendor/mediapipe, Apache-2.0, sha256 in vendor/mediapipe/MODELS.md):
+  //   landscape  — selfie segmenter 256×144 (default: ~2–5 ms, the model Google Meet's background blur was built on)
+  //   square     — selfie segmenter 256×256 (more pixels on a centred person)
+  //   multiclass — selfie multiclass 256×256 (hair / face / body / clothes: the best hair, ~4× the cost; GPU delegate
+  //                when WebGL is there, else CPU) — Camera panel → Advanced → Person model "Best"
+  const MODELS = { landscape: { file: "selfie_segmenter_landscape.tflite", w: 256, h: 144 }, square: { file: "selfie_segmenter.tflite", w: 256, h: 256 },
+    multiclass: { file: "selfie_multiclass_256x256.tflite", w: 256, h: 256, multi: true } };
+  const pick = (m) => MODELS[m] || MODELS.landscape;
   // preferred: a module worker (no main-thread work at all); the frame goes over as a 256×144 ImageBitmap
   class KhSegmenterWorker {
-    static create(base, url) {
+    static create(base, url, model) {
       return new Promise((resolve) => {
         let w;
         // a classic worker: MediaPipe's wasm loader needs importScripts (missing in module workers); import() still works
@@ -22,11 +30,11 @@
           else if (d.error) { clearTimeout(to); try { w.terminate(); } catch (_) {} KhSegmenter.lastError = d.error; resolve(null); }
         };
         w.onerror = () => { clearTimeout(to); resolve(null); };
-        w.postMessage({ init: true, base });
+        w.postMessage({ init: true, base, model: model || "landscape" });
       });
     }
     constructor(w) {
-      this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true;
+      this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true; this.mw = MW; this.mh = MH;
       this.lowlight = "auto"; this.lift = null;
       w.onmessage = (ev) => { const d = ev.data || {}; this.busy = false; if (d.mask) this.latest = { data: d.mask, w: d.w, h: d.h }; if (d.ms) this.ms = this.ms * 0.8 + d.ms * 0.2; if (d.lift) this.lift = d.lift; };
     }
@@ -35,7 +43,7 @@
       if (!this.busy && root.createImageBitmap) {
         this.busy = true;
         const t = Math.max(this.last + 1, Math.round(ts == null ? performance.now() : ts)); this.last = t;
-        createImageBitmap(src, { resizeWidth: MW, resizeHeight: MH, resizeQuality: "low" })
+        createImageBitmap(src, { resizeWidth: this.mw, resizeHeight: this.mh, resizeQuality: "medium" })
           .then((bm) => this.w.postMessage({ frame: bm, ts: t, lowlight: this.lowlight }, [bm])).catch(() => { this.busy = false; });
       }
       const m = this.latest; this.latest = null; return m;
@@ -49,37 +57,39 @@
       if (!root.KhLowLight && root.document) {   // the low-light lift for the main-thread path (the worker imports its own)
         await new Promise((r) => { const sc = document.createElement("script"); sc.src = (opts.lowlightUrl || "/live_ui/presenter/lowlight.js"); sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
       }
+      const md = pick(opts.model);
       if (opts.worker !== false && root.Worker) {
-        const wk = await KhSegmenterWorker.create(base, opts.workerUrl || "/live_ui/presenter/segmenter-worker.js");
-        if (wk) return wk;
+        const wk = await KhSegmenterWorker.create(base, opts.workerUrl || "/live_ui/presenter/segmenter-worker.js", opts.model);
+        if (wk) { wk.mw = md.w; wk.mh = md.h; wk.model = opts.model || "landscape"; return wk; }
       }
       try {
         const mod = await import(base + "/vision_bundle.mjs");
         const fileset = { wasmLoaderPath: base + "/wasm/vision_wasm_internal.js", wasmBinaryPath: base + "/wasm/vision_wasm_internal.wasm" };
         const seg = await mod.ImageSegmenter.createFromOptions(fileset, {
-          baseOptions: { modelAssetPath: base + "/selfie_segmenter_landscape.tflite", delegate: "CPU" },
+          baseOptions: { modelAssetPath: base + "/" + md.file, delegate: md.multi && opts.gpu !== false ? "GPU" : "CPU" },
           runningMode: "VIDEO", outputCategoryMask: false, outputConfidenceMasks: true,
         });
-        return new KhSegmenter(seg);
+        const k = new KhSegmenter(seg, md); k.model = opts.model || "landscape"; return k;
       } catch (e) {
         root.console && console.warn("presenter: person model unavailable — white-wall key only", e);
         KhSegmenter.lastError = String(e && e.message || e);
         return null;
       }
     }
-    constructor(seg) {
-      this.seg = seg; this.last = -1; this.ms = 0;
-      this.small = document.createElement("canvas"); this.small.width = MW; this.small.height = MH;
+    constructor(seg, md) {
+      md = md || MODELS.landscape;
+      this.seg = seg; this.last = -1; this.ms = 0; this.md = md; this.mw = md.w; this.mh = md.h;
+      this.small = document.createElement("canvas"); this.small.width = md.w; this.small.height = md.h;
       this.g = this.small.getContext("2d", { willReadFrequently: true });
       this.lowlight = "auto"; this.lift = null;
-      this.out = new Uint8Array(MW * MH);
+      this.out = new Uint8Array(md.w * md.h);
     }
     run(src, ts) {
       const t0 = performance.now();
       try {
-        this.g.drawImage(src, 0, 0, MW, MH);
+        this.g.imageSmoothingQuality = "medium"; this.g.drawImage(src, 0, 0, this.mw, this.mh);
         if (root.KhLowLight && this.lowlight !== "off") {   // dark frame: lift the model's copy (lowlight.js)
-          const im = this.g.getImageData(0, 0, MW, MH);
+          const im = this.g.getImageData(0, 0, this.mw, this.mh);
           this.lift = root.KhLowLight.enhance(im, this.lowlight);
           if (this.lift.lifted) this.g.putImageData(im, 0, 0);
         }
@@ -87,12 +97,14 @@
         this.last = t;
         let res = null;
         this.seg.segmentForVideo(this.small, t, (r) => {
-          const m = r && r.confidenceMasks && r.confidenceMasks[0];
+          const cm = r && r.confidenceMasks, m = cm && (this.md.multi ? cm[0] : cm[cm.length - 1]);
           if (!m) return;
           const f = m.getAsFloat32Array();
           const o = this.out;
-          for (let i = 0; i < o.length && i < f.length; i++) o[i] = f[i] * 255;
-          res = { data: o, w: m.width || MW, h: m.height || MH };
+          // multiclass: the person = everything but class 0 (background)
+          if (this.md.multi) for (let i = 0; i < o.length && i < f.length; i++) o[i] = (1 - f[i]) * 255;
+          else for (let i = 0; i < o.length && i < f.length; i++) o[i] = f[i] * 255;
+          res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
         });
         this.ms = this.ms * 0.9 + (performance.now() - t0) * 0.1;
         return res;

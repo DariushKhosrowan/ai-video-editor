@@ -1,7 +1,8 @@
 /* Presenter Studio — the person model off the page's main thread (classic worker + dynamic import), so the stage's own animation
    never waits for it. Messages: {init, base} → {ready}|{error} · {frame: ImageBitmap 256×144, ts, lowlight?} → {mask: Uint8Array, w, h, ms, lift}
    A dim frame is lifted (lowlight.js: auto levels + gamma) before the model sees it. */
-let seg = null, canvas = null, ctx = null, lowMode = "auto", lastLift = null;
+let seg = null, canvas = null, ctx = null, lowMode = "auto", lastLift = null, multi = false;
+const FILES = { landscape: "selfie_segmenter_landscape.tflite", square: "selfie_segmenter.tflite", multiclass: "selfie_multiclass_256x256.tflite" };
 try { importScripts("lowlight.js"); } catch (_) { /* no lift: the model still runs on the plain frame */ }
 self.onmessage = async (ev) => {
   const d = ev.data || {};
@@ -10,8 +11,9 @@ self.onmessage = async (ev) => {
     try {
       const base = String(d.base || "/vendor/mediapipe").replace(/\/+$/, "");
       const mod = await import(base + "/vision_bundle.mjs");
+      multi = d.model === "multiclass";
       seg = await mod.ImageSegmenter.createFromOptions({ wasmLoaderPath: base + "/wasm/vision_wasm_internal.js", wasmBinaryPath: base + "/wasm/vision_wasm_internal.wasm" }, {
-        baseOptions: { modelAssetPath: base + "/selfie_segmenter_landscape.tflite", delegate: "CPU" },
+        baseOptions: { modelAssetPath: base + "/" + (FILES[d.model] || FILES.landscape), delegate: d.model === "multiclass" && self.OffscreenCanvas ? "GPU" : "CPU" },
         runningMode: "VIDEO", outputCategoryMask: false, outputConfidenceMasks: true });
       self.postMessage({ ready: true });
     } catch (e) { self.postMessage({ error: String((e && e.message) || e) }); }
@@ -33,11 +35,12 @@ self.onmessage = async (ev) => {
     }
     try {
       seg.segmentForVideo(input, d.ts, (r) => {
-        const m = r && r.confidenceMasks && r.confidenceMasks[0];
+        const cm = r && r.confidenceMasks, m = cm && (multi ? cm[0] : cm[cm.length - 1]);
         if (!m) return;
         const f = m.getAsFloat32Array(); w = m.width || w; h = m.height || h;
         out = new Uint8Array(f.length);
-        for (let i = 0; i < f.length; i++) out[i] = f[i] * 255;
+        if (multi) for (let i = 0; i < f.length; i++) out[i] = (1 - f[i]) * 255;   // person = not background
+        else for (let i = 0; i < f.length; i++) out[i] = f[i] * 255;
       });
     } catch (e) { out = null; }
     try { d.frame.close(); } catch (_) {}
