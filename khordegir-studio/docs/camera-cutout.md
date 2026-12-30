@@ -6,7 +6,10 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-30):** P0–P6 done; merged to `master` (fast-forward). Commits in the table at the bottom.
+* **Status (2026-12-30):** P0–P7 done; merged to `master` (fast-forward). P7 = edge polish pass: the mural curl kept as a
+  grey blob at his hairline is gone (hair-aware band), the dark sliver beside the fast hand's wrist is gone (edge colour
+  guard on the person-model matte), the temporal hold no longer keeps dark pixels where something moved. Harness
+  numbers unchanged (table under "P7 — edge polish" below). Commits in the table at the bottom.
 * **Next step:** nothing blocking. Optional follow-ups under "Left / ideas" at the bottom.
 * **For the owner:** `docs/on-camera-guide.md` (light, clothes, which look, Scan background, ↺ Reset, Export matte /
   RVM, the GPU check on Linux). Comparison image (old vs new, looks, matte, fast hand) was made with the harness
@@ -56,6 +59,8 @@ ML-first matte (default, "Person model" matte):
 camera ─► person model (MediaPipe selfie, worker, 256×144 · or multiclass 256×256 "Best" on the GPU delegate)
        ─► FUSE: logit(mask) + background-scan evidence (noise-normalised difference to the scanned plate, re-lit with
           tracked exposure/white-balance gains) — the plate may REMOVE anywhere, may only ADD inside the model's band
+       ─► HAIR-AWARE BAND: the model's weak guesses (≤ 0.7) with nothing it is fairly sure of within ~11 processing px
+          are pushed out (16 mask taps; a mural curl it half-took for hair) — real hair sits next to its sure head
        ─► guided filter (He et al.) on the camera luma: coefficients at processing size, applied per output pixel on
           the full-resolution camera → hair-following, non-blocky edges
        ─► motion-aware temporal: per-pixel camera motion (frame difference) → no smoothing where anything moves
@@ -74,6 +79,39 @@ The old room key stays, selectable as Matte → "Room key (old)".
 - [x] P4 — Camera panel: Reset, Scan background flow, Advanced section, new controls; defaults per layout (Blur background for Full / calm)
 - [x] P5 — export: vendored MODNet (pinned sha256), person-model matte + scan fusion + guided filter + temporal (`presenter_ml.py`), blur/dim looks, polish, engine choice, optional RVM
 - [x] P6 — tests, comparison image, docs (STUDIO-FEATURES, `docs/on-camera-guide.md`), merge to master
+- [x] P7 — edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion in the temporal hold
+
+### P7 — edge polish (what changed and why)
+
+Seen in the comparison image (`/workspace/work/perf/cutout-compare.png`, real clip 8135343):
+
+1. **Grey blob at the top-left of his hair (frame 13).** The person model itself gives a dark mural curl 0.4–0.7 — no
+   guided filter can undo that. Fix (`FS_MLFUSE` / `presenter_ml.far_guess`, param `bandTight`, default 1): where the
+   model's confidence is a weak guess (0.04…0.7), count how many of 16 taps (8 directions × 5 and 11 processing px at
+   640 wide) land on something it is fairly sure of (≥ 0.65…0.85); with none, the logit drops by up to 3. Real hair and a
+   sleeve the model gives ~0.7 have sure pixels within reach, the curl ~25 px out does not. Only the weak-guess band is
+   computed (a few % of the frame; ~2.5 ms a frame in the export).
+   *Tried and dropped:* a colour test against the model's sure room / person nearby (nearest-sample colour distance).
+   It also removed the curl, but thinned every edge by about a pixel on the grey-room clip (live IoU 0.9862 → 0.9854,
+   edge error 0.088 → 0.092) and showed nothing more on the real frames.
+2. **Dark sliver beside the wrist (frame 8).** Not the matte: the composite's edge colour guard ("brighter than the
+   person just inside = wall residue") repainted the white cuff, at alpha ≈ 0.97, with his dark wrist colour. On the
+   person-model matte the guard's "brighter" test now applies to the soft tail only (fades out over alpha 0.5…0.8);
+   the room key keeps the old rule (its hard key leaves wall at alpha 1). Export: `presenter_integrate.edge_extend(ml=True)`.
+3. **Temporal hold on dark pixels.** The motion test compares luma, and a dark sleeve over a dark room moves by small
+   steps: the motion is now weighted up to 3× on dark pixels (luma < 0.05 full, fading out by 0.3), JS and Python.
+4. **Right shoulder / sleeve edge.** Less jagged as a side effect of 1 and 2 (the sliver and a sofa-coloured notch are
+   gone); the remaining roughness is the cream sleeve against the near-identical beige wall, which neither the model nor
+   the guided filter can separate without a background scan.
+
+| Harness (live engine, grey-room clip 32 frames) | before (daeee2a) | after (P7) |
+|---|---|---|
+| no scan: IoU / edge error / wall kept / ghost | 0.9862 / 0.0884 / 0 % / 0.0139 | 0.9862 / 0.0885 / 0 % / 0.0138 |
+| with scan: IoU / edge error / wall kept / ghost | 0.9873 / 0.0866 / 0 % / 0.0023 | 0.9873 / 0.0865 / 0 % / 0.0023 |
+| export path (Python), no scan: IoU / ghost | 0.9875 / 0.0172 | 0.9876 / 0.0171 |
+
+Live cost: no change measurable in the harness (SwiftShader ~800 ms a 1280×720 frame before and after; the band adds
+16 mask taps on the weak-guess pixels only). Export: +~2.5 ms a frame on the matte step (~65 ms).
 
 ## Commits
 
@@ -89,6 +127,8 @@ The old room key stays, selectable as Matte → "Room key (old)".
 | P5 | 570bbc2 | export parity: `presenter_ml.py`, room looks + polish on Export, engine choice (auto: RVM > person model > MODNet > key), `install-rvm`, vendored MODNet |
 | P6 | f89a6d4 | scan → status().plate at once (the panel no longer flips back to "Scan background" after "Background saved ✓") |
 | P6 | (docs commit) | `docs/on-camera-guide.md`, STUDIO-FEATURES camera section, this table; merged to master |
+| P7 | fc2b45f | edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion (JS + Python) |
+| P7 | (docs commit) | this file: Resume here, P7 section and numbers; merged to master |
 
 ## Left / ideas
 
