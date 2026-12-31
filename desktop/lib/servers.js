@@ -49,7 +49,7 @@ function findPython(roots) {
 const ECHO_ERRORS = (() => { try { return !!require("electron").app.isPackaged; } catch (_) { return false; } })();
 
 class ManagedProcess {
-  constructor(name, log) { this.name = name; this.log = log; this.proc = null; this.tail = ""; this.port = 0; }
+  constructor(name, log, onError) { this.name = name; this.log = log; this.onError = onError || null; this.proc = null; this.tail = ""; this.port = 0; }
   spawn(cmd, args, opts) {
     this.tail = "";
     this.proc = spawn(cmd, args, Object.assign({ stdio: ["ignore", "pipe", "pipe"] }, opts));
@@ -57,7 +57,9 @@ class ManagedProcess {
       const s = String(d); this.tail = (this.tail + s).slice(-6000); this.log(`[${this.name}] ${s.trimEnd()}`);
       // the Studio's error reports ("[studio error] …" lines) always reach the terminal, also in a packaged app
       const errs = s.split("\n").filter((l) => l.startsWith("[studio error]"));
-      if (errs.length && ECHO_ERRORS) { try { process.stderr.write(errs.join("\n") + "\n"); } catch (_) {} }
+      if (errs.length && ECHO_ERRORS) require("./safeio").err(errs.join("\n") + "\n");  // never crashes on a gone terminal
+      // the servers' error reports also go to the automatic bug reports (main.js reportBug → GitHub Issues)
+      if (errs.length && this.onError) { try { this.onError(this.name, errs.join("\n")); } catch (_) {} }
     };
     this.proc.stdout.on("data", sink); this.proc.stderr.on("data", sink);
     this.proc.on("error", (e) => sink(`spawn error: ${e.message}\n`));
@@ -77,10 +79,10 @@ class ManagedProcess {
 }
 
 class Servers {
-  constructor({ studioRoot, repoRoot, log, lan = true }) {
+  constructor({ studioRoot, repoRoot, log, lan = true, onError }) {
     this.studioRoot = studioRoot; this.repoRoot = repoRoot; this.log = log; this.lan = lan;
-    this.studio = new ManagedProcess("studio", log);
-    this.editor = new ManagedProcess("editor", log);
+    this.studio = new ManagedProcess("studio", log, onError);
+    this.editor = new ManagedProcess("editor", log, onError);
     this.python = findPython([repoRoot, studioRoot]);
   }
 

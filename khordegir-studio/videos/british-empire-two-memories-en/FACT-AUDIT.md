@@ -43,3 +43,33 @@ Partition is deliberately left for its own episode (Season 1, #9). No picture of
 2. E1b — "presented as leaving the colonial past behind" rests on press coverage cited by Wikipedia (Firstpost, The Hindu), not opened.
 3. E6 / E11 — Porter's LRB review and Shankardass's JSTOR review are quoted via Wikipedia, not opened directly.
 4. E1 — George V statue removal date: late 1968 (India Gate article) vs mid-1960s (Coronation Park article); narration says "in the 1960s".
+
+## Full source list
+
+Every source behind this episode, with its link (the YouTube description carries a shorter list to stay under
+the 5,000-byte limit).
+
+- T. B. Macaulay, Minute on Education (2 Feb 1835), full text (Sharp, Selections from Educational Records, 1920): http://www.columbia.edu/itc/mealac/pritchett/00generallinks/macaulay/txt_minute_education_1835.html
+- Proclamation by the Queen in Council to the Princes, Chiefs and People of India (1 Nov 1858): https://en.wikisource.org/wiki/Proclamation_by_the_Queen_in_Council,_to_the_princes,_chiefs,_and_people_of_India
+- R. C. Majumdar, The Sepoy Mutiny and the Revolt of 1857 (1957): https://archive.org/stream/in.gov.ignca.6048/6048_djvu.txt
+- R. C. Majumdar, History of the Freedom Movement in India, vol. 1 (preface: 'neither first, nor national, nor a war of independence'): https://archive.org/stream/in.ernet.dli.2015.98688/2015.98688.History-Of-The-Freedom-Movement-In-India-Vol-1_djvu.txt
+- YouGov, GB adults, 24-25 July 2014 (proud 59 / ashamed 19 / don't know 23): https://ygo-assets-websites-editorial-emea.yougov.net/documents/Internal_Results_140725_Commonwealth_Empire-W_8srPbfo.pdf
+- YouGov, GB adults, 10-11 June 2019 (proud 32 / neither 37 / ashamed 19): https://d3nkl3psvxxpe9.cloudfront.net/documents/YouGov_-_British_empire_attitudes.pdf
+- YouGov, 'British attitudes to the British Empire' (29 Jan 2025; neither 39%, the largest group): https://yougov.com/en-gb/articles/51483-british-attitudes-to-the-british-empire
+- India Gate (canopy, George V statue 1936-1968, Bose statue 2022): https://en.wikipedia.org/wiki/India_Gate
+- Statue of Subhas Chandra Bose (unveiled 8 Sept 2022): https://en.wikipedia.org/wiki/Statue_of_Subhas_Chandra_Bose
+- Coronation Park, Delhi (durbars of 1877 and 1911; the George V statue): https://en.wikipedia.org/wiki/Coronation_Park,_Delhi
+- Rajpath / Kartavya Path (Kingsway; renamed 2022): https://en.wikipedia.org/wiki/Rajpath
+- East India Company (charter 31 Dec 1600): https://en.wikipedia.org/wiki/East_India_Company
+- Battle of Plassey (23 June 1757; Mir Jafar): https://en.wikipedia.org/wiki/Battle_of_Plassey
+- Indian Rebellion of 1857 (names of the revolt; Government of India Act 1858; Savarkar 1909): https://en.wikipedia.org/wiki/Indian_Rebellion_of_1857
+- Impeachment of Warren Hastings (1788-1795): https://en.wikipedia.org/wiki/Impeachment_of_Warren_Hastings
+- N. Ferguson, Empire: How Britain Made the Modern World (2003), and B. Porter's LRB review: https://en.wikipedia.org/wiki/Niall_Ferguson
+- The Porter-MacKenzie debate: https://en.wikipedia.org/wiki/Porter%E2%80%93MacKenzie_debate
+- D. Naoroji, Poverty and Un-British Rule in India (1901): https://en.wikipedia.org/wiki/Dadabhai_Naoroji
+- Jallianwala Bagh massacre (13 April 1919; 379 official, ~700 Datta, ~1,000 Malaviya; Vincent's statement; Cameron 2013; May 2019): https://en.wikipedia.org/wiki/Jallianwala_Bagh_massacre
+- Bengal famine of 1943 (0.8-3.8 million deaths; causes debated): https://en.wikipedia.org/wiki/Bengal_famine_of_1943
+- S. Tharoor, Inglorious Empire (2017) and the 2015 Oxford Union debate: https://en.wikipedia.org/wiki/Inglorious_Empire
+- Indian Army in the First World War (over one million overseas, over 60,000 dead): https://en.wikipedia.org/wiki/Indian_Army_during_World_War_I
+- British Indian Army (2.5 million in the Second World War): https://en.wikipedia.org/wiki/British_Indian_Army
+- Victoria Memorial, Kolkata (opened 1921; Ministry of Culture museum): https://en.wikipedia.org/wiki/Victoria_Memorial,_Kolkata

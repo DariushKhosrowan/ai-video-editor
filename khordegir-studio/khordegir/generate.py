@@ -333,7 +333,9 @@ def build_job(project: str | Path, *, build: Optional[str] = None, tts: Optional
             name = f"img-{key}"
             job.add(stp.Step(name, (lambda ctx, lic=lic, crop=crop, isz=isz, g=grade: _commons_img(ctx, lic, crop, isz, quality, g)),
                              label=f"Picture {fname}{where}", deps=[lic], outputs={"img": target}, final=("img",),
-                             options={"crop": crop, "size": isz, "q": quality, **gopt}, cache=True, retries=3, weight=0.6))
+                             options={"crop": crop, "size": isz, "q": quality, **gopt,
+                                      **({"from": "original"} if isinstance(crop, (list, tuple)) and len(crop) == 4 else {})},
+                             cache=True, retries=3, weight=0.6))
             row.update(lic_step=lic)
         elif it.get("url"):
             name = f"img-{key}"
@@ -430,7 +432,10 @@ def _lic_step(ctx: stp.Ctx, title: str) -> Dict[str, Any]:
 
 def _commons_img(ctx: stp.Ctx, lic: str, crop: Any, size: tuple, q: int, grade: Optional[str] = None) -> Dict[str, Any]:
     info = json.loads(ctx.output(lic, "json").read_text(encoding="utf-8"))
-    raw = _fetch_url(ctx, info["url"])
+    # a box crop is written in the ORIGINAL file's pixels: cut it from the original, not from the 3840 px rendition
+    # (a detail of a big scroll or painting would otherwise be enlarged and soft)
+    box = isinstance(crop, (list, tuple)) and len(crop) == 4
+    raw = _fetch_url(ctx, (info.get("original") if box and info.get("original") else None) or info["url"])
     return process_image(raw, ctx.out("img"), _scale_box(crop, raw, info.get("width")), size, q, **_g(grade))
 
 

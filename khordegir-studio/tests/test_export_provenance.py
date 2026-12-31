@@ -163,7 +163,15 @@ def test_crisp_cache_is_per_project_with_identical_take_names(tmp_path, fake_ree
     assert not list((b / "recordings").glob("*.visuals.mp4"))  # nothing shared next to the takes any more
     finish(str(rb), rerender_slides=True)
     assert fake_reel.calls == [a, b]  # cache hit: B's own visuals
+    # a comment is not an edit: the crisp-slides key parses video.yaml (provenance.visuals_hash, comments and
+    # sound / publish keys ignored), so it must still hit the cache …
     (b / "video.yaml").write_text((b / "video.yaml").read_text(encoding="utf-8") + "\n# edit\n", encoding="utf-8")
+    finish(str(rb), rerender_slides=True)
+    assert fake_reel.calls == [a, b]
+    # … while a change to what the slides show (the title) re-renders
+    y = (b / "video.yaml").read_text(encoding="utf-8")
+    assert "\ntitle: " in y
+    (b / "video.yaml").write_text(y.replace("\ntitle: ", "\ntitle: Edited — ", 1), encoding="utf-8")
     finish(str(rb), rerender_slides=True)
     assert fake_reel.calls == [a, b, b]
 

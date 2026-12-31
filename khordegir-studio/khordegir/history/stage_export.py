@@ -162,7 +162,7 @@ def carto_payload() -> Dict[str, Any]:
                   "cartouche": {"left": L.CART_LEFT, "top": L.CART_TOP, "pad_x": L.CART_PAD_X, "pad_top": L.CART_PAD_TOP,
                                 "pad_bottom": L.CART_PAD_BOTTOM, "title": L.CART_TITLE, "period": L.CART_PERIOD,
                                 "period_ls": L.CART_PERIOD_LS},
-                  "portrait": dict(L.PORTRAIT)},
+                  "portrait": dict(L.PORTRAIT), "key": dict(L.KEY)},
         # Phase 2.4 transitions between map beats (history/transitions.py)
         "transitions": {"in": list(TRN.IN_MODES), "out": list(TRN.OUT_MODES), "default_s": TRN.DEFAULT_S,
                         "base_layers": list(TRN.BASE_LAYERS)},

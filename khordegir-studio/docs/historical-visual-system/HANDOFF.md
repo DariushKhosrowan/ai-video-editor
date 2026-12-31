@@ -1,14 +1,17 @@
 # Historical Documentary Visual System — Progress & Handoff
 
 Read this first in every new session, then verify it against `git log` and the code (never trust it blindly).
-Branch: `feat/historical-visual-system-spec-v1` · target `master` (merged automatically after each phase — see the master rule below).
+Branch: `master` (PR #77 `feat/historical-visual-system-spec-v1` merged as `cc7d7cf`, 2026-12-29: contract
+`hsd/1.12.0`, engine `1.13.0`). New work: `fix/history-<topic>` or `feat/history-<n>` off `origin/master`.
 Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) (top section).
 Newest checkpoint first.
 
 **Standing rule (owner, 2026-12-29): merge first, then move on.** Every finished phase or sub-phase branch
 (`feat/history-<n>`) is merged `--no-ff` into `feat/historical-visual-system-spec-v1` (PR #77) and pushed — after its
 tests pass and its HANDOFF checkpoint is committed — *before* the next phase starts, so no development is ever left
-stranded on a side branch. Each next phase branches from the updated PR #77 head.
+stranded on a side branch. Each next phase branches from the updated PR #77 head. With the owner's approval, PR #77 (phases 1.1–5.1)
+was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
+(`fix/history-<topic>`) and is merged back into `master` once tested.
 
 **Owner rule (2026-12-29): never wait for the owner's approval between phases.** When a phase or sub-phase is done
 (tests green, HANDOFF checkpoint committed), always merge it `--no-ff` into `feat/historical-visual-system-spec-v1`
@@ -23,6 +26,264 @@ failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ig
 **Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
 meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
 unpushed.
+
+**How the rules apply now that PR #77 is merged (2026-12-31).** PR #77 is closed (merged into `master` as `cc7d7cf`),
+so "merge into PR #77" now means: merge the finished `feat/history-<n>` / `fix/history-<topic>` branch `--no-ff` into
+`master` (after the full suite passes on the merge result), push `master`, and start the next phase off `origin/master`.
+
+---
+
+## Polish: render determinism (trade-network / battle) — `fix/history-network-determinism` (2026-12-29)
+
+**Question.** history-trade-network rendered `c35eed46…` / `d82b016e…` / `2de7d248…` across sessions (Phase 4.2 merge
+checkpoint), every variant first differing at frame 224 (~13 px, ≤ 10 levels, where a flow mark of `link.myos_india`
+tucks under the "Berenike" label halo), carried by x264 to frame 499; history-battle-phases / -route-campaign had a
+"cold render" flake (frames 179–249).
+
+**Findings.**
+- Those three trade-network hashes predate the Round 2 closeout fix (per-frame `<svg>` wrapper re-inserted) and were
+  rendered from a copy named `ex` (the folder name seeds the paper grain). From a copy named `history-trade-network`
+  this session's master renders the current reference `d949956d…` every time (3 / 3 before this change); from `ex` it
+  renders `9a88cfdb…` every time (6 / 6: mp4, two png-seq renders re-encoded, frame-by-frame). Frame 224 was the same
+  bytes whatever came before it (0…224, 222…224, 224 first, shuffled), under 3 parallel renders, on one CPU
+  (`taskset`), with 4 raster threads, GPU raster, with or without partial raster.
+- The DOM at a frame is a pure function of its time: identical `body.innerHTML` for frames 0–239 with V8 in its default
+  tiers, `--jitless` and `--always-turbofan`, and whatever the seek history.
+- **The raster still depended on the frames painted before it — in scenes Round 2 did not cover.** history-map-layers
+  (one `<svg>`, no per-frame layer) frame 15 gave **three different PNGs** with an identical DOM: seek 15 (or 0 → 15)
+  `27674814…`, 14 → 15 `9d3bdbd7…`, 0 … 15 in order `2ab5e692…` (what render.py writes). Round 2 re-inserted only the
+  per-frame `<svg>`'s wrapper; the base `<svg>`, the layers' compositing and the overlay were still painted and
+  rasterised incrementally by Chromium. This is the "history-dependent rasterisation" flake class: which variant a frame
+  gets depends on what the compositor did before (in this session consistently; under other timing / memory it need not
+  be — hence session-to-session and cold-run differences).
+- Chromium switches do not fix it (tried, measured, dropped): `--disable-partial-raster`,
+  `--run-all-compositor-stages-before-draw`, `--num-raster-threads=1`, `--disable-skia-runtime-opts`,
+  `--force-color-profile=srgb`. With all of them map-layers frame 15 still came out three ways
+  (`27674814…` / `9d3bdbd7…` / `688be10c…`), and `--disable-partial-raster` alone changed the sequential frame 15 —
+  i.e. changed references without removing the dependence.
+
+**Fix** (`templates/history_map/template.js`, `apply()`): the whole map box (the `<div>` holding the base `<svg>`, the
+per-frame `<svg>` and the transition overlay) is removed and re-inserted at the same place on every seek, after the
+per-frame wrapper's re-insertion (kept). Every frame then gets new layout objects, paint clients and compositing
+decisions, i.e. it is painted and rasterised like a first, cold frame: map-layers frame 15 is `27674814…` after any
+history. Nothing moves; DOM, plan and timeline are unchanged. Cost: trade-network png-seq 145 → 172 s in this (loaded)
+sandbox; `test_history_perf` budgets still pass.
+
+**Checks** (branch tree): history tests 721 passed / 1 skipped (3 that hit OOM kills / screenshot timeouts while the
+shared sandbox ran out of memory passed on rerun); `validate_examples.py`; build tools `--check` (unit packs, territory,
+sequence, label metrics); `catalog --check` viral-v2 / viral-v1 lock OK; `npm run lint` OK; `node --check` on the
+history JS.
+
+**Regression tests** `tests/test_history_render_determinism.py` (4): map-layers frame 15 identical after seeking 15,
+14 → 15, 0 … 15 and 40 → 15 (fails on the old template: 3 different PNGs); trade-network frames 220–228 identical
+warm-in-order vs cold-shuffled, and frame 224 rendered first; battle frames 179 / 201 / 215 / 233 / 249 identical cold
+(reversed, sparse) vs warm (171 … 249 in order); the template re-inserts its box.
+
+**Renders** (`render <copy named like the example> --fps 30 --no-frame-cache`, png-seq then the exact render.py x264
+command — same bytes as an mp4 render, checked: `9a88cfdb…` both ways — one at a time, 2-CPU arm64 sandbox shared with
+other agents, Playwright 1.66.1 / chromium-headless-shell 1260):
+
+| Example | Clip(s) | sha256 now | Runs | Before (2.4 table / this session, old template) |
+|---|---|---|---|---|
+| history-trade-network | 01 | `d949956d…` | 3 / 3 (2 mp4 + 1 png-seq frame-identical) | `d949956d…` — **unchanged: the new reference stays `d949956d…`** (copy named `ex`: `9a88cfdb…`, 6 / 6 old template) |
+| history-map-layers | 01 | `08c4d72a…` | 2 / 2 | `c18b47a4…` (frame 15 is now its "cold" raster) |
+| history-battle-phases | 01 | `b00c352f…` | 2 / 2 | `782d9a14…` |
+| history-route-campaign | 01 | `f6d21014…` | 2 / 2 | `5041c8a9…` |
+| history-units-formations | 01 / 02 | `42c9abb7…` / `bd9016b9…` | 1 | `46b2e881…` / `9def2c8c…` |
+| history-territories | 01 / 02 | `1041f1d0…` / `ca99d5d9…` | 1 | `fe69e6bc…` / `a20dcefd…` |
+| history-map-sequence 16:9 | 01–04 | `3954409c…` / `5157df41…` / `86896748…` / `e2c366cf…` | 1 | `3954409c…` / `ab96d025…` / `868b713e…` / `f2843c15…` |
+| history-stage-smoke | 01 | `c6965d35…` | 1 | `c6965d35…` unchanged |
+| history-foundation | 01 / 02 | `634f46e4…` / `414b18d8…` | 1 | `409ffa61…` / `5880370c…` |
+
+Every changed clip changes only because each frame is now rasterised from scratch (DOM identical); these are the new
+references. Rendering them again from copies named like the examples must give the same bytes.
+
+**Merged tree** (master `6b69785` + this branch): history tests 740 passed / 1 skipped (NATURAL_EARTH_DIR); renders trade-network `d949956d…` 3 / 3, map-layers `08c4d72a…`, units `42c9abb7…` / `bd9016b9…`, battle `b00c352f…` — all = the table.
+
+**Battle cold-render flake (frames 179–249):** not reproduced in this session (old template: every battle render here — mine and another agent's — gave
+`782d9a14…`); it belongs to the same class (incremental raster of a frame over what earlier frames left), which the box
+re-insertion removes. With the fix battle's frames 179–249 are identical cold (reversed, sparse) and warm (test above)
+and two full renders give one hash.
+
+**Open:** cross-*session* reproducibility can only be shown by rendering again in a new session — the next session
+should render trade-network / map-layers / battle from copies named like the examples and compare with the table.
+
+---
+
+## Polish: render hang hardening — `fix/history-render-hang` (2026-12-29)
+
+**Root cause** (seen in the 2.3 merge renders): `render.py` started ffmpeg with `stderr=PIPE` and read it only after
+`wait()`. ffmpeg's progress lines (several a second) filled the 64 KiB pipe on a slow, contended machine; ffmpeg then
+blocked in `pipe_write`, stopped reading frames, and Python blocked in `stdin.write` / `wait()` — both for ever, usually
+after the clip was fully encoded. Master already had a first fix (`61cdab1`, a stderr drain thread); this round makes
+streaming encodes robust end to end:
+- New `khordegir/ffstream.py`: `StderrDrain` (moved from render.py, still importable as `render.StderrDrain`; keeps the
+  last 64 KiB for the error message) and `FfmpegStream`, which `render.py` and `reel.py` now stream frames through. It
+  drains stderr from the start; a stall watchdog kills an encoder whose stdin write has been pending > 600 s
+  (`KHORDEGIR_FFMPEG_STALL_SECS`); the wait after the last frame is bounded (900 s, `KHORDEGIR_FFMPEG_FINISH_SECS`);
+  a write to an encoder that died raises `FfmpegError` with ffmpeg's last lines (not a bare `BrokenPipeError`, and the
+  GPU fallback `perf.stream_failed` now runs in that case too); any exception (page error, Ctrl+C) kills and reaps the
+  encoder, so a retried step never races a stale ffmpeg writing the same file. Stalls carry a Resume hint.
+- `build_ffmpeg_command` (and reel's encoders) add `-hide_banner -nostats`: no progress lines on stderr at all.
+  Logging options only — renders are byte-identical: `history-route-campaign` `5041c8a9…bfa058df5e` (= the same copy
+  rendered with the unchanged master code, and the current reference in the 2.4 table), `history-units-formations`
+  slide-01 `46b2e881…75ddfe06` / slide-02 `9def2c8c…b12fca92` (= reference).
+- `reel.py` encoders had `stderr=DEVNULL` (no hang, but failures said only "ffmpeg failed"): now piped + drained, with
+  the encoder's error text. `steps.run_ffmpeg`: `timeout` now bounds the whole run (the stdout loop could block on a
+  wedged ffmpeg before `wait(timeout)` ran) and an exception kills + reaps ffmpeg.
+- `presenter_composite.Writer` (Presenter Studio, from master #84): same treatment — drained stderr with the error
+  text, stall/finish bounds, and the encoder is killed if a chunk fails part-way.
+- `lib/stageRenderer.js` (Node editor): Chromium's and ffmpeg's stderr were accumulated without bound (Chromium's for
+  the whole session, rescanned with a regex on every chunk) → bounded 16 KiB tails; an ffmpeg that exits early no longer
+  throws an unhandled stdin `EPIPE` nor leaves the frame writer awaiting a `drain` that never comes; `-nostats`.
+- Audited, already safe: `net.run_watched`, `selfupdate.fetch_progress` (both streams read on threads), `live.py` /
+  `bg_worker.py` / `autosetup.py` (stderr merged into a stdout that is read line by line), `smart_mix.py` (stderr to
+  temp files), `vibe_server.py` (DEVNULL), Playwright's own Chromium (driver drains it), desktop `recorder.js` /
+  `servers.js` (bounded tails, stdin error handlers).
+- Verified: history tests 717 passed / 1 skipped (NATURAL_EARTH_DIR; one Page.goto timeout under load passed on
+  rerun); `npm run lint`, `validate_examples.py`, build tools `--check`, `catalog --check` v1/v2 OK.
+  `test_presenter_export` is OOM-killed in this shared sandbox with or without this change (unverified here).
+- Regression tests `tests/test_render_stderr_drain.py` (13): a fake encoder writing ~600 KB of stderr before, during and
+  after its frames hangs the old write → close → `wait()` sequence (guarded) and finishes through `FfmpegStream`;
+  encoder dying mid-stream / non-zero exit / stalled / never exiting / exception in the block; `run_ffmpeg` timeout;
+  end to end, `render_project` on `history-stage-smoke` with a chatty fake `ffmpeg` on PATH finishes (with the drain
+  disabled the same test hangs — checked by hand) and a failing fake's message reaches the step error.
+
+---
+
+## Polish round — map overlay layout (2026-12-29)
+
+Branch `fix/history-legend-layout` (off master `cc7d7cf`). Contract / engine versions unchanged (layout behaviour only).
+
+* **Root cause.** The sides key was positioned in `template.js` (`buildUnits`) by one rule — stacked above the legend,
+  aligned to its outer edge — mirrored in `layout.units_key_box` for lint only. Above a tall **top-right** legend that
+  rule put the key above y = 0, i.e. off the top of the frame (seen during camera zooms of the units + route +
+  territories scene); 3.2's fallback then put it *beside* the legend, bottoms aligned — in the middle of the map, over
+  units and labels. At 9:16 the fallback clamp pushed the key onto the legend (`x = −154 → 24`), and a top-corner
+  legend could cover the date chip / phase card / cartouche. Map labels never avoided the key (it was not an obstacle),
+  so labels could sit under it.
+* **Fix.** One collision-aware placement of the viewport-fixed boxes in the planner: `layout.arrange_boxes` /
+  `place_key` / `legend_at` + `labels.legend_variants`, JS twin `Stage.history.carto.arrangeBoxes` / `placeKey` /
+  `legendAt` / `legendVariants` (bit-identical in node). Top boxes (cartouche, chip, phase card) stay; the legend keeps
+  its corner (moved under a top box it covers), shrinks to two columns or changes corner only when needed; the key is
+  stacked on the legend's inner side (above a bottom legend — the old place — or **below a top legend**), else beside
+  it, else a free corner; every candidate is clamped into the 24 px safe frame. The plan carries `units_key` (template
+  draws it there; `K.label.key` = `labels.KEY` exported to the Stage) and legend columns at any format. Map labels and
+  engagement labels treat the key as an obstacle. Everything is camera-independent → no jitter across a zoom.
+  SCENE-DATA-CONTRACT "Overlay layout" (§11.16 layout text) documents the order.
+* **Effect on examples.** Every example's legend / key box is unchanged at 16:9 and 9:16 (their layouts were already
+  clean), so 16:9 plans and render hashes are unchanged. The only plan change in the examples: history-battle-phases at
+  **9:16** — engagement labels now also avoid the sides key (`engage_labels` offsets differ; no 9:16 reference hash
+  is recorded for it). The combined scene (route-campaign + territories + units): key moves from mid-map
+  (1053, 635) to below the legend (1422, 805) at 16:9; at 9:16 the legend moves under the date chip (y 120 → 190) and
+  the key below it (was on top of the legend).
+* **Tests**: new `tests/test_history_legend_layout.py` (14): example layouts pinned, every example + 8 combined-scene
+  variants clean and inside the safe frame at 16:9 / 9:16 / 1:1, key below a top legend, top-left legend under the
+  cartouche + chip, two-column and corner fallbacks, no-clean-layout fallback stays in frame, labels never under the
+  key, camera independence; twins (300 random arrangements, whole plans of the variants); real stage at 16:9 and 9:16
+  across the zoom-ins (8 seeks incl. a revisit): drawn key = plan box, identical pixel box every frame, inside the safe
+  frame, clear of legend / chip / cartouche and every drawn map label. `test_history_framing` twin test updated to the
+  new API (`C.unitsKeyBox(plan)`, `C.unitsKeySize`).
+
+**Verified** (`khordegir-studio/`, shared 2-CPU sandbox with other agents rendering): history tests
+**729 passed / 2 failed / 1 skipped** before the merge — the 2 failures are environmental: `test_history_dates` CLI test
+passes with `KHORDEGIR_NO_VENV=1` (the venv re-exec lacks `yaml` here), `test_history_perf` 9:16 seek median 80.7 ms vs
+80 ms budget under CPU contention; skip = basemap rebuild (`NATURAL_EARTH_DIR`). `npm run lint` OK, `validate_examples.py`
+OK, `build_{sequence,territory}_example.py --check` current, `build_unit_packs.py` / `build_label_metrics.py --check` OK,
+`catalog --check` viral-v2 / viral-v1 lock OK.
+
+**Render-match** (`render <copy named like the example> --fps 30 --no-frame-cache`, `KHORDEGIR_NO_VENV=1`):
+
+| Example | Result | Reference |
+|---|---|---|
+| history-units-formations slide-01 / 02 (sides key) | `46b2e881…` / `9def2c8c…` | = reference |
+| history-map-sequence slide-03 / 04 16:9 (03 has a sides key) | `868b713e…` / `f2843c15…` | = reference (01 / 02 OOM-killed by the shared sandbox, not retried; no key, plans identical) |
+| history-map-layers | `c18b47a4…` | = reference |
+| history-route-campaign | `5041c8a9…` | ≠ `a03519ec…`, but = the current-master baseline rendered in this environment by the render-hang agent (`/tmp/rh-base`): environment, not this change (plan identical) |
+| history-battle-phases (sides key) | `782d9a14…` | ≠ `e044a79d…`, but = another agent's render of the same example on its branch this session; old vs new code stage screenshots at 0.5 / 12 / 19 / 31 s (16:9) and 19 / 31 s (9:16) are byte-identical — environment, not this change |
+
+No reference hash changes intentionally: every example's legend / key box is unchanged. Several renders first died
+with `BrokenPipeError` = ffmpeg OOM-killed (`dmesg`: global OOM, ~470 MB free while several agents rendered); rerun
+when memory was free.
+
+Frames checked by eye: the combined scene at 16:9 (2 / 10 / 14 s: key under the top-right legend, right edges aligned,
+clear of units and labels) and 9:16 (5.8 / 14 s: legend under the date chip in two columns, key under it);
+units-formations slide-02 at 8 s (key above the bottom-right legend, as before).
+
+**Open items**
+* Top boxes among themselves are not arranged: at 1:1 history-battle-phases' cartouche and phase card overlap (lint
+  WARNs; phase card placement is 3.2's). The 16:9 cartouche estimate (`labels.cartouche_box`) ignores the template's
+  `max-width: 55%` wrap, so a very long title is estimated wider than drawn.
+* Unit tokens / unit labels are still not obstacles for the legend / key placement (the key avoids fixed boxes only;
+  framing lint reports tokens under it).
+
+---
+
+## Render coverage — combinations rendered in full (2026-12-29, polish round)
+
+Branch `fix/history-render-coverage` (off master `cc7d7cf`). Contract unchanged (`hsd/1.12.0`); engine drawing / placer
+fixes, no version bump (the legend-layout branch owns the next bump).
+
+* **Why**: territory `morph` had tests but no render; territories + route + units and network + battle were only
+  seen by browser tests. New example **`history-showcase`** (generated by `tools/build_showcase_example.py`, sourced:
+  Arrian 1.11 / 1.17 / 2.4 / 2.8 / 2.20, Britannica, Wikipedia coordinates; Natural Earth basemap):
+  1. *Alexander, 334–333 BCE* — Alexander's kingdom grows by a **morph** while the Achaemenid outline **cross-fades**
+     at the same time; the march Pella → Issus draws on with waypoints; camera onto Issus; the two armies at the
+     Pinarus placed as unit tokens. No title cartouche (the zoom carries Granicus through the top-left corner).
+  2. *Tyre, 332 BCE* — the fleets that came over to Alexander at Sidon as a **network** (Arrian's numbers as text on
+     ordinal ranks), then a **battle**: two wings sail to Tyre, harbour blocked, three triremes sunk (phases, move_unit,
+     engage, unit_state destroyed).
+* **Bugs found by looking at the frames, fixed at the root** (tests: `tests/test_history_render_coverage.py`):
+  1. A morph's gain highlight showed the *end* outline from the first frame, ahead of the moving border → the gain
+     (or loss mask) path now follows the moving outline (`history-territories.js`, drawing only).
+  2. The moving fill used the old state's opacity and stepped to the new state's at the end (a pop when certainty
+     differs; a claim would have been filled) → eased from one to the other (claims 0).
+  3. The date chip stayed empty for ~2 s in the middle of a 6.5 s transition (each date fade lasted half the event)
+     → each fade lasts at most `CHIP_FADE_MAX_S` = 1.3 s (`territories.chip_alphas` ↔ JS). Every existing example has
+     d/2 ≤ 1.3 s, so their chips are unchanged (tested against the old formula).
+  4. Unit tokens blocked map labels at every camera sample, even before their `place` event → the Tyre label was
+     dropped at the wide opening view by fleet tokens placed only after the camera moved in. Now a placed unit is no
+     obstacle at a sample whose time span ends before it is placed (`choreo.track_sample_windows` +
+     `map_plan.unit_obstacles` ↔ `Cc.choreo.sampleWindows` / `Cc.unitObstacles`; parity tested on the showcase).
+     Units without a `place` event are unchanged.
+* **Reported to the legend/key owner** (resolved by the merge, below): the sides key was not a label obstacle — the
+  "Alexander's kingdom" polity label of showcase beat 1 sat under the units key. `fix/history-legend-layout` (3cc699f)
+  adds the key to the obstacles; after merging it the label had no free position and was dropped (see below).
+* **Still not rendered by any example** (4.1 / 5.1 review): timeline decade / century bands, the open-end chevron and a
+  period highlight band (4.1); evidence statuses original / replica / restoration / reconstruction (5.1 — needs
+  rights-cleared real images). The placer is still time-blind for link labels and moving units (same root as the
+  2.4 "Royal Road" item).
+
+**Merge with master (legend/key layout 3cc699f, render-hang fix, determinism 66102a1) — 2026-12-29.** Git merged
+cleanly; both obstacle changes coexist in `map_plan.plan` ↔ `Cc.plan` (the sides key is a label obstacle *and* unit
+tokens are obstacles only from their `place` event; parity test passes). Found and fixed on the merged tree:
+  5. Beat 1's "Alexander's kingdom" label (`label_at` [22.0, 39.6]) now hit the sides key (stacked above the
+     bottom-left legend) at the wide view and was **dropped** (lint WARN, real-stage test failed) → `label_at`
+     [22.6, 39.9], still inside the kingdom, placed above the key at 16:9 and 9:16 (`build_showcase_example.py`).
+  6. Render inspection of clip 2: at the wide opening view the **Rhodes hub ring sat half under the title cartouche**
+     (16:9, frames 0–~280; its label was drawn, the marker clipped) → `MAP2` north edge 37.6 → 38.1 (more sea above;
+     scale unchanged, nothing dropped at either format). Regression test
+     `test_showcase_key_sites_are_never_under_a_fixed_box_where_the_camera_rests` (fails on the old framing).
+  * Lint gap noted, not changed: `layout.framing_issues` reports a key site under a fixed box only across formats
+    (shown at 16:9, never in shot at 9:16), not within the reference format. Adding that WARN would newly flag
+    `history-map-layers` 9:16 (Memphis under the legend at t=0) and `history-units-formations` 9:16 (Gaugamela north
+    under the cartouche at 8.7 s), so it is left for a lint round.
+* Clip inspection (both clips, every 45 / 55 frames + per-frame difference stats): no blank frames after the
+  standard 0.3 s fade-in, no single-frame pops (the only isolated bump, frame 13, is a ≤ 3-level whole-frame x264
+  quantisation change at a B-frame boundary, present in both clips); every phase card, unit token, engagement label and
+  "destroyed" tag readable; date chip of beat 1 is near-empty for ~0.65 s between the capped 1.3 s fades (fix 3).
+
+**Renders** (`render <copy in a folder named history-showcase> --fps 30 --no-frame-cache`, mp4, one at a time, 2-CPU
+arm64 sandbox, Playwright 1.66.1 / chromium-headless-shell 1260, branch tree = master 66102a1 + this branch):
+
+| Example | Clip | sha256 | Runs |
+|---|---|---|---|
+| history-showcase | 01 (Alexander, 22 s, 660 frames) | `135e15f7dc2f1cbd…` | 3 / 3 identical |
+| history-showcase | 02 (Tyre, 26 s, 780 frames) | `ad81dad14bcb8f20…` | 2 / 2 identical |
+
+(Clip 02 before the Rhodes framing fix: `f7eac357…`, 1 run.)
+history-territories (copy named `history-territories`, same tree) renders `1041f1d0…` / `ca99d5d9…` — the
+"render determinism" references: the morph / chip-fade fixes leave it unchanged.
 
 ---
 
@@ -464,7 +725,7 @@ passes; `build_unit_packs.py --check` exit 0; `build_territory_example.py --chec
 viral-v2 + viral-v1 lock OK; `npm run lint` OK; `node --check` on all history JS; lint (on copies) 0 errors on all
 seven history examples (0/0/0 except `history-territories` and `history-units-formations`: the 2 accepted pacing
 WARNs + 1 INFO each); `khordegir history` on the territory example: hsd/1.6.0, engine 1.7.0, 25/25 claims sourced.
-**Renders** (`render … --fps 30`, from copies): `history-territories` (copy named `ht`, as on the branch) `slide-01.mp4` sha256 `cf36a0e8…f66124e9` (732 frames, 24.400 s), `slide-02.mp4` `1db46ce3…b289cf` (564 frames, 18.800 s) = the branch renders, byte-identical. `history-route-campaign` and `history-units-formations` were re-rendered after the push (render paths untouched by 2.3 except the version strings); results are in the merge report. **Render seeds come from the project folder name** (`_seed: "<folder>:…"`): a copy under another name renders ±1-level grain differences in every frame after the first, so render-match checks must use the same folder name as the reference render. **Render tool hang seen:** `render.py` opens ffmpeg with `stderr=PIPE` and never reads it until `wait()`; on a slow, contended machine ffmpeg's progress stats fill the 64 KB pipe and both processes block (ffmpeg in `pipe_write`, Python in `wait`) after the clip is fully encoded (pre-existing, not 2.3; drained by hand here; fix: `-nostats` or drain stderr in a thread).
+**Renders** (`render … --fps 30`, from copies): `history-territories` (copy named `ht`, as on the branch) `slide-01.mp4` sha256 `cf36a0e8…f66124e9` (732 frames, 24.400 s), `slide-02.mp4` `1db46ce3…b289cf` (564 frames, 18.800 s) = the branch renders, byte-identical. `history-route-campaign` and `history-units-formations` were re-rendered after the push (render paths untouched by 2.3 except the version strings); results are in the merge report. **Render seeds come from the project folder name** (`_seed: "<folder>:…"`): a copy under another name renders ±1-level grain differences in every frame after the first, so render-match checks must use the same folder name as the reference render. **Render tool hang seen:** `render.py` opens ffmpeg with `stderr=PIPE` and never reads it until `wait()`; on a slow, contended machine ffmpeg's progress stats fill the 64 KB pipe and both processes block (ffmpeg in `pipe_write`, Python in `wait`) after the clip is fully encoded (pre-existing, not 2.3; drained by hand here; fix: `-nostats` or drain stderr in a thread). *Fixed: `61cdab1` + `fix/history-render-hang` (see the polish section at the top).*
 
 **Next (parallel-safe):** 3.2 battle phases and 4.2 networks merge on top (hsd/1.7 + engine 1.8, then 1.8 / 1.9;
 renumber their §11.13 drafts), then 2.4 map integration / export.

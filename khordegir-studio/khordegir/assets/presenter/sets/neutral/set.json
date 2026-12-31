@@ -1,0 +1,33 @@
+{
+ "name": "Neutral",
+ "light": {
+  "dir": [
+   -0.55,
+   -0.4
+  ],
+  "color": [
+   1.0,
+   0.97,
+   0.93
+  ]
+ },
+ "pos": "center",
+ "deskY": 1.0,
+ "grain": 0.012,
+ "flicker": 0.0,
+ "mood": "warm grey paper backdrop, portrait studio",
+ "id": "neutral",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg"
+ },
+ "mean": [
+  0.2731,
+  0.2591,
+  0.2435
+ ],
+ "licence": "Original procedural artwork (khordegir/presenter_sets.py), MIT \u2014 no third-party images"
+}

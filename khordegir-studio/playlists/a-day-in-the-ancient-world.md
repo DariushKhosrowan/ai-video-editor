@@ -99,7 +99,7 @@ Status and links (generated from the playlist YAML; the notes below never carry 
 | 5 | What Was a Normal Day Like in Edo, the City That Became Tokyo? \| Calm History | `day-edo-en` | **scripted** | — | — |
 | 6 | What Was a Day Like in Tenochtitlan, the City on a Lake? \| Calm History | `day-tenochtitlan-en` | **scripted** | — | — |
 | 7 | What Was a Day Like in Medieval London? \| Calm History | `day-medieval-london-en` | **planned** | — | — |
-| 8 | What Was a Day Like in the Greatest City of the Medieval World? \| Calm History | `day-song-kaifeng-en` | **planned** | — | — |
+| 8 | What Was a Day Like in the Greatest City of the Medieval World? \| Calm History | `day-song-kaifeng-en` | **scripted** | — | — |
 
 <!-- episode-status:end -->
 

@@ -4,18 +4,23 @@
    its own NVENC recorder (no share picker) while taking the microphone raw from PipeWire / PulseAudio. */
 const path = require("path");
 const fs = require("fs");
+// FIRST: a terminal that goes away must never crash the app (lib/safeio.js — the "write EIO" dialog). Main-process
+// code writes to the terminal ONLY through safeio.out / safeio.err (test/no-raw-stdio.test.js enforces it).
+const safeio = require("./lib/safeio");
+safeio.install({ onBroken: (name, e) => { try { log(`terminal ${name} gone (${e && (e.code || e.message)}) — echo off, the log file keeps everything`); } catch (_) {} } });
 const gpu = require("./lib/gpu");
 
 const gpuEnv = gpu.applyGpuEnvironment(); // before Electron starts the GPU process
 
-const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker, nativeTheme } = require("electron");
+const { app, BrowserWindow, Menu, Tray, Notification, dialog, ipcMain, shell, session, desktopCapturer, powerSaveBlocker, powerMonitor, nativeTheme } = require("electron");
 const { Servers } = require("./lib/servers");
 const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
 const themeLib = require("./lib/theme");
-const { Inhibitor, windowsShutdownBlock } = require("./lib/inhibit");
+const { Inhibitor, cleanupStale, windowsShutdownBlock } = require("./lib/inhibit");
+const { makeSessionEnd, attachWindow: attachSessionEnd } = require("./lib/sessionend");
 const { JobsWatch, askClose, stopAll, pauseAll, resumeAll, keepAlive, active: activeJobs, paused: pausedJobs } = require("./lib/jobswindow");
 
 gpu.applyChromiumSwitches(app);
@@ -51,23 +56,67 @@ function addRecent(dir, title) {
   config.recent = [{ dir, title: title || path.basename(dir), at: Date.now() }].concat((config.recent || []).filter((r) => r && r.dir !== dir)).slice(0, RECENT_MAX);
 }
 let config = {};
-let logStream = null;
+let logStream = null, logStreamFailed = false;
+function openLogStream() {
+  if (logStream || logStreamFailed) return logStream;
+  try {
+    const d = path.join(app.getPath("userData"), "logs"); fs.mkdirSync(d, { recursive: true });
+    logStream = fs.createWriteStream(path.join(d, "khordegir-studio.log"), { flags: "a" });
+    // a full disk / removed folder: stop file logging instead of an uncaught 'error' event
+    logStream.on("error", (e) => { logStream = null; logStreamFailed = true; safeio.err(`log file: ${e.message}\n`); });
+  } catch (_) { logStreamFailed = true; }
+  return logStream;
+}
 function log(line) {
   const s = `${new Date().toISOString()} ${line}\n`;
-  if (!logStream) {
-    try { const d = path.join(app.getPath("userData"), "logs"); fs.mkdirSync(d, { recursive: true }); logStream = fs.createWriteStream(path.join(d, "khordegir-studio.log"), { flags: "a" }); } catch (_) {}
-  }
-  if (logStream) logStream.write(s);
-  if (!IS_PACKAGED) process.stdout.write(s);
+  const st = openLogStream();
+  if (st) { try { st.write(s); } catch (_) {} }
+  if (!IS_PACKAGED) safeio.out(s);  // never throws, never crashes when the terminal is gone
 }
 // errors are printed on the terminal the app runs in even when packaged (and kept in the log file)
 function logError(text) {
   const lines = String(text || "").replace(/\s+$/, "").split("\n").map((l) => (l.startsWith("[studio error]") ? l : `[studio error] ${l}`));
   const s = `${new Date().toISOString()} ${lines.join("\n")}\n`;
-  if (!logStream) log("");
-  if (logStream) logStream.write(s);
-  try { process.stderr.write(s); } catch (_) {}  // stderr: also when packaged (log() echoes only in a dev checkout)
+  const st = openLogStream();
+  if (st) { try { st.write(s); } catch (_) {} }
+  safeio.err(s);  // stderr: also when packaged (log() echoes only in a dev checkout)
 }
+
+// ---------------------------------------------------------------- automatic bug reports (lib/crashreport.js → GitHub Issues)
+const { CrashReporter, gitCommit } = require("./lib/crashreport");
+let crash = null;
+function crashReporter() {
+  if (crash) return crash;
+  const off = process.env.KHORDEGIR_CRASH_REPORT === "0" || (config && config.crashReport === false);
+  crash = new CrashReporter({
+    dir: path.join(app.getPath("userData"), "crash-reports"),
+    tokenFile: path.join(app.getPath("userData"), "github-token"),
+    log, enabled: !off,
+    env: { version: app.getVersion(), commit: IS_PACKAGED ? "" : gitCommit(REPO_ROOT), packaged: IS_PACKAGED, platform: process.platform, arch: process.arch, electron: process.versions.electron, node: process.versions.node },
+  });
+  return crash;
+}
+function reportBug(kind, error, extra) {
+  try { return crashReporter().report(kind, error, extra); } catch (_) { return ""; }
+}
+// A main-process exception is logged + reported and the app keeps running (Electron's default would show a modal
+// dialog and leave the app in the same state). A broken terminal is not a bug: safeio already turned echo off.
+let errorDialogOpen = false;
+process.on("uncaughtException", (e) => {
+  if (safeio.isBrokenPipe(e)) return;
+  logError(`main process: ${(e && e.stack) || e}`);
+  const sig = reportBug("main-uncaught", e);
+  if (app.isReady() && !errorDialogOpen) {
+    errorDialogOpen = true;
+    dialog.showMessageBox({ type: "error", title: "Khordegir Studio — error", message: "An error occurred in the app.", detail: `${(e && e.message) || e}\n\nIt was logged${sig ? " and reported automatically (" + sig + ")" : ""}. The app keeps running.` })
+      .catch(() => {}).finally(() => { errorDialogOpen = false; });
+  }
+});
+process.on("unhandledRejection", (e) => {
+  if (safeio.isBrokenPipe(e)) return;
+  logError(`main process (unhandled rejection): ${(e && e.stack) || e}`);
+  reportBug("main-unhandled-rejection", e instanceof Error ? e : new Error(String(e)));
+});
 
 // ---------------------------------------------------------------- projects
 const isProject = (d) => { try { return fs.existsSync(path.join(d, "video.yaml")) || fs.existsSync(path.join(d, "video.yml")); } catch (_) { return false; } };
@@ -129,6 +178,8 @@ function trayMenu() {
     ...pauseMenu(),
     afterJobsMenu(),
     { type: "separator" },
+    { label: "Release shutdown block", click: releaseShutdownBlock },
+    { type: "separator" },
     { label: "Quit", click: () => app.quit() },
   ]);
 }
@@ -175,7 +226,33 @@ function showMain() {
 }
 
 // ---------------------------------------------------------------- Exports & Uploads (lib/jobswindow.js)
-const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null });
+// held only while a job is active; never vetoes a shutdown (Linux: a logind DELAY lock, see lib/inhibit.js)
+const inhibitor = new Inhibitor({ blocker: powerSaveBlocker, log, winBlock: process.platform === "win32" ? windowsShutdownBlock(() => jobsWin || mainWin) : null,
+  onPrepareForShutdown: () => sessionEndQuit("logind PrepareForShutdown") });
+// last resort: whatever way the process ends, no inhibitor child is left behind (the watchdog covers kill -9)
+process.on("exit", () => { try { inhibitor.killAllNow(); } catch (_) {} });
+/** "Release shutdown block" (App menu, tray): drops every lock now, also ones an earlier run left behind. */
+function releaseShutdownBlock() {
+  const r = inhibitor.forceRelease();
+  log(`release shutdown block: done (${r.stale} stale)`);
+  if (Notification.isSupported()) { try { new Notification({ title: "Shutdown block released", body: "Khordegir Studio holds no shutdown or sleep lock now. Running jobs go on and resume after a restart.", icon: windowIcon() }).show(); } catch (_) {} }
+  return r;
+}
+/** The OS is shutting down / logging off (Windows session-end, logind PrepareForShutdown, macOS powerMonitor
+    'shutdown'): never veto, never ask. The jobs are resumable (their workers save as they go and continue on the next
+    start); stop the recorder and the Studio server (killing their children), let every lock go, and exit — within a
+    few seconds whatever happens. */
+const sessionEndQuit = makeSessionEnd({
+  log, exit: (c) => app.exit(c), deadlineMs: 4000,
+  onStart: () => { forceQuit = true; guardPassed = true; quitWhenIdle = false; quitting = true; },
+  steps: [
+    async () => powerMode.dispose(),
+    async () => jobsWatch.stop(),                        // releases the inhibitor
+    async () => { if (recorder) await recorder.shutdown(); },   // its ffmpeg
+    async () => { if (servers) await servers.stopAll(); },      // the Python Studio server (SIGTERM, then SIGKILL)
+    async () => inhibitor.killAllNow(),
+  ],
+});
 let lastPauseSig = "";
 const jobsWatch = new JobsWatch({
   getBase: () => (servers && servers.studio && servers.studio.alive() ? servers.studioUrl : ""),
@@ -233,7 +310,8 @@ function openJobsWindow(opts) {
     e.preventDefault();
     closeWarning("close");
   });
-  jobsWin.on("query-session-end", (e) => { if (jobsWatch.busy) { log("session end refused: a job runs"); e.preventDefault(); } });
+  // Windows log-off / shut down: never refused (no preventDefault) — the app saves and quits at once
+  attachSessionEnd(jobsWin, sessionEndQuit, log);
   jobsWin.on("closed", () => {
     jobsWin = null;
     if (!quitting && !keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && (!mainWin || mainWin.isDestroyed())) app.quit();
@@ -314,7 +392,7 @@ function createMainWindow() {
     e.preventDefault();
     guarded("quit", () => { guardPassed = true; app.quit(); });
   });
-  mainWin.on("query-session-end", (e) => { if (jobsWatch.busy) e.preventDefault(); });
+  attachSessionEnd(mainWin, sessionEndQuit, log);
   // also while the app runs (a crash or a kill still remembers the window), at most twice a second
   let boundsTimer = null;
   const saveSoon = () => { clearTimeout(boundsTimer); boundsTimer = setTimeout(saveBounds, 500); };
@@ -409,7 +487,7 @@ async function selfTest(secs) {
     }
     result = { ok: !!(take && take.bytes > 0), take, errors, status, probe: (() => { try { return JSON.parse(probe); } catch (_) { return probe; } })(), captureSize: await js("window.studio.captureSize") };
   } catch (e) { result.error = e.stack || String(e); }
-  process.stdout.write("E2E_RESULT " + JSON.stringify(result) + "\n");
+  safeio.out("E2E_RESULT " + JSON.stringify(result) + "\n");
   app.quit();
 }
 
@@ -480,6 +558,7 @@ function buildMenu() {
       ...(quitGuard.pending ? [{ label: `Cancel “${({ quit: "Quit", restart: "Restart", server: "Restart the server" })[quitGuard.pending.action] || "Quit"} when finished”`,
         click: () => { quitGuard.cancelPending(); log("quit guard: queued action cancelled"); buildMenu(); } }] : []),
       { label: "Diagnostics", click: showDiagnostics },
+      { label: "Release shutdown block", click: releaseShutdownBlock },
       Object.assign(updater.menuItem(() => mainWin), { enabled: !IS_PACKAGED }),
       { type: "separator" },
       { role: "quit" },
@@ -519,6 +598,7 @@ const CODE_AT_START = codeStamp();
 ipcMain.on("kd:renderer-error", (e, text) => {
   if (!fromStudio(e)) return;
   logError(`page: ${String(text || "(no details)").slice(0, 20000)}`);
+  reportBug("page-error", String(text || "(no details)").slice(0, 20000), { url: (e.senderFrame && e.senderFrame.url || "").replace(/\?.*$/, "") });
 });
 ipcMain.handle("kd:caps", guard(async () => {
   const caps = await recorder.capabilities();
@@ -591,13 +671,21 @@ if (!app.requestSingleInstanceLock()) {
     config = readConfig();
     theme = themeLib.install({ nativeTheme, BrowserWindow, config, writeConfig });
     log(`start v${app.getVersion()} packaged=${IS_PACKAGED} nvidia=${gpuEnv.nvidia} appGpu=${gpuEnv.mode} (${gpuEnv.why}) studioRoot=${STUDIO_ROOT}`);
+    crashReporter().flush().catch(() => {});  // reports kept from earlier runs (offline / no token then)
+    // a crashed / killed earlier run may have left its systemd-inhibit lock behind: let it go
+    if (process.platform === "linux") { try { cleanupStale({ log }); } catch (e) { log(`inhibit: cleanup: ${e.message}`); } }
+    // macOS: a logout / shutdown quits without the "a job runs" question (which would cancel it)
+    if (process.platform === "darwin") { try { powerMonitor.on("shutdown", () => sessionEndQuit("macOS shutdown")); } catch (_) {} }
+    app.on("render-process-gone", (_e, wc, d) => {
+      if (d && ["crashed", "oom", "launch-failed", "integrity-failure"].includes(d.reason)) reportBug("renderer-gone", new Error(`renderer ${d.reason} (exit ${d.exitCode})`), { url: String((wc && wc.getURL && wc.getURL()) || "").replace(/\?.*$/, "") });
+    });
     app.on("child-process-gone", (_e, d) => {
       if (d.type !== "GPU") return;
       gpuCrashes += 1;
       log(`GPU process gone (${d.reason}, code ${d.exitCode}) ×${gpuCrashes} — set KHORDEGIR_GPU=auto or KHORDEGIR_OZONE=wayland to try another mode`);
     });
     setTimeout(() => log(`gpu: ${gpuStatusLine()}`), 4000);
-    servers = new Servers({ studioRoot: STUDIO_ROOT, repoRoot: REPO_ROOT, log, lan: config.lan !== false });
+    servers = new Servers({ studioRoot: STUDIO_ROOT, repoRoot: REPO_ROOT, log, lan: config.lan !== false, onError: (name, text) => reportBug(`${name}-server-error`, text.replace(/^\[studio error\] ?/gm, "")) });
     recorder = new NativeRecorder({ ffmpeg: process.env.KHORDEGIR_FFMPEG || config.ffmpeg || "ffmpeg", log, forceEncoder: process.env.KHORDEGIR_ENCODER || config.encoder || "" });
     recorder.capabilities().catch(() => {});
 
@@ -651,5 +739,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("window-all-closed", () => { if (keepAlive({ jobsWinOpen: false, busy: jobsWatch.busy }) && ensureTray()) return; app.quit(); });
   app.on("activate", () => { if (!mainWin) showMain(); });
   // a signal (Ctrl+C in the terminal, the session ending) never asks: the Studio server stops its jobs cleanly itself
-  for (const sig of ["SIGINT", "SIGTERM"]) process.on(sig, () => { forceQuit = true; app.quit(); });
+  // SIGTERM is also how systemd ends the session at poweroff: the same prompt exit as a session end
+  process.on("SIGINT", () => { forceQuit = true; app.quit(); });
+  process.on("SIGTERM", () => sessionEndQuit("SIGTERM"));
 }

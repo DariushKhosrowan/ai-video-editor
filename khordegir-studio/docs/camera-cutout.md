@@ -1,0 +1,319 @@
+# Camera cutout — quality upgrade (branch `feature/camera-cutout-quality`)
+
+Owner's ask (2026-12-30): appear on camera (above all in the Mazda Podcast) and look natural — no wall band round the
+head, no stair-stepped edges, no ghosting hand; a "Blur background" and a "Dim & blur" look of his real room; a
+background scan; Presenter polish; auto-framing; one Reset button.
+
+## Resume here
+
+* **Status (2026-12-31):** P0–P10 merged to `master` (see the commits table). P10 fixed slow-computer mode (motion-
+  compensated stale mask: person lost 77.6 % → 1.5 %, ghost 0.11 → 0.012), the hand detail pass's holes, and dim-room
+  hands (mask floor + colour key: dim warm gap kept 3.0 → 1.1 % with Best, 10.3 → 7.4 % with Balanced; Dim & blur
+  light band +3.2 → +1.6 %). **Auto = Balanced** (square): *Best* (multiclass) still misses the grey-room gate by
+  0.0007 (0.9833), so it is opt-in. See "P10" below.
+* **Next step:** dark-room fingers (notches 15–19 %, dark face-lit gap kept ~10 %): the 256-texel full-frame mask is
+  the limit; a detail pass that works on lifted frames without the halo seen in P10 is the open idea.
+* **For the owner:** Person model **Auto** (Balanced); Advanced → Person model → **Best** for the finest hands on the
+  RTX 3050. **Re-scan the background** under the light you record with (Camera panel → Re-scan background).
+  `docs/on-camera-guide.md`.
+* **Verify:**
+  ```bash
+  cd khordegir-studio
+  PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py
+  npm run lint                                    # from the repo root
+  ```
+  P10 harness: `/workspace/work/perf/p10/final.sh` (all gates → `out/final.txt`, `out/fin-*.txt`). Older harness: `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
+  and fast-move clips), `run_live.py --lag N --model M`, `metrics5.py` (gap / halo), `montage5.py`
+  (→ `/workspace/work/perf/cutout-handgap.png`).
+* **Open decisions:** none blocking (see "Decisions").
+
+## Diagnosis of the old pipeline (before this branch)
+
+| | Live (Studio preview + what the take films) | Export ("Re-render slides crisp") |
+|---|---|---|
+| Where | `live_ui/presenter/cutout-gl.js` (WebGL2) in the stage page; Camera panel `camera-panel.js`, stage layer `presenter-layer.js` | `presenter_composite.py` + `matting.py` (numpy) |
+| What decides alpha | a **room key**: white-wall YCbCr/brightness key against the calibrated (or auto-learned) plate, or the dark-room σ key. The person model only *gates* and *fills* it: `alpha = max(key · gate(dilated mask), eroded mask)` | MODNet (512 px) fused with the same wall key |
+| Model | MediaPipe selfie segmenter **landscape, 256×144**, CPU wasm (worker), confidence mask | MODNet ONNX, downloaded at run time from Hugging Face (network!) |
+| Resolution | key + refine at 640×360, matte bilinearly upsampled ×3 to the 1920×1080 output | full |
+
+Why the owner sees a **grey band of wall** round head, shoulders and arms, **stair-steps** and a **ghosting hand**:
+
+1. **The key, not the model, decides.** Any wall pixel the key calls "not wall" is kept wherever the *dilated* low-res
+   mask passes the gate (`ss(0.04, 0.30, dil)` — a few % of confidence, dilated by up to 4.5 mask pixels ≈ 30 px at
+   1080p). His room is not an even white wall (grey/beige wall with shelves, auto exposure brightening as he sits
+   down, the stored calibration from different light), so the wall near him differs from the plate → keyed → the band.
+   With "Wall tolerance"/"Shadow removal"/"Sensitivity" maxed, whole wall patches pass. The model gates only if it
+   "agrees ≥ 60 %" with the key, else the gate is switched off entirely (`u_gate`), which is what happens on a busy room.
+2. **Stair-steps:** the 256×144 mask is upsampled with bilinear filtering and then pushed through hard smoothsteps
+   (`core`, `gate`) → its texels become 7.5×7.5 output-pixel blocks; the key is a hard 1-px transition at 640×360
+   (×3 at output). The joint-bilateral snap runs only where alpha came from the mask, at processing size.
+3. **Ghosting / tears on a moving hand:** "Stability" is an EMA on alpha whose motion test compares *the 3×3 luma at
+   the processing size* with thresholds 0.015–0.06 (×3 in dark mode); at Stability 0.9 a hand moving across a
+   similarly bright wall keeps 90 % of the old alpha → a smeared hand with holes. The mask from the worker is one or
+   two frames old as well, and the gate uses the old mask on the new hand position.
+4. **Sliders as foot-guns:** 14 expert sliders with no Reset to defaults that also clears the stored calibration
+   (the existing "Reset to the look" kept the room plate and exposure lock).
+
+## New pipeline
+
+ML-first matte (default, "Person model" matte):
+
+```
+camera ─► person model (MediaPipe selfie, worker, square 256×256 by default since P8 · Fast 256×144 · multiclass "Best"
+          on the GPU delegate); the worker returns the frame it saw, and THAT frame is composited (P8 sync)
+       ─► FUSE: logit(mask) + background-scan evidence (noise-normalised difference to the scanned plate, re-lit with
+          tracked exposure/white-balance gains) — the plate may REMOVE anywhere, may only ADD inside the model's band
+          and only where its sure room still matches the scan (P8)
+       ─► HAIR-AWARE BAND: the model's weak guesses (≤ 0.7) with nothing it is fairly sure of within ~11 processing px
+          are pushed out (16 mask taps; a mural curl it half-took for hair) — real hair sits next to its sure head
+       ─► COLOUR CHOKE (P8): a flat pixel in the model's unsure band whose colour matches its sure room nearby and none
+          of its sure person nearby is pushed out (the blob between a raised hand and the head)
+       ─► guided filter (He et al.) on the camera luma: coefficients at processing size, applied per output pixel on
+          the full-resolution camera → hair-following, non-blocky edges
+       ─► motion-aware temporal: per-pixel camera motion (frame difference) → no smoothing where anything moves
+       ─► composite: slight feather, spill/halo suppression from the room colour beside the edge, light wrap,
+          Presenter polish, background = set / slide / **blurred room** / **dim & blur room**
+```
+
+The old room key stays, selectable as Matte → "Room key (old)".
+
+## Phases
+
+- [x] P0 — diagnosis (this file)
+- [x] P1 — evaluation harness + clips + old-pipeline baseline images (outside the repo: `/workspace/work/perf/cutout-harness`)
+- [x] P2 — live ML matte (fusion, guided filter, motion-aware temporal) in cutout-gl.js
+- [x] P3 — Blur background / Dim & blur looks (live), Presenter polish
+- [x] P4 — Camera panel: Reset, Scan background flow, Advanced section, new controls; defaults per layout (Blur background for Full / calm)
+- [x] P5 — export: vendored MODNet (pinned sha256), person-model matte + scan fusion + guided filter + temporal (`presenter_ml.py`), blur/dim looks, polish, engine choice, optional RVM
+- [x] P6 — tests, comparison image, docs (STUDIO-FEATURES, `docs/on-camera-guide.md`), merge to master
+- [x] P7 — edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion in the temporal hold
+- [x] P8 — hand gap and moving halo: matte/picture sync, stale-scan guard, square model by default, colour choke, shrink-only in motion
+
+### P7 — edge polish (what changed and why)
+
+Seen in the comparison image (`/workspace/work/perf/cutout-compare.png`, real clip 8135343):
+
+1. **Grey blob at the top-left of his hair (frame 13).** The person model itself gives a dark mural curl 0.4–0.7 — no
+   guided filter can undo that. Fix (`FS_MLFUSE` / `presenter_ml.far_guess`, param `bandTight`, default 1): where the
+   model's confidence is a weak guess (0.04…0.7), count how many of 16 taps (8 directions × 5 and 11 processing px at
+   640 wide) land on something it is fairly sure of (≥ 0.65…0.85); with none, the logit drops by up to 3. Real hair and a
+   sleeve the model gives ~0.7 have sure pixels within reach, the curl ~25 px out does not. Only the weak-guess band is
+   computed (a few % of the frame; ~2.5 ms a frame in the export).
+   *Tried and dropped:* a colour test against the model's sure room / person nearby (nearest-sample colour distance).
+   It also removed the curl, but thinned every edge by about a pixel on the grey-room clip (live IoU 0.9862 → 0.9854,
+   edge error 0.088 → 0.092) and showed nothing more on the real frames.
+2. **Dark sliver beside the wrist (frame 8).** Not the matte: the composite's edge colour guard ("brighter than the
+   person just inside = wall residue") repainted the white cuff, at alpha ≈ 0.97, with his dark wrist colour. On the
+   person-model matte the guard's "brighter" test now applies to the soft tail only (fades out over alpha 0.5…0.8);
+   the room key keeps the old rule (its hard key leaves wall at alpha 1). Export: `presenter_integrate.edge_extend(ml=True)`.
+3. **Temporal hold on dark pixels.** The motion test compares luma, and a dark sleeve over a dark room moves by small
+   steps: the motion is now weighted up to 3× on dark pixels (luma < 0.05 full, fading out by 0.3), JS and Python.
+4. **Right shoulder / sleeve edge.** Less jagged as a side effect of 1 and 2 (the sliver and a sofa-coloured notch are
+   gone); the remaining roughness is the cream sleeve against the near-identical beige wall, which neither the model nor
+   the guided filter can separate without a background scan.
+
+| Harness (live engine, grey-room clip 32 frames) | before (daeee2a) | after (P7) |
+|---|---|---|
+| no scan: IoU / edge error / wall kept / ghost | 0.9862 / 0.0884 / 0 % / 0.0139 | 0.9862 / 0.0885 / 0 % / 0.0138 |
+| with scan: IoU / edge error / wall kept / ghost | 0.9873 / 0.0866 / 0 % / 0.0023 | 0.9873 / 0.0865 / 0 % / 0.0023 |
+| export path (Python), no scan: IoU / ghost | 0.9875 / 0.0172 | 0.9876 / 0.0171 |
+
+Live cost: no change measurable in the harness (SwiftShader ~800 ms a 1280×720 frame before and after; the band adds
+16 mask taps on the weak-guess pixels only). Export: +~2.5 ms a frame on the matte step (~65 ms).
+
+### P8 — hand gap and moving halo (what was wrong, what changed)
+
+The owner's frames (Iriun 1280×720, look *Dark studio – warm lamp* / *Dark studio*, "room calibrated"): (1) holding an
+open hand up beside his face in front of a bright white/grey wall, a large light-grey wall patch is kept between the
+hand and his head and along the fingers; (2) moving, a thick (≈10–20 px) light-grey wall halo outlines his head, ear and
+the whole hand, wall between the fingers, a jagged edge outside it. Google Meet cuts the same pose cleanly (the target).
+
+**Causes (each reproduced in the harness):**
+
+1. **The mask was older than the picture** (the moving halo). The person model runs in a worker: `segmenter.js` sent
+   frame *N* and returned the newest finished mask (frame *N−1* or *N−2*), and the stage processed the **current** video
+   frame with it. A hand moving 20–30 px a frame then carries a band of wall exactly as wide as the motion. Reproduced
+   with `run_live.py --lag 1` on a fast lateral move (`hand-gap-move`, ≤ 27 px a frame): halo 4.3 px averaged over his
+   whole outline (6.0 px with a stale scan), IoU 0.859.
+2. **A stale scan ADDED the wall.** The fusion let the scan *add* him wherever the camera differs from the plate inside
+   the model's (dilated) band. A scan from another room / camera / light differs from the wall everywhere, so the
+   model's uncertain blob between hand and head became solid "him". The old stale check (`_plateStats`) needed ≥ 40
+   room cells far from him and 6 votes — with him filling a 720p frame it never fired.
+3. **The 256×144 model fuses fingers and the hand–head gap into one blob** at ≈1.0 confidence (not a weak guess, so
+   the P7 hair band could not touch it). The square 256×256 model (vendored since P4, "Balanced") has 1.8× the rows on
+   a 16:9 frame and separates them (Python export, same clip: gap kept 0.279 → 0.047). A person-ROI crop gave nothing
+   here: he already fills the frame, so the crop is the whole frame.
+4. The temporal hold was not the cause (it already takes the new value where the picture moves), but it could still
+   keep the old value where the motion is slight — now it may only shrink there.
+
+**Changes (live `cutout-gl.js` / `segmenter.js` / `presenter-layer.js` / `camera-panel.js`, export `presenter_ml.py`):**
+
+* **Sync** — the worker hands back the full-resolution `ImageBitmap` of the frame it segmented with the mask; the stage
+  and the panel preview composite **that** frame. A tick with no new mask re-composites the last processed frame (never
+  the newer video frame). The picture is one model run behind the camera (~10–25 ms). Test:
+  `test_mask_comes_back_with_the_frame_it_was_made_from` (a stand-in worker 30 ms behind a camera moving every 8 ms).
+* **Stale scan guard** — (a) per pixel: the scan may add only where the 8 taps ~18 px round it that the model is sure
+  are room still match the scan (`plate_agree`); no sure room in reach → the frame-wide agreement; (b) frame-wide: 12
+  room cells are enough for a verdict, and an exposure / white-balance drift beyond 1.6× counts as stale; (c) camera:
+  a scan now saves `presenter/plate.json` (`{cam: {label, w, h}}`, `POST /live/presenter/plate-meta`), every stage
+  compares it with its camera and ignores a scan from another camera or size at once. The panel then says
+  "⚠ Background scan out of date — re-scan (…)" and the status line "background scan out of date — re-scan" instead
+  of "room calibrated". An old scan without `plate.json` is judged by (a) and (b).
+* **Square model by default** (`presets.json` matte.model, `segWanted`, the export's `seg_model`); Low power and
+  Advanced → Person model → *Fast* keep the landscape one.
+* **Colour choke** (`colorChoke`, default 1): in the model's unsure band (0.03…0.985) a **flat** pixel whose colour
+  matches the room the model is sure of nearby (< 0.04, 32 taps up to 60 px) and none of the person it is sure of
+  nearby (> 0.96) loses up to 7 logits. Edge pixels (luma step > 0.025 over 4 px) are left to the guided filter, so
+  real edges are not thinned (the P7 nearest-colour test without the flat gate cost 0.0008 IoU).
+* **Shrink only in motion** — where the picture moves (frame difference ≥ 0.012…0.03): no dilated scan band, and the
+  temporal hold takes `min(held, new)`.
+
+| Harness (live engine, SwiftShader) | P7 (777e633, landscape, worker lag 1) | P8 (square, synced) |
+|---|---|---|
+| hand gap, no scan: IoU / gap kept / halo px | 0.9766 / 28.8 % / 0.50 | 0.9850 / 3.4 % / 0.03 |
+| hand gap, stale scan (another room): IoU / gap kept / halo px | 0.9691 / 22.6 % / 0.40 | 0.9856 / 1.1 % / 0.02 |
+| hand gap, fresh scan: IoU / gap kept | 0.9813 / 10.8 % | 0.9879 / 0.0 % |
+| fast move, no scan: IoU / halo px / ghost | 0.8588 / 4.31 / 0.743 | 0.9830 / 0.02 / 0.017 |
+| fast move, stale scan: IoU / halo px / ghost | 0.8636 / 5.96 / 0.760 | 0.9830 / 0.003 / 0.005 |
+| grey-room clip, no scan, landscape model: IoU / edge / wall kept / ghost | 0.9862 / 0.0885 / 0 % / 0.0138 | 0.9864 / 0.0884 / 0 % / 0.0122 |
+| grey-room clip, no scan, square model (new default) | — | 0.9841 / 0.0961 / 0 % / 0.0186 |
+| grey-room clip, with scan, square model | — | 0.9868 / 0.0889 / 0 % / 0.0034 |
+
+"gap kept" = room pixels inside the closing (28 px) of his true outline — the gap between hand and head and between
+the fingers — kept > 0.3; "halo px" = room kept > 0.5 within 40 px of him per pixel of his outline (1280 px). The P7
+moving rows use `--lag 1` (the worker's one-frame-old mask, as the owner had it). On the grey-room clip the engine
+changes alone are neutral (landscape row); the square model is ≈1 px tighter at the shoulder there (IoU −0.002) —
+the price of separating fingers. Cost: the square model is ≈1.8× the landscape one (Python LiteRT median 16.6 vs
+9.0 ms; on his laptop ≈ 16–25 ms instead of 8.8–13.8 ms, in the worker, so the frame rate holds); the colour choke and
+scan guard add a few texture taps on band pixels only (not measurable in SwiftShader); export matte +~5 %.
+
+*Tried and dropped:* a person-ROI crop (previous matte's box, padded) before the model — identical numbers on this
+framing (he fills the frame); a colour choke on the model's sure core (≥ 0.985) — it cannot tell a white shirt on a
+white wall from wall between the fingers (both "look like the room and like his sure pixels"); a lower `mlLo` for the
+square model (+0.0003 IoU, not worth a second set of defaults).
+
+### P9 — hands, low light and latency (what was wrong, what changed)
+
+**Causes.** (1) The live loop waited an extra tick: a camera frame was copied, segmented, and only composited on the
+next animation frame, so the picture ran ~35–58 ms behind the camera and dropped every other frame once the model
+took >1 frame. (2) The square/landscape models are coarse on fingers; in dim rooms the low-light lift pushed the
+room into the hand edge (dark bites, wall between fingers). (3) Export used the multiclass LiteRT model with the
+wrong input range / no softmax.
+
+**Changes.** Each camera frame goes to the worker on `requestVideoFrameCallback` and is composited the moment its
+mask lands (one transfer, no extra copy). *Best* (multiclass, GPU) is the default on a real GPU, plus a **hand detail
+pass** (second model run on a crop round the raised hand) and small islands dropped. Gentler low-light lift for
+multiclass, un-mix floor (no dark bites on soft finger edges), "Dim & blur" light band (room taken out of edge
+pixels + soft-tail choke). **Lag mode** when the model is slower than the camera: newest frame + last mask, choked in
+motion. Export: multiclass [-1,1]+softmax fix, always Best, hand detail + islands in Python, BMV2 (MIT) as first
+engine with a fresh scan and a per-frame light-change guard → fallback; room unmix/choke parity.
+
+| Latency (harness, 28 fps camera) | P8 camera→picture (mean / p95 / frames shown) | P9 |
+|---|---|---|
+| model 12 ms | 52.5 / 66.7 ms / 100 % | 16.0 / 18.7 ms / 100 % |
+| **model 17.9 ms** (Best on the owner's GPU) | **52.8 / 65.4 ms** — 34.9 ms over the model | **21.3 / 21.5 ms** — 3.4 ms over |
+| model 30 ms | 87.9 / 103 ms / 50 % (57.9 ms over) | 33.6 / 34.4 ms / 100 % |
+| model 45 ms (slow computer) | 87.9 / 104.6 ms / 50 % | 69.8 / 85.4 ms / 70 % |
+
+| Quality (live engine) | P8 (Balanced, square) | P9 (Best, multiclass) |
+|---|---|---|
+| bright, raised hand: IoU / gap kept / hand edge | 0.9743 / 3.1 % / 22.6 | 0.9940 / 0.01 % / 8.1 |
+| dim warm room: IoU / gap kept / hand edge | 0.9743 / 10.3 % / 33.3 | 0.9792 / 3.0 % / 30.2 |
+| dark face: IoU / gap kept | 0.9674 / 11.1 % | 0.9695 / 9.7 % |
+| fist, dark: IoU / gap kept | 0.9702 / 9.3 % | 0.9719 / 8.3 % |
+| fist, bright: IoU / gap kept | 0.9656 / 1.8 % | 0.9933 / 0.01 % |
+| dim-room blur halo | 4.92 | 0.15 |
+| fast move: halo px / ghost (gate ≤0.1 / ≤0.02) | — | 0.003 / 0.003 (square 0.024 / 0.017) ✔ |
+| hand-gap clip: IoU / gap kept | 0.9850 / 3.4 % | 0.9822 / 0 % (square 0.9850 / 3.4 %) |
+| grey-room clip: IoU / ghost (gate ≥0.984) | 0.9864 / 0.0122 | **0.9810 / 0.0205 ✘** (square 0.9841 / 0.0186 ✔) |
+| lag mode, fast move (model 1 frame late) | no lag mode: IoU 0.855, ghost 0.53, halo 2.7 px | **IoU 0.807, person lost 77.6 % ✘**, ghost 0.11, halo 0.26 px |
+
+**Open problem:** hands in dim / dark rooms are still weak (dim-warm hand edge 30, dark fist/face gap kept 8–10 %);
+lag mode over-chokes; multiclass grey-room edge just under the gate. **Next idea:** guided-filter `eps` following scene
+brightness (larger eps in the dark so the filter stops following sensor noise, smaller in bright light), and a much
+softer lag-mode choke scaled by measured motion. Harness: `/workspace/work/perf/p9/` (`final.sh`, `runset.sh`,
+`run9.py`; results in `out/final.txt`, `out/fin-*.txt`, `out/latency.txt`).
+
+### P10 — slow-computer mode, dim-room hands, default model (what was wrong, what changed)
+
+**Causes.** (1) Lag mode (the model slower than the camera: newest frame + last mask) choked the matte wherever the
+picture moved — the inside of a moving body too, so 78 % of a waving presenter vanished. (2) The P9 hand detail pass
+could cut holes inside a sure forearm (a dark watch / sleeve the crop model read as room): grey-room IoU of *Best*
+0.981. (3) In a dim room the multiclass model gives the whole wall 0.04–0.15 "person", never the < 0.04 that the
+colour choke counts as sure room — so in the dark the colour tests never ran and the wall between fingers, hand and
+head stayed.
+
+**Changes.**
+* **Lag mode, motion-compensated** (`FS_FLOW`): block matching at a quarter of the processing size (5×5 luma blocks,
+  ±15 px in 3-px steps, bias to "no move", flat blocks stay put) finds where each part of the picture was in the last
+  frame; the stale mask is read there. A remaining choke works only along the old mask's edge and only on pixels
+  whose colour matches the sure room more than the sure person (taps where the picture changed are ignored). Runs
+  only in lag mode (half-float targets); `lagFlow: 0` turns it off.
+* **Hand detail pass floor** (`capR`, `presenter_ml.merge_roi`): the crop's mask may not cut below the full mask where
+  that is sure (≥ 0.8…0.95) 2.5 texels all round.
+* **Mask floor** (`KhCutout.maskFloor`, `presenter_ml.mask_floor`): the mask's 15th percentile (≤ 0.2) is the room's
+  level; the colour choke and the new colour key count "sure room" from it (the mask itself is not stretched — that
+  tightened every finger edge).
+* **Colour key** (`colorKey`, default 1; `presenter_ml.color_key`): in the model's unsure band a pixel whose colour is
+  clearly nearer the sure room nearby than any sure part of him is room, and the other way round; mixed edge pixels
+  and dark-shirt-on-dark-wall get no say.
+* **Default model: Auto = Balanced** (square). *Best* stayed 0.0007 under the grey-room gate after two attempts, so
+  per the stop rule it is opt-in (Advanced → Person model → Best). Export still always runs Best.
+* Tried and dropped: a hand detail pass on dim frames with the crop denoised + levelled on its own (the crop model
+  then drew a fat halo round the fingers: gap kept 9.7 → 16 %); guided-filter eps 0.0003 / radius 7 in the dark
+  (no change: the 256-texel mask, not the filter, is the limit).
+
+| Live engine (harness) | P9 | P10 |
+|---|---|---|
+| **Balanced** bright hand: IoU / gap kept / hand edge | 0.9743 / 3.1 % / 22.6 | 0.9790 / 1.2 % / 19.2 |
+| Balanced dim warm: IoU / gap kept / hand edge | 0.9743 / 10.3 % / 33.3 | 0.9773 / 7.4 % / 30.7 |
+| Balanced dark face: IoU / gap kept / notches | 0.9674 / 11.1 % / 7.6 % | 0.9690 / 10.8 % / 6.7 % |
+| Balanced fist bright / dark: IoU | 0.9656 / 0.9702 | 0.9698 / 0.9716 |
+| Balanced Dim & blur light band | +3.19 % | +1.58 % |
+| Balanced grey room: IoU / ghost (gate ≥0.984 / ≤0.02) | 0.9841 / 0.0186 | **0.9847 / 0.0103 ✔** |
+| Balanced fast move: halo px / ghost | 0.024 / 0.017 | 0.0003 / 0.0054 ✔ |
+| **Best** dim warm: IoU / gap kept / hand edge | 0.9792 / 3.0 % / 30.2 | 0.9835 / 1.1 % / 25.5 |
+| Best dark face: IoU / gap kept / notches | 0.9695 / 9.7 % / 15.8 % | 0.9712 / 9.5 % / 15.3 % |
+| Best grey room: IoU / ghost | 0.9810 / 0.0205 ✘ | 0.9833 / 0.0102 (IoU still ✘ → opt-in) |
+| **Lag mode** Best: IoU / person lost / ghost / halo | 0.807 / 77.6 % / 0.11 / 0.26 px | **0.962 / 1.5 % / 0.012 / 0.093 px** |
+| Lag mode Balanced: IoU / person lost / ghost / halo | — | 0.978 / 0.6 % / 0.018 / 0.128 px |
+
+**Still imperfect:** dark-room fingers (notches 15 % Best / 19 % Balanced in the dim warm room, gap kept ~10 % in
+the dark face-lit room) — the full-frame 256-texel mask is the limit there and the detail pass is off on lifted
+frames; lag-mode halo for Balanced 0.13 px (gate 0.1, normal mode 0.0003). Harness: `/workspace/work/perf/p10/`
+(`final.sh`, `runset10.sh`, `run10.py` with `--noroi` / `--nodarkroi`, `lag.sh`, `gr.sh`, `one.sh`; results
+`out/final.txt`, `out/fin-*.txt`).
+
+## Commits
+
+| Phase | Commit | What |
+|---|---|---|
+| P0 | d44de9d | diagnosis of the old pipeline + plan (this file) |
+| P2 | dcf0443 | person-model matte in the live engine — scan fusion, guided filter at full camera resolution, motion-aware temporal |
+| P3 | b79b710 | Blur background + Dim & blur looks, person-model params in presets, eye-line + cover framing (JS + Python) |
+| P4 | 5f35908 | Camera panel — ↺ Reset, Scan background (5…1 countdown, warnings, stale scan), room blur/dim + polish controls, Advanced |
+| P4/P5 | 8e873d4 | ML matte tests + stronger scan removal rule |
+| P4/P5 | 8f8ef5e | JS↔Python parity test (presenter-core.js in a vm); room looks skip the edge un-mix |
+| P4 | 2ea12d3 | no-person fallback (model loading / unavailable / stepped out → plain camera); scan no longer adds his cast shadow |
+| P5 | 570bbc2 | export parity: `presenter_ml.py`, room looks + polish on Export, engine choice (auto: RVM > person model > MODNet > key), `install-rvm`, vendored MODNet |
+| P6 | f89a6d4 | scan → status().plate at once (the panel no longer flips back to "Scan background" after "Background saved ✓") |
+| P6 | (docs commit) | `docs/on-camera-guide.md`, STUDIO-FEATURES camera section, this table; merged to master |
+| P7 | fc2b45f | edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion (JS + Python) |
+| P7 | (docs commit) | this file: Resume here, P7 section and numbers; merged to master |
+| P8 | 4c672e3 | matte/picture sync, stale-scan guard (+ plate.json), colour choke, shrink-only in motion, square model default, tests |
+| P8 | de9d90d | this file: Resume here, P8 section and numbers, on-camera guide, STUDIO-FEATURES; plate.json server test |
+| P8 | d4869f6 | panel render guard (status null before the stage loads); live picture if the model stalls > 0.4 s |
+| P8 | (docs commit) | this table; merged to master |
+| P9 | a5ddea5 | live loop without the extra tick, Best + hand detail pass, lag mode, Dim & blur band, export fixes |
+| P9 | 82e702d | this file: P9 section |
+| P10 | (this commit) | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
+
+## Left / ideas
+
+* Real-webcam check on the owner's ROG Strix (RTX 3050): ms a frame with the Fast vs Best person model, and an RVM
+  export with onnxruntime-gpu — not measurable in the sandbox (SwiftShader, no CUDA).
+* A real clip of the owner waving in his own room (Iriun) as the regression clip; the P8 clips are Pexels 4586958
+  (Ketut Subiyanto, Pexels licence) composited over a synthetic bright wall.
+* The comparison clips are stock footage (Pexels 8135343 and a synthetic composite of it over a grey room); a short
+  clip of the owner in his own room would be the best regression clip.

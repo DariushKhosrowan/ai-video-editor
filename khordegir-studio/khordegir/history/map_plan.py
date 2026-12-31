@@ -154,6 +154,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     vp = slide_viewport(camera, width, height, frame)
     track = None
     rest = None
+    windows = None   # the time span each camera sample stands for (choreography only)
     scene["events"] = _parse(slide.get("events")) or []
     scene["polities"] = _parse(slide.get("polities")) or []
     routes = R.plan_routes(scene, frame, frame.width, frame.height)  # Phase 2.2: animated routes
@@ -172,19 +173,22 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     portrait = height > width  # Phase 2.4: vertical layout of the fixed boxes (labels.PORTRAIT)
     layout: Dict[str, Any] = {"portrait": portrait, "title_lines": None, "period_lines": None, "legend_cols": 1,
                               "legend_col_w": None}
+    l_title, l_pos = str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right"))
+    if l_pos not in K.LEGEND_POSITIONS:
+        l_pos = K.LEGEND_POSITIONS[0]
+    lfirst = None   # the default legend layout {cols, w, h, col_w}; placed with the sides key by layout.arrange_boxes
     if portrait:
-        lp = L.legend_portrait(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
-                               width, height) if show_legend else None
-        lbox = tuple(lp["box"]) if lp else None
+        lp = L.legend_portrait(rows, l_title, l_pos, width, height) if show_legend else None
         if lp:
-            layout["legend_cols"], layout["legend_col_w"] = lp["cols"], lp["col_w"]
+            lfirst = {"cols": lp["cols"], "w": lp["box"][2], "h": lp["box"][3], "col_w": lp["col_w"]}
         cp = L.cartouche_portrait(str(slide.get("title") or ""), str(slide.get("period_label") or ""), width)
         cbox = tuple(cp["box"]) if cp else None
         if cp:
             layout["title_lines"], layout["period_lines"] = cp["title_lines"], cp["period_lines"]
     else:
-        lbox = L.legend_box(rows, str(legend.get("title", "Legend")), str(legend.get("position", "bottom_right")),
-                            width, height) if show_legend else None
+        lb0 = L.legend_box(rows, l_title, l_pos, width, height) if show_legend else None
+        if lb0:
+            lfirst = {"cols": 1, "w": lb0[2], "h": lb0[3], "col_w": None}
         cbox = L.cartouche_box(str(slide.get("title") or ""), str(slide.get("period_label") or ""))
     chip = T.chip_box(terr, cbox) if terr else None
     if chip and portrait and not cbox:
@@ -197,11 +201,18 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
             below = max([L.PORTRAIT["top"] - L.PORTRAIT["gap"]] + [b[1] + b[3] for b in (cbox, chip) if b])
             pw = pbox[2] if pbox[2] < width - 2 * L.PORTRAIT["side"] else width - 2 * L.PORTRAIT["side"]
             pbox = (L.PORTRAIT["side"], below + L.PORTRAIT["gap"], pw, pbox[3])
+    # legend + sides key around the top boxes (polish round: collision-aware, camera-independent — layout.py)
+    from .layout import arrange_boxes, units_key_size
+    lspec = ({"position": l_pos, "variants": L.legend_variants(rows, l_title, lfirst, width, height)}
+             if lfirst else None)
+    ar = arrange_boxes(width, height, [b for b in (cbox, chip, pbox) if b], lspec,
+                       units_key_size(slide, bp, frame.width / frame.height))
+    lbox = ar["legend"]
+    kb = ar["key"]
+    if lbox:
+        layout["legend_cols"], layout["legend_col_w"] = ar["cols"], ar["col_w"]
     free = None
     if _uses_inset(camera):  # Phase 2.4: the free band between the fixed boxes (incl. the sides key)
-        from .layout import units_key_box
-        kb = units_key_box(slide, {"battle": bp, "frame": frame.describe(), "legend": {"box": list(lbox) if lbox else None}},
-                           width, height)
         free = free_rect([b for b in (cbox, chip, pbox, lbox, kb) if b], width, height)
     if follow and not CH.is_choreography(camera):
         camera = legacy_as_choreography(camera)
@@ -211,6 +222,7 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         samples = CH.track_samples(track, vp)
         cams = [c for c, _ in samples]
         rest = [r for _, r in samples]
+        windows = CH.track_sample_windows(track, vp)
     else:
         cams = camera_samples(camera, vp)
     syms = K.symbol_items(scene, frame, visible)
@@ -223,10 +235,12 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
         obstacles.append([lbox] * len(cams))
     if chip:
         obstacles.append([chip] * len(cams))
+    if kb:  # the sides key hides what is under it like the legend does
+        obstacles.append([kb] * len(cams))
     if bp is not None:  # Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
         if pbox:
             obstacles.append([pbox] * len(cams))
-        obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp))
+        obstacles.extend(unit_obstacles(slide, frame, bp, cams, vp, windows))
     reqs = K.label_requests(scene, frame, visible)
     if terr:  # one label per polity instead of per state (a state's outline changes; its polity's label does not)
         sids = {x["id"] for x in terr["states"]}
@@ -241,12 +255,12 @@ def plan(slide: Mapping[str, Any], width: float, height: float) -> Optional[Dict
     placed = L.place(reqs, width, height, obstacles, rest)
     eng = None
     if bp is not None and any(e["label"] for e in bp["engagements"]):  # Phase 2.4: engagement labels avoid unit tokens
-        fixed = [b for b in (cbox, lbox, chip, pbox) if b]
+        fixed = [b for b in (cbox, lbox, chip, pbox, kb) if b]
         eng = engage_label_offsets(slide, frame, bp, track, vp, placed, reqs, fixed, width, height)
     return {"frame": frame.describe(), "stack": stack, "cameras": cams, "symbols": syms, "labels": placed,
             "legend": {"rows": rows, "box": list(lbox) if lbox else None}, "cartouche": list(cbox) if cbox else None,
             "track": track, "rest": rest, "routes": routes, "territories": terr, "chip": list(chip) if chip else None,
-            "battle": bp, "phase_box": list(pbox) if pbox else None,
+            "battle": bp, "phase_box": list(pbox) if pbox else None, "units_key": list(kb) if kb else None,
             "network": net, "engage_labels": eng, "layout": layout, "free": list(free) if free else None}
 
 
@@ -380,16 +394,30 @@ def battle_hooks(bp: Optional[Mapping[str, Any]]) -> Dict[str, Any]:
             "extra_windows": {p["id"]: (p["t0"], p["t1"]) for p in bp["phases"]}}
 
 
+OFF_BOX = (-1e9, -1e9, 0.0, 0.0)   # an obstacle that is not there at this sample (hits nothing)
+
+
 def unit_obstacles(slide: Mapping[str, Any], frame: Any, bp: Mapping[str, Any], cams: List[Dict[str, float]],
-                   vp: Mapping[str, float]) -> List[List[Tuple[float, float, float, float]]]:
+                   vp: Mapping[str, float], windows: Optional[Sequence[Tuple[float, float]]] = None
+                   ) -> List[List[Tuple[float, float, float, float]]]:
     """Phase 3.2 (fixes the 3.1 open item "unit labels are outside the label placer"): every unit token (symbol, state
     tag, label, strength / losses lines; battle.token_box) is an obstacle for map labels at each place the unit rests
     (its anchor and the end of each move), at every camera sample. Conservative: a map label never covers a unit
-    token where it stands still; tokens in motion are not sampled."""
+    token where it stands still; tokens in motion are not sampled.
+
+    ``windows`` (render-coverage round; one [t_a, t_b] per camera sample, choreo.track_sample_windows): a unit with a
+    ``place`` event is not on the map before that event starts, so it is no obstacle at a sample whose whole span ends
+    before it (history-showcase: the Tyre label was dropped at the wide opening view for fleet tokens that are only
+    placed after the camera has moved in). Without windows every sample counts (unchanged)."""
     from . import battle as B
     from . import units as UN
     out: List[List[Tuple[float, float, float, float]]] = []
     items = {it["id"]: it for it in UN.plan(slide, frame.width / frame.height)}
+    place_at: Dict[str, float] = {}   # first `place` event of each unit (as template.js times it)
+    for ev in _parse(slide.get("events")) or []:
+        if isinstance(ev, Mapping) and ev.get("action") == "place" and isinstance(ev.get("target"), str) \
+                and ev["target"] not in place_at:
+            place_at[ev["target"]] = CH.event_start(ev)
     for uid in bp["order"]:
         it = items.get(uid)
         tr = bp["units"][uid]
@@ -399,9 +427,13 @@ def unit_obstacles(slide: Mapping[str, Any], frame: Any, bp: Mapping[str, Any], 
         if box is None:
             continue
         rests = [tr["rest0"]] + [m["to"] for m in tr["moves"]]
+        on = place_at.get(uid, 0.0)
         for r in rests:
             boxes = []
-            for c in cams:
+            for k, c in enumerate(cams):
+                if windows is not None and windows[k][1] <= on:
+                    boxes.append(OFF_BOX)
+                    continue
                 x, y = M.to_viewport(r["u"], r["v"], c, vp)
                 boxes.append((x + box[0], y + box[1], box[2], box[3]))
             out.append(boxes)

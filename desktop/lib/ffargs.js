@@ -20,6 +20,18 @@ const AUDIO_RATE = 48000;
 const MIC_FORMATS = { s24: { codec: "pcm_s24le", bytes: 3, enc: ["-sample_fmt", "s32", "-bits_per_raw_sample", "24"] },
   s16: { codec: "pcm_s16le", bytes: 2, enc: ["-sample_fmt", "s16"] } };
 const MIC_CHANNELS = ["auto", "left", "right"];
+/* Input TUNING options: they make a take better (deeper queues, wall-clock stamps, small Pulse fragments) but no take
+   needs them. ffmpeg builds differ on which of them an input accepts (one build reads -thread_queue_size as a muxer-only
+   option and refuses the whole command: "cannot be applied to input url … Error parsing options"), so every one is
+   optional: the recorder probes this ffmpeg once, leaves out what it refuses, and a start that still fails on option
+   parsing is retried without any of them. Required options (format, rate, channels, the input itself) are never dropped. */
+const TUNING_OPTIONS = ["thread_queue_size", "use_wallclock_as_timestamps", "fragment_size"];
+// an ffmpeg exit that means "this build does not take one of the options", not "the device or file failed"
+const OPTION_ERROR = /Error parsing options|cannot be applied to input|Unrecognized option|Option not found|Option \S+ not found|is not a valid option|Invalid option/i;
+
+const dropSet = (opts) => new Set(Array.isArray(opts && opts.drop) ? opts.drop : opts && opts.drop instanceof Set ? [...opts.drop] : []);
+/** ["-name", value] unless this ffmpeg refuses the option (opts.drop), then nothing. */
+function tune(drop, name, value) { return drop.has(name) ? [] : [`-${name}`, String(value)]; }
 
 /** The microphone input + its filter: 48 kHz, 20 ms Pulse fragments, one channel (picked side or Pulse's mono mix). */
 function micInputArgs(opts) {
@@ -27,8 +39,9 @@ function micInputArgs(opts) {
   const fmt = MIC_FORMATS[opts.micFormat] || MIC_FORMATS.s24;
   const ch = side === "auto" ? 1 : 2;
   const frag = Math.round(AUDIO_RATE * 0.02) * fmt.bytes * ch; // 20 ms: small enough for tight timestamps, no xruns
-  const input = ["-thread_queue_size", "4096", "-c:a", fmt.codec, "-f", "pulse", "-sample_rate", String(AUDIO_RATE), "-channels", String(ch),
-    "-fragment_size", String(frag), "-i", opts.mic || "default"];
+  const drop = dropSet(opts);
+  const input = [...tune(drop, "thread_queue_size", 4096), "-c:a", fmt.codec, "-f", "pulse", "-sample_rate", String(AUDIO_RATE), "-channels", String(ch),
+    ...tune(drop, "fragment_size", frag), "-i", opts.mic || "default"];
   const pick = side === "left" ? "pan=mono|c0=c0," : side === "right" ? "pan=mono|c0=c1," : "";
   return { input, filter: `${pick}aresample=async=1000:first_pts=0` };
 }
@@ -71,14 +84,14 @@ function buildRecordArgs(opts) {
   const enc = ENCODERS.includes(opts.encoder) ? opts.encoder : "libx264";
   const a = ["-hide_banner", "-loglevel", "warning", "-stats", "-y"];
   if (enc === "h264_vaapi") a.push("-vaapi_device", opts.vaapiDevice || "/dev/dri/renderD128");
-  const inputs = [];
+  const inputs = [], drop = dropSet(opts);
   if (opts.frame) {
-    a.push("-thread_queue_size", "16", "-use_wallclock_as_timestamps", "1", "-f", "rawvideo", "-pix_fmt", "bgra",
+    a.push(...tune(drop, "thread_queue_size", 16), ...tune(drop, "use_wallclock_as_timestamps", 1), "-f", "rawvideo", "-pix_fmt", "bgra",
       "-s", `${opts.frame.w}x${opts.frame.h}`, "-framerate", String(fps), "-i", "pipe:0");
     inputs.push("stage");
   }
   if (opts.cam && opts.cam.device) {
-    a.push("-thread_queue_size", "64", "-use_wallclock_as_timestamps", "1", "-f", "v4l2", "-input_format", "mjpeg",
+    a.push(...tune(drop, "thread_queue_size", 64), ...tune(drop, "use_wallclock_as_timestamps", 1), "-f", "v4l2", "-input_format", "mjpeg",
       "-video_size", "1280x720", "-framerate", "30", "-i", opts.cam.device);
     inputs.push("cam");
   }
@@ -133,6 +146,24 @@ function concatList(parts) {
   return parts.map((p) => `file '${String(p).replace(/'/g, "'\\''")}'`).join("\n") + "\n";
 }
 
+/** Does this ffmpeg take `-name value` as an INPUT option? A 50 ms silent lavfi input with the option in front of it. */
+function inputOptionProbeArgs(name, value) {
+  return ["-hide_banner", "-loglevel", "error", `-${name}`, String(value), "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono",
+    "-t", "0.05", "-f", "null", "-"];
+}
+const isOptionError = (stderr) => OPTION_ERROR.test(String(stderr || ""));
+
+/** The order a take tries its capture settings in: what this ffmpeg is known to take first, then without any tuning
+ *  option (an option error), then 16-bit samples (a sound server that refuses 24-bit). Each is a complete, valid take. */
+function startLadder(micFormat, drop) {
+  const known = [...dropSet({ drop })];
+  const all = [...new Set([...known, ...TUNING_OPTIONS])];
+  const out = [{ micFormat: micFormat || "s24", drop: known }];
+  if (known.length < TUNING_OPTIONS.length) out.push({ micFormat: micFormat || "s24", drop: all, why: "option" });
+  if ((micFormat || "s24") !== "s16") out.push({ micFormat: "s16", drop: all, why: "format" });
+  return out;
+}
+
 function encoderProbeArgs(encoder) {
   const a = ["-hide_banner", "-loglevel", "error"];
   if (encoder === "h264_vaapi") a.push("-vaapi_device", "/dev/dri/renderD128");
@@ -142,4 +173,4 @@ function encoderProbeArgs(encoder) {
   return a;
 }
 
-module.exports = { ENCODERS, MIC_CHANNELS, MIC_FORMATS, micInputArgs, audioEncoderArgs, buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, videoEncoderArgs, camRect };
+module.exports = { TUNING_OPTIONS, inputOptionProbeArgs, isOptionError, startLadder, ENCODERS, MIC_CHANNELS, MIC_FORMATS, micInputArgs, audioEncoderArgs, buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, videoEncoderArgs, camRect };

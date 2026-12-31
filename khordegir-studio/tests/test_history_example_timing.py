@@ -18,7 +18,8 @@ from khordegir.history import choreo as CH
 from khordegir.history import territories as T
 
 ROOT = Path(__file__).resolve().parents[1]
-EXAMPLES = ("history-territories", "history-battle-phases", "history-trade-network", "history-route-campaign")
+EXAMPLES = ("history-territories", "history-battle-phases", "history-trade-network", "history-route-campaign",
+            "history-showcase")
 
 
 def _hold(theme: str) -> float:

@@ -77,8 +77,9 @@ async function resumeAll(base, fetchImpl = globalThis.fetch) { return postJSON(f
 class JobsWatch {
   /** ``openWindow({inactive})``: show the Jobs window; ``onChange(view)``: after every poll (tray, menu). */
   constructor({ getBase, fetchImpl = globalThis.fetch, inhibitor = null, openWindow = () => {}, onChange = () => {}, onNotify = () => {},
-    log = () => {}, pollMs = 2000, autoOpen = true } = {}) {
-    Object.assign(this, { getBase, fetchImpl, inhibitor, openWindow, onChange, onNotify, log, pollMs, autoOpen });
+    log = () => {}, pollMs = 2000, autoOpen = true, staleMs = 20000, now = () => Date.now() } = {}) {
+    Object.assign(this, { getBase, fetchImpl, inhibitor, openWindow, onChange, onNotify, log, pollMs, autoOpen, staleMs, now });
+    this.lastOk = now();
     this.view = { jobs: [], counts: {}, active: 0 };
     this.known = null;   // active ids already seen (null: first poll — the window opens for jobs found at start too)
     this.timer = null;
@@ -92,7 +93,7 @@ class JobsWatch {
 
   async poll() {
     const base = this.getBase();
-    if (!base) { this.ok = false; return this.view; }
+    if (!base) { this.ok = false; this._staleCheck(); return this.view; }
     try {
       const ctl = typeof AbortController === "function" ? new AbortController() : null;
       const t = ctl ? setTimeout(() => ctl.abort(), 2500) : null;
@@ -101,12 +102,22 @@ class JobsWatch {
       this.apply(await r.json());
       this.ok = true;
     } catch (e) {
-      this.ok = false;  // the server restarts: keep the last view (and the lock) until it answers again
+      this.ok = false;  // the server restarts: keep the last view (and the lock) a little while …
+      this._staleCheck();
     }
     return this.view;
   }
 
+  /** … but never hold the shutdown / sleep lock on a view nobody has confirmed for ``staleMs`` (the Studio server
+      gone, a project switch, a hung server): that is how a finished upload kept "Uploading … 82%" locked. */
+  _staleCheck() {
+    if (this.now() - this.lastOk < this.staleMs) return;
+    if (this.inhibitor && this.busy && !this.staleLogged) this.staleLogged = true, this.log(`jobs window: no answer from the Studio server for ${Math.round((this.now() - this.lastOk) / 1000)} s — shutdown / sleep lock released`);
+    if (this.inhibitor) this.inhibitor.update("");
+  }
+
   apply(view) {
+    this.lastOk = this.now(); this.staleLogged = false;
     this.view = view || { jobs: [] };
     const ids = this.running.map((j) => j.id);
     const fresh = this.known ? ids.filter((id) => !this.known.has(id)) : ids;

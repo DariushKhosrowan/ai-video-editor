@@ -71,6 +71,8 @@
       <label class="radio" data-feature="record.source.voice"><input type="radio" name="msrc" value="voice"> Source: voice + beat timings (render later)</label>
       <hr>
       <label class="check" data-feature="record.webcam"><input type="checkbox" id="mWebcam"> Webcam picture-in-picture</label>
+      <button data-feature="record.camera_panel" data-act="cameraPanel" title="Put yourself into the video without a green screen: live white-wall cutout, sets, layouts">Camera &amp; cutout — show me in the video…<kbd>Alt+0</kbd></button>
+      <button data-feature="record.camera_test" data-act="cameraTest" title="See the raw camera feed, pick the camera, check its resolution and frame rate, and get a plain message if it fails">Test camera — raw feed, pick camera, resolution / fps…<kbd>Alt+9</kbd></button>
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
       <button data-feature="record.sound_check" data-act="soundCheck">Sound check — room tone + level, noise, hum, echo advice…</button>
       <label class="check" data-feature="record.monitor"><input type="checkbox" id="mMonitor"> Headphone monitoring (hear your mic — headphones only)</label>
@@ -263,6 +265,7 @@
     <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
     <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+    <label class="check" data-feature="prefs.visuals_off" title="Same as View → Visuals off. Saves battery: the stage stops drawing (and with it the camera cutout), Record takes your voice + slide timings, Export rebuilds every scene at full quality. Applies at once"><input type="checkbox" id="pVisualsOff"> Visuals off (save battery — no stage preview, no camera cutout)</label>
     <label class="check" data-feature="prompter.project_view" title="On: text size, font, speed, layout and the View toggles are remembered for this project only; your defaults stay for the other projects. Off: this project uses your defaults again"><input type="checkbox" id="pProjView"> Remember view &amp; prompter settings (layout, text size, font, read-aloud speed, View toggles) for this project only</label>
     <label class="check" data-feature="prompter.dict_fa" title="Off: the dictionary popup is English only (definitions, synonyms, antonyms). On: it also shows the Persian meaning, a selected phrase is translated, and View → Persian translation under the prompter appears. Needs: python3 -m khordegir dictionary --install --with-persian"><input type="checkbox" id="pDictFa"> Show Persian translations (dictionary popup, selected phrases, line under the prompter)</label>
     <fieldset class="dict-prefs" data-feature="prompter.dictionary_prefs"><legend>Dictionary (tap a word)</legend>
@@ -802,7 +805,9 @@
 <script src="/live_ui/vibe-echo.js?v=20261226b"></script>
 <script src="/live_ui/vibe-music.js?v=20261226r"></script>
 <script src="/live_ui/sound-output.js?v=20261225p"></script>
-<script src="/live_ui/studio.js?v=20261226r"></script>
+<script src="/live_ui/presenter/presenter-core.js?v=20261229b"></script>
+<script src="/live_ui/presenter/camera-panel.js?v=20261231p9"></script>
+<script src="/live_ui/studio.js?v=20261230a"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

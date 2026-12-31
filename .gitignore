@@ -27,3 +27,6 @@ khordegir-studio/videos/*/.khordegir-exports.json
 # Put it at khordegir-studio/config/google_oauth_client.json (docs/youtube-publish.md §1).
 khordegir-studio/config/google_oauth_client.json
 config/google_oauth_client.json
+
+# Presenter Studio set layers (mid / fg depth layers) are shipped assets
+!khordegir-studio/khordegir/assets/presenter/sets/*/*.png

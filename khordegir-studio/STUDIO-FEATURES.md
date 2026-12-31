@@ -150,3 +150,65 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Performance mode** — **Auto (GPU on AC power, power-saving on battery)** by default: plugged in, exports encode on the NVIDIA card (NVENC, CUDA decode), the onboard GPU (VAAPI / Quick Sync) next, the CPU last; on battery, below 30 % or with a hot battery / GPU: the onboard GPU (or CPU), half the threads, lower priority, one export at a time. Also Prefer GPU · CPU only · Keep my computer responsive. Every export runs below the app's priority (nice + ionice) with cores − 2 ffmpeg threads; when the computer is busy (> 85 % for 5 s, hysteresis) a CPU step moves to an allowed GPU and threads are halved. The encoder is chosen per ffmpeg command / beat segment (never mid-file); a GPU failure is retried on the CPU at once and remembered. Detected GPUs and encoders (real test encode, cached) with Detect again / Try the GPU again. Live job-panel line: "⚡ Using GPU (NVENC · RTX …) — CPU 38% · on AC power" / "🔋 … power-saving: on battery 64% · lower priority so the app stays smooth". Lag fix: the job panel no longer re-reads the 60 kB log twice a second (tail only, 1 s polls, no rebuild when unchanged) | Preferences → Performance; job panel — `khordegir/perf.py`, `docs/performance.md`, `python3 -m khordegir gpu --check` |
 | **App drawing GPU (desktop app)**: Auto (NVIDIA on AC power, onboard on battery / low / hot battery) · NVIDIA always · Onboard always — at the next start; the NVIDIA + Wayland → X11 fix stays; `KHORDEGIR_GPU` still overrides; Help → Diagnostics says which GPU draws and why | Preferences → Performance → App drawing GPU — `desktop/lib/gpu.js` |
+
+## Camera & cutout — Presenter Studio (2026-12-29)
+
+Put yourself into the video without a green screen: a live cutout in front of a plain white wall, on a calm backdrop or a
+virtual set, switchable per part of the video, and redone at full quality on Export. Plan and design notes:
+`docs/PRESENTER-STUDIO-PLAN.md`.
+
+| Feature | Where |
+|---|---|
+| **Live cutout, person model first** (2026-12-30, GPU, WebGL2): the person model (MediaPipe selfie segmenter, vendored, offline; Advanced → Person model: Balanced = the square 256×256 model, the default since P8 — a raised hand's fingers and the gap to your head stay apart / Fast = the 256×144 one, least CPU / Best = hair model on the GPU) decides who you are; the picture is always the very frame the model saw (no wall halo round a moving head or hand); an optional **background scan** may only remove room *inside* the model's edge band (re-lit for exposure / white-balance drift, its own noise level), a **guided filter** on the full-resolution camera gives hair-following, non-blocky edges, **motion-aware** smoothing (nothing is smeared where something moves: no ghosting hand), halo / spill suppression, light wrap. Stepped out or the model not ready → the plain camera, never an empty frame. The old wall key is kept as Advanced → Matte → *Room key (old)*. Nothing runs while the layout is Off; Low-power preview halves the work. Design: `docs/camera-cutout.md`; how to sit, light and choose: `docs/on-camera-guide.md` | Record → **Camera & cutout — show me in the video…** (`Alt+0`) |
+| **Blur background** (default for Full / calm episodes) and **Dim & blur** (blurred + darker + less colour, for a busy room) — your real room behind you, like Google Meet, live and on Export; **Presenter polish** (natural exposure, skin, a sharp face; Strength 0–1) | Camera panel → Look · Presenter polish; `presenter_bg: room-blur` · `room-dim` |
+| **Scan background (step out)** — a big 5…1 countdown to walk out, ~3 s of the empty room (per-pixel median + noise), warnings for a person in frame / exposure drift, a stale scan (the light changed, another camera or size — checked against the scan's `plate.json`) is ignored at once with "Background scan out of date — re-scan" (**Re-scan** / **Forget scan**) · **↺ Reset** — every camera & cutout setting, the scan and the exposure lock back to the defaults (asks once; the chosen camera is kept) · expert sliders under **Advanced** | Camera panel header (↺ Reset) · Room |
+| **Looks**: **Blur background** (default for the full layout) · Dim & blur · Dark studio · Dark studio – warm lamp · Dark studio – cool · Black · Neutral · Calm study · Library by window · Modern studio · In front of the slide · Corner bubble | Camera panel → Look; `Alt+5` cycles |
+| **Dark studio** — you look like you are *in* a dimly lit room, not pasted on a background: three views of a real photographed dark studio (CC0 HDRI "Colorful Studio", Poly Haven), re-projected through a ~35 mm "lens" and **lens-blurred on linear light** so the practical lights become real bokeh; **warm lamp** = a row of Edison bulbs and a softly lit shelf, **cool** = plank wall, plant, blue-hour window. The presenter is integrated into it: the wall-coloured matte tail is choked (no glow / pale halo), edge colours come from just inside you (no white-wall rim, no dark line on dark hair, no pale fringe at the ear), the edge is as soft as the camera, relight from the set's lamp (warm on its side, a falloff away from it, a touch of the room's colour), a faint rim, soft occlusion of the room low around the shoulders (never a dark aura round the head), one vignette and **one grain over the whole frame**; in calm episodes the room breathes very slowly. Same in the live preview (cutout-gl.js draws the room itself) and on Export | Camera panel → Look / Background; `presenter_bg: dark-studio` · `set:dark-studio-warm` · `set:dark-studio-cool`; re-bake: `python3 -m khordegir presenter plates` |
+| **Layouts**: Off · Corner bubble · Side presenter · Full ("in front of the screen"), calm 1.6 s transitions with `edit_style: calm` | Camera panel → Layout; hotkeys below; per beat in `video.yaml` |
+| **Dark-room cutout** (2026-12-30) — the lights / the phone lamp off: a *statistical* room key instead of the white-wall key. It measures the camera's sensor noise (Calibrate room, or live), follows auto exposure and white balance, denoises the still room over time, keys each pixel's difference to the room **in units of its own noise**, lets the person model decide only where you would look like the room (a black hoodie on a black sofa), keeps teaching the room (a lamp switched on), lifts the model's copy of a dark frame to a normal exposure, and colours you from the denoised picture (no ISO grain boiling on your face). **Auto** switches to it on a dim / noisy picture. Synthetic dark room: IoU 0.77 → 0.985, room kept 10 % → 0.2 %. Live and on Export | Camera panel → **Room**: Auto · White wall · Dark room, Sensitivity, Denoise, Lift for the model, live read-out with tips |
+| **Calibrate room** (empty frame, 3-2-1, ~1 s of frames: the plate + its noise map `presenter/plate-noise.png`) · **Lock exposure** · Cutout / Before / Matte views · edge and colour sliders | Camera panel → Room, View, Fine-tune |
+| **Raw camera beside every take**: `<take>.camera.webm` (high bitrate) + `<take>.presenter.json` (camera offset, settings, the layout switches you made) | automatic while the cutout is on |
+| **High-quality cutout on Export**: when the slides are re-rendered crisp, step "Cut out the presenter (high quality)" redoes the matte from the raw camera at 1920×1080 with the **same pipeline as live** (person model + scan fusion + guided filter + motion-aware temporal, room looks, polish — `presenter_ml.py`), resumable in 10 s chunks. **Export matte** (Advanced): Auto = Best (RVM) when installed locally, else the person model as live, else MODNet (vendored, pinned sha256, no download); optional `python3 -m khordegir.presenter_composite install-rvm` (GPL-3.0, never bundled; onnxruntime-gpu / CUDA when present) | Export (Re-render slides crisp); Camera panel → Advanced → Export matte; `python3 -m khordegir presenter composite <take> [--engine auto\|mediapipe\|modnet\|rvm\|key]` |
+| **Test camera**: the raw camera feed, a camera picker (kept for next time), resolution and measured fps, and a plain message for permission denied / no camera / camera in use by another app. When the camera or the stage preview fails, the Camera panel shows a red box (with Retry) and the stage preview an error card — never a silent blank stage. The stage no longer waits on the web fonts (an unreachable fonts.googleapis.com used to stop the stage page, so Full showed no camera) | Record → **Test camera…** (`Alt+9`), or the **Test camera** button at the top of Camera & cutout |
+
+**Hotkeys while recording** (the switch holds until a later beat with its own presenter keys):
+`Alt+0` cutout on/off · `Alt+1` off · `Alt+2` corner bubble · `Alt+3` side presenter · `Alt+4` full · `Alt+5` next look.
+
+**`video.yaml` keys** (project default at the top, or per beat under `slides:`):
+
+```yaml
+presenter_look: blur-room        # blur-room | dim-room | dark-studio | dark-studio-warm | dark-studio-cool | black | neutral | calm-study | library-window | modern-studio | slide | corner-bubble
+slides:
+  - say: ...
+    presenter: corner            # off | corner | side | full  (old hidden / visible still work)
+    presenter_size: 0.24         # corner bubble, 0.14–0.40 of the frame width
+    presenter_pos: br            # left | right | center (full / side) · tl | tr | bl | br (corner)
+  - say: ...
+    presenter: full
+    presenter_look: library-window
+    presenter_bg: stage-blur     # room-blur | room-dim | dark-studio | stage | stage-blur | set:<id> | image:<file> | video:<file> | color:#hex | none
+```
+
+**Lighting tips for a white wall** (they matter more than any slider):
+
+* **Light the wall evenly** — one soft light (or a window) on the wall, no bright spot behind your head; an evenly lit wall
+  keys cleanly all the way to the edges.
+* **Stand 1–2 m in front of the wall**: your shadow falls low and soft (or off the wall), and the wall stays out of focus.
+* **Light your face separately** from the front-side; keep it a little brighter than the wall, not darker.
+* **Lock exposure and white balance** (Camera panel → Lock exposure, or the camera's own app) so the wall does not
+  pump brighter/darker as you move — the cutout uses the wall as its reference.
+* **Calibrate wall with an empty frame**: step out of the picture, click Calibrate wall; redo it if the light changes.
+* **Avoid white clothing if you can** — a white shirt is handled (the person model fills it), but a coloured or dark top
+  gives the cleanest edges.
+* Fine single hair strands far from the head can soften in the live preview; Export's high-quality pass keeps them.
+**Recording in a dark room** (the phone lamp off):
+
+* **Calibrate room with the lights exactly as you will record** — step out for the 3-2-1; it measures this camera's noise,
+  which is what lets the dark-room key tell you from the shadows. Redo it if you switch a lamp on or move the camera.
+* **A little light on your face beats any slider**: the monitor's glow or a dim lamp behind the camera. The key needs you
+  to differ from the room by a few noise levels; the read-out in Camera panel → Room says how noisy the picture is.
+* **Lock exposure** when the camera allows it — the key follows auto exposure, but a locked camera is calmer still.
+* Dark clothes on a dark sofa are kept by the person model; if an edge chews, raise **Sensitivity** a little; if the room
+  speckles, lower it or raise **Denoise**.
+* **For the Dark studio look**, light your face from the side the set's lamp is on (the left for Dark studio and cool,
+  the right for warm lamp) and keep the light soft — the relight does the rest; a dark or mid-tone top sits best in a dark room.

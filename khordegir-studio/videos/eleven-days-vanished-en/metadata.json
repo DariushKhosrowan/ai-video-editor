@@ -1,0 +1,91 @@
+{
+ "slug": "eleven-days-vanished-en",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 68,
+ "title": "Britain Deleted 11 Days From the Calendar in 1752",
+ "alternate_titles": [
+  "The Night 11 Days Vanished From History",
+  "Why 2 September 1752 Was Followed by the 14th",
+  "Did England Riot Over 11 Missing Days? (No.)"
+ ],
+ "ab_test": {
+  "A": "Britain Deleted 11 Days From the Calendar in 1752",
+  "B": "The Night 11 Days Vanished From History"
+ },
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "11 DAYS VANISHED",
+  "concept": "Wide shot of the real Hogarth print with its Give us our Eleven Days banner, gold \"11\" huge on the left and the words DAYS VANISHED in white (1280x720), crest bottom-right."
+ },
+ "hook_15s": "Eleven days vanished from the calendar. Wednesday, 2 September 1752. Britain goes to bed. It wakes up on Thursday the fourteenth. Nothing in between. So where did eleven days go?",
+ "description": "Wednesday 2 September 1752 was followed by Thursday 14 September. Eleven days vanished from the British calendar overnight. Why? And did angry mobs really riot, shouting \"Give us our eleven days\"? The evidence says probably not.\n\nThis is the story of Julius Caesar's slightly-wrong calendar, Pope Gregory XIII's fix in 1582, Britain's 170-year refusal, Lord Chesterfield's bill, Benjamin Franklin's joke, the Hogarth print behind the riot myth, and the odd leftovers still with us today, from the British tax year to Russia's \"October\" Revolution in November.\n\nChapters\n0:00 The missing days\n0:24 The drift\n1:26 The holdout\n2:59 The night\n4:39 The leftovers\n\nSources\nhttps://en.wikipedia.org/wiki/Calendar_(New_Style)_Act_1750 (Calendar (New Style) Act 1750)\nhttps://historyofparliament.com/2017/04/12/calendar-change-1752 (History of Parliament, Robin Eagles, 2017)\nhttps://www.britannica.com/story/did-a-calendar-change-cause-riots-in-england (Britannica, Did a calendar change cause riots in England?)\nhttps://www.britannica.com/science/Gregorian-calendar (Britannica, Gregorian calendar)\nhttps://www.historytoday.com/archive/gregorian-calendar-adopted-england (History Today, 2002)\nhttps://en.wikipedia.org/wiki/Gregorian_calendar (Gregorian calendar)\nhttps://en.wikipedia.org/wiki/Adoption_of_the_Gregorian_calendar (Adoption of the Gregorian calendar)\nhttps://en.wikipedia.org/wiki/Old_Style_and_New_Style_dates (Old Style and New Style dates)\nhttps://en.wikipedia.org/wiki/Julian_calendar (Julian calendar)\nhttps://en.wikipedia.org/wiki/Christopher_Clavius (Christopher Clavius)\nhttps://research-repository.st-andrews.ac.uk/bitstream/handle/10023/33075/Calendar_Reform_Article_Accepted_Manuscript.pdf (Falconer, Nineteen days hath September, St Andrews)\n\nPictures: public-domain and Creative Commons images from Wikimedia Commons, NASA and national museum collections, credited in the video's licence file. Symbolic scenes (calendars, letters, an hourglass, a night street) are AI-generated; no AI images of real people.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\n#history #calendar #1752",
+ "chapters": [
+  "0:00 The missing days",
+  "0:24 The drift",
+  "1:26 The holdout",
+  "2:59 The night",
+  "4:39 The leftovers"
+ ],
+ "tags": [
+  1752,
+  "calendar change 1752",
+  "11 days missing",
+  "missing days of september 1752",
+  "gregorian calendar",
+  "julian calendar",
+  "pope gregory xiii",
+  "lord chesterfield",
+  "calendar riots",
+  "give us our eleven days",
+  "hogarth election entertainment",
+  "history explained",
+  "mazda media"
+ ],
+ "political": false,
+ "pinned_comment": "Which date would you skip if you could? And did you know the riots were probably a myth?",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    5
+   ],
+   "seconds": 17,
+   "hook_caption": "11 DAYS VANISHED IN 1752",
+   "title": "The night Britain lost 11 days"
+  },
+  {
+   "beats": [
+    47,
+    52
+   ],
+   "seconds": 33,
+   "hook_caption": "THE RIOTS NEVER HAPPENED?",
+   "title": "Give us our eleven days — the myth"
+  },
+  {
+   "beats": [
+    59,
+    63
+   ],
+   "seconds": 36,
+   "hook_caption": "THE 30TH OF FEBRUARY EXISTED",
+   "title": "Sweden's 30 February and other calendar glitches"
+  }
+ ],
+ "estimated_runtime": "6:02",
+ "narration_words": 906,
+ "sources": [
+  "https://en.wikipedia.org/wiki/Calendar_(New_Style)_Act_1750 (Calendar (New Style) Act 1750)",
+  "https://historyofparliament.com/2017/04/12/calendar-change-1752 (History of Parliament, Robin Eagles, 2017)",
+  "https://www.britannica.com/story/did-a-calendar-change-cause-riots-in-england (Britannica, Did a calendar change cause riots in England?)",
+  "https://www.britannica.com/science/Gregorian-calendar (Britannica, Gregorian calendar)",
+  "https://www.historytoday.com/archive/gregorian-calendar-adopted-england (History Today, 2002)",
+  "https://en.wikipedia.org/wiki/Gregorian_calendar (Gregorian calendar)",
+  "https://en.wikipedia.org/wiki/Adoption_of_the_Gregorian_calendar (Adoption of the Gregorian calendar)",
+  "https://en.wikipedia.org/wiki/Old_Style_and_New_Style_dates (Old Style and New Style dates)",
+  "https://en.wikipedia.org/wiki/Julian_calendar (Julian calendar)",
+  "https://en.wikipedia.org/wiki/Christopher_Clavius (Christopher Clavius)",
+  "https://research-repository.st-andrews.ac.uk/bitstream/handle/10023/33075/Calendar_Reform_Article_Accepted_Manuscript.pdf (Falconer, Nineteen days hath September, St Andrews)"
+ ]
+}

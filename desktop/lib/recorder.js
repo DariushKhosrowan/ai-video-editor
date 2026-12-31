@@ -9,7 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const { spawn, execFile } = require("child_process");
 const { BrowserWindow } = require("electron");
-const { buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, ENCODERS } = require("./ffargs");
+const { buildRecordArgs, buildFinalizeArgs, concatList, encoderProbeArgs, ENCODERS, inputOptionProbeArgs, isOptionError, startLadder } = require("./ffargs");
 const devices = require("./devices");
 
 const FPS = 30;
@@ -57,6 +57,13 @@ class NativeRecorder {
     }
     if (!caps.encoder) { caps.error = "no working H.264 encoder in ffmpeg"; this.caps = caps; return caps; }
     caps.gpu = caps.encoder !== "libx264";
+    // input tuning options this ffmpeg refuses are left out of every take (see ffargs.js TUNING_OPTIONS)
+    caps.drop = [];
+    for (const [name, value] of [["thread_queue_size", 64], ["use_wallclock_as_timestamps", 1]]) {
+      const ok = await new Promise((r) => execFile(this.ffmpeg, inputOptionProbeArgs(name, value), { timeout: 10000 }, (e) => r(!e)));
+      if (!ok) caps.drop.push(name);
+    }
+    if (caps.drop.length) this.log(`recorder: this ffmpeg refuses input option(s) ${caps.drop.join(", ")} — recording without them`);
     caps.ok = true;
     this.caps = caps;
     this.log(`recorder: encoder ${caps.encoder}`);
@@ -165,7 +172,7 @@ class NativeRecorder {
     if (opts.cam && !camDevice) this.log("recorder: webcam requested but no /dev/video* found — recording without it");
     const partsDir = path.join(path.dirname(opts.file), ".parts", path.basename(opts.file).replace(/\.[^.]+$/, ""));
     fs.mkdirSync(partsDir, { recursive: true });
-    this.job = { opts: Object.assign({}, opts, { mic, camDevice, micFormat: this.micFormat || "s24" }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
+    this.job = { opts: Object.assign({}, opts, { mic, camDevice, micFormat: this.micFormat || "s24", drop: this.drop || caps.drop || [] }), parts: [], partsDir, seg: null, state: "starting", dropped: 0, written: 0 };
     try {
       let stageProject = "";
       if (opts.stage) {
@@ -177,17 +184,22 @@ class NativeRecorder {
         if (!now || !samePath(now, opts.project)) throw new Error(`the recording stage switched to ${now || "an unknown project"} — nothing was recorded`);
         this.job.stageProject = stageProject = now;
       }
-      try {
-        await this._startSegment();
-      } catch (e) {
-        if (this.job.opts.micFormat === "s16") throw e;
-        // an older ffmpeg / sound server that cannot hand over 24-bit samples: record 16-bit (still lossless FLAC)
-        this.log(`recorder: 24-bit capture failed (${e.message}) — retrying with 16-bit`);
-        await this._dropFailedSegment();
-        this.job.opts.micFormat = "s16";
-        await this._startSegment();
-        this.micFormat = "s16"; // remember for the next takes of this run
+      // every capture setting this machine might need, best first; the first that starts is kept for the next takes
+      const ladder = startLadder(this.job.opts.micFormat, this.job.opts.drop);
+      let lastErr = null;
+      for (let i = 0; i < ladder.length; i += 1) {
+        const step = ladder[i];
+        if (i && step.why === "option" && lastErr && !isOptionError(lastErr.message)) continue; // not an option problem
+        Object.assign(this.job.opts, { micFormat: step.micFormat, drop: step.drop });
+        try { await this._startSegment(); lastErr = null; break; }
+        catch (e) {
+          lastErr = e;
+          this.log(`recorder: start failed (${step.micFormat}${step.drop.length ? ", without " + step.drop.join("/") : ""}): ${e.message}`);
+          await this._dropFailedSegment();
+        }
       }
+      if (lastErr) throw new Error(`the recording could not start — ${lastErr.message}`);
+      this.micFormat = this.job.opts.micFormat; this.drop = this.job.opts.drop; // remember for the next takes of this run
       this.job.state = "recording";
       return { ok: true, api: RECORDER_API, encoder: caps.encoder, mic: mic.description, micMatched: mic.matched, micChannel: this.job.opts.micChannel || "auto",
         audio: `FLAC ${this.job.opts.micFormat === "s16" ? 16 : 24}-bit 48 kHz mono`, cam: camDevice || "", frame: this.frameSize,
@@ -202,7 +214,7 @@ class NativeRecorder {
     const j = this.job, o = j.opts;
     const out = path.join(j.partsDir, `part-${String(j.parts.length + 1).padStart(3, "0")}.mkv`);
     const args = buildRecordArgs({
-      out, encoder: this.caps.encoder, fps: FPS, mbps: o.mbps, mic: o.mic.source, micChannel: o.micChannel, micFormat: o.micFormat,
+      out, encoder: this.caps.encoder, fps: FPS, mbps: o.mbps, mic: o.mic.source, micChannel: o.micChannel, micFormat: o.micFormat, drop: o.drop,
       frame: o.stage ? this.frameSize : null,
       cam: o.camDevice ? { device: o.camDevice, pos: o.camPos, size: o.camSize } : null,
     });

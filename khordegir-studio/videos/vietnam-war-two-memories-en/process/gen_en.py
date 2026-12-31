@@ -47,35 +47,12 @@ NOTES = ("**Honest notes:** wartime pictures are U.S. government record photogra
          "places; the photographs are PD/CC0 (see the owner note in FACT-AUDIT.md on the Wall's design). `v-trail` is a captured "
          "photograph whose author is unknown; Commons marks it public domain. No circles or callouts are used on any picture; no AI.")
 
+# Description sources, trimmed to keep the description under YouTube's 5,000-byte limit; the full list with every
+# link is in FACT-AUDIT.md ("Full source list").
 SOURCES = [
     "V. T. Nguyen, Nothing Ever Dies: Vietnam and the Memory of War (Harvard University Press, 2016): https://www.hup.harvard.edu/books/9780674979840",
-    "Vietnam War (names; course of the war; casualties; aftermath, re-education camps): https://en.wikipedia.org/wiki/Vietnam_War",
-    "Vietnam War casualties (1995 demographic study; Vietnamese government 1995 estimate): https://en.wikipedia.org/wiki/Vietnam_War_casualties",
-    "Reunification Day (official name; 2025 parade): https://en.wikipedia.org/wiki/Reunification_Day",
-    "Black April (diaspora commemoration; Westminster half-staff week): https://en.wikipedia.org/wiki/Black_April",
-    "Fall of Saigon (30 April 1975; Operation Frequent Wind): https://en.wikipedia.org/wiki/Fall_of_Saigon",
-    "Vietnam Veterans Memorial (Maya Lin; names; controversy; Three Servicemen; Women's Memorial; visitors): https://en.wikipedia.org/wiki/Vietnam_Veterans_Memorial",
-    "Maya Lin (aged 21; 1,422 entries): https://en.wikipedia.org/wiki/Maya_Lin",
-    "Opposition to United States involvement in the Vietnam War (Pentagon 1967; veterans' medals 1971): https://en.wikipedia.org/wiki/Opposition_to_United_States_involvement_in_the_Vietnam_War",
-    "Kent State shootings: https://en.wikipedia.org/wiki/Kent_State_shootings",
-    "My Lai massacre: https://en.wikipedia.org/wiki/My_Lai_massacre",
-    "Vietnam syndrome (Reagan; Bush 1991): https://en.wikipedia.org/wiki/Vietnam_syndrome",
-    "War Remnants Museum (names 1975, 1990, 1995): https://en.wikipedia.org/wiki/War_Remnants_Museum",
-    "Trường Sơn Cemetery: https://en.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_S%C6%A1n_Cemetery",
-    "The Sorrow of War (Bảo Ninh): https://en.wikipedia.org/wiki/The_Sorrow_of_War",
-    "United States–Vietnam relations (1994 embargo; 1995; McCain and Kerry; 2016; 2023): https://en.wikipedia.org/wiki/United_States%E2%80%93Vietnam_relations",
-    "Army of the Republic of Vietnam: https://en.wikipedia.org/wiki/Army_of_the_Republic_of_Vietnam",
-    "Re-education camp (Vietnam): https://en.wikipedia.org/wiki/Re-education_camp_(Vietnam)",
-    "Bình An Cemetery (former ARVN military cemetery): https://en.wikipedia.org/wiki/B%C3%ACnh_An_Cemetery",
-    "Vietnamese boat people: https://en.wikipedia.org/wiki/Vietnamese_boat_people",
-    "Flag of South Vietnam: https://en.wikipedia.org/wiki/Flag_of_South_Vietnam",
     "D. Reyes, 'Vietnam War Memorial Stirs Memories', Los Angeles Times, 28 April 2003: https://www.latimes.com/archives/la-xpm-2003-apr-28-me-statue28-story.html",
-    "Laotian Civil War (the Secret War; bombing of Laos; remains found 1994–2012): https://en.wikipedia.org/wiki/Laotian_Civil_War",
-    "Long Tieng: https://en.wikipedia.org/wiki/Long_Tieng",
-    "Hmong Americans (1975 exodus; 1997 acknowledgement; Laos Memorial): https://en.wikipedia.org/wiki/Hmong_Americans",
-    "Laos Memorial (Arlington, May 1997): https://en.wikipedia.org/wiki/Laos_Memorial",
-    "Huế massacre: https://en.wikipedia.org/wiki/Hu%E1%BA%BF_massacre",
-    "Agent Orange: https://en.wikipedia.org/wiki/Agent_Orange",
+    "Wikipedia: Vietnam War, Vietnam War casualties, Reunification Day, Black April, Fall of Saigon, Vietnam Veterans Memorial, Maya Lin, Opposition to United States involvement in the Vietnam War, Kent State shootings, My Lai massacre, Vietnam syndrome, War Remnants Museum, Trường Sơn Cemetery, The Sorrow of War, United States–Vietnam relations, Army of the Republic of Vietnam, Re-education camp (Vietnam), Bình An Cemetery, Vietnamese boat people, Flag of South Vietnam, Laotian Civil War, Long Tieng, Hmong Americans, Laos Memorial, Huế massacre, Agent Orange (full list with links in FACT-AUDIT.md)",
 ]
 TAGS = ["vietnam war", "american war", "fall of saigon", "30 april 1975", "black april", "reunification day",
         "vietnam veterans memorial", "boat people", "hmong", "secret war laos", "how history is remembered",

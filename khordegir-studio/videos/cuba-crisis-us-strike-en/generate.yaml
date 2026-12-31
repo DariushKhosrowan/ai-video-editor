@@ -1,0 +1,360 @@
+size:
+- 1920
+- 1080
+quality: 90
+build: none
+lint: false
+images:
+- file: b001-kitchen.jpg
+  beat: 1
+  subject: kitchen
+  ai: Photorealistic cinematic still, 16:9. A worn Caribbean apartment kitchen at night during a blackout; a smartphone flashlight lights a camping stove and a pot of rice; only hands visible, no faces.
+    Illustrative, not a photo of a real family.
+- file: b002-blackstreet.jpg
+  beat: 2
+  subject: blackstreet
+  ai: Photorealistic cinematic still, 16:9. A narrow colonial street in an old Caribbean city at night during a total blackout, one candle on a balcony, a 1950s car in shadow, wet cobblestones. Illustrative.
+- file: b003-harbor.jpg
+  beat: 3
+  subject: harbor
+  commons: File:Havana Harbor entrance (cropped, includes original border).jpg
+- file: b004-mapcuba.jpg
+  beat: 4
+  subject: mapcuba
+  local: /workspace/work/cuba/maps/map-cuba.png
+  licence:
+    name: Public domain data (Natural Earth); map drawn by Mazda Podcast
+    author: 'Mazda Podcast (data: Natural Earth)'
+    source: https://www.naturalearthdata.com/
+- file: b005-havana0286.jpg
+  beat: 5
+  subject: havana0286
+  commons: File:Havana - Cuba - 0286.jpg
+- file: b006-havair.jpg
+  beat: 6
+  subject: havair
+  commons: File:Havana - air view (cropped).jpg
+- file: b007-malecon.jpg
+  beat: 7
+  subject: malecon
+  commons: File:20240214 Malecon de Habana.jpg
+- file: b008-damas.jpg
+  beat: 8
+  subject: damas
+  commons: File:Damas de Blanco demonstration in Havana, Cuba.jpg
+- file: b009-palacio.jpg
+  beat: 9
+  subject: palacio
+  commons: File:Comité Central del Partido Comunista - Palacio de la Revolucion (18086011665).jpg
+- file: b010-phone.jpg
+  beat: 10
+  subject: phone
+  ai: Photorealistic cinematic still, 16:9. A hand hesitating above an old telephone in a dim shuttered room, shadow of a person, no face. Symbolic of fear of speaking.
+- file: b011-havana98.jpg
+  beat: 11
+  subject: havana98
+  commons: File:Havana (Cuba, February 2023) - 98.jpg
+- file: b012-lonja.jpg
+  beat: 12
+  subject: lonja
+  commons: File:Lonja del Comercio de La Habana vista desde la Avenida del Puerto.jpg
+- file: b013-havana4.jpg
+  beat: 13
+  subject: havana4
+  commons: File:Havana (Cuba, February 2023) - 4.jpg
+- file: b014-trump2017.jpg
+  beat: 14
+  subject: trump2017
+  commons: File:President Trump in Miami on June 16, 2017, signing the Presidential Memorandum for the new Cuban policy.jpg
+- file: b015-whitehouse.jpg
+  beat: 15
+  subject: whitehouse
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/can-congress-stop-the-war/img/b004-white-house-north.jpg
+  licence:
+    name: CC BY-SA 3.0
+    author: AgnosticPreachersKid
+    source: https://commons.wikimedia.org/wiki/File:White_House_DC.JPG
+- file: b016-lahabananasa.jpg
+  beat: 16
+  subject: lahabananasa
+  commons: File:La Habana Nasa.jpg
+- file: b017-autohabana.jpg
+  beat: 17
+  subject: autohabana
+  commons: File:AutoLaHabanaCuba-04678.jpg
+- file: b019-havana80.jpg
+  beat: 19
+  subject: havana80
+  commons: File:Havana (Cuba, February 2023) - 80.jpg
+- file: b020-diazcanel.jpg
+  beat: 20
+  subject: diazcanel
+  commons: File:Miguel Diaz-Canel on July 7, 2025 (cropped).jpg
+- file: b021-embassy.jpg
+  beat: 21
+  subject: embassy
+  commons: File:Havanna 1973 buidling of the former US embassy.jpg
+- file: b022-mapstraits.jpg
+  beat: 22
+  subject: mapstraits
+  local: /workspace/work/cuba/maps/map-straits-line.png
+  licence:
+    name: Public domain data (Natural Earth); map drawn by Mazda Podcast
+    author: 'Mazda Podcast (data: Natural Earth)'
+    source: https://www.naturalearthdata.com/
+- file: b023-straitsmodis.jpg
+  beat: 23
+  subject: straitsmodis
+  commons: File:The Florida Straits (MODIS 2022-01-30).jpg
+- file: b024-kwplanet.jpg
+  beat: 24
+  subject: kwplanet
+  commons: File:Key West, Florida by Planet Labs.jpg
+- file: b026-libretaline.jpg
+  beat: 26
+  subject: libretaline
+  commons: File:Libreta line Havana.jpg
+- file: b030-oldstreet.jpg
+  beat: 30
+  subject: oldstreet
+  commons: File:Street of Old Habana, Cuba, Jul.2011 (5981653907).jpg
+- file: b031-havana375.jpg
+  beat: 31
+  subject: havana375
+  commons: File:Havana, Cuba (37585010486).jpg
+- file: b032-havmarket.jpg
+  beat: 32
+  subject: havmarket
+  commons: File:HavanaMarket.jpg
+- file: b033-libretastore.jpg
+  beat: 33
+  subject: libretastore
+  commons: File:Libreta-Store.jpg
+- file: b035-cubamay.jpg
+  beat: 35
+  subject: cubamay
+  commons: File:Cuba May 2014 (14181430042).jpg
+- file: b037-camelbus.jpg
+  beat: 37
+  subject: camelbus
+  commons: File:Camel bus in Havana.jpg
+- file: b039-oilpump.jpg
+  beat: 39
+  subject: oilpump
+  commons: File:Oljepumpe cuba.jpg
+- file: b041-malecon2.jpg
+  beat: 41
+  subject: malecon2
+  commons: File:Habana - El Malecon.jpg
+- file: b044-capitolio.jpg
+  beat: 44
+  subject: capitolio
+  commons: File:El Capitolio Havana Cuba.jpg
+- file: b045-mapregion.jpg
+  beat: 45
+  subject: mapregion
+  local: /workspace/work/cuba/maps/map-region.png
+  licence:
+    name: Public domain data (Natural Earth); map drawn by Mazda Podcast
+    author: 'Mazda Podcast (data: Natural Earth)'
+    source: https://www.naturalearthdata.com/
+- file: b047-malecon3.jpg
+  beat: 47
+  subject: malecon3
+  commons: File:Havana10.JPG
+- file: b049-segmedico.jpg
+  beat: 49
+  subject: segmedico
+  commons: File:Edificio del Seguro Médico. Havana, Cuba.jpg
+- file: b052-autobus2.jpg
+  beat: 52
+  subject: autobus2
+  commons: File:Autobushabana.jpg
+- file: b054-protest11j.jpg
+  beat: 54
+  subject: protest11j
+  commons: File:Protests in Havana against the government of Cuba 1.png
+- file: b055-protest11jb.jpg
+  beat: 55
+  subject: protest11jb
+  commons: File:2021 Cuban protests.png
+- file: b059-havana0030.jpg
+  beat: 59
+  subject: havana0030
+  commons: File:Havana - Cuba - 0030.jpg
+- file: b060-cell.jpg
+  beat: 60
+  subject: cell
+  ai: Photorealistic cinematic still, 16:9. A barred prison window and an empty cell with a folded blanket, shaft of light. Symbolic, no people.
+- file: b061-billboard.jpg
+  beat: 61
+  subject: billboard
+  commons: File:Billboard opposit USA interest office.jpg
+- file: b064-naples.jpg
+  beat: 64
+  subject: naples
+  commons: File:2021 Cuban government protest in Naples Florida.jpg
+- file: b065-havanacity.jpg
+  beat: 65
+  subject: havanacity
+  commons: File:Havana Cuba 20170128 181706 Nevit.jpg
+- file: b066-boston.jpg
+  beat: 66
+  subject: boston
+  commons: File:2021 Cuban protest in Boston Massachusetts.jpg
+- file: b067-lhaerial.jpg
+  beat: 67
+  subject: lhaerial
+  commons: File:Little Havana aerial view.jpg
+- file: b068-versailles.jpg
+  beat: 68
+  subject: versailles
+  commons: File:2008-0426-FL-Versailles-EXT.jpg
+- file: b070-lhentrance.jpg
+  beat: 70
+  subject: lhentrance
+  commons: File:Little Havana Entrance. - panoramio.jpg
+- file: b071-dominos.jpg
+  beat: 71
+  subject: dominos
+  commons: File:Little Havana Dominos Park.JPG
+- file: b073-calleocho.jpg
+  beat: 73
+  subject: calleocho
+  commons: File:Calle-ocho-festival-2001.jpg
+- file: b074-lhthalia.jpg
+  beat: 74
+  subject: lhthalia
+  commons: File:Little Havana Thalia.JPG
+- file: b076-castillo.jpg
+  beat: 76
+  subject: castillo
+  commons: File:Castillo de la Real Fuerza (Jan 2014).jpg
+- file: b078-kwbuoy.jpg
+  beat: 78
+  subject: kwbuoy
+  commons: File:Southernmost point buoy, NE view.jpg
+- file: b079-capitolnight.jpg
+  beat: 79
+  subject: capitolnight
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/can-congress-stop-the-war/img/b002-capitol-night.jpg
+  licence:
+    name: Public domain
+    author: Diliff
+    source: https://commons.wikimedia.org/wiki/File:US_Capitol_Building_at_night_Jan_2006.jpg
+- file: b080-kwsign.jpg
+  beat: 80
+  subject: kwsign
+  commons: File:The Southernmost Point, 90 miles to Cuba- Key West, Florida (8379456437).jpg
+- file: b081-embassycubadc.jpg
+  beat: 81
+  subject: embassycubadc
+  commons: File:Embassy of Cuba in Washington, D.C. - 2.jpg
+- file: b083-propaganda.jpg
+  beat: 83
+  subject: propaganda
+  commons: File:Propaganda a Cuba 07.jpg
+- file: b084-rebels59.jpg
+  beat: 84
+  subject: rebels59
+  commons: File:Cuban rebel soldiers in the Habana Hilton foyer, January, 1959.jpg
+- file: b085-bopprisoners.jpg
+  beat: 85
+  subject: bopprisoners
+  commons: File:Brigadistas capturados na Baía dos Porcos 1961.jpg
+- file: b086-proc3447.jpg
+  beat: 86
+  subject: proc3447
+  local: /workspace/work/cuba/docs/proc-1.png
+  licence:
+    name: Public domain (US government work)
+    author: US Government Publishing Office
+    source: https://www.govinfo.gov/content/pkg/STATUTE-76/pdf/STATUTE-76-Pg1446.pdf
+- file: b087-u2.jpg
+  beat: 87
+  subject: u2
+  commons: File:Cuba Missiles Crisis U-2 photo.jpg
+- file: b088-mapranges.jpg
+  beat: 88
+  subject: mapranges
+  local: /workspace/work/cuba/maps/map-ranges.png
+  licence:
+    name: Public domain data (Natural Earth); map drawn by Mazda Podcast
+    author: 'Mazda Podcast (data: Natural Earth)'
+    source: https://www.naturalearthdata.com/
+- file: b089-gitmosat.jpg
+  beat: 89
+  subject: gitmosat
+  commons: File:Guantanamo bay satellite image.jpg
+- file: b090-envelopes.jpg
+  beat: 90
+  subject: envelopes
+  ai: Photorealistic cinematic still, 16:9. Unopened government envelopes tied with string on an old desk under a brass lamp. Symbolic of uncashed rent checks.
+- file: b091-gitmofence.jpg
+  beat: 91
+  subject: gitmofence
+  commons: File:U.S-Cuban Border. Guantanamo Bay US Naval Base. - panoramio.jpg
+- file: b092-havana0951.jpg
+  beat: 92
+  subject: havana0951
+  commons: File:Havana - Cuba - 0951.jpg
+- file: b093-cocotaxi.jpg
+  beat: 93
+  subject: cocotaxi
+  commons: File:Cocotaxi in Havana.jpg
+- file: b095-antiquecar.jpg
+  beat: 95
+  subject: antiquecar
+  commons: File:Antique car, Havana, Jan 2014, image by Marjorie Kaufman.jpg
+- file: b096-capitolwest.jpg
+  beat: 96
+  subject: capitolwest
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/can-congress-stop-the-war/img/b008-capitol-west-front.jpg
+  licence:
+    name: Public domain
+    author: 'Architect of the Capitol (derivative work: O.J.)'
+    source: https://commons.wikimedia.org/wiki/File:United_States_Capitol_west_front_edit2.jpg
+- file: b097-hotelparque.jpg
+  beat: 97
+  subject: hotelparque
+  commons: File:Hotel Parque Central, Havana.jpg
+- file: b100-pinkchevy.jpg
+  beat: 100
+  subject: pinkchevy
+  commons: File:Pink Chevvy, Havana Jan 2014, image by Marjorie Kaufman.jpg
+- file: b101-hitch.jpg
+  beat: 101
+  subject: hitch
+  commons: File:Cuba, official hitchhiking and carpooling point.jpg
+- file: b102-havbus.jpg
+  beat: 102
+  subject: havbus
+  commons: File:Havana, Cuba city bus.jpg
+- file: b103-bacardi.jpg
+  beat: 103
+  subject: bacardi
+  commons: File:Edificio Bacardí, La Habana, Cuba.jpg
+- file: b104-apple.jpg
+  beat: 104
+  subject: apple
+  ai: Photorealistic cinematic still, 16:9. A ripe red apple tearing loose from a wind-whipped branch in a tropical storm over a dark sea. Symbolic of J. Q. Adams's 1823 metaphor.
+- file: b105-habanalibre.jpg
+  beat: 105
+  subject: habanalibre
+  commons: File:Hotel Habana Libre.jpg
+- file: b105-nextcard.jpg
+  beat: 105
+  subject: nextcard
+  local: /workspace/work/cuba/ep1/nextcard.jpg
+  licence:
+    name: Mazda Podcast end card (own work); background AI illustration
+    author: Mazda Podcast
+    source: own work
+- file: b105-thumbcongress.jpg
+  beat: 105
+  subject: thumbcongress
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/can-congress-stop-the-war/thumbnail.jpg
+  licence:
+    name: Mazda Podcast channel thumbnail (own work; contains CC BY-SA 3.0 White House photo by AgnosticPreachersKid)
+    author: Mazda Podcast
+    source: videos/can-congress-stop-the-war/thumbnail.jpg

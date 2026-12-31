@@ -646,7 +646,8 @@ part of the 2.1 layer stack (`cartography.LAYERS` unchanged). Formation blocks a
 0.55 opacity, ink outline, side-coloured front edge marking the facing; certainty `low|disputed|unknown` → half the
 fill and a dashed outline); the pack symbol (46 px), the unit label and its strength text stay constant-size in
 viewport space and follow the camera. A sides key (swatch, label, army strength, "Unit positions schematic" when any
-unit is schematic) sits above the legend, aligned to its outer edge. Units appear with `place` events that target
+unit is schematic) is placed with the legend (see "Overlay layout" below): above a bottom legend / below a top legend,
+aligned to its outer edge, else beside it, else a free corner — always inside the safe frame; map labels avoid it. Units appear with `place` events that target
 them (else after the reveal, like symbols). With an animated route (§11.11) the unit layer goes into the per-frame route `<svg>`,
 directly under `labels` (above the routes). Geometry is `units.plan` ↔ `Stage.history.units.plan` (node parity:
 exact at right angles, ≤ 1e-12 otherwise).
@@ -679,9 +680,13 @@ New fields, **HSD 1.6 / engine 1.7.0** (dated at the Phase 2.3 merge in `contrac
   `mode`: `crossfade` (default; old states fade out while new ones fade in, no in-between border is drawn) |
   `morph` (from 1 → to 1, same polity, outlines of identical structure — same polygon / ring / vertex counts; the
   in-between shape is drawn dashed with the legend row "Outline interpolated between dates", the only case where a
-  border no source dates is shown).
+  border no source dates is shown). The moving fill eases from the old state's fill opacity to the new one's (a
+  claim has none), and a morph's gain / loss highlight follows the moving outline (gained so far = moving shape minus
+  the old outline; lost so far = old outline minus the moving shape) — never the end state ahead of the border
+  (render-coverage round, engine drawing only).
 - Date chip: the `date_label` of the latest reveal / transition, in a fixed box under the title cartouche (an
-  obstacle for the label placer). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
+  obstacle for the label placer). The old date fades out just before the middle of the next event and the new one
+  in just after it, each over half the event, at most 1.3 s (`territories.CHIP_FADE_MAX_S`). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
   shows, or shows an uncertain date as exact.
 
 Validation (`territories.territory_issues` from `validate_scene`, `territories.timing_issues` per slide). ERROR:
@@ -753,7 +758,9 @@ events:
   event with the same id wins). `choreo.build_track(…, pos_at, extra_windows)`, twin `Cc.choreo.buildTrack`.
 - **Labels (3.1 open item)**: every unit token (symbol, state tag, label, every strength / losses line;
   `battle.token_box`) is an obstacle for map labels at each place the unit rests (anchor + every move end), and the
-  phase card is a fixed obstacle. Tokens in motion are not sampled.
+  phase card is a fixed obstacle. Tokens in motion are not sampled. A unit with a `place` event is no obstacle at a
+  camera sample whose whole time span ends before that event (`choreo.track_sample_windows`; camera choreography
+  only — a static camera keeps every sample).
 - **Drawing**: dynamic units keep a fixed pool of block paths / front lines (`max_blocks`), rewritten every frame;
   opacities only on leaves. A scene with any battle motion (moves, states, strength versions, engagements, phases)
   puts the unit layer and everything above it in the per-frame `<svg>` (as animated routes do) so frames do not
@@ -893,9 +900,27 @@ under the top inset, a tall legend splits into two columns (`labels.legend_portr
 sit above the bottom inset (240 px, clear of platform UI). Whole-plan parity Python ↔ JS at 1080×1920 and 1920×1080 on
 every example: `tests/test_history_vertical.py`.
 
+**Overlay layout** (polish round; `layout.arrange_boxes` / `place_key` / `legend_at`, `labels.legend_variants`; twin
+`H.carto.arrangeBoxes` / `placeKey` / `legendAt` / `legendVariants`, bit-identical in node). The title cartouche, date chip
+and phase card ("top boxes") keep their places; the legend and the sides key are placed around them once per slide and
+format — camera-independent, so they never move between frames (no jitter during a zoom):
+1. the legend starts at `legend.position`; a top-corner legend that would cover a top box moves down just under it.
+   If it then leaves the safe frame or still covers a top box, it is tried in two columns (as `legend_portrait`
+   splits them), then at the other corners (vertical flip, horizontal flip, diagonal), one then two columns each;
+2. the sides key (`layout.units_key_size`, measured as `template.js` draws it): stacked on the legend's inner side —
+   above a bottom legend, below a top legend, outer edges aligned — else beside it towards the middle, else the free
+   corners (bottom-left, bottom-right, top-right, top-left; a top corner under the top boxes). Every candidate is clamped
+   into the 24 px safe frame; the first that covers no other fixed box wins, else the least-overlap one;
+3. the first clean layout (legend and key inside the frame, no overlap with any fixed box) is used; with none, the
+   least-overlap one, and the layout lint WARNs.
+The plan carries the key box as `plan.units_key` (`template.js` draws it there) and the legend's columns in
+`plan.layout.legend_cols` / `legend_col_w` at any format. Map labels (and engagement labels) treat the sides key as a
+fixed obstacle like the legend. Scenes whose layout was already clean are laid out exactly as before (example render
+hashes unchanged); before this round the key was always stacked above the legend, so above a tall top-right legend it
+was placed off the top of the frame (3.2 moved it beside the legend, onto the map), and at 9:16 it could cover the legend.
+
 Layout lint (`layout.layout_issues`, per format of `history.formats`): WARN when the cartouche, chip, phase card,
-legend or sides key (`layout.units_key_box`, measured as `template.js` draws it) leaves the safe frame or two of them
-overlap, when a phase label / kicker is wider than the vertical phase card (cut), and when labels have no free
+legend or sides key (`plan.units_key`) leaves the safe frame or two of them overlap, when a phase label / kicker is wider than the vertical phase card (cut), and when labels have no free
 position at that format (not drawn).
 
 **`map_transition`** (slide key, `history_map` map mode; `transitions.py`, twin `template.js` `mapTransition` /
@@ -995,8 +1020,8 @@ explicit view / keyframe zooms may go down to the floor (lint range [floor, 8]).
 **View `inset: boxes`** (with `fit` or `focus`; `choreo._resolve_inset`, twin `H.carto.choreo.resolveInset`): the
 targets are fitted to (fit) and centred in the frame's **free band** (`map_plan.free_rect`, twin `H.carto.freeRect`):
 the full width between the lowest bottom of the fixed boxes in the upper half (title cartouche, date chip, phase card)
-and the highest top of those in the lower half (legend, sides key — `H.carto.unitsKeyBox` is the JS twin of
-`layout.units_key_box`). `padding` is kept on all four sides of the band; the fit's zoom is clamped to [zmin, 8]; the
+and the highest top of those in the lower half (legend, sides key — `plan.units_key`, placed by
+`layout.arrange_boxes` / `H.carto.arrangeBoxes`). `padding` is kept on all four sides of the band; the fit's zoom is clamped to [zmin, 8]; the
 camera is then clamped like every view (a map edge can still shift it). The fixed boxes are camera-independent, so
 the planner computes them before the camera (`plan.free` = the band, or null when no view uses `inset`). Moving units
 are fitted where they are when the view is resolved (`pos_at`, §11.14).

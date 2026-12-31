@@ -148,6 +148,7 @@
     applyPrefs();
   }
   const saveSoon = () => { cache(); clearTimeout(saveTimer); saveTimer = setTimeout(push, 400); };
+  window.studio.savePrefs = saveSoon; // Presenter Studio's Camera panel (presenter/camera-panel.js) keeps prefs.presenter
   function flushSave() { return saveTimer ? push() : saving; }
   // closing the window / reloading: the pending write must still reach the server
   window.addEventListener("pagehide", () => {
@@ -190,6 +191,7 @@
     if (window.KhordegirLive && KhordegirLive.setBindings) KhordegirLive.setBindings(Object.keys(custom).length ? custom : null);
     const sf = $("stageFrame");
     document.body.classList.toggle("visuals-off", !!prefs.visualsOff); $("mVisualsOff").checked = !!prefs.visualsOff; voChip();
+    if ($("pVisualsOff")) $("pVisualsOff").checked = !!prefs.visualsOff;
     if (typeof vibeApply === "function") vibeApply();
     if (prefs.visualsOff) { $("nextThumb").hidden = true; if ($("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); }
     // Upload-only mode unloads the stage page: no WebGL / canvas / animation loop runs at all until Resume app
@@ -758,6 +760,7 @@
     if (rec || window.studio.countingDown) return;
     if (reader) readStop(); // the computer's voice must never reach the take
     const src = recSource();
+    const cutout = !!(window.KhPresenterPanel && window.KhPresenterPanel.on()) && !prefs.visualsOff;
     const from = resumeFlag(); // null = a fresh session
     if (!prefs.flags && session) { session.closed = true; saveSession(); session = null; window.studio.session = null; } // flags off: plain separate takes
     let display = null, cam = null, mic = null;
@@ -770,7 +773,11 @@
       try {
         setStatus("Starting…");
         mic = await micStream(); cleanup.push(mic);
-        if (camOn() && !nativeRec()) {
+        if (cutout && !nativeRec()) {
+          // Presenter Studio: the cutout is drawn inside the stage (the tab capture films it); the take only borrows
+          // a clone of the Camera panel's stream for the raw camera file, never a rectangle picture-in-picture
+          cam = null;
+        } else if (camOn() && !nativeRec()) {
           // a picture-in-picture only needs a small frame; full frame only when the camera is the whole picture
           const [qw, qh, qf] = quality(), pip = src === "tab" || src === "window";
           cam = await navigator.mediaDevices.getUserMedia({ video: { deviceId: prefs.camDev ? { exact: prefs.camDev } : undefined,
@@ -965,6 +972,9 @@
       level: { maxPeak: -120, clips: 0 },
     };
     window.studio.rec = rec;
+    // Presenter Studio: the raw camera beside the take (<take>.camera.webm + <take>.presenter.json) so Export can redo
+    // the cutout at full quality; the switches made while recording go into its timeline
+    if (cutout && take && window.KhPresenterPanel) window.KhPresenterPanel.rawStart(take, () => rec.clock()).catch(() => {});
     if (nat) mr.onstarted = () => { if (!t0.pausedAt) t0.at = performance.now(); };
     const keepLocal = (blob) => { local.push(blob); recIdb.put(idbKey, seq++, blob, rec && rec.partialSidecar()); };
     mr.ondataavailable = (ev) => {
@@ -1027,6 +1037,9 @@
         total: meta.total, duration, events: rec.events, pauses: rec.pauses, ...(rec.vibeLog && rec.vibeLog.length ? { vibe: rec.vibeLog } : {}),
         note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
       let result = null;
+      if (window.KhPresenterPanel && window.KhPresenterPanel.recording()) {
+        try { await window.KhPresenterPanel.rawStop({ duration }); } catch (_) {}
+      }
       if (take) {
         try { const r = await fetch(`/live/rec/stop?id=${take.id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sidecar }) }); result = await r.json(); } catch (_) { result = null; }
       }
@@ -1042,7 +1055,10 @@
         if (!prefs.flags) setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         else if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
         else setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — A flags it as good up to the end · Export → Finish last take → MP4`);
-        if (result.picture && result.picture.verdict === "mismatch")
+        if (result.picture && result.picture.verdict === "mismatch" && result.picture.by === "recorder")
+          // the recorder failed (ffmpeg, a device…) — say THAT, never that the slides belong to another project
+          setStatus(`⚠ The recording did not start properly: ${result.picture.detail || "the recorder failed"} — nothing usable was recorded, press Record again`, true);
+        else if (result.picture && result.picture.verdict === "mismatch")
           setStatus(`⚠ This take's picture is NOT this project's slides (${result.picture.otherName || result.picture.detail || "another project"}) — Export re-renders the slides from ${meta.name || "this project"}`, true);
       }
       if (rec.seg != null && session && session.segments[rec.seg]) {
@@ -1069,6 +1085,7 @@
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
     setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
+      if (window.KhPresenterPanel && window.KhPresenterPanel.rawPause) window.KhPresenterPanel.rawPause(mr.state === "recording");
       if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); vibeOnRecord("pause"); }
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
     };
@@ -1088,7 +1105,8 @@
           }
           // project: the desktop app makes sure its off-screen recording stage shows THIS project's slides
           const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: micLabelOf(o.mic), micChannel: prefs.micChannel || "auto",
-            cam: camOn(), camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
+            // with the Presenter Studio cutout on, the off-screen stage films the cutout itself: no ffmpeg PiP on top
+            cam: camOn() && !(window.KhPresenterPanel && window.KhPresenterPanel.on()), camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
           if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
           if (o.stage) {
             // the take's picture is the off-screen stage: it must confirm it shows THIS project. An app left running across an
@@ -1601,6 +1619,7 @@
   }
 
   // ---------------------------------------------------------------- dialogs
+  window.studio.setStatus = (t, bad) => setStatus(t, bad);
   function setStatus(t, bad) { $("status").textContent = t; $("status").title = t; $("status").style.color = bad === "warn" ? "var(--k-warn)" : bad ? "var(--k-danger-text)" : ""; if (bad === true) window.studio.errors.push(t); }
   function openPrefs(tab) {
     const p = prefs;
@@ -3847,6 +3866,8 @@ function _bytesRate(r) {
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
+    cameraPanel: () => (window.KhPresenterPanel ? window.KhPresenterPanel.toggle() : setStatus("Camera panel not loaded — reload the Studio", true)),
+    cameraTest: () => (window.KhPresenterPanel ? window.KhPresenterPanel.openTest() : setStatus("Camera panel not loaded — reload the Studio", true)),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
   window.studio.act = (name, el) => ACT[name](el);
@@ -4314,6 +4335,16 @@ function _bytesRate(r) {
   }
   window.studio.setVisualsOff = setVisualsOff;
   $("mVisualsOff").onchange = () => setVisualsOff($("mVisualsOff").checked);
+  // the same switch in Preferences → Prompter (where people look for it first); applies at once, like the View menu
+  if ($("pVisualsOff")) $("pVisualsOff").onchange = () => { setVisualsOff($("pVisualsOff").checked); $("pVisualsOff").checked = !!prefs.visualsOff; };
+  // Camera & cutout panel's one-click fixes (presenter/camera-panel.js): reload the stage page, show the stage again
+  window.studio.stageLoads = 0;
+  window.studio.restartStage = () => {
+    const sf = $("stageFrame"); window.studio.stageLoads += 1;
+    sf.setAttribute("src", "about:blank"); applyPrefs();
+  };
+  window.studio.setLayout = (l) => { prefs.layout = l; save(); };
+  window.studio.projView = () => projOn;
   $("bBatteryOn").onclick = () => setVisualsOff(true, "on battery");
   $("bBatteryNo").onclick = () => { $("batteryOffer").hidden = true; batteryDismissed = true; };
 
@@ -4569,6 +4600,7 @@ function _bytesRate(r) {
       } catch (e) { deskCaps = null; }
     }
     if (desk && desk.projectOpened) desk.projectOpened({ dir: meta.project, title: meta.title }).catch(() => {}); // desktop: reopen it next launch
+    if (window.KhPresenterPanel) { try { window.KhPresenterPanel.boot(); } catch (e) { console.error("presenter panel", e); } }
     window.studio.ready = true;
     checkInterruptedTakes();
     checkPower(); setInterval(checkPower, 60000);

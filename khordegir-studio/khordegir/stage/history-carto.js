@@ -592,6 +592,17 @@
     });
     return out;
   };
+  /* choreo.py track_sample_windows: the time span [ta, tb] each sample of CH.samples stands for (same order) */
+  CH.sampleWindows = function (track, vp) {
+    const starts = track.segs.map((s) => s.t0).concat([Infinity]);
+    const out = [[0.0, starts[0]]];
+    track.segs.forEach((seg, i) => {
+      const n = seg.kind === "move" ? CHO.sample_eases.length + 1 : RT.followSamples(seg, vp).length;
+      for (let k = 0; k < n - 1; k++) out.push([seg.t0, seg.t1]);
+      out.push([seg.t1, starts[i + 1] > seg.t1 ? starts[i + 1] : seg.t1]);
+    });
+    return out;
+  };
   CH.trackEnd = (track) => track.segs.reduce((m, s) => (s.t1 > m ? s.t1 : m), 0.0);
 
   /* ------------------------------------------------------------------ route animation (routes.py, Phase 2.2) */
@@ -897,7 +908,7 @@
     const visible = stack.filter((x) => x.visible).map((x) => x.id);
     let camera = C.activeCamera(slide, width, height);   // Phase 2.4: camera_formats[format] or camera
     const vp = C.slideViewport(camera, width, height, frame);
-    let track = null, rest = null, cams;
+    let track = null, rest = null, cams, windows = null;
     scene.events = parse(slide.events) || [];
     scene.polities = parse(slide.polities) || [];
     const routes = RT.plan(scene, frame, frame.width, frame.height);   // Phase 2.2: animated routes
@@ -917,16 +928,17 @@
     const portrait = height > width;   // Phase 2.4: vertical layout of the fixed boxes (labels.py PORTRAIT)
     const layout = { portrait, title_lines: null, period_lines: null, legend_cols: 1, legend_col_w: null };
     const lTitle = legend.title != null ? String(legend.title) : "Legend", lPos = legend.position != null ? String(legend.position) : "bottom_right";
-    let lbox, cbox;
+    let cbox, lfirst = null;   // lfirst: the default legend layout {cols, w, h, col_w}, placed by C.arrangeBoxes
+    const lPosOk = K.legend_positions.indexOf(lPos) >= 0 ? lPos : K.legend_positions[0];
     if (portrait) {
       const lp = showLegend ? C.legendPortrait(rows, lTitle, lPos, width, height) : null;
-      lbox = lp ? lp.box : null;
-      if (lp) { layout.legend_cols = lp.cols; layout.legend_col_w = lp.col_w; }
+      if (lp) lfirst = { cols: lp.cols, w: lp.box[2], h: lp.box[3], col_w: lp.col_w };
       const cp = C.cartouchePortrait(String(slide.title || ""), String(slide.period_label || ""), width);
       cbox = cp ? cp.box : null;
       if (cp) { layout.title_lines = cp.title_lines; layout.period_lines = cp.period_lines; }
     } else {
-      lbox = showLegend ? C.legendBox(rows, lTitle, lPos, width, height) : null;
+      const lb0 = showLegend ? C.legendBox(rows, lTitle, lPos, width, height) : null;
+      if (lb0) lfirst = { cols: 1, w: lb0[2], h: lb0[3], col_w: null };
       cbox = C.cartoucheBox(String(slide.title || ""), String(slide.period_label || ""));
     }
     let chip = terr ? TR.chipBox(terr, cbox) : null;
@@ -942,9 +954,14 @@
         pbox = [P.side, below + P.gap, pw, pbox[3]];
       }
     }
+    // legend + sides key around the top boxes (polish round: collision-aware, camera-independent — layout.py)
+    const ar = C.arrangeBoxes(width, height, [cbox, chip, pbox].filter(Boolean),
+      lfirst ? { position: lPosOk, variants: C.legendVariants(rows, lTitle, lfirst, width, height) } : null,
+      C.unitsKeySize(slide, bp, frame.width / frame.height));
+    const lbox = ar.legend, kb = ar.key;
+    if (lbox) { layout.legend_cols = ar.cols; layout.legend_col_w = ar.col_w; }
     let free = null;
     if (C.usesInset(camera)) {   // Phase 2.4: the free band between the fixed boxes (incl. the sides key)
-      const kb = C.unitsKeyBox(slide, bp, lbox, frame, width, height);
       free = C.freeRect([cbox, chip, pbox, lbox, kb].filter(Boolean), width, height);
     }
     if (follow.length && !CH.isChoreography(camera)) camera = C.legacyAsChoreography(camera);
@@ -954,6 +971,7 @@
       const smp = CH.samples(track, vp);
       cams = smp.map((r) => r[0]);
       rest = smp.map((r) => r[1]);
+      windows = CH.sampleWindows(track, vp);
     } else {
       cams = C.cameraSamples(camera, vp);
     }
@@ -963,9 +981,10 @@
     if (cbox) obstacles.push(cams.map(() => cbox));
     if (lbox) obstacles.push(cams.map(() => lbox));
     if (chip) obstacles.push(cams.map(() => chip));
+    if (kb) obstacles.push(cams.map(() => kb));   // the sides key hides what is under it like the legend does
     if (bp) {   // Phase 3.2: the phase indicator and the unit tokens (where they rest) are fixed obstacles
       if (pbox) obstacles.push(cams.map(() => pbox));
-      C.unitObstacles(slide, frame, bp, cams, vp).forEach((o) => obstacles.push(o));
+      C.unitObstacles(slide, frame, bp, cams, vp, windows).forEach((o) => obstacles.push(o));
     }
     let reqs = C.labelRequests(scene, frame, visible);
     if (terr) {   // one label per polity instead of per state
@@ -983,10 +1002,10 @@
     const placed = C.place(reqs, width, height, obstacles, rest);
     let eng = null;
     if (bp && bp.engagements.some((e) => e.label)) {   // Phase 2.4: engagement labels avoid unit tokens
-      eng = C.engageOffsets(slide, frame, bp, track, vp, placed, reqs, [cbox, lbox, chip, pbox].filter(Boolean), width, height);
+      eng = C.engageOffsets(slide, frame, bp, track, vp, placed, reqs, [cbox, lbox, chip, pbox, kb].filter(Boolean), width, height);
     }
     return { frame: frame.describe(), stack, cameras: cams, symbols: syms, labels: placed,
-      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, network: net,
+      legend: { rows, box: lbox }, cartouche: cbox, track, rest, routes, territories: terr, chip, battle: bp, phase_box: pbox, units_key: kb, network: net,
       engage_labels: eng, layout, free, _frame: frame, _vp: vp, _requests: reqs };
   };
   /* Phase 2.4 (map_plan.py engage_label_offsets): engagement id → [offset along the arrow's normal, horizontal shift] —
@@ -1090,30 +1109,42 @@
     bp.phases.forEach((p) => { ew[p.id] = [p.t0, p.t1]; });
     return { posAt: bp.order.length ? ((t) => H.units.battle.positionsAt(bp, t)) : null, extraWindows: ew };
   };
-  C.unitObstacles = function (slide, frame, bp, cams, vp) {
+  /* windows (render-coverage round): a unit with a `place` event is no obstacle at a sample whose whole span ends
+     before that event starts (map_plan.py unit_obstacles) */
+  const OFF_BOX = [-1e9, -1e9, 0.0, 0.0];
+  C.unitObstacles = function (slide, frame, bp, cams, vp, windows) {
     const UJ = H.units, out = [];
     const items = {};
     UJ.plan(slide, frame.width / frame.height).forEach((it) => { items[it.id] = it; });
+    const placeAt = {};
+    const evs = parse(slide.events);
+    (Array.isArray(evs) ? evs : []).forEach((ev) => {
+      if (ev && typeof ev === "object" && ev.action === "place" && typeof ev.target === "string" && !Object.prototype.hasOwnProperty.call(placeAt, ev.target)) placeAt[ev.target] = CH.eventStart(ev);
+    });
     bp.order.forEach((id) => {
       const it = items[id], tr = bp.units[id];
       if (!it) return;
       const box = UJ.battle.tokenBox(it, tr.versions, tr.states.length > 0);
       if (!box) return;
+      const on = Object.prototype.hasOwnProperty.call(placeAt, id) ? placeAt[id] : 0.0;
       [tr.rest0].concat(tr.moves.map((m) => m.to)).forEach((r) => {
-        out.push(cams.map((c) => { const xy = H.toViewport(r.u, r.v, c, vp); return [xy[0] + box[0], xy[1] + box[1], box[2], box[3]]; }));
+        out.push(cams.map((c, k) => {
+          if (windows && windows[k][1] <= on) return OFF_BOX;
+          const xy = H.toViewport(r.u, r.v, c, vp); return [xy[0] + box[0], xy[1] + box[1], box[2], box[3]];
+        }));
       });
     });
     return out;
   };
-  /* Phase 2.4 (layout.py units_key_box): the sides key box [x, y, w, h] as template.js buildUnits places it (null
-     without sides + units); bundled-font metrics, the template's paddings */
-  const KEY = { pad: 14, row: 30, sub: 22, sw: 22, ts: 20, ss: 16, gap: 14, note: 24 };
-  C.unitsKeyBox = function (slide, bp, lb, frame, width, height) {
+  /* layout.py units_key_size: the sides key's size [w, h] as template.js buildUnits draws it (null without sides +
+     units); bundled-font metrics, the template's paddings (K.label.key) */
+  const KEY = LB.key;
+  C.unitsKeySize = function (slide, bp, aspect) {
     const UJ = H.units;
     const sides = (parse(slide.sides) || []).filter(isObj);
     const units = parse(slide.units);
     if (!sides.length || !(Array.isArray(units) && units.length) || !UJ) return null;
-    const items = UJ.plan(slide, frame.width / frame.height);
+    const items = UJ.plan(slide, aspect);
     const note = items.some((x) => x.placement === "schematic") ? "Unit positions schematic" : null;
     let w = 0.0;
     let bh = KEY.pad * 2 + (note ? KEY.note : 0.0);
@@ -1131,19 +1162,120 @@
       bh = bh + KEY.row + KEY.sub * nSub;
     });
     if (note) { const tw = C.textWidth(note, KEY.ss, 400); if (tw > w + KEY.sw + 10) w = tw - KEY.sw - 10; }
-    const bw = KEY.pad * 2 + KEY.sw + 10 + w;
-    const portrait = height > width;
-    let x0 = lb ? (lb[0] + lb[2] / 2 > width / 2 ? lb[0] + lb[2] - bw : lb[0]) : 64.0;
-    x0 = Math.max(24.0, Math.min(x0, width - 24 - bw));
-    if (!lb && portrait) x0 = Math.max(24.0, Math.min(LB.portrait.side, width - 24 - bw));
-    let y0 = lb ? lb[1] - bh - KEY.gap : height - (portrait ? LB.portrait.bottom : 64.0) - bh;
-    if (lb && y0 < 24) {
-      const right = lb[0] + lb[2] / 2 > width / 2;
-      x0 = right ? lb[0] - KEY.gap - bw : lb[0] + lb[2] + KEY.gap;
-      x0 = Math.max(24.0, Math.min(x0, width - 24 - bw));
-      y0 = Math.max(24.0, lb[1] + lb[3] - bh);
+    return [KEY.pad * 2 + KEY.sw + 10 + w, bh];
+  };
+  /* the sides key box of a plan (layout.py units_key_box) */
+  C.unitsKeyBox = (plan) => (plan && plan.units_key ? plan.units_key : null);
+
+  /* Collision-aware placement of the legend and the sides key around the top boxes (cartouche, date chip, phase card):
+     twin of layout.py arrange_boxes / place_key / legend_at and labels.py legend_variants — see the comment there.
+     Camera-independent: placed once per slide and format, so nothing moves between frames. */
+  const ovArea = (a, b) => {
+    const dx = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
+    const dy = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
+    return dx > 0 && dy > 0 ? dx * dy : 0.0;
+  };
+  const boxHit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
+  const outside = (b, width, height) => {
+    const m = LB.margin;
+    return Math.max(0.0, m - b[0]) + Math.max(0.0, m - b[1]) + Math.max(0.0, b[0] + b[2] - (width - m)) +
+      Math.max(0.0, b[1] + b[3] - (height - m));
+  };
+  const clampV = (v, lo, hi) => (v < lo || hi < lo ? lo : v > hi ? hi : v);
+  const under = (box, obst) => {
+    let [x, y, w, h] = box;
+    for (let i = 0; i < obst.length + 1; i++) {
+      let low = null;
+      obst.forEach((b) => { if (boxHit([x, y, w, h], b)) { const e = b[1] + b[3]; low = low === null || e > low ? e : low; } });
+      if (low === null) break;
+      y = low + KEY.gap;
     }
-    return [x0, y0, bw, bh];
+    return [x, y, w, h];
+  };
+  C.legendVariants = function (rows, title, first, width, height) {
+    const L = LB.legend, P = LB.portrait;
+    const out = [Object.assign({}, first)];
+    if (first.cols !== 1 || rows.length < 2) return out;
+    let tw = 0.0;
+    rows.forEach((r) => { const x = C.textWidth(r.text, L.text_size, 400); tw = x > tw ? x : tw; });
+    const th = title ? C.textWidth(title, L.title_size, 600, 0.08) : 0.0;
+    const head = title ? L.title_size * 1.6 : 0.0;
+    const col = L.swatch + 12 + tw;
+    let w = L.pad * 2 + 2 * col + P.legend_col_gap;
+    const h = L.pad * 2 + Math.floor((rows.length + 1) / 2) * L.row + head;
+    if (th + L.pad * 2 > w) w = th + L.pad * 2;
+    const side = height > width ? P.side : L.margin;
+    if (w <= width - 2 * side) out.push({ cols: 2, w, h, col_w: col });
+    return out;
+  };
+  C.legendAt = function (w, h, position, width, height) {
+    let x, y;
+    if (height > width) {
+      const P = LB.portrait;
+      x = /right$/.test(position) ? width - P.side - w : P.side;
+      y = /^bottom/.test(position) ? height - P.bottom - h : P.top;
+    } else {
+      const L = LB.legend;
+      x = /right$/.test(position) ? width - L.margin - w : L.margin;
+      y = /^bottom/.test(position) ? height - L.margin - h : L.margin;
+    }
+    return [x, y, w, h];
+  };
+  C.placeKey = function (size, lb, tops, width, height) {
+    const [bw, bh] = size;
+    const portrait = height > width, g = KEY.gap, m = LB.margin, P = LB.portrait;
+    const obst = tops.concat(lb ? [lb] : []);
+    const cands = [];   // [x, y, top-anchored]
+    if (lb) {
+      const right = lb[0] + lb[2] / 2 > width / 2;
+      const low = lb[1] + lb[3] / 2 > height / 2;
+      const xa = right ? lb[0] + lb[2] - bw : lb[0];
+      cands.push([xa, low ? lb[1] - bh - g : lb[1] + lb[3] + g, false]);
+      cands.push([right ? lb[0] - g - bw : lb[0] + lb[2] + g, low ? lb[1] + lb[3] - bh : lb[1], false]);
+    }
+    const side = portrait ? P.side : 64.0;
+    const yb = height - (portrait ? P.bottom : 64.0) - bh;
+    const yt = portrait ? P.top : 64.0;
+    const xr = width - side - bw;
+    cands.push([side, yb, false], [xr, yb, false], [xr, yt, true], [side, yt, true]);
+    let best = null;
+    for (const [cx, cy, top] of cands) {
+      const x = clampV(cx, m, width - m - bw);
+      let box = [x, cy, bw, bh];
+      if (top) box = under(box, obst);
+      box = [x, clampV(box[1], m, height - m - bh), bw, bh];
+      let cost = 0.0;
+      obst.forEach((b) => { cost = cost + ovArea(box, b); });
+      if (cost === 0) return [box, 0.0];
+      if (best === null || cost < best[0]) best = [cost, box];
+    }
+    return [best[1], best[0]];
+  };
+  C.arrangeBoxes = function (width, height, tops, legend, keySize) {
+    if (!legend || !legend.variants || !legend.variants.length) {
+      if (!keySize) return { legend: null, cols: 1, col_w: null, key: null, cost: 0.0 };
+      const [kb, kc] = C.placeKey(keySize, null, tops, width, height);
+      return { legend: null, cols: 1, col_w: null, key: kb, cost: kc };
+    }
+    const pos = String(legend.position), us = pos.indexOf("_");
+    const vert = (pos.startsWith("bottom") ? "top" : "bottom") + pos.slice(us);
+    const horiz = pos.slice(0, us) + (pos.endsWith("right") ? "_left" : "_right");
+    const diag = vert.slice(0, vert.indexOf("_")) + horiz.slice(horiz.indexOf("_"));
+    let best = null;
+    for (const p of [pos, vert, horiz, diag]) {
+      for (const v of legend.variants) {
+        let lb = C.legendAt(v.w, v.h, p, width, height);
+        if (p.startsWith("top")) lb = under(lb, tops);
+        let cost = outside(lb, width, height) * 1000.0;
+        tops.forEach((b) => { cost = cost + ovArea(lb, b); });
+        let kb = null;
+        if (keySize) { const r = C.placeKey(keySize, lb, tops, width, height); kb = r[0]; cost = cost + r[1]; }
+        const out = { legend: lb, cols: v.cols, col_w: v.col_w, key: kb, cost };
+        if (cost === 0) return out;
+        if (best === null || cost < best[0]) best = [cost, out];
+      }
+    }
+    return best[1];
   };
 
   /* ------------------------------------------------------------------ basemaps (generated history-geodata.js) */

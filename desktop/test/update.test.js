@@ -103,7 +103,12 @@ test("the up-to-date state: no Update now, installed vs latest, checked time, lo
 test("weak internet: strategy notes, file-by-file progress, pause and background-ready states (update_view.js)", () => {
   const UV = loadUpdateView();
   assert.strictEqual(UV.transferLine({ strategy: "file-by-file", files_done: 3, files_total: 12, bytes: 40 * 1024, rate: 3.2 * 1024 }),
-    "File by file: 3 of 12 files · 40 KB · 3.2 KB/s");
+    "File by file: 3 of 12 files · 40 KB · 3.20 KB/s"); // net.fmt_rate rule (b6b92b2): 2 decimals under 10
+  // the same rule as net.fmt_rate / job-panel.js: B/s whole, 2 decimals under 10, 1 under 100, none above
+  for (const [rate, want] of [[512, "512 B/s"], [3.2 * 1024, "3.20 KB/s"], [48 * 1024, "48.0 KB/s"],
+    [250 * 1024, "250 KB/s"], [2.5 * 1048576, "2.50 MB/s"]]) {
+    assert.ok(UV.transferLine({ bytes: 1024, rate }).endsWith(" · " + want), `${rate} → ${want}: ${UV.transferLine({ bytes: 1024, rate })}`);
+  }
   assert.strictEqual(UV.fraction({ strategy: "file-by-file", files_done: 3, files_total: 12 }), 0.25);
   assert.strictEqual(UV.transferLine({ note: "Weak connection, retrying (attempt 3/6) in 8 s…" }), "Weak connection, retrying (attempt 3/6) in 8 s…");
   assert.match(UV.transferLine({ note: "Switching to file-by-file download…", strategy: "file-by-file", files_done: 0, files_total: 4 }),

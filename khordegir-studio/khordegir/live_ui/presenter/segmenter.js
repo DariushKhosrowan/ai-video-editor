@@ -1,0 +1,178 @@
+/* Presenter Studio — person mask for the live cutout: MediaPipe Image Segmenter, vendored in khordegir/vendor/mediapipe
+   (Apache-2.0) so it works offline. When it cannot load, the cutout keeps working with the room key alone.
+
+   const seg = await KhSegmenter.create({ base: "/vendor/mediapipe", model: "auto"|"multiclass"|"square"|"landscape" })  → null when unavailable
+   seg.run(video|canvas, timestampMs) → { data: Uint8Array(mw*mh), w, h, frame?, data2?, roi? } | null (the newest result, once)
+   seg.onresult = (m) => …   (worker: called the moment a result lands — the stage composites it at once, P9)
+
+   P9 — lag: the worker gets the FULL frame (one copy on the page, transferred, handed back with the mask), makes the
+   model's copy itself, and the next camera frame goes out the moment a result lands (no waiting for the next animation
+   tick). "auto" = the square one (P10; P9 had picked the multiclass model on a real GPU). The multiclass model adds the hand detail pass (hand-roi.js): data2 = a 256×256 mask of the crop roi. */
+(function (root) {
+  "use strict";
+  const MW = 256, MH = 144;
+  // the person models (vendored in khordegir/vendor/mediapipe, Apache-2.0, sha256 in vendor/mediapipe/MODELS.md):
+  //   landscape  — selfie segmenter 256×144 (Fast: ~2–5 ms on the CPU; Low power)
+  //   square     — selfie segmenter 256×256 (Balanced: 1.8× the rows on 16:9; the default without a GPU)
+  //   multiclass — selfie multiclass 256×256 (Best: hair / skin / clothes classes, the hand–head gap and fingers apart;
+  //                the default on a real GPU, + the hand detail pass)
+  const MODELS = { landscape: { file: "selfie_segmenter_landscape.tflite", w: 256, h: 144 }, square: { file: "selfie_segmenter.tflite", w: 256, h: 256 },
+    multiclass: { file: "selfie_multiclass_256x256.tflite", w: 256, h: 256, multi: true } };
+  const pick = (m) => MODELS[m] || MODELS.landscape;
+  const now = () => (root.performance ? performance.now() : Date.now());
+  class KhSegmenterWorker {
+    static create(base, url, model, gpu) {
+      return new Promise((resolve) => {
+        let w;
+        // a classic worker: MediaPipe's wasm loader needs importScripts (missing in module workers); import() still works
+        try { w = new Worker(url); } catch (_) { resolve(null); return; }
+        const to = setTimeout(() => { try { w.terminate(); } catch (_) {} resolve(null); }, 15000);
+        w.onmessage = (ev) => {
+          const d = ev.data || {};
+          if (d.ready) { clearTimeout(to); const k = new KhSegmenterWorker(w); k.delegate = d.delegate || "CPU"; k.renderer = d.renderer || ""; k.detail = !!d.detail; resolve(k); }
+          else if (d.error) { clearTimeout(to); try { w.terminate(); } catch (_) {} KhSegmenter.lastError = d.error; KhSegmenter.lastRenderer = d.renderer || ""; resolve(null); }
+        };
+        w.onerror = () => { clearTimeout(to); resolve(null); };
+        w.postMessage({ init: true, base, model: model || "landscape", gpu: gpu || "auto" });
+      });
+    }
+    constructor(w) {
+      this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true; this.mw = MW; this.mh = MH;
+      this.lowlight = "auto"; this.lift = null; this.want = null; this.onresult = null; this.lat = 0; this.n = 0; this.roiOn = true;
+      w.onmessage = (ev) => {
+        const d = ev.data || {}; this.busy = false;
+        const t0 = this.sentAt;
+        if (d.mask) {
+          if (this.latest && this.latest.frame && this.latest.frame !== d.frame) this.latest.frame.close();
+          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0 };
+        } else if (d.frame) d.frame.close();
+        if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; }
+        if (t0 != null) this.lat = this.lat ? this.lat * 0.8 + (now() - t0) * 0.2 : now() - t0;   // send → result
+        if (d.lift) this.lift = d.lift;
+        // a camera frame came while the model was busy: the newest one goes out now, not at the next tick
+        const nx = this.want; this.want = null;
+        if (nx) this._send(nx.src, nx.ts, nx.cap);
+        if (this.latest && this.onresult) { const m = this.latest; this.latest = null; try { this.onresult(m); } catch (_) {} }
+      };
+    }
+    _send(src, ts, cap) {
+      if (!root.createImageBitmap) return;
+      this.busy = true;
+      const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts)); this.last = t;
+      this.sentAt = now(); this.capAt = cap == null ? this.sentAt : cap;
+      // one full-resolution copy of the camera frame (the composite's picture); the worker resizes it for the model and
+      // hands it back with the mask — no second copy, no pixel read-back on this thread
+      createImageBitmap(src).then((full) => { this.w.postMessage({ frame: full, ts: t, mw: this.mw, mh: this.mh, lowlight: this.lowlight, roi: this.roiOn }, [full]); })
+        .catch(() => { this.busy = false; });
+    }
+    // non-blocking: sends this frame when the worker is free (else the newest frame goes out when it frees up) and returns
+    // the newest result not yet handed to onresult, TOGETHER with the full-resolution frame it was made from. The caller
+    // composites that frame, never the newer video frame (docs/camera-cutout.md P8).
+    run(src, ts, cap) {
+      if (!this.busy) this._send(src, ts, cap);
+      else this.want = { src, ts, cap };
+      const m = this.latest; this.latest = null; return m;
+    }
+    close() { try { this.w.terminate(); } catch (_) {} if (this.latest && this.latest.frame) this.latest.frame.close(); this.latest = null; this.want = null; }
+  }
+  class KhSegmenter {
+    static async create(opts) {
+      opts = opts || {};
+      const base = (opts.base || "/vendor/mediapipe").replace(/\/+$/, "");
+      if (!root.KhLowLight && root.document) {   // the low-light lift for the main-thread path (the worker imports its own)
+        await new Promise((r) => { const sc = document.createElement("script"); sc.src = (opts.lowlightUrl || "/live_ui/presenter/lowlight.js"); sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
+      }
+      if (!root.KhHandRoi && root.document && opts.roi !== false) {
+        await new Promise((r) => { const sc = document.createElement("script"); sc.src = (opts.handRoiUrl || "/live_ui/presenter/hand-roi.js"); sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
+      }
+      const auto = !opts.model || opts.model === "auto";
+      if (opts.worker !== false && root.Worker) {
+        const url = opts.workerUrl || "/live_ui/presenter/segmenter-worker.js";
+        // auto (P10): the square model (Balanced). P9 made it the multiclass one on a real GPU, but that missed the
+        // grey-room gate (IoU 0.9833 < 0.984 after two fixes) — Best stays one choice away (Person model → Best).
+        if (auto) {
+          const ws = await KhSegmenterWorker.create(base, url, "square", "off");
+          if (ws) { ws.mw = 256; ws.mh = 256; ws.model = "square"; ws.auto = true; ws.noGpu = KhSegmenter.lastRenderer || "no GPU"; return ws; }
+        } else {
+          const md = pick(opts.model);
+          const wk = await KhSegmenterWorker.create(base, url, opts.model, opts.gpu === false ? "off" : "auto");
+          if (wk) { wk.mw = md.w; wk.mh = md.h; wk.model = opts.model || "landscape"; return wk; }
+        }
+      }
+      const model = auto ? "square" : opts.model;
+      const md = pick(model);
+      try {
+        const mod = await import(base + "/vision_bundle.mjs");
+        const fileset = { wasmLoaderPath: base + "/wasm/vision_wasm_internal.js", wasmBinaryPath: base + "/wasm/vision_wasm_internal.wasm" };
+        const o = (mode) => ({ baseOptions: { modelAssetPath: base + "/" + md.file, delegate: md.multi && opts.gpu !== false ? "GPU" : "CPU" },
+          runningMode: mode, outputCategoryMask: false, outputConfidenceMasks: true });
+        const seg = await mod.ImageSegmenter.createFromOptions(fileset, o("VIDEO"));
+        let seg2 = null;
+        if (md.multi && root.KhHandRoi && opts.roi !== false) { try { seg2 = await mod.ImageSegmenter.createFromOptions(fileset, o("IMAGE")); } catch (_) { seg2 = null; } }
+        const k = new KhSegmenter(seg, md, seg2); k.model = model || "landscape"; return k;
+      } catch (e) {
+        root.console && console.warn("presenter: person model unavailable — white-wall key only", e);
+        KhSegmenter.lastError = String(e && e.message || e);
+        return null;
+      }
+    }
+    constructor(seg, md, seg2) {
+      md = md || MODELS.landscape;
+      this.seg = seg; this.seg2 = seg2 || null; this.detail = !!seg2; this.last = -1; this.ms = 0; this.md = md; this.mw = md.w; this.mh = md.h;
+      this.small = document.createElement("canvas"); this.small.width = md.w; this.small.height = md.h;
+      this.g = this.small.getContext("2d", { willReadFrequently: true });
+      this.crop = document.createElement("canvas"); this.crop.width = 256; this.crop.height = 256; this.cg = this.crop.getContext("2d", { willReadFrequently: true });
+      this.lowlight = "auto"; this.lift = null; this.roiOn = true;
+      this.out = new Uint8Array(md.w * md.h);
+    }
+    run(src, ts) {
+      const t0 = now();
+      try {
+        this.g.imageSmoothingQuality = "high"; this.g.drawImage(src, 0, 0, this.mw, this.mh);
+        let lifted = false;
+        if (root.KhLowLight && this.lowlight !== "off") {   // dark frame: lift the model's copy (lowlight.js)
+          const im = this.g.getImageData(0, 0, this.mw, this.mh);
+          this.lift = root.KhLowLight.enhance(im, this.lowlight, this.md.multi ? this.minGamma || 0.6 : 0.35);
+          if (this.lift.lifted) { this.g.putImageData(im, 0, 0); lifted = true; }
+        }
+        const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts));
+        this.last = t;
+        let res = null, skin = null, face = null;
+        this.seg.segmentForVideo(this.small, t, (r) => {
+          const cm = r && r.confidenceMasks, m = cm && (this.md.multi ? cm[0] : cm[cm.length - 1]);
+          if (!m) return;
+          const f = m.getAsFloat32Array();
+          const o = this.out;
+          // multiclass: the person = everything but class 0 (background)
+          if (this.md.multi) for (let i = 0; i < o.length && i < f.length; i++) o[i] = (1 - f[i]) * 255;
+          else for (let i = 0; i < o.length && i < f.length; i++) o[i] = f[i] * 255;
+          if (this.md.multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();
+          if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
+          if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
+          res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
+        });
+        // the hand detail pass (see segmenter-worker.js)
+        // (not on a lifted dark frame: a dim crop with no face in it fools the model into grey fog — tried in P9)
+        if (res && skin && this.seg2 && this.roiOn && !lifted && root.KhHandRoi) {
+          const W = src.videoWidth || src.naturalWidth || src.width, H = src.videoHeight || src.naturalHeight || src.height;
+          const box = root.KhHandRoi.find(skin, res.data, res.w, res.h, W, H, face);
+          if (box) {
+            this.cg.imageSmoothingQuality = "high"; this.cg.drawImage(src, box.x, box.y, box.s, box.s, 0, 0, 256, 256);
+            const r2 = this.seg2.segment(this.crop), cm = r2 && r2.confidenceMasks;
+            if (cm && cm[0]) {
+              const f = cm[0].getAsFloat32Array(), o2 = new Uint8Array(f.length);
+              for (let i = 0; i < f.length; i++) o2[i] = (1 - f[i]) * 255;
+              res.data2 = o2; res.roi = [box.x / W, box.y / H, box.s / W, box.s / H];
+            }
+            try { if (r2 && r2.close) r2.close(); } catch (_) {}
+          }
+        }
+        this.ms = this.ms * 0.9 + (now() - t0) * 0.1;
+        return res;
+      } catch (e) { return null; }
+    }
+    close() { try { this.seg.close(); } catch (_) {} try { if (this.seg2) this.seg2.close(); } catch (_) {} }
+  }
+  KhSegmenter.W = MW; KhSegmenter.H = MH;
+  root.KhSegmenter = KhSegmenter;
+})(window);

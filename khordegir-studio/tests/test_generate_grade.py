@@ -36,3 +36,27 @@ def test_box_crop_scales_to_downloaded_rendition(tmp_path):
     assert _scale_box([480, 360, 4800, 2790], raw, 4800) == [240, 180, 2400, 1395]
     assert _scale_box([10, 10, 100, 100], raw, 2400) == [10, 10, 100, 100]
     assert _scale_box(0.4, raw, 4800) == 0.4
+
+
+def test_box_crop_is_cut_from_the_original_not_the_rendition(tmp_path, monkeypatch):
+    import json
+    from khordegir import generate as g
+
+    info = {"url": "https://x/thumb.jpg", "original": "https://x/orig.jpg", "width": 7683}
+    lic = tmp_path / "lic.json"
+    lic.write_text(json.dumps(info), encoding="utf-8")
+
+    class Ctx:
+        def output(self, step, kind):
+            return lic
+
+        def out(self, name):
+            return tmp_path / "o.jpg"
+
+    seen = []
+    monkeypatch.setattr(g, "_fetch_url", lambda ctx, url: (seen.append(url), tmp_path / "raw.jpg")[1])
+    monkeypatch.setattr(g, "_scale_box", lambda crop, raw, w: crop)
+    monkeypatch.setattr(g, "process_image", lambda *a, **k: {"ok": True})
+    g._commons_img(Ctx(), "lic", [0, 0, 3200, 1800], (2880, 1620), 90)   # box crop: the original
+    g._commons_img(Ctx(), "lic", 0.4, (1920, 1080), 90)                  # focus-y crop: the rendition is enough
+    assert seen == ["https://x/orig.jpg", "https://x/thumb.jpg"]
