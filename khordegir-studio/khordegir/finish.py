@@ -506,8 +506,10 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
            voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
            check_picture: bool = True, resume: bool = True, only: Optional[str] = None,
            progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None,
-           upload: Any = False, branding: Optional[Dict[str, Any]] = None, picks: Any = "auto") -> Dict[str, Any]:
-    """``picks`` (sessions): "auto" = the session's best takes when switched on (best_take.py), None = stitched at the
+           upload: Any = False, branding: Optional[Dict[str, Any]] = None, picks: Any = "auto",
+           room: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """``room``: gentle room & echo reduction on the finished audio (natural_look.make; None = off).
+    ``picks`` (sessions): "auto" = the session's best takes when switched on (best_take.py), None = stitched at the
     flags. ``branding``: a spec from ``branding.make`` / ``branding.from_prefs`` (None = no crest intro, lower-third or end
     screen); added to the finished file as the last step.
     ``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
@@ -548,7 +550,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
                      check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload,
-                     branding=branding, picks=picks)
+                     branding=branding, picks=picks, room=room)
     res = run_finish_job(job, resume=resume, only=only)
     try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
         from . import exports as _ex
@@ -619,7 +621,8 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                music: Optional[Dict[str, Any]], vf: Optional[Path], vf_lufs: Optional[float], auto_crisp: bool,
                check_picture: bool, has_pic: bool, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
                argv: Optional[List[str]] = None, upload: Any = False,
-               branding: Optional[Dict[str, Any]] = None, picks: Any = "auto") -> "_FinishJob":
+               branding: Optional[Dict[str, Any]] = None, picks: Any = "auto",
+               room: Optional[Dict[str, Any]] = None) -> "_FinishJob":
     """Build the resumable Finish job (see steps.py). Steps, in order (only those the options need):
 
     picture  check the recorded picture shows this project's slides (as-recorded exports)
@@ -627,6 +630,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
     voice    Podcast voice clean-up / your own enhanced voice file
     visuals  re-render the slides crisp (per-beat checkpoints inside)
     encode   / mux / swap: the finished MP4 (logo burned in)
+    room     gentle room & echo reduction on the audio (natural_look.py), when switched on
     music    background music under the voice
     branding crest intro / lower-third / end screen (branding.py), when switched on
     provenance  the .provenance.json report next to the MP4
@@ -643,7 +647,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
         job.manifest["title"] = job.title
         job.manifest.setdefault("meta", {})["out"] = str(dst)
         session = is_session(rec)
-        post = bool(music or branding)  # a later step (music, channel branding) writes the finished file
+        post = bool(music or branding or room)  # a later step (room & echo, music, channel branding) writes the finished file
         body_out = (lambda j: j.work / f"body{dst.suffix}") if post else dst
         last = ""
         session_pic = session and session_has_video(rec)
@@ -760,6 +764,18 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                              deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if post else ("out",),
                              inputs=[rec], options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=6))
                 last = "encode"
+        # ---- room & echo reduction on the finished audio (natural_look.py): before music, so the bed is untouched
+        if room:
+            from . import natural_look as _nl
+            rbase = last
+            later = bool(music or branding)
+
+            def do_room(ctx):
+                return _nl.apply(ctx.output(rbase, "out"), ctx.out("out"), room, upload=upload, log=say, progress=prog(ctx))
+            job.add(Step("room", do_room, label="Room & echo reduction (" + room["amount"] + ")", deps=[rbase],
+                         outputs={"out": (lambda j: j.work / f"room{dst.suffix}") if later else dst}, final=() if later else ("out",),
+                         options={"room": room, **_q(upload)}, version=1, weight=1))
+            last = "room"
         # ---- music
         if music:
             from . import music as _music
@@ -912,6 +928,8 @@ def run_finish_job(fj: "_FinishJob", *, resume: bool = True, only: Optional[str]
         res["music"] = r["music"]
     if "branding" in job.steps:
         res["branding"] = {k: v for k, v in (r.get("branding") or {}).items() if k != "out"}
+    if "room" in job.steps:
+        res["room"] = (r.get("room") or {}).get("amount")
     if "presenter" in job.steps:
         pr = r.get("presenter") or {}
         res["presenter"] = {k: pr.get(k) for k in ("matte", "engine", "camera", "timeline", "fallback") if pr.get(k) is not None}

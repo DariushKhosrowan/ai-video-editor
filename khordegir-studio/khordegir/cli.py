@@ -264,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
     p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
+    p_fin.add_argument("--room-clean", default=None, choices=("gentle", "more", "off"), help="Gentle room & echo reduction on the finished audio (natural_look.py): gentle (default when on) or more; off = none")
     p_fin.add_argument("--no-picks", action="store_true", help="Sessions: stitch the parts at their flags even when Best takes are switched on (best_take.py)")
     p_fin.add_argument("--brand", default=None, help="Channel branding on the finished MP4 (branding.py): any of intro,lower,end — a short animated crest intro, a name/title lower-third and an end screen (subscribe + next video); name and handle from channel.yaml / video.yaml branding:, English or Persian (RTL) from the video's language; off = none")
     p_fin.add_argument("--brand-intro-sec", type=float, default=2.5, help="Crest intro length, 1.5-4 s (default 2.5)")
@@ -748,6 +749,11 @@ def _resume_cmd(args) -> int:
     return main(argv)
 
 
+def _room_spec(args: argparse.Namespace) -> Optional[dict]:
+    from . import natural_look
+    return natural_look.make(getattr(args, "room_clean", None) or "off")
+
+
 def _best_take_cmd(args: argparse.Namespace) -> int:
     from . import best_take as bt
     sf = Path(args.session).expanduser().resolve()
@@ -1072,7 +1078,8 @@ def main(argv: Optional[List[str]] = None) -> int:
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
                          voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
                          resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv), branding=brand,
-                         picks=None if getattr(args, "no_picks", False) else "auto")
+                         picks=None if getattr(args, "no_picks", False) else "auto",
+                         room=_room_spec(args))
         except ProvenanceError as e:
             print(f"✗ {e}", flush=True)
             return 3
@@ -1095,6 +1102,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
             _print_music(res["music"])
+        if res.get("room"):
+            print(f"  room & echo: {res['room']} reduction on the audio")
         if res.get("best_takes"):
             print(f"  best takes: {res['best_takes']} beats, each from its best take (Export → Best takes… to change)")
         if res.get("branding"):

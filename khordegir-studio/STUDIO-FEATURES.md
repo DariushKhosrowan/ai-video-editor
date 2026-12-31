@@ -90,6 +90,15 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
 
+## Natural look (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Framing guide** — thirds, a blue **eye line** (a little above the upper third) and a **headroom band** for the top of your head, over the camera previews: the picture-in-picture preview, Ready to record? and Test camera. It follows the visible picture (also with a cropped / cover preview). A page overlay next to the video: never in the stage, never in the video, hidden while recording. Off by default | View → Framing guide on camera previews · **Alt+G** |
+| **Lock exposure & white balance** — after the camera settles (1.5 s), exposure and white balance switch to manual at their current values, on every camera stream the Studio opens (picture-in-picture, Camera panel, Ready check, Test camera): no brightness or colour pumping when you move or a cloud passes. Off by default | Record → Lock exposure & white balance |
+| **Anti-flicker 50 Hz / 60 Hz** — lamps on mains power flicker at twice its frequency: with the lock on the exposure time is a whole number of half-cycles (10 ms steps at 50 Hz, 8.3 ms at 60 Hz), and on Linux the webcams' own power-line filter is set (`v4l2-ctl -c power_line_frequency=1/2`, v4l-utils) | Record → Anti-flicker |
+| **Gentle room & echo reduction on export audio** — a light, transparent chain on the finished file's audio: soft high-pass (rumble), FFT noise reduction that tracks the room tone (6 dB gentle / 10 dB more) and a slow downward expander that pulls the room's echo tails down between words (4 / 7 dB), never gating the voice. Finish step "Room & echo" after the picture and before music and channel branding (the bed is untouched); the picture is copied. Off by default | Export → Gentle room & echo reduction on finished videos · Export… → Podcast voice → Gentle room & echo reduction (Gentle / A little more); CLI `khordegir finish <take> --room-clean gentle\|more` |
+
 ## Best takes (2026-12-31)
 
 | Feature | Where |

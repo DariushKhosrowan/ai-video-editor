@@ -678,6 +678,24 @@
    "before": "(new) — Finish session always kept the newest attempt of a beat (each part cut at its flag)",
    "after": "Export → **Best takes…**: every take of every beat across the session's parts is scored (sound level, clipping, silence and long pauses, restarts / fillers against the script when a transcript exists — else how complete the take is —, a take you flagged, face in frame, sharpness); the best one per beat is picked and saved next to the session (`<name>.picks.json`), each take with its score and the reasons; ▶ plays a take, choose another to override (kept by a new analysis, Auto goes back). With \"Use the best takes when finishing this session\" (on after an analysis) Export → Finish session stitches the picks beat by beat. CLI `khordegir best-take <session> [--asr] [--pick BEAT=N] [--off]`, `khordegir finish <session> --no-picks`",
    "selector": "[data-feature='export.best_takes']"
+  },
+  {
+   "id": "framing_guide",
+   "before": "(new) — nothing showed where your head and eyes should sit",
+   "after": "View → **Framing guide on camera previews** (Alt+G, off by default): thirds, a blue eye line a little above the upper third and a headroom band for the top of your head, drawn over the picture-in-picture preview, Ready to record? and Test camera. A page overlay beside the video — never in the stage or the video, hidden while recording",
+   "selector": "#mFramingGuide"
+  },
+  {
+   "id": "camera_lock",
+   "before": "Camera panel → Lock only, per session; no anti-flicker",
+   "after": "Record → **Lock exposure & white balance** (off by default): once the camera has settled its exposure and white balance switch to manual at their current values on every camera stream (no brightness / colour pumping). Record → **Anti-flicker 50 Hz / 60 Hz**: the locked exposure time is a whole number of mains half-cycles (10 ms / 8.3 ms steps) and on Linux the webcams' own power-line filter is set (v4l2-ctl)",
+   "selector": "#mCamLock,#mAntiFlicker"
+  },
+  {
+   "id": "room_clean",
+   "before": "(new) — only Podcast voice cleaned the room",
+   "after": "Export → **Gentle room & echo reduction on finished videos** (also Export… → Podcast voice section, Gentle / A little more; off by default): a light chain on the finished audio — soft high-pass, tracked FFT noise reduction (6 / 10 dB), a slow downward expander on the echo tails between words (4 / 7 dB); picture copied, music bed untouched (the step runs before music and branding). CLI `khordegir finish <take> --room-clean gentle|more`",
+   "selector": "#mRoomClean,#exRoomClean,#exRoomCleanAmount"
   }
  ]
 }

@@ -52,6 +52,7 @@
     dictPronAccent: "us", // 🌐 online samples: the preferred accent ("us" default — the US IPA shown; "uk"; "any"), every recording stays offered
     dictPronOut: "@studio", dictPronOutLabel: "", // Pronunciation output: "@studio" = Same as Studio sound (default), "" = System default, else an output
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
+    framingGuide: false, camLock: false, antiFlicker: "off", roomClean: false, roomCleanAmount: "gentle", // natural-look.js
     brandIntro: false, brandLower: false, brandEnd: false, brandIntroSec: 2.5, brandEndSec: 10, brandLowerAt: 3, brandLowerSec: 6, // channel branding (branding-ui.js)
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
@@ -187,6 +188,7 @@
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
     if (window.KhBranding) window.KhBranding.show();
+    if (window.KhNaturalLook) window.KhNaturalLook.show();
     if ($("mProjView")) $("mProjView").checked = projOn;
     if ($("pProjView")) { $("pProjView").checked = projOn; }
     if ($("mMonitor")) $("mMonitor").checked = !!prefs.monitor;

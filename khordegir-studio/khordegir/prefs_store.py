@@ -43,9 +43,10 @@ def config_dir() -> Path:
 
 def server_defaults() -> Dict[str, Any]:
     """The defaults the server-side tools rely on (the page has the rest — fonts, keys, layout …)."""
-    from . import branding, music, voice_enhance, watermark
+    from . import branding, music, natural_look, voice_enhance, watermark
     d: Dict[str, Any] = {}
     d.update(watermark.DEFAULTS)
+    d.update(natural_look.DEFAULTS)  # framing guide, camera lock, anti-flicker, room & echo reduction — all off
     d.update(branding.DEFAULTS)  # Channel branding (crest intro / lower-third / end screen), all off by default
     d.update(voice_enhance.PREFS_DEFAULTS)
     d.update(music.PREFS_DEFAULTS)
