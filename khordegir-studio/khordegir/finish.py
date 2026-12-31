@@ -396,15 +396,36 @@ def session_has_video(session_file: str | Path) -> bool:
     return bool(plan) and has_video(sf.parent / Path(plan[0]["name"]).name)
 
 
+def picks_plan(session_file: str | Path, picks: Any = "auto", log: Optional[Callable[[str], None]] = None) -> Optional[List[Dict[str, Any]]]:
+    """The best-take plan the stitch uses (best_take.py): ``picks`` "auto" = the session's saved picks when switched on
+    and up to date, a list = that plan, None / False = none (stitched at the flags)."""
+    if isinstance(picks, list):
+        return picks or None
+    if picks != "auto":
+        return None
+    from . import best_take
+    return best_take.plan(session_file, log=log)
+
+
 def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18,
-                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False, upload: Any = False) -> Dict[str, Any]:
-    """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
+                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False, upload: Any = False,
+                   picks: Any = "auto", log: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar.
+    With best takes (``picks``, see ``picks_plan``) the picked take of every beat is joined instead, in beat order."""
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
     folder = sf.parent
     from . import provenance as prov
     owner, _where = prov.recorded_project(sf)  # refuses a session whose parts were recorded for different projects
-    plan = session_plan(session)
+    best = picks_plan(sf, picks, log)
+    if best:  # [{name, start, dur, beat}] → the same shape as the flag plan, with a start
+        plan, off = [], 0.0
+        for b in best:
+            plan.append({"name": b["name"], "start": round(float(b["start"]), 3), "keep": round(float(b["dur"]), 3),
+                         "offset": round(off, 3), "beat": b.get("beat")})
+            off += float(b["dur"])
+    else:
+        plan = session_plan(session)
     if not plan:
         raise ValueError("the session has no recorded parts")
     files = []
@@ -418,6 +439,8 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     video = has_video(files[0]) and not audio_only
     args: List[str] = [_ffmpeg(), "-y"]
     for p, f in zip(plan, files):
+        if p.get("start"):
+            args += ["-ss", f"{p['start']:.3f}"]
         if p["keep"] is not None:
             args += ["-t", f"{p['keep']:.3f}"]
         args += ["-i", str(f)]
@@ -446,15 +469,27 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     for p, f in zip(plan, files):
         sp = sidecar_path(f)
         side = json.loads(sp.read_text(encoding="utf-8")) if sp.is_file() else {"events": [], "duration": p["keep"] or 0}
+        if p.get("start"):  # a best take from inside the part: its own clock starts at the take
+            st = float(p["start"])
+            side = dict(side, duration=max(0.0, float(side.get("duration") or 0) - st),
+                        events=[dict(e, t=round(float(e.get("t") or 0) - st, 3)) for e in side.get("events") or []
+                                if isinstance(e, dict) and float(e.get("t") or 0) >= st - 1e-3],
+                        pauses=[dict(z, at=round(float(z.get("at") or 0) - st, 3)) for z in side.get("pauses") or []
+                                if isinstance(z, dict) and float(z.get("at") or 0) >= st])
+        if best and p.get("beat") and not any(float(e.get("t") or 0) <= 1e-3 and e.get("beat") for e in side.get("events") or []):
+            side = dict(side, events=[{"t": 0.0, "beat": p["beat"]}] + list(side.get("events") or []))
         sides.append((side, p["keep"], p["offset"]))
     merged = merge_sidecars(sides)
-    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"]} for p in plan]
+    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"], **({"start": p["start"], "beat": p.get("beat")} if best else {})}
+                       for p in plan]
+    if best:
+        merged["bestTakes"] = True
     merged["flags"] = session.get("flags") or []
     if owner is not None:  # the stitched file carries the session's project like any take
         merged["project"] = str(owner)
         merged["projectId"] = prov.project_id(owner) if prov.is_project(owner) else merged.get("projectId", "")
     sidecar_path(dst).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"out": str(dst), "parts": len(plan), "video": video}
+    return {"out": str(dst), "parts": len(plan), "video": video, **({"best_takes": len(plan)} if best else {})}
 
 
 def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[Callable[[str], None]]) -> Tuple[Path, Dict[str, Any]]:
@@ -471,8 +506,9 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
            voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
            check_picture: bool = True, resume: bool = True, only: Optional[str] = None,
            progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None,
-           upload: Any = False, branding: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
-    """``branding``: a spec from ``branding.make`` / ``branding.from_prefs`` (None = no crest intro, lower-third or end
+           upload: Any = False, branding: Optional[Dict[str, Any]] = None, picks: Any = "auto") -> Dict[str, Any]:
+    """``picks`` (sessions): "auto" = the session's best takes when switched on (best_take.py), None = stitched at the
+    flags. ``branding``: a spec from ``branding.make`` / ``branding.from_prefs`` (None = no crest intro, lower-third or end
     screen); added to the finished file as the last step.
     ``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
     the same; ``crf`` is then its CRF). ``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
@@ -512,7 +548,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
                      check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload,
-                     branding=branding)
+                     branding=branding, picks=picks)
     res = run_finish_job(job, resume=resume, only=only)
     try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
         from . import exports as _ex
@@ -583,7 +619,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                music: Optional[Dict[str, Any]], vf: Optional[Path], vf_lufs: Optional[float], auto_crisp: bool,
                check_picture: bool, has_pic: bool, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
                argv: Optional[List[str]] = None, upload: Any = False,
-               branding: Optional[Dict[str, Any]] = None) -> "_FinishJob":
+               branding: Optional[Dict[str, Any]] = None, picks: Any = "auto") -> "_FinishJob":
     """Build the resumable Finish job (see steps.py). Steps, in order (only those the options need):
 
     picture  check the recorded picture shows this project's slides (as-recorded exports)
@@ -624,17 +660,21 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             st_out = body_out if plain else (rec.with_name(sbase + (".stitched.mp4" if session_pic else ".stitched.m4a")) if not as_rec
                                              else (lambda j: j.work / "stitched.mp4"))
 
-            def do_stitch(ctx, as_rec=as_rec):
+            best = picks_plan(rec, picks, say)  # best takes (best_take.py): the picked take of every beat, in beat order
+
+            def do_stitch(ctx, as_rec=as_rec, best=best):
                 tmp = ctx.out("out")
-                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload if as_rec else False)
+                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload if as_rec else False,
+                                   picks=best or None)
                 fin = ctx.final_path("out")
                 _move(sidecar_path(tmp), sidecar_path(fin))
                 if as_rec and fin != dst:
                     shutil.copy2(sidecar_path(fin), sidecar_path(dst))
                 return {k: v for k, v in r.items() if k != "out"}
-            job.add(Step("stitch", do_stitch, label="Join the session's parts", outputs={"out": st_out},
+            job.add(Step("stitch", do_stitch, label="Join the best takes" if best else "Join the session's parts", outputs={"out": st_out},
                          final=("out",) if plain and not post else (), inputs=[rec],
                          options={"crf": crf, "wm": _wm_opts(watermark) if as_rec else None, "parts": session_plan(json.loads(rec.read_text(encoding="utf-8"))),
+                                  **({"picks": best} if best else {}),
                                   "audio_only": not session_pic, **_q(upload if as_rec else False)}, weight=2))
             src_step = last = "stitch"
             if plain:

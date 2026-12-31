@@ -2318,6 +2318,39 @@ class LiveApp:
                             "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
         return out
 
+    # ---- Best takes (best_take.py): Export → Best takes… scores every take of every beat of a flagged session
+    def _session_file(self, name: str) -> Path:
+        n = Path(str(name or "")).name
+        f = self.recorder.folder / n
+        if not n.endswith(".session.json") or not f.is_file():
+            raise ValueError(f"no such session: {name!r}")
+        if not self.recorder.belongs(f):
+            raise ValueError(f"{f.name} was recorded for another project — open that project first")
+        return f
+
+    def best_take_info(self, name: str) -> Dict[str, Any]:
+        from . import best_take as bt
+        f = self._session_file(name)
+        picks = bt.load(f)
+        return {"session": f.name, "picks": picks, "stale": bt.is_stale(f, picks) if picks else False, "summary": bt.summary(picks)}
+
+    def best_take_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """{session, action: analyze | pick | use, beat, take, use, asr}"""
+        from . import best_take as bt
+        f = self._session_file(str(body.get("session") or ""))
+        act = str(body.get("action") or "")
+        if act == "analyze":
+            args = ["best-take", str(f)] + (["--asr"] if body.get("asr") else [])
+            return {"job": self.jobs.start(args, PKG_DIR.parent), "session": f.name}
+        if act == "pick":
+            take = body.get("take")
+            picks = bt.set_pick(f, int(body.get("beat") or 0), None if take in (None, "", "auto") else str(take))
+        elif act == "use":
+            picks = bt.set_use(f, bool(body.get("use")))
+        else:
+            raise ValueError("action: analyze | pick | use")
+        return {"session": f.name, "picks": picks, "stale": bt.is_stale(f, picks), "summary": bt.summary(picks)}
+
     def run_tool(self, tool: str, recording: str = "") -> str:
         if tool not in TOOLS:
             raise ValueError(f"unknown tool {tool!r}")
@@ -3257,6 +3290,11 @@ class LiveApp:
                     return self._json(app.voice_status())
                 if p == "/live/soundcheck":
                     return self._json(app.last_sound_check())
+                if p == "/live/besttake":  # Export → Best takes…: the saved picks of a session (None before an analysis)
+                    try:
+                        return self._json(app.best_take_info(unquote(parse_qs(url.query).get("session", [""])[0])))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
                 if p == "/live/branding":  # Export → Channel branding…: what the cards will say (channel.yaml ⊕ video.yaml)
                     from . import branding as _brand
                     spec = _brand.make("intro,lower,end", app.pdir)
@@ -3820,6 +3858,12 @@ class LiveApp:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         return self._json({"ok": True, **app.recorder.recover(str(body.get("name") or ""), str(body.get("mode") or "keep"))})
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/besttake":  # Export → Best takes…: analyze / your pick for a beat / use the picks
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json({"ok": True, **app.best_take_action(body if isinstance(body, dict) else {})})
+                    except (ValueError, TypeError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",

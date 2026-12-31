@@ -92,6 +92,7 @@
       <button data-feature="export.finish_last" data-act="finishLast" data-tool="finish">Finish last take → MP4</button>
       <button data-feature="export.rerender_last" data-act="finishLast" data-tool="finish_rerender">Finish last take → MP4, slides re-rendered crisp</button>
       <button data-feature="export.finish_session" data-act="finishSession" class="needs-flags" data-tool="finish">Finish session (parts stitched at their flags) → MP4</button>
+      <button data-feature="export.best_takes" data-act="bestTakes" class="needs-flags" title="Score every take of every beat (level, clipping, silence, restarts, face, sharpness) and let Finish session stitch the best one per beat; override any beat">Best takes… (pick each beat's best take for Finish session)</button>
       <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
       <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
       <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
@@ -825,6 +826,7 @@
 <script src="/live_ui/ready-check.js?v=20261231a"></script>
 <script src="/live_ui/lens-cue.js?v=20261231b"></script>
 <script src="/live_ui/branding-ui.js?v=20261231a"></script>
+<script src="/live_ui/best-take-ui.js?v=20261231a"></script>
 <script src="/live_ui/studio.js?v=20261231br"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>

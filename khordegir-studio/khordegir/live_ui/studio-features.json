@@ -672,6 +672,12 @@
    "before": "(new) — finished videos had no channel intro, name card or end screen",
    "after": "Export → **Channel branding on finished videos** (all three at once) / **Channel branding…** (each part, timing, preview), and Export… → Channel branding per export: a short animated **crest intro** (~2.5 s, 1.5–4), a **lower-third** (name / title, bottom-left; bottom-right in Persian) and an **end screen** (thank-you, Subscribe under the crest, a Next-video frame; 5–20 s, default 10) added by Finish → MP4 as its last step. Name and handle from channel.yaml, a video's `branding:` block in video.yaml overrides them; Persian videos right-to-left in Vazirmatn. Off by default; CLI `khordegir finish <take> --brand intro,lower,end`",
    "selector": "#mBrand,[data-feature='export.branding'],#exSecBrand"
+  },
+  {
+   "id": "best_takes",
+   "before": "(new) — Finish session always kept the newest attempt of a beat (each part cut at its flag)",
+   "after": "Export → **Best takes…**: every take of every beat across the session's parts is scored (sound level, clipping, silence and long pauses, restarts / fillers against the script when a transcript exists — else how complete the take is —, a take you flagged, face in frame, sharpness); the best one per beat is picked and saved next to the session (`<name>.picks.json`), each take with its score and the reasons; ▶ plays a take, choose another to override (kept by a new analysis, Auto goes back). With \"Use the best takes when finishing this session\" (on after an analysis) Export → Finish session stitches the picks beat by beat. CLI `khordegir best-take <session> [--asr] [--pick BEAT=N] [--off]`, `khordegir finish <session> --no-picks`",
+   "selector": "[data-feature='export.best_takes']"
   }
  ]
 }
