@@ -636,8 +636,10 @@ class Jobs:
                     from . import perf as _perf
                     dec = _perf.current()
                     want_nice = int(dec.get("nice") or 0)
-                    prefix = _perf.priority_prefix(want_nice, dec.get("ionice")) if os.name == "posix" else []
+                    prefix = _perf.runnable_prefix(_perf.priority_prefix(want_nice, dec.get("ionice"))) if os.name == "posix" else []
                     prio_kw = _perf.popen_priority_kwargs(want_nice) if os.name != "posix" else {}
+                    if os.name == "posix" and not prefix:  # no usable `nice` here: it runs at the Studio's priority
+                        want_nice = 0
                     job["perf"] = _perf.brief(dec)
                 except Exception:  # noqa: BLE001 — never stop an export over its priority
                     prefix, prio_kw = [], {}

@@ -170,8 +170,14 @@ def test_channel_yaml_defaults_and_rules_in_sync_with_principles():
     assert ch["music_profile"] == "sleep" and ch["title_pattern"] == "{story} | Calm History for Bedtime"
     assert chn.slots(ch) == [(0, 20, 0), (2, 20, 0), (4, 20, 0), (6, 20, 0)]
     principles = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
+    for sect in (ch, ch["authenticity"]):
+        for lst in ("rules", "checklist"):
+            # every rule is one string: an unquoted "- Text: more" list item is parsed by YAML as a {Text: more} mapping
+            # and printed into the master prompt as a Python dict
+            bad = [r for r in sect.get(lst) or [] if not isinstance(r, str)]
+            assert not bad, f"channel.yaml {lst} item is not a string (quote it): {bad}"
     for rule in ch["rules"]:
-        key = rule.split(";")[0].split("(")[0].strip().rstrip(".")[:45]
+        key = rule.split(";")[0].split("(")[0].strip().rstrip(".")[:45].replace("`", "")
         assert key in principles.replace("`", ""), f"channel.yaml rule not in PRINCIPLES.md: {key}"
     for tag in ch["default_tags"]:
         assert tag in principles
