@@ -178,12 +178,13 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 - Open on the most revealing true moment: a person doing something unexpected, a line in a surviving document, an unusual rule, a price, a meal, a complaint, a decision or a vivid detail.
 - Make the moment concrete. Give the viewer a person/place/action and one or two precise details, then make clear how we know.
 - State an honest question or payoff promise. Do not promise a secret, twist or revelation that the episode cannot substantiate.
+- For a scene-led explanatory opening, aim for one compact 15–25-second movement: a specific, verifiable human scene, its connection to the central event/problem, and one clear question when natural. This is not a quota; do not pad the hook to reach 25 seconds. The first frame and sentence still need a compelling hook within about three seconds.
 - No greeting, channel name, long musical intro or broad background lecture before the hook.
 - After the cold open, introduce Dariush and Mazda Podcast naturally, then welcome the viewer and establish the time, place and source.
 
 **Opening diagnostic:** by roughly the first 30–45 seconds, viewers should understand what this episode is about, why its central detail matters and what sort of evidence supports it. Do not spend the first minute describing weather, scenery or general context before delivering the story's distinctive detail.
 
-**Hook-to-story transition (reinforced by the [Cuba crisis retention case study](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md)):** after the brief sign-on and, where appropriate, a short welcome, move directly into the first story beat or source-backed context. Do not insert a multi-item chapter rundown, a second introduction, a lengthy disclaimer or an extended "where I stand" statement before the story has begun. Let chapter cards orient the viewer later. A personal reflection belongs after the viewer has the relevant facts and context; mark it as interpretation, not evidence. For topics that require neutrality, do not insert a personal political stance as a substitute for explaining the evidence and relevant positions fairly.
+**Hook-to-story transition (reinforced by the [Cuba crisis retention case study](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md)):** after the brief sign-on and, where appropriate, a short welcome, move directly into the first story beat or source-backed context. Do not insert a multi-item chapter rundown, a second introduction, a lengthy disclaimer, generic channel meta-commentary or an extended "where I stand" statement before the story has begun. During the first 60 seconds, do not tell viewers that every fact is sourced; attribute sources naturally beside the claims they support and keep the full audit in `FACT-AUDIT.md`. Let chapter cards orient the viewer later. A personal reflection belongs after the viewer has the relevant facts and context; mark it as interpretation, not evidence. For topics that require neutrality, do not insert a personal political stance as a substitute for explaining the evidence and relevant positions fairly.
 
 ### Main body
 
@@ -192,13 +193,14 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 - Explain unfamiliar terms in plain English the first time they appear.
 - Let the host guide the viewer. Use active, conversational language and occasional first-person reflection, clearly separated from historical evidence.
 - Vary the chapter order when the material supports it. A series should have a recognisable promise, not identical scripts with swapped names.
+- For event-driven explainers, use a clear chronological and cause-and-effect progression when it makes developments easier to understand. Use short spoken sentences and smooth transitions. Do not force chronology onto a comparison, thematic inquiry or source-led story that benefits from another structure.
 - Answer the questions the episode raises. Calm storytelling can sustain curiosity without fake cliffhangers, artificial withholding or constant re-hooks.
 - Do not repeat the same fact in the narration, on-screen text and chapter card unless repetition genuinely helps comprehension.
 - Keep the pace unhurried but not empty. A calm pause should create atmosphere or give a fact room to land; it should not conceal a lack of substance.
 
 ### Ending
 
-End with a quiet synthesis: what the sources let us understand, what remains uncertain and what small detail connects the past to the present. A short, relevant invitation to subscribe may follow. Avoid a loud sales pitch or a generic “smash that button” CTA.
+End as soon as the central question has been answered. Give a concise, memorable synthesis of what the evidence lets us understand, preserve any important uncertainty, and add a brief, relevant invitation to subscribe. Avoid a prolonged wind-down, repeating every chapter or a loud sales pitch. The delivery can remain quiet and warm; concise does not mean abrupt.
 
 ### Authenticity
 
