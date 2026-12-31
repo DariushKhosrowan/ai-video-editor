@@ -547,7 +547,7 @@ CALM_CINEMA_PROMPT = [
 ]
 
 
-# Authentic host + variety (PRINCIPLES.md #26–#30, channel.yaml `authenticity:`, khordegir/authenticity.py): what keeps a
+# Authentic host + variety (PRINCIPLES.md #26–#30, #33–#34, channel.yaml `authenticity:`, khordegir/authenticity.py): what keeps a
 # faceless channel out of YouTube's "reused / inauthentic content" bucket, adapted to a calm history podcast.
 AUTHENTIC_HOST_PROMPT = [
     "AUTHENTIC HOST — every Mazda Podcast episode (calm and documentary; the lint WARNs on the checkable parts, docs/authenticity.md):",
@@ -891,7 +891,7 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
     if au.get("rules"):
         L.append(f"- Host: {host.get('name', 'Dariush')} (first name only on air) · sign-on after the hook: \"{host.get('sign_on', '')}\" · "
                  f"hook types: {', '.join(au.get('opening_types') or [])} · thumbnail compositions: {', '.join(au.get('thumbnail_compositions') or [])}")
-        L.append("- Authentic host rules (every format; PRINCIPLES.md #26–#30, #33):")
+        L.append("- Authentic host rules (every format; PRINCIPLES.md #26–#30, #33–#34):")
         L += [f"  · {x}" for x in au["rules"]]
     if au.get("checklist"):
         L.append("- AUTHENTICITY CHECKLIST (answer each before you output the package):")

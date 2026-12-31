@@ -43,7 +43,7 @@ schedule:
   - {day: wed, time: '20:00'}
   - {day: fri, time: '20:00'}
   - {day: sun, time: '20:00'}
-authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33, khordegir/authenticity.py, docs/authenticity.md)
+authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33–#34, khordegir/authenticity.py, docs/authenticity.md)
   host:
     name: Dariush                  # first name only on air; never a surname, city or other personal details
     show: Mazda Podcast
@@ -79,6 +79,11 @@ authenticity:                      # authentic host + variety, every format (PRI
   - Delay any personal reflection until the viewer has received the key context and evidence; clearly separate interpretation from fact. For topics that require neutrality, do not state a personal political position; present relevant positions fairly.
   - Keep the main body easy to follow with short spoken sentences and smooth transitions. Use chronological and cause-and-effect order when it clarifies the story; do not force chronology when the evidence or a comparison-based format calls for another structure.
   - End once the central question has been answered: give a concise, memorable takeaway, preserve any important uncertainty, and use only a brief, relevant call to action. Avoid a prolonged wind-down or repeated summary.
+  - For the default Calm History / Bedtime format, combine a warm, sensory, historically grounded scene with a clear point of intrigue; make the central question or promise legible within roughly the first 15–20 seconds.
+  - A warm invitation such as “Come in from the cold” may be part of the hook only when it immediately creates a specific scene; never use a generic greeting that delays the hook.
+  - For an explicitly selected Mystery / Current Events format, open on a concrete, verifiable human scene and state the stakes or conflict immediately; do not let atmosphere obscure what is at risk.
+  - Do not stack multiple names, dates, specialist terms or abstract policy concepts in the first 30 seconds; introduce only what the viewer needs to understand the opening scene and question.
+  - Treat Mystery / Current Events as an explicit format exception, not the default Mazda Podcast subject promise; transfer useful opening mechanics without steering the channel away from calm history.
   checklist:                       # pre-publish, every episode (PRINCIPLES.md #30)
   - The first sentence is a strong hook (startling fact, source quote, mystery question or vivid moment), delivered calmly.
   - The host signs on with his first name right after the hook, within ~30 s; no surname or personal details.
@@ -87,6 +92,10 @@ authenticity:                      # authentic host + variety, every format (PRI
   - No chapter list, personal stance, channel meta-commentary or generic source disclaimer appears in the first 60 seconds; source attribution appears naturally with the relevant claim.
   - The main body uses a clear chronological/cause-and-effect progression when suitable, short spoken sentences and smooth transitions without forcing chronology on a story that needs another structure.
   - The ending delivers a concise takeaway and brief relevant CTA without a prolonged wind-down.
+  - In default Calm History / Bedtime, the opening is warm and sensory but gives the viewer a clear question or intrigue within roughly 15–20 seconds.
+  - Any warm welcome is part of a specific, historically grounded hook, not a generic greeting before the story.
+  - Mystery / Current Events mechanics appear only when that format is explicitly selected; the opening states the concrete stakes or conflict immediately.
+  - The first 30 seconds do not overload the viewer with stacked names, dates, technical terms or abstract exposition.
   - Any personal reflection appears only after sufficient context and evidence, is clearly separated from fact, and is omitted where a neutral treatment is required.
   - At least one gentle reflection or reasoned judgement in the host's voice, kept apart from sourced fact.
   - Active voice to the viewer ("you", "I"), not a passive encyclopedia read.
