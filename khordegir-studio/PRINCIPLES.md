@@ -2,6 +2,14 @@
 
 > هر PR، هر قالب و هر پیشنهاد AI باید با این سند بخواند. اگر نخواند، رد می‌شود.
 
+## پیش‌نیازها و قواعد کار برای ایجنت‌ها / Agent prerequisites & rules
+
+### ۰. مرحله‌به‌مرحله کار کن، بعد از هر مرحله push کن / Work in phases, push after every phase
+
+**فارسی:** هر ایجنت هوش مصنوعی باید پیش از شروع، کارش را به مرحله‌های کوچک تقسیم کند. بعد از هر مرحله: تست‌های مربوط را اجرا کند، commit کند و روی شاخهٔ ریموت push کند (بعد از مرحلهٔ اول یک PR پیش‌نویس باز کند). هرگز بیش از یک مرحله کارِ push‌نشده نگه ندارد. سندباکس‌ها ممکن است ریست یا خراب شوند؛ کارِ push‌نشده یعنی کارِ ازدست‌رفته.
+
+**English:** Every AI agent must split its task into small phases before starting. After each phase: run the relevant tests, commit, and push to the remote branch (open a draft PR after the first phase). Never keep more than one phase of work unpushed. Sandboxes can reset or corrupt; unpushed work is lost work.
+
 ## اصل محوری محصول (درخواست صاحب پروژه، ۲۰۲۶-۱۱-۲۵) / Core product principle
 
 **فارسی:** همه‌چیز باید برای یک کاربر کاملاً تازه‌کار، در یک محیط بسیار ساده، قابل ساخت و بازنویسی باشد؛ چیزی شبیه پاورپوینت اما با انیمیشن‌های کاملاً آماده.
@@ -358,4 +366,23 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 - Treat the Cuba crisis retention example in [the 2026-12-30 case study](docs/CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md) as a useful hypothesis, not proof of causation or a universal retention formula. Its sample was small and early; confirm patterns across comparable uploads before changing channel strategy.
 
 **Scope:** the Cuba upload was a current-affairs explainer, not a model for Mazda Podcast's default subject matter, calm style or visual grammar. Transfer the opening, sequencing and concise-ending lessons only. Preserve Mazda Podcast's strong calm hooks, originality, accuracy, first-name host sign-on, 8–14-second calm visual rhythm and editorial promise.
+
+## اصل ۳۴ · قلاب متناسب با قالب و مخاطب / #34 Match the opening to the format and audience (2026-12-31)
+
+**هدف:** داده‌های اولیهٔ کانال نشان می‌دهد یک نوع مقدمه برای تمام ویدیوها مناسب نیست. هویت اصلی Mazda Podcast همچنان تاریخِ آرام و انسان‌محور است؛ قالب‌های معمایی یا رویدادهای روز فقط وقتی استفاده می‌شوند که برای همان قسمت/سری صریحاً انتخاب شده باشند.
+
+- For the default Calm History / Bedtime format, combine a warm, sensory, historically grounded scene with a clear point of intrigue; make the central question or promise legible within roughly the first 15–20 seconds.
+- A warm invitation such as “Come in from the cold” may be part of the hook only when it immediately creates a specific scene; never use a generic greeting that delays the hook.
+- For an explicitly selected Mystery / Current Events format, open on a concrete, verifiable human scene and state the stakes or conflict immediately; do not let atmosphere obscure what is at risk.
+- Do not stack multiple names, dates, specialist terms or abstract policy concepts in the first 30 seconds; introduce only what the viewer needs to understand the opening scene and question.
+- Treat Mystery / Current Events as an explicit format exception, not the default Mazda Podcast subject promise; transfer useful opening mechanics without steering the channel away from calm history.
+- Keep the first 30 seconds human, visual and understandable. Introduce only the names, dates and specialist language necessary to follow the opening; explain additional context after the viewer understands the scene and why it matters.
+- Never narrate a preview list such as “Part one…”, “we will cover X, Y and Z”, or “stay to see…”. Move from the hook and short sign-on into the actual story.
+- The supplied channel review reports that the monastery video reached 145 views but averaged 1:10 / 6.74% viewed, while the Christmas and Yalda videos averaged 21.08% and 31.61% viewed. This suggests that reach and retention are different outcomes; the monastery's 35-second scene-setting before its question is a useful opening to inspect, not proof of a single cause.
+- The same review reports stronger percentage-viewed results on several mystery/current-affairs uploads, including Cuba (35.40%) and the 1973 weapon video (33.73%). These are small samples and different audience/formats; use their opening mechanics only when the selected format calls for them, not as a reason to pivot the channel away from calm history.
+- Read CTR as a packaging/discovery signal and retention/average view duration as post-click viewing signals. Keep views, impressions, traffic source, average percentage viewed, upload age and sample size distinct; do not call a video a winner from views alone.
+- Treat the low-view results (including the India/Britain, AI mathematics and Ancient Rome examples) as diagnostic prompts, not proof that a whole subject category is doomed. Audience fit, title/thumbnail clarity, opening pace, distribution and the tiny sample can all contribute; compare several related uploads before making a strategy change.
+- Use the full [channel performance review dated 2026-12-31](docs/CHANNEL-PERFORMANCE-REVIEW-2026-12-31.md) as a snapshot of owner-supplied data, not a statistically reliable ranking or causal experiment.
+
+**Scope:** these are format-selection and opening lessons, not a change to the channel's promise. Unless an episode or playlist explicitly declares another format, write for Mazda Podcast's default calm-history audience. Keep the warm voice, source-led historical detail, strong first-three-second hook, first-name sign-on, originality and calm visual grammar.
 

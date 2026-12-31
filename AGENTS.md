@@ -1,5 +1,13 @@
 # Instructions for every developer and AI agent working in this repo
 
+## 0. Work in phases, push after every phase — applies to every task
+
+Every AI agent must split its task into small phases before starting. After each phase: run the relevant tests, commit, and push to the remote branch (open a draft PR after the first phase). Never keep more than one phase of work unpushed. Sandboxes can reset or corrupt; unpushed work is lost work.
+
+- One phase = one feature or sub-feature. Run its tests, commit, `git push`, then start the next.
+- Open the PR (draft) right after the first phase so the work is visible on GitHub.
+- Same rule at the top of [khordegir-studio/PRINCIPLES.md](khordegir-studio/PRINCIPLES.md).
+
 ## 1. Check known bugs first — before any other task
 
 Read **[KNOWN-BUGS.md](KNOWN-BUGS.md)** at the start of every session. It lists the bugs the desktop app reported by
