@@ -183,6 +183,8 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 
 **Opening diagnostic:** by roughly the first 30–45 seconds, viewers should understand what this episode is about, why its central detail matters and what sort of evidence supports it. Do not spend the first minute describing weather, scenery or general context before delivering the story's distinctive detail.
 
+**Hook-to-story transition (reinforced by the [Cuba crisis retention case study](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md)):** after the brief sign-on and, where appropriate, a short welcome, move directly into the first story beat or source-backed context. Do not insert a multi-item chapter rundown, a second introduction, a lengthy disclaimer or an extended "where I stand" statement before the story has begun. Let chapter cards orient the viewer later. A personal reflection belongs after the viewer has the relevant facts and context; mark it as interpretation, not evidence. For topics that require neutrality, do not insert a personal political stance as a substitute for explaining the evidence and relevant positions fairly.
+
 ### Main body
 
 - Give each chapter a clear job. Every chapter should add a new fact, source, person, place, question or meaningful change in understanding.
@@ -266,6 +268,8 @@ Review:
 
 These are diagnostic hypotheses, not guaranteed causal rules. CTR varies by traffic source, audience and impression volume. There is no universal “good CTR” or “good retention” number that applies to every video.
 
+**Case study:** [What's Happening in Cuba? The Crisis Behind the U.S. Strike — early retention review (2026-12-30)](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md). The first 27 seconds held viewers relatively well; the sharp observed fall occurred during the transition into an early personal stance and a spoken section list. The data is an early, small-sample diagnostic, not proof that either line caused the drop.
+
 ### Minimum discipline
 
 - Review an upload after its first meaningful data appears, then again at roughly 7 and 28 days.
@@ -310,7 +314,7 @@ For each new episode, the AI assistant/editor should deliver the following, in t
 4. **One-sentence angle and promise:** what the viewer will understand by the end, without exaggeration.
 5. **Cold-open options:** three genuinely different, source-backed openings; choose one and explain why it fits the calm tone.
 6. **Packaging:** three differentiated titles, two or three distinct thumbnail concepts, selected title/thumbnail pairing and a one-sentence promise check.
-7. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook.
+7. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook. Include a separate first-60-seconds audit showing the sequence from hook to sign-on to the first real story beat; remove an opening agenda or early personal verdict.
 8. **Fact and asset audit:** `FACT-AUDIT.md`, `img/LICENSES.md`, music credit and clear markers for uncertainty or reconstruction.
 9. **Edit plan:** calm visual beats that support the spoken story, plus the required `video.yaml` fields and a successful lint.
 10. **Shorts plan:** two or three distinct, self-contained cutdowns with their own hooks and a direct connection to the long-form episode.
@@ -335,6 +339,8 @@ Before a package is approved, verify:
 - [ ] The evidence, inference and unknowns are clearly separated.
 - [ ] The first sentence and first frame are compelling, accurate and calm.
 - [ ] The host sign-on follows the hook, not precedes it.
+- [ ] After the brief sign-on, the script enters the story directly; no opening chapter rundown or extended personal stance interrupts the first minute.
+- [ ] Any personal reflection follows sufficient context and evidence, is clearly distinguished from fact, and is omitted where neutrality is required.
 - [ ] The title, thumbnail and opening make the same honest promise.
 - [ ] The thumbnail has one focal idea and remains legible at mobile size.
 - [ ] The script is original, specific and free of filler or fabricated details.
