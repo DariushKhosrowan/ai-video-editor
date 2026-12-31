@@ -342,3 +342,16 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 - هر قالب/قابلیت جدید به schema، fixture، تست خودکار، فریم نمونه، آزمون برابری preview/export و تأیید مالک نیاز دارد. قبل از کارکرد حلقهٔ MVP، تغییرات نمایشی تازه اضافه نمی‌شوند.
 - برنامهٔ کامل و قرارداد کدنویسی AI در `docs/historical-visual-system/` نگهداری می‌شود. این بخش قانون و نقشهٔ راه است، نه ادعای پیاده‌سازی renderer نقشه/نبرد.
 
+## اصل ۳۳ · از قلاب مستقیم وارد داستان شو / #33 Turn the hook into the story (2026-12-30)
+
+**هدف:** قلابی که بیننده را نگه می‌دارد باید بلافاصله به خود داستان وصل شود؛ بعد از آن، مقدمهٔ دوم، فهرست فصل‌ها یا اعلام موضع زودهنگام نباید مسیر روایت را قطع کند.
+
+- After the hook and short sign-on, go straight into the first story beat or source-backed context; do not add an opening agenda, chapter list, lengthy disclaimer or personal verdict first.
+- Delay any personal reflection until the viewer has received the key context and evidence; clearly separate interpretation from fact. For topics that require neutrality, do not state a personal political position; present relevant positions fairly.
+- Keep the opening sequence simple: **strong scene / fact / question → one brief sign-on (and, where appropriate, a short welcome) → the story's first fact, source or causal step.** Use chapter cards later; do not narrate a list of everything the video will cover.
+- The host's voice and judgement still matter. The rule is about timing, not removing personality: a brief, genuine reflection may follow the relevant evidence when the format allows it; it must never be presented as a sourced fact.
+- Before approving a script, inspect its first 60 seconds separately. Confirm that the viewer is already receiving the promised story, not listening to a second introduction, a multi-item roadmap or an early personal verdict.
+- Treat the Cuba crisis retention example in [the 2026-12-30 case study](docs/CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md) as a useful hypothesis, not proof of causation or a universal retention formula. Its sample was small and early; confirm patterns across comparable uploads before changing channel strategy.
+
+**Scope:** the Cuba upload was a current-affairs explainer, not a model for Mazda Podcast's default subject matter, calm style or visual grammar. Transfer only the opening-sequence lesson. Existing channel rules for strong calm hooks, originality, accuracy, the host sign-on and the channel's editorial promise remain in force.
+
