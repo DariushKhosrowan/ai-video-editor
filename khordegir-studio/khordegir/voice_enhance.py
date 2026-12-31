@@ -1179,15 +1179,32 @@ def frame_levels(path: str | Path) -> List[float]:
 def quiet_stretch(levels: List[float], min_s: float = PROFILE_MIN_S, max_s: float = PROFILE_MAX_S) -> Optional[Tuple[float, float]]:
     """(start, duration) in seconds of the longest pause in a take: frames within 4 dB of its noise floor (5th
     percentile) and ≥ 12 dB under the speech (95th), 60 ms kept clear of the words on both sides (pure: unit-tested).
+    A real room's noise (a fan, hiss, a whine) swings a few dB from one 20 ms frame to the next, so a blip of ≤ 60 ms
+    (3 frames) above that line but still ≥ 12 dB under the speech, with pause on both sides, stays part of the pause —
+    no word is that short. Without this, a perfectly good 2 s pause broken by single noisy frames gave no profile.
     None when no pause is long enough."""
     live = [x for x in levels if x > -110]
     if len(live) < 20:
         return None
     noise, speech = _pct(live, 5), _pct(live, 95)
     top = min(noise + 4, speech - 12)
+    edge = 3  # 60 ms
+    quiet = [-110 < x <= top for x in levels]
+    i, n_lv = 0, len(levels)
+    while i < n_lv:
+        if quiet[i]:
+            i += 1
+            continue
+        j = i
+        while j < n_lv and not quiet[j]:
+            j += 1
+        if 0 < i and j < n_lv and j - i <= edge and all(-110 < levels[k] <= speech - 12 for k in range(i, j)):
+            for k in range(i, j):
+                quiet[k] = True
+        i = j
     best, run, start = (0, 0), 0, 0
-    for i, x in enumerate(levels + [0.0]):
-        if -110 < x <= top:
+    for i, q in enumerate(quiet + [False]):
+        if q:
             if not run:
                 start = i
             run += 1
@@ -1195,7 +1212,6 @@ def quiet_stretch(levels: List[float], min_s: float = PROFILE_MIN_S, max_s: floa
             if run > best[1]:
                 best = (start, run)
             run = 0
-    edge = 3  # 60 ms
     n = best[1] - 2 * edge
     if n * FRAME / SR < min_s:
         return None
