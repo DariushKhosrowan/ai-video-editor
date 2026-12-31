@@ -7,7 +7,8 @@
    never on the stage or in the video.
 
    A beat can force it in video.yaml: `lens: true` (always cue) or `lens: false` (never).
-   On / off: View → Eye-contact cue on hook lines (prefs.lensCue, on by default).
+   On / off: View → Eye-contact cue on hook lines (prefs.lensCue, on by default). The phone / second-screen prompter
+   (/prompter) shows the same cue; its 👁 Lens button (L) switches it there, else it follows the Studio's switch.
 
    Browser: window.KhLensCue · Node: module.exports. */
 (function (root) {
@@ -66,7 +67,9 @@
     C.el = e;
     return e;
   }
-  const enabled = () => { const p = S().prefs ? S().prefs() : {}; return p.lensCue !== false; };
+  // the Studio's View switch (prefs.lensCue); the phone prompter (prompter.html) brings its own via useEnabled
+  let enabledFn = null;
+  const enabled = () => { if (enabledFn) return !!enabledFn(); const p = S().prefs ? S().prefs() : {}; return p.lensCue !== false; };
   // the Studio calls this every time a beat is shown (n = 1-based)
   function onBeat(beat, n) {
     const e = el(); if (!e) return false;
@@ -79,5 +82,6 @@
     return hook;
   }
   function refresh() { const st = S(); if (st.beatAt && st.beat) onBeat(st.beatAt(st.beat), st.beat); }
-  root.KhLensCue = Object.assign({}, API, { onBeat, refresh, state: () => ({ on: C.on, beat: C.beat }) });
+  root.KhLensCue = Object.assign({}, API, { onBeat, refresh, useEnabled: (fn) => { enabledFn = typeof fn === "function" ? fn : null; },
+    state: () => ({ on: C.on, beat: C.beat }) });
 })(typeof window !== "undefined" ? window : globalThis);

@@ -52,6 +52,7 @@
     dictPronAccent: "us", // 🌐 online samples: the preferred accent ("us" default — the US IPA shown; "uk"; "any"), every recording stays offered
     dictPronOut: "@studio", dictPronOutLabel: "", // Pronunciation output: "@studio" = Same as Studio sound (default), "" = System default, else an output
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
+    readyBeforeTake: false, // ready-check.js: Run Ready check before every take
     framingGuide: false, camLock: false, antiFlicker: "off", roomClean: false, roomCleanAmount: "gentle", // natural-look.js
     brandIntro: false, brandLower: false, brandEnd: false, brandIntroSec: 2.5, brandEndSec: 10, brandLowerAt: 3, brandLowerSec: 6, // channel branding (branding-ui.js)
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
@@ -192,6 +193,7 @@
     if ($("mProjView")) $("mProjView").checked = projOn;
     if ($("pProjView")) { $("pProjView").checked = projOn; }
     if ($("mMonitor")) $("mMonitor").checked = !!prefs.monitor;
+    if ($("mReadyBeforeTake")) $("mReadyBeforeTake").checked = !!prefs.readyBeforeTake;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
     $("mDictTap").checked = prefs.dictTap !== false; $("mDictLine").checked = !!prefs.dictLine; $("mDictSpeak").checked = !!prefs.dictSpeak; $("mLensCue").checked = prefs.lensCue !== false;
     if (window.KhordegirDict) window.KhordegirDict.apply(prefs);
@@ -772,8 +774,14 @@
     return c.find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || "";
   }
   function extFor(m) { return /mp4/.test(m || "") ? "mp4" : "webm"; }
-  async function startRecording() {
+  async function startRecording(opts) {
     if (rec || window.studio.countingDown) return;
+    // Preferences → Recording → "Run Ready check before every take" (off by default): the check opens first and its
+    // ● Record now (or Record again while it is open) starts the take; X's automatic retake starts at once
+    if (prefs.readyBeforeTake && window.KhReadyCheck && !(opts && opts.retake)) {
+      if (window.studio.readyGo || window.KhReadyCheck.isOpen()) { window.studio.readyGo = false; if (window.KhReadyCheck.isOpen()) window.KhReadyCheck.close(); }
+      else { window.KhReadyCheck.open(); setStatus("Ready to record? — check the lines, then ● Record now (Record → Run Ready check before every take)"); return; }
+    }
     if (reader) readStop(); // the computer's voice must never reach the take
     const src = recSource();
     const cutout = !!(window.KhPresenterPanel && window.KhPresenterPanel.on()) && !prefs.visualsOff;
@@ -1093,7 +1101,7 @@
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
       renderFlags();
       window.studio.saved = (window.studio.saved || 0) + 1;
-      if (window.studio.retakeChain) { window.studio.retakeChain = false; setTimeout(startRecording, 30); } // X: record again from the beat's start
+      if (window.studio.retakeChain) { window.studio.retakeChain = false; setTimeout(() => startRecording({ retake: true }), 30); } // X: record again from the beat's start
       else vibeOnRecord("stop");
     };
     mr.start(1000);
@@ -4274,7 +4282,7 @@ function _bytesRate(r) {
     appearance: ["theme", "prompterAlwaysDark"],
     performance: ["perfMode", "perfAppGpu"],
     keys: ["keys"],
-    recording: ["soundOut", "soundOutLabel", "source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
+    recording: ["readyBeforeTake", "soundOut", "soundOutLabel", "source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
     logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
     branding: ["brandIntro", "brandLower", "brandEnd", "brandIntroSec", "brandEndSec", "brandLowerAt", "brandLowerSec"],
@@ -4466,6 +4474,10 @@ function _bytesRate(r) {
   $("mLowPowerAuto").onchange = () => { prefs.lowPowerAuto = $("mLowPowerAuto").checked; save(); checkPower(); previewConfig(); };
   $("mVoice").onchange = () => { prefs.voice = $("mVoice").checked; save(); setStatus(prefs.voice ? "Podcast voice on — Finish → MP4 enhances the voice first" : "Podcast voice off — finished videos keep the voice as recorded"); };
   $("mMusic").onchange = () => { prefs.music = $("mMusic").checked; save(); setStatus(prefs.music ? "Background music on — Finish → MP4 lays " + String(prefs.musicTracks).split(",").join(" → ") + " under your voice" : "Background music off"); };
+  if ($("mReadyBeforeTake")) $("mReadyBeforeTake").onchange = () => {
+    prefs.readyBeforeTake = $("mReadyBeforeTake").checked; save();
+    setStatus(prefs.readyBeforeTake ? "Ready check opens before every take — ● Record now starts it" : "Takes start at once (no Ready check first)");
+  };
   $("mMonitor").onchange = () => {
     prefs.monitor = $("mMonitor").checked; save();
     if (prefs.monitor && meterStream) monitorOn(meterStream); else { monitorOff(); setStatus(prefs.monitor ? "Headphone monitoring on — you hear the mic while testing or recording (headphones only)" : "Headphone monitoring off"); }
