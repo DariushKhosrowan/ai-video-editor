@@ -22,7 +22,8 @@ merged": a finished row says where it was merged.
 **Owner rule (2026-12-29): master merges are automatic.** After each finished phase is merged into `feat/historical-visual-system-spec-v1` (PR #77) and pushed, merge that
 branch `--no-ff` into `master` and push `master` too, automatically — after the full test suite passes on the merge
 result (`KHORDEGIR_SKIP_BROWSER=1` for the general suite, plus the history tests with browser; the known pre-existing
-failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ignored). Then start the next phase.
+failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ignored — fixed on 2026-12-31 by
+`fix/master-test-failures`: the whole suite is green on master now, so no failure is ignored any more). Then start the next phase.
 
 **Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
 meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
