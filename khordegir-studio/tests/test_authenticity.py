@@ -174,5 +174,9 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
     assert "no shock hook" not in ctx and "strong hook" in ctx
     assert "After the hook and short sign-on, go straight into the first story beat" in ctx
     assert "Delay any personal reflection until the viewer has received the key context and evidence" in ctx
+    assert "first roughly 15–25 seconds one compact movement" in ctx
+    assert "During the first 60 seconds, do not narrate a table of contents" in ctx
+    assert "Use chronological and cause-and-effect order when it clarifies the story" in ctx
+    assert "End once the central question has been answered" in ctx
     doc_ = chn.for_series(ch, "documentary")["authenticity"]
     assert doc_["opening_types"][0] == "contradiction" and doc_["host"]["name"] == "Dariush"
