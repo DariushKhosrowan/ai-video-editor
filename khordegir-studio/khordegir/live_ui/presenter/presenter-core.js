@@ -216,6 +216,66 @@
       return { code: "unknown", title: "Camera error", message: (name ? name + ": " : "") + (msg || "the camera did not start") + " — press Retry, or open Test camera." };
     }
   }
+  // ---------------------------------------------------------------- camera crop (natural camera and the cutout alike)
+  // Crop = {preset: wide|medium|tight|custom, zoom 1…4, cx, cy (0…1, the crop's centre in the picture as you see it)}.
+  // The crop has the window's aspect (full frame 16:9, the side panel, the square corner bubble); zoom 1 = the largest
+  // such rectangle in the camera picture. Same maths as presenter_studio.crop_source / crop_placement.
+  const CROP_PRESETS = { wide: { zoom: 1.0, cx: 0.5, cy: 0.5 }, medium: { zoom: 1.35, cx: 0.5, cy: 0.45 }, tight: { zoom: 1.9, cx: 0.5, cy: 0.4 } };
+  const ZOOM_MIN = 1, ZOOM_MAX = 4;
+  const clamp01 = (v, d) => (isFinite(+v) && v !== null && v !== "" ? Math.max(0, Math.min(1, +v)) : d);
+  function normalizeCrop(c) {
+    if (typeof c === "string") c = { preset: c };
+    c = c && typeof c === "object" ? c : {};
+    const pk = slug(c.preset), base = CROP_PRESETS[pk] || CROP_PRESETS.wide;
+    const zoom = isFinite(+c.zoom) && c.zoom !== null && c.zoom !== "" ? Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, +c.zoom)) : base.zoom;
+    return { preset: CROP_PRESETS[pk] ? pk : (c.zoom != null || c.cx != null || c.cy != null ? "custom" : "wide"), zoom, cx: clamp01(c.cx, base.cx), cy: clamp01(c.cy, base.cy) };
+  }
+  // the window the camera picture fills for a layout: [x, y, w, h] in the 1920×1080 frame
+  function cameraWindow(state) {
+    state = state || {};
+    const lay = state.layout || "full", pos = state.pos;
+    if (lay === "corner") {   // a camera window (not a cut-out person) floats off the bottom edge like the top one
+      const p = CORNER_POS.includes(pos) ? pos : "br", b = cornerBox(p, +(state.size || 0.24));
+      return p === "bl" || p === "br" ? [b[0], H - b[3] - 36, b[2], b[3]] : b;
+    }
+    if (lay === "side") return sidePanel(FULL_POS.includes(pos) ? pos : "right");
+    return [0, 0, W, H];
+  }
+  // the crop's source rectangle in camera pixels {x, y, w, h} for a window of aspect winAspect
+  function cropSource(crop, camW, camH, winAspect) {
+    const c = normalizeCrop(crop);
+    camW = +camW || 1280; camH = +camH || 720; winAspect = +winAspect || 16 / 9;
+    let bw = camW, bh = camW / winAspect;
+    if (bh > camH) { bh = camH; bw = camH * winAspect; }
+    const w = bw / c.zoom, h = bh / c.zoom;
+    const x = Math.max(0, Math.min(camW - w, c.cx * camW - w / 2)), y = Math.max(0, Math.min(camH - h, c.cy * camH - h / 2));
+    return { x, y, w, h };
+  }
+  // where the WHOLE camera picture goes so the crop's source rectangle fills the window exactly (the rest is clipped
+  // by the window, or by the frame): the live engines draw it there, the export places the full-resolution frame there
+  function cropPlacement(crop, camW, camH, win) {
+    win = win || [0, 0, W, H];
+    camW = +camW || 1280; camH = +camH || 720;
+    const s = cropSource(crop, camW, camH, win[2] / win[3]), k = win[2] / s.w;
+    return { x: win[0] - s.x * k, y: win[1] - s.y * k, w: camW * k, h: camH * k };
+  }
+  // a placement zoomed by z about the window's centre (the Smart camera's punch-in, the stabilizer's margin), then
+  // shifted by (dx, dy) output px, and kept covering the window (no camera edge ever shows). Same as
+  // presenter_studio.zoom_placement
+  function zoomPlacement(rect, win, z, dx, dy) {
+    z = Math.max(1, +z || 1);
+    const cx = win[0] + win[2] / 2, cy = win[1] + win[3] / 2;
+    const ux = (cx - rect.x) / rect.w, uy = (cy - rect.y) / rect.h, w = rect.w * z, h = rect.h * z;
+    let x = cx - ux * w + (+dx || 0), y = cy - uy * h + (+dy || 0);
+    x = Math.min(win[0], Math.max(win[0] + win[2] - w, x)); y = Math.min(win[1], Math.max(win[1] + win[3] - h, y));
+    return { x, y, w, h };
+  }
+  // the window's corner radius: the corner bubble is a soft rounded square, the side panel and full screen square
+  const windowRadius = (state) => ((state && state.layout) === "corner" ? Math.round(cameraWindow(state)[2] * 0.14) : 0);
+  // a point of the window (0…1) → the crop centre that puts it there (dragging the crop box on the preview)
+  function cropCentreFromBox(box, camW, camH) {
+    return { cx: clamp01((box.x + box.w / 2) / (+camW || 1), 0.5), cy: clamp01((box.y + box.h / 2) / (+camH || 1), 0.5) };
+  }
   class Reframer {
     constructor(tau, deadzone) { this.tau = Math.max(0.05, +tau || 1.2); this.deadzone = deadzone == null ? 0.03 : +deadzone; this.cur = null; this.goal = null; this.vel = { x: 0, y: 0, w: 0, h: 0 }; }
     jump(t) { this.cur = Object.assign({}, t); this.goal = Object.assign({}, t); this.vel = { x: 0, y: 0, w: 0, h: 0 }; return Object.assign({}, t); }
@@ -239,6 +299,7 @@
   const api = { W, H, TRANSITION_S, setPresets, loadPresets, findPreset, resolveLook, normalizeLayout, parseBg, normalizePos, beatSpec,
     applySpec, defaultLook, initialState, transitionSeconds, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
     plausiblePerson, visibleFraction, cameraErrorInfo, MIN_PERSON_H, MIN_PERSON_W,
+    CROP_PRESETS, normalizeCrop, cameraWindow, cropSource, cropPlacement, windowRadius, cropCentreFromBox, zoomPlacement,
     presets: () => (DOC ? DOC.presets.map(clone) : []) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PresenterCore = api;

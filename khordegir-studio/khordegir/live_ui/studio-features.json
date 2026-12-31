@@ -327,8 +327,14 @@
   {
    "id": "layouts",
    "before": "(fixed)",
-   "after": "View → 4 layouts; F = stage only",
-   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter']"
+   "after": "View → 5 layouts (side by side · stage above prompter · stage only · prompter only · prompter above stage); F = stage only",
+   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter'],[data-feature='view.layout.top']"
+  },
+  {
+   "id": "prompter_above_stage",
+   "before": "(new) — the script was beside or below the stage, far from a webcam on top of the screen",
+   "after": "View → **Prompter above stage (camera above screen)**: the script fills the top 38 % of the window right under the webcam, the line being read at the top edge, the stage below; height in Preferences → Prompter → Prompter height (20–60 %); F still toggles stage only and back",
+   "selector": "[data-feature='view.layout.top'],#pTopH"
   },
   {
    "id": "fullscreen",

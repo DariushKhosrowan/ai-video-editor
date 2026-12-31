@@ -352,6 +352,91 @@ def corner_box(pos: str, size: float) -> Tuple[float, float, float, float]:
     return (x, y, w, h)
 
 
+# ---------------------------------------------------------------------------------------------------- camera crop
+# Same maths as presenter-core.js (normalizeCrop / cameraWindow / cropSource / cropPlacement); tests check both agree.
+CROP_PRESETS: Dict[str, Dict[str, float]] = {"wide": {"zoom": 1.0, "cx": 0.5, "cy": 0.5},
+                                             "medium": {"zoom": 1.35, "cx": 0.5, "cy": 0.45},
+                                             "tight": {"zoom": 1.9, "cx": 0.5, "cy": 0.4}}
+ZOOM_MIN, ZOOM_MAX = 1.0, 4.0
+
+
+def _num(v: Any) -> Optional[float]:
+    try:
+        if v is None or v == "" or isinstance(v, bool):
+            return None
+        f = float(v)
+        return f if math.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_crop(c: Any) -> Dict[str, Any]:
+    """{preset: wide|medium|tight|custom, zoom 1…4, cx, cy 0…1}; a preset name alone works too; nothing = Wide."""
+    if isinstance(c, str):
+        c = {"preset": c}
+    c = c if isinstance(c, dict) else {}
+    pk = _slug(c.get("preset"))
+    base = CROP_PRESETS.get(pk, CROP_PRESETS["wide"])
+    z = _num(c.get("zoom"))
+    zoom = max(ZOOM_MIN, min(ZOOM_MAX, z)) if z is not None else base["zoom"]
+    def c01(k: str) -> float:
+        v = _num(c.get(k))
+        return max(0.0, min(1.0, v)) if v is not None else base[k]
+    custom = any(c.get(k) is not None for k in ("zoom", "cx", "cy"))
+    return {"preset": pk if pk in CROP_PRESETS else ("custom" if custom else "wide"), "zoom": zoom, "cx": c01("cx"), "cy": c01("cy")}
+
+
+def camera_window(state: Optional[Dict[str, Any]]) -> Tuple[float, float, float, float]:
+    """The window the camera picture fills for a layout (x, y, w, h) in the 1920×1080 frame."""
+    state = state or {}
+    lay, pos = state.get("layout") or "full", state.get("pos")
+    if lay == "corner":
+        p = pos if pos in CORNER_POS else "br"
+        b = corner_box(p, float(state.get("size") or 0.24))
+        return (b[0], H - b[3] - 36.0, b[2], b[3]) if p in ("bl", "br") else b
+    if lay == "side":
+        return side_panel(pos if pos in FULL_POS else "right")
+    return (0.0, 0.0, float(W), float(H))
+
+
+def window_radius(state: Optional[Dict[str, Any]]) -> float:
+    return float(round(camera_window(state)[2] * 0.14)) if (state or {}).get("layout") == "corner" else 0.0
+
+
+def crop_source(crop: Any, cam_w: float, cam_h: float, win_aspect: float) -> Dict[str, float]:
+    """The crop's source rectangle in camera pixels (window aspect; zoom 1 = the largest such rectangle)."""
+    c = normalize_crop(crop)
+    cam_w, cam_h, win_aspect = float(cam_w or 1280), float(cam_h or 720), float(win_aspect or 16 / 9)
+    bw, bh = cam_w, cam_w / win_aspect
+    if bh > cam_h:
+        bh, bw = cam_h, cam_h * win_aspect
+    w, h = bw / c["zoom"], bh / c["zoom"]
+    x = max(0.0, min(cam_w - w, c["cx"] * cam_w - w / 2))
+    y = max(0.0, min(cam_h - h, c["cy"] * cam_h - h / 2))
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+def crop_placement(crop: Any, cam_w: float, cam_h: float, win: Optional[Sequence[float]] = None) -> Dict[str, float]:
+    """Where the whole camera picture goes so the crop's source rectangle fills the window exactly."""
+    win = tuple(win) if win else (0.0, 0.0, float(W), float(H))
+    cam_w, cam_h = float(cam_w or 1280), float(cam_h or 720)
+    s = crop_source(crop, cam_w, cam_h, win[2] / win[3])
+    k = win[2] / s["w"]
+    return {"x": win[0] - s["x"] * k, "y": win[1] - s["y"] * k, "w": cam_w * k, "h": cam_h * k}
+
+
+def zoom_placement(rect: Dict[str, float], win: Sequence[float], z: float, dx: float = 0.0, dy: float = 0.0) -> Dict[str, float]:
+    """presenter-core.js zoomPlacement: zoomed by z about the window's centre, shifted, kept covering the window."""
+    z = max(1.0, float(z or 1))
+    cx, cy = win[0] + win[2] / 2, win[1] + win[3] / 2
+    ux, uy = (cx - rect["x"]) / rect["w"], (cy - rect["y"]) / rect["h"]
+    w, h = rect["w"] * z, rect["h"] * z
+    x, y = cx - ux * w + dx, cy - uy * h + dy
+    x = min(win[0], max(win[0] + win[2] - w, x))
+    y = min(win[1], max(win[1] + win[3] - h, y))
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
 MIN_PERSON_H, MIN_PERSON_W = 0.15, 0.05
 
 

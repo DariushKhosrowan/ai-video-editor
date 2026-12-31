@@ -124,9 +124,9 @@ class LiveState:
         return snap
 
     def set_presenter(self, change: Dict[str, Any]) -> Dict[str, Any]:
-        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate}`` (only the
-        keys given change). Published to every live page at once."""
-        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset")
+        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate, smart}`` (only the
+        keys given change; ``smart`` = the Smart camera's latest move ``{seq, zoom, ease, reason}``). Published to every live page at once."""
+        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset", "smart")
         with self._lock:
             cur = dict(self.presenter)
             for k in allowed:
@@ -3706,6 +3706,20 @@ class LiveApp:
                 if url.path == "/live/presenter/plate-noise":
                     try:
                         return self._json({"ok": True, **app.save_plate_noise(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/crop-takes":
+                    # Camera panel → "Apply this crop to earlier takes": every take of this video with a raw camera
+                    # (<take>.camera.webm + <take>.presenter.json) gets the crop; the next Export crops it at full resolution
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        from . import presenter_composite as _pcmp
+                        cut = body.get("cutout")
+                        done = [_pcmp.apply_crop(t, body.get("crop"), None if cut is None else bool(cut))
+                                for t in _pcmp.takes_with_camera([app.recorder.folder])]
+                        return self._json({"ok": True, "takes": done})
                     except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/presenter/set":

@@ -178,9 +178,12 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 - Open on the most revealing true moment: a person doing something unexpected, a line in a surviving document, an unusual rule, a price, a meal, a complaint, a decision or a vivid detail.
 - Make the moment concrete. Give the viewer a person/place/action and one or two precise details, then make clear how we know.
 - State an honest question or payoff promise. Do not promise a secret, twist or revelation that the episode cannot substantiate.
-- For a scene-led explanatory opening, aim for one compact 15–25-second movement: a specific, verifiable human scene, its connection to the central event/problem, and one clear question when natural. This is not a quota; do not pad the hook to reach 25 seconds. The first frame and sentence still need a compelling hook within about three seconds.
-- No greeting, channel name, long musical intro or broad background lecture before the hook.
-- After the cold open, introduce Dariush and Mazda Podcast naturally, then welcome the viewer and establish the time, place and source.
+- **Default Calm History / Bedtime:** open with a warm, sensory, historically grounded human scene. Keep the first sentence compelling within about three seconds, and make the central question or point of intrigue clear within roughly the first **15–20 seconds**. A short 15–25-second scene-led movement is a guide, never a quota to pad.
+- A line such as “Come in from the cold” can work as a warm invitation when it immediately places the viewer inside a specific, believable scene. It must not become a generic greeting that delays the hook; follow it with a distinctive object, action, sound, custom or historical problem.
+- **Explicit Mystery / Current Events format:** when the episode or series deliberately selects this format, lead with one concrete, verifiable human scene and state the stakes or conflict immediately. The audience should understand what is at risk without waiting through extended atmosphere or background.
+- **First-30-second simplicity:** do not stack several names, dates, technical terms or abstract policy concepts. Start with the one human detail and the minimum context needed to understand why it matters; layer in the rest after the viewer is oriented.
+- No channel name, long musical intro, roadmap or broad background lecture before the hook. The brief host sign-on follows the hook; a short welcome may be integrated when it adds atmosphere rather than creating a second introduction.
+- Unless a playlist or episode explicitly declares another format, use Calm History / Bedtime. A high-retention current-affairs upload is not permission to change the channel's historical subject promise.
 
 **Opening diagnostic:** by roughly the first 30–45 seconds, viewers should understand what this episode is about, why its central detail matters and what sort of evidence supports it. Do not spend the first minute describing weather, scenery or general context before delivering the story's distinctive detail.
 
@@ -272,6 +275,8 @@ These are diagnostic hypotheses, not guaranteed causal rules. CTR varies by traf
 
 **Case study:** [What's Happening in Cuba? The Crisis Behind the U.S. Strike — early retention review (2026-12-30)](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md). The first 27 seconds held viewers relatively well; the sharp observed fall occurred during the transition into an early personal stance and a spoken section list. The data is an early, small-sample diagnostic, not proof that either line caused the drop.
 
+**Channel-format review:** [Owner-supplied best/worst performer snapshot (2026-12-31)](CHANNEL-PERFORMANCE-REVIEW-2026-12-31.md). It distinguishes views from retention and records a provisional pattern: calm-history openings need warmth plus early intrigue; explicitly selected mystery/current-affairs openings need the stakes stated immediately. Several videos have very small view counts, so the review is a set of hypotheses to test, not a topic ranking.
+
 ### Minimum discipline
 
 - Review an upload after its first meaningful data appears, then again at roughly 7 and 28 days.
@@ -310,7 +315,7 @@ These samples are small. A 14× or 15× outlier score means a video beat the cha
 
 For each new episode, the AI assistant/editor should deliver the following, in this order:
 
-1. **Channel-fit brief:** intended viewer, editorial lane, why this topic belongs now and what makes it distinctive.
+1. **Channel-fit brief:** intended viewer, editorial lane, why this topic belongs now and what makes it distinctive; state the selected format (default Calm History / Bedtime unless explicitly overridden).
 2. **Research brief:** story question, primary-source anchor, source hierarchy, disputed points and visual source opportunities.
 3. **Originality audit:** complete `ORIGINALITY-AUDIT.md` using `docs/ORIGINALITY-AUDIT-TEMPLATE.md`; document how the episode differs from any competitor inspiration.
 4. **One-sentence angle and promise:** what the viewer will understand by the end, without exaggeration.
