@@ -43,7 +43,7 @@ schedule:
   - {day: wed, time: '20:00'}
   - {day: fri, time: '20:00'}
   - {day: sun, time: '20:00'}
-authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33, khordegir/authenticity.py, docs/authenticity.md)
+authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33–#34, khordegir/authenticity.py, docs/authenticity.md)
   host:
     name: Dariush                  # first name only on air; never a surname, city or other personal details
     show: Mazda Podcast
