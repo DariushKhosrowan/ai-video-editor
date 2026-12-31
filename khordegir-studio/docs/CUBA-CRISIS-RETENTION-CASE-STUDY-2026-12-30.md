@@ -58,8 +58,10 @@ Also delay extended personal commentary. Let the viewer understand the key facts
 2. **Use a short bridge, not another introduction.** Once the hook and one-line sign-on are complete, start the story. Do not add a list of all upcoming sections, a long creator statement or a second setup paragraph.
 3. **Move personal interpretation later.** First establish the relevant facts, context and evidence. Then, where the format allows it, add a concise reflection that is explicitly the host's interpretation rather than a source claim.
 4. **Preserve the channel's own format.** For Mazda Podcast, this means a strong but calm hook, the short first-name sign-on, original evidence-led history, restrained reflection and the established calm visual grammar. Do not import fast-cut pacing, sensational wording or unrelated current-affairs topics.
-5. **Audit the first minute before approving the script.** Read only 00:00–01:00 and ask: Has the hook been delivered? Is the sign-on brief? Has the actual story already begun? Is there any agenda, personal stance or disclaimer delaying the promised content?
-6. **Treat metrics as evidence with limits.** Record the upload age, format, sample size and timestamps. Compare with similar videos at similar ages. Recheck around 7 and 28 days; one early curve is not a universal rule.
+5. **Audit the first minute before approving the script.** Read only 00:00–01:00 and ask: Has the hook been delivered? Is the sign-on brief? Has the actual story already begun? Is there any agenda, personal stance, channel meta-commentary or generic source disclaimer delaying the promised content?
+6. **Keep the middle legible.** Use short spoken sentences, clear transitions and chronological/cause-and-effect order when useful; do not force chronology on evidence-led comparisons or thematic stories.
+7. **Finish tightly.** Once the central question is answered, give a concise takeaway, preserve necessary uncertainty and use a brief CTA. Avoid a long wind-down or repeated chapter recap.
+8. **Treat metrics as evidence with limits.** Record the upload age, format, sample size and timestamps. Compare with similar videos at similar ages. Recheck around 7 and 28 days; one early curve is not a universal rule.
 
 ## How to apply this case
 
