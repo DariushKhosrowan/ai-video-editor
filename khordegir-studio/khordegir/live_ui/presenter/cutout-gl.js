@@ -135,7 +135,7 @@
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
-  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face; uniform vec4 u_faceOv; uniform sampler2D u_fmask; uniform float u_fLag;
+  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room, u_gfc; uniform float u_decon; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face; uniform vec4 u_faceOv; uniform sampler2D u_fmask; uniform float u_fLag;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
   float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
     float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
@@ -147,7 +147,7 @@
     float a = texture(u_alpha, uv).r;
     if (u_view == 1) { o = vec4(c, 1.0) * u_opacity; return; }
     // person-model matte: the guided filter's coefficients applied to THIS pixel's luma (full camera resolution)
-    if (u_ml == 1) { vec4 cf = texture(u_coef, uv); a = ss(u_edgeLo, u_edgeHi, clamp(cf.r * (Y(c) - 0.5) + cf.g, 0.0, 1.0)); }
+    if (u_ml == 1) { vec4 cf = texture(u_coef, uv); a = ss(u_edgeLo, u_edgeHi, clamp(u_gfc == 1 ? dot(cf.rgb, c - 0.5) + cf.a : cf.r * (Y(c) - 0.5) + cf.g, 0.0, 1.0)); }
     // no person found (the model still loading, a test pattern, he stepped out or turned away): the plain camera
     // picture fades in instead of an empty / broken frame
     a = mix(a, 1.0, u_whole);
@@ -190,7 +190,7 @@
       inner = min(inner, s); g += d * s;
     }
     vec2 nout = length(g) > 1e-4 ? -normalize(g) : vec2(0.0);
-    vec3 ci = vec3(0.0), wo = vec3(0.0), cl = vec3(0.0); float wi = 0.0, ww = 0.0, wl = 0.0;
+    vec3 ci = vec3(0.0), wo = vec3(0.0), cl = vec3(0.0), cs = vec3(0.0); float wi = 0.0, ww = 0.0, wl = 0.0, wsr = 0.0, wsure = 0.0;
     vec3 c0 = c;
     bool nearEdge = a > 0.003 && (a < 0.999 || inner < 0.985) && length(g) > 1e-4 && fo < 0.99;  // the edge + a thin band inside it
     if (nearEdge) {
@@ -205,6 +205,24 @@
         wo += texture(u_cam, q + camOff(d * 1.5)).rgb * w2; ww += w2;
       }
       ci /= max(wi, 1e-4); wo /= max(ww, 1e-4); cl = wl > 0.05 ? cl / wl : c;
+      // P13 colour decontamination: his sure colours all round this pixel (8 directions × 3 radii, alpha ≥ 0.93), each
+      // weighted by how much it looks like this pixel with the wall taken out — the finger's own colour, never a mix
+      if (u_decon > 0.0 && a < 0.985) {
+        vec3 pw0 = ww > 0.2 ? wo : texture(u_plate, q).rgb * u_plateGain;
+        vec3 f0 = clamp((c - (1.0 - a) * pw0) / max(a, 0.15), 0.0, 1.0);
+        for (int i = 0; i < 8; i++) {
+          float an = float(i) * 0.785398 + 0.39; vec2 d = vec2(cos(an), sin(an));
+          for (int k = 1; k <= 3; k++) {
+            vec2 dd = d * u_px * (float(k * k) + 1.0);
+            float as = texture(u_alpha, uv + dd).r; float sw = smoothstep(0.9, 0.97, as);
+            if (sw <= 0.0) continue;
+            vec3 sc = texture(u_cam, q + camOff(dd)).rgb, e = sc - f0;
+            float w = sw * (exp(-dot(e, e) / (2.0 * 0.09 * 0.09)) + 0.02);
+            cs += sc * w; wsr += w; wsure += sw;
+          }
+        }
+        cs = wsr > 1e-4 ? cs / wsr : c;
+      }
       // wall choke: a soft tail on pixels that look just like the wall beside them is wall light, not him (a glow /
       // pale halo on a dark set). Hair over the wall is darker than the wall, so it keeps its alpha.
       if (u_extend > 0.0 && ww > 0.2 && a < 0.999) {
@@ -238,6 +256,9 @@
       if (ww > 0.2) pl = wo;   // the wall right beside this pixel beats a global plate guess
       vec3 f = clamp((c - (1.0 - a) * pl) / max(a, 0.08), 0.0, 1.0);
       if (Y(f) < fl) f = mix(cl, f, clamp(Y(f) / max(fl, 1e-3), 0.0, 1.0));
+      // P13: the softer the pixel, the more its colour comes from his sure colour beside it (the un-mix divides by
+      // alpha: at 0.3 a small error in the wall guess became a dark speck / a bitten finger edge or a grey fringe)
+      if (u_decon > 0.0 && wsure > 0.5) f = mix(f, cs, u_decon * clamp((0.95 - a) / 0.6, 0.0, 1.0));
       c = mix(c, f, u_despill);
     }
     // his own room behind him (Blur / Dim & blur, P9): an edge pixel holds his colour AND the sharp room behind it; the
@@ -246,6 +267,7 @@
     if (u_room > 0 && a > 0.002 && a < 0.985) {
       vec3 f = clamp((c - (1.0 - a) * rbRaw) / max(a, 0.05), 0.0, 1.0);
       if (Y(f) < fl) f = mix(cl, f, clamp(Y(f) / max(fl, 1e-3), 0.0, 1.0));
+      if (u_decon > 0.0 && wsure > 0.5) f = mix(f, cs, u_decon * clamp((0.95 - a) / 0.6, 0.0, 1.0));
       c = f;
     }
     // guard on the un-mix, every look: brighter than the person just inside = wall residue (the pale fringe at the ear),
@@ -715,6 +737,36 @@
   void main() { vec4 m = texture(u_src, uv); float va = max(m.a - m.r * m.r, 0.0), cv = m.b - m.r * m.g;
     float a = cv / (va + u_eps); o = vec4(a, m.g - a * m.r, 0.0, 1.0); }`;
   // the matte at the processing size (stats, auto-framing, readAlpha, shadows, the room blur): q = Ā·I + B̄
+  // P13 — the colour guided filter (He et al. 2010, §3.5 colour guide): the luma guide could not tell an orange shirt or
+  // skin from a grey wall of the same brightness (the jagged wall slivers along his shoulder, between fingers and beside
+  // the beard came from the blocky 256-texel mask showing through there). Guide = the camera's RGB at the processing
+  // size; 13 running means in 4 half-float targets (MRT), a 3×3 solve per pixel, the coefficients (a_r, a_g, a_b, b)
+  // smoothed and applied per output pixel to the full-resolution colour. Mirror: presenter_ml (gfColor).
+  const HEADM = `#version 300 es
+  precision highp float; in vec2 uv; layout(location = 0) out vec4 o0; layout(location = 1) out vec4 o1; layout(location = 2) out vec4 o2; layout(location = 3) out vec4 o3;`;
+  const FS_GFPACK3 = HEADM + `
+  uniform sampler2D u_src, u_cam; uniform int u_mirror;
+  void main() { vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv; vec3 I = texture(u_cam, q).rgb - 0.5; float p = texture(u_src, uv).r;
+    o0 = vec4(I, p); o1 = vec4(I.r * I.r, I.r * I.g, I.r * I.b, I.g * I.g); o2 = vec4(I.g * I.b, I.b * I.b, I.r * p, I.g * p); o3 = vec4(I.b * p, 0.0, 0.0, 1.0); }`;
+  const FS_BOX4 = HEADM + `
+  uniform sampler2D u_s0, u_s1, u_s2, u_s3; uniform vec2 u_dir; uniform int u_r;
+  void main() { vec4 a = vec4(0.0), b = vec4(0.0), c = vec4(0.0), d = vec4(0.0);
+    for (int i = -8; i <= 8; i++) { if (i < -u_r || i > u_r) continue; vec2 t = uv + u_dir * float(i);
+      a += texture(u_s0, t); b += texture(u_s1, t); c += texture(u_s2, t); d += texture(u_s3, t); }
+    float n = float(2 * u_r + 1); o0 = a / n; o1 = b / n; o2 = c / n; o3 = d / n; }`;
+  const FS_GFCOEF3 = HEAD + `
+  uniform sampler2D u_s0, u_s1, u_s2, u_s3; uniform float u_eps;
+  void main() { vec4 m0 = texture(u_s0, uv), m1 = texture(u_s1, uv), m2 = texture(u_s2, uv), m3 = texture(u_s3, uv);
+    vec3 mi = m0.rgb; float mp = m0.a;
+    float vrr = max(m1.r - mi.r * mi.r, 0.0) + u_eps, vrg = m1.g - mi.r * mi.g, vrb = m1.b - mi.r * mi.b;
+    float vgg = max(m1.a - mi.g * mi.g, 0.0) + u_eps, vgb = m2.r - mi.g * mi.b, vbb = max(m2.g - mi.b * mi.b, 0.0) + u_eps;
+    vec3 cv = vec3(m2.b - mi.r * mp, m2.a - mi.g * mp, m3.r - mi.b * mp);
+    vec3 a = inverse(mat3(vrr, vrg, vrb, vrg, vgg, vgb, vrb, vgb, vbb)) * cv;
+    o = vec4(a, mp - dot(a, mi)); }`;
+  const FS_GFAPPLY3 = HEAD + `
+  uniform sampler2D u_coef, u_src, u_cam; uniform int u_mirror; void main() { vec4 c = texture(u_coef, uv); vec4 s = texture(u_src, uv);
+    vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
+    o = vec4(clamp(dot(c.rgb, texture(u_cam, q).rgb - 0.5) + c.a, 0.0, 1.0), s.g, 0.0, 1.0); }`;
   const FS_GFAPPLY = HEAD + `
   uniform sampler2D u_coef, u_src; void main() { vec4 c = texture(u_coef, uv); vec4 s = texture(u_src, uv);
     o = vec4(clamp(c.r * (s.g - 0.5) + c.g, 0.0, 1.0), s.g, 0.0, 1.0); }`;
@@ -803,7 +855,7 @@
       this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS), ap: this._prog(FS_AUTOPLATE),
         dn: this._prog(FS_DENOISE), rk: this._prog(FS_ROOMKEY), pm: this._prog(FS_PREMUL), fill: this._prog(FS_FILL), cp: this._prog(FS_COPYPLATE),
         learn: this._prog(FS_LEARN), gst: this._prog(FS_GSTAT),
-        mlfuse: this._prog(FS_MLFUSE), gfpack: this._prog(FS_GFPACK), box: this._prog(FS_BOX), gfcoef: this._prog(FS_GFCOEF), gfapply: this._prog(FS_GFAPPLY), flow: this._prog(FS_FLOW),
+        mlfuse: this._prog(FS_MLFUSE), gfpack: this._prog(FS_GFPACK), box: this._prog(FS_BOX), gfcoef: this._prog(FS_GFCOEF), gfapply: this._prog(FS_GFAPPLY), gfpack3: this._prog(FS_GFPACK3), box4: this._prog(FS_BOX4), gfcoef3: this._prog(FS_GFCOEF3), gfapply3: this._prog(FS_GFAPPLY3), flow: this._prog(FS_FLOW),
         rbprep: this._prog(FS_RBPREP), gblur: this._prog(FS_GBLUR), rbnorm: this._prog(FS_RBNORM), plstat: this._prog(FS_PLSTAT) };
       this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
@@ -819,6 +871,14 @@
       else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
       const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
       return { t, fb, w, h }; }
+    // P13: four half-float colour attachments on one framebuffer (the colour guided filter's running means)
+    _mrt(w, h) { const gl = this.gl, fb = gl.createFramebuffer(), ts = [];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+      for (let i = 0; i < 4; i++) { const t = this._tex(true, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null);
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0); ts.push(t); }
+      gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1, gl.COLOR_ATTACHMENT2, gl.COLOR_ATTACHMENT3]);
+      const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+      return ok ? { fb, ts, w, h } : null; }
     // half-float render targets (the denoised dark room needs more than 8 bits: a black wall is ~10 code values)
     _hf() { if (this._hfOk === undefined) this._hfOk = !!this.gl.getExtension("EXT_color_buffer_float"); return this._hfOk; }
     _buildTargets() {
@@ -885,8 +945,10 @@
       if (p.matte !== "key") {   // the person-model matte (default): model + background scan + guided filter
         this._mlMatte(px);
         this.frame += 1;
-        if (this.frame % 10 === 1) this._stats();
-        if (this.frame % 8 === 3) this._plateStats();
+        const asy = p.asyncRead !== false && typeof gl.fenceSync === "function";
+        if (asy) this._rbPoll();
+        if (this.frame % 10 === 1) { if (asy && this.frame > 1) this._rbStart("st", [() => this._statsDraw(1), () => this._statsDraw(0)], (r) => this._stats(r)); else this._stats(); }
+        if (this.frame % 8 === 3 && this.hasPlate) { if (asy) this._rbStart("pl", [() => this._plateDraw(0), () => this._plateDraw(1)], (r) => { if (this.hasPlate) this._plateStats(r); }); else this._plateStats(); }
         if (p.bgMode === "blur" || p.bgMode === "dim") this._roomBlur();
         return true;
       }
@@ -1024,12 +1086,46 @@
       if (this._modeVotes >= (ri.decided ? 3 : 1)) { ri.mode = want; this._modeVotes = 0; ri.reason = want === "dark" ? `dim picture (mean ${y.toFixed(2)})` : `bright wall (mean ${y.toFixed(2)})`; }
       ri.decided = true;
     }
-    _stats() {
+    _statsDraw(part) {
       const gl = this.gl, P = this.P.stats; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_key", this.T.key.t, 2); this._bind(P, "u_mask", this.tMask, 3);
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0);
-      gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.stats);
-      const km = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, km);
+      gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.stats);
+    }
+    // P13 — the 32×18 read-outs (stats, scan check) without a GPU stall: readPixels into a pixel-pack buffer + a fence,
+    // the data is picked up on a later frame once the fence has passed (a sync readPixels on this thread waited for the
+    // whole frame's GPU work, every 8th / 10th frame). params.asyncRead === false → the old synchronous read.
+    _rbStart(name, parts, done) {
+      const gl = this.gl, J = this.rbJobs || (this.rbJobs = []);
+      if (J.some((j) => j.name === name)) return;
+      const bufs = parts.map((draw, i) => {
+        draw();
+        const key = name + i, B = this.rbBufs || (this.rbBufs = {});
+        if (!B[key]) { B[key] = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B[key]); gl.bufferData(gl.PIXEL_PACK_BUFFER, 32 * 18 * 4, gl.STREAM_READ); }
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B[key]); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        return B[key];
+      });
+      const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      J.push({ name, f, bufs, done, age: 0 });
+    }
+    _rbPoll(all) {
+      const gl = this.gl, J = this.rbJobs; if (!J || !J.length) return;
+      for (let i = 0; i < J.length;) {
+        const j = J[i]; j.age += 1;
+        const st = gl.clientWaitSync(j.f, 0, 0);
+        // not passed yet: wait (a frame or two); after 4 frames take it anyway (a stall then, rather than stale stats)
+        if (st === gl.TIMEOUT_EXPIRED && !all && j.age < 4) { i++; continue; }
+        const arr = j.bufs.map((b) => { const a = new Uint8Array(32 * 18 * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, a); return a; });
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteSync(j.f); J.splice(i, 1);
+        j.done(arr);
+      }
+    }
+    _stats(pre) {
+      const gl = this.gl;
+      let km;
+      if (pre) km = pre[0];
+      else { this._statsDraw(1); km = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, km); }
       // the person model gates the key only when it covers most of what is clearly not the wall: a model that finds
       // just a head (a cartoon, a turned back) must not cut the rest away — then the mask only fills holes
       if (this.hasMask) {
@@ -1038,8 +1134,9 @@
         const agree = kc > 8 ? both / kc : 1;
         this.gate += ((agree > 0.6 ? 1 : 0) - this.gate) * 0.5;
       } else this.gate = 0;
-      gl.uniform1i(P.u.u_part, 0); this._draw(P, this.T.stats);
-      const px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let px;
+      if (pre) px = pre[1];
+      else { this._statsDraw(0); px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px); }
       let x0 = 1, y0 = 1, x1 = 0, y1 = 0, sa = 0, sw = 0; const fg = [0, 0, 0], wall = [0, 0, 0];
       for (let j = 0; j < 18; j++) for (let i = 0; i < 32; i++) {
         const k = (j * 32 + i) * 4, a = px[k + 3] / 255;
@@ -1057,6 +1154,7 @@
         // (at most −0.35 / +0.5 stop); with polish off, nothing moves
         const pol = this.p.polishOn === false ? 0 : Math.max(0, Math.min(1, this.p.polish == null ? 0.6 : +this.p.polish));
         const all = [0, 1, 2].map((c) => (fg[c] + wall[c]) / Math.max(1e-3, sa + sw)), gy = (all[0] + all[1] + all[2]) / 3;
+        this.sceneY = 0.299 * all[0] + 0.587 * all[1] + 0.114 * all[2];   // P13: the guided filter's eps follows it
         const g = all.map((v) => 1 + Math.max(-0.06, Math.min(0.06, gy / Math.max(1e-3, v) - 1)) * 0.6 * pol);
         this.wb = this.wb.map((v, i) => v + (g[i] - v) * 0.3);
         if (sa > 4) {
@@ -1147,6 +1245,7 @@
         rb: this._target(rw, rh, false, true), rbh: this._target(rw, rh, false, true), rbv: this._target(rw, rh, true, true),
         rbA: this._target(rw, rh), rbB: this._target(rw, rh), flow: this._target(Math.round(pw / 4), Math.round(ph / 4), false, true), rw, rh, cur: null, prev: null, hasPrev: false, rbPrev: null, rbHas: false };
       this.M.cur = this.M.a; this.M.prev = this.M.b;
+      if (hf) { this.M.g4a = this._mrt(pw, ph); this.M.g4b = this._mrt(pw, ph); }
       return this.M;
     }
     _mlMatte(px) {
@@ -1176,13 +1275,33 @@
       const nxt = M.cur === M.a ? M.b : M.a;
       this._draw(P, nxt); M.prev = M.cur; M.cur = nxt; M.hasPrev = true;
       const out = this.cur === this.T.tA ? this.T.tB : this.T.tA;
-      if (M.hf) {   // guided filter (He et al. 2010) on the camera luma, coefficients smoothed again (fast guided filter)
+      // P13: eps follows the scene's brightness — an edge's contrast scales with the exposure, so a dim room's
+      // edges (contrast² below a fixed eps) fell back to the blocky mask (soft, notched fingers in the dark); the floor
+      // (0.35×: 0.15× let the very dark room's sensor noise widen the halo) keeps noise out (gfAdapt 0 = the fixed eps). Mirror: presenter_ml (gf_eps).
+      const eps0 = p.gfEps == null ? 0.0012 : +p.gfEps;
+      const eps = p.gfAdapt === 0 ? eps0 : eps0 * Math.max(p.gfFloor == null ? 0.35 : +p.gfFloor, Math.min(1, Math.pow((this.sceneY || 0.42) / 0.42, 2)));
+      this.gfEpsV = eps;
+      const col = M.hf && p.gfColor !== 0 && M.g4a && M.g4b;
+      this.gfCol = !!col;
+      if (col) {    // colour guided filter (FS_GFPACK3 …)
+        const r = Math.max(1, Math.min(8, Math.round((p.gfRadius == null ? 4 : +p.gfRadius) * this.pw / 640)));
+        const drawM = (P, T) => { gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, T.w, T.h); gl.uniform1i(P.u.u_quad, 0); gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 6); };
+        P = this.P.gfpack3; gl.useProgram(P.p); this._bind(P, "u_src", M.cur.t, 0); this._bind(P, "u_cam", this.tCam, 1); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); drawM(P, M.g4a);
+        P = this.P.box4; gl.useProgram(P.p); gl.uniform1i(P.u.u_r, r);
+        for (let i = 0; i < 4; i++) this._bind(P, "u_s" + i, M.g4a.ts[i], i); gl.uniform2fv(P.u.u_dir, [px[0], 0]); drawM(P, M.g4b);
+        for (let i = 0; i < 4; i++) this._bind(P, "u_s" + i, M.g4b.ts[i], i); gl.uniform2fv(P.u.u_dir, [0, px[1]]); drawM(P, M.g4a);
+        P = this.P.gfcoef3; gl.useProgram(P.p); for (let i = 0; i < 4; i++) this._bind(P, "u_s" + i, M.g4a.ts[i], i); gl.uniform1f(P.u.u_eps, eps); this._draw(P, M.coef);
+        P = this.P.box; gl.useProgram(P.p); gl.uniform1i(P.u.u_r, r);
+        this._bind(P, "u_src", M.coef.t, 0); gl.uniform2fv(P.u.u_dir, [px[0], 0]); this._draw(P, M.h);
+        this._bind(P, "u_src", M.h.t, 0); gl.uniform2fv(P.u.u_dir, [0, px[1]]); this._draw(P, M.cm);
+        P = this.P.gfapply3; gl.useProgram(P.p); this._bind(P, "u_coef", M.cm.t, 0); this._bind(P, "u_src", M.cur.t, 1); this._bind(P, "u_cam", this.tCam, 2); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); this._draw(P, out);
+      } else if (M.hf) {   // guided filter (He et al. 2010) on the camera luma, coefficients smoothed again (fast guided filter)
         const r = Math.max(1, Math.min(8, Math.round((p.gfRadius == null ? 4 : +p.gfRadius) * this.pw / 640)));
         P = this.P.gfpack; gl.useProgram(P.p); this._bind(P, "u_src", M.cur.t, 0); this._draw(P, M.pack);
         P = this.P.box; gl.useProgram(P.p); gl.uniform1i(P.u.u_r, r);
         this._bind(P, "u_src", M.pack.t, 0); gl.uniform2fv(P.u.u_dir, [px[0], 0]); this._draw(P, M.h);
         this._bind(P, "u_src", M.h.t, 0); gl.uniform2fv(P.u.u_dir, [0, px[1]]); this._draw(P, M.v);
-        P = this.P.gfcoef; gl.useProgram(P.p); this._bind(P, "u_src", M.v.t, 0); gl.uniform1f(P.u.u_eps, p.gfEps == null ? 0.0012 : +p.gfEps); this._draw(P, M.coef);
+        P = this.P.gfcoef; gl.useProgram(P.p); this._bind(P, "u_src", M.v.t, 0); gl.uniform1f(P.u.u_eps, eps); this._draw(P, M.coef);
         P = this.P.box; gl.useProgram(P.p); gl.uniform1i(P.u.u_r, r);
         this._bind(P, "u_src", M.coef.t, 0); gl.uniform2fv(P.u.u_dir, [px[0], 0]); this._draw(P, M.h);
         this._bind(P, "u_src", M.h.t, 0); gl.uniform2fv(P.u.u_dir, [0, px[1]]); this._draw(P, M.cm);
@@ -1215,13 +1334,19 @@
     }
     // exposure / white balance since the background scan (per-channel gains on surely-room cells) + "the camera moved
     // or the light changed" (what is left after the gains stays large for ~2 s)
-    _plateStats() {
-      if (!this.hasPlate) return;
+    _plateDraw(part) {
       const gl = this.gl, P = this.P.plstat; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2); this._bind(P, "u_alpha", this.cur.t, 3);
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
-      gl.uniform1i(P.u.u_part, 0); this._draw(P, this.T.stats); const a = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, a);
-      gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.stats); const b = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, b);
+      gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.stats);
+    }
+    _plateStats(pre) {
+      if (!this.hasPlate) return;
+      const gl = this.gl;
+      let a, b;
+      if (pre) { a = pre[0]; b = pre[1]; }
+      else { this._plateDraw(0); a = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, a);
+        this._plateDraw(1); b = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, b); }
       const r = [[], [], []], cells = [];
       for (let i = 0; i < 32 * 18; i++) {
         const k = i * 4; if (a[k + 3] < 200) continue;   // a cell near him
@@ -1277,7 +1402,7 @@
       // (no model mask at all: there is no cut-out to fade from → at once)
       this.whole = ml && this.noPerson && !this.hasMask ? 1 : this.whole + ((ml && this.noPerson ? 1 : 0) - this.whole) * 0.12; if (this.whole < 0.003) this.whole = 0;
       gl.uniform1f(P.u.u_whole, this.view === 0 || this.view === 2 ? this.whole : 0);
-      gl.uniform1i(P.u.u_ml, ml && this.M.hf ? 1 : 0); this._bind(P, "u_coef", ml ? this.M.cm.t : this.tMask, 5);
+      gl.uniform1i(P.u.u_ml, ml && this.M.hf ? 1 : 0); gl.uniform1i(P.u.u_gfc, ml && this.gfCol ? 1 : 0); gl.uniform1f(P.u.u_decon, ml ? (p.decon == null ? 1 : +p.decon) : 0); this._bind(P, "u_coef", ml ? this.M.cm.t : this.tMask, 5);
       gl.uniform1i(P.u.u_room, rmode); this._bind(P, "u_roomBg", ml && this.M.rbPrev ? this.M.rbPrev.t : this.tMask, 6);
       gl.uniform1f(P.u.u_edgeLo, p.edgeLo == null ? 0.03 : +p.edgeLo); gl.uniform1f(P.u.u_edgeHi, p.edgeHi == null ? 0.97 : +p.edgeHi);
       gl.uniform1f(P.u.u_bgDim, Math.max(0, Math.min(0.9, p.bgDim == null ? 0.45 : +p.bgDim))); gl.uniform1f(P.u.u_bgDesat, Math.max(0, Math.min(1, p.bgDesat == null ? 0.55 : +p.bgDesat)));

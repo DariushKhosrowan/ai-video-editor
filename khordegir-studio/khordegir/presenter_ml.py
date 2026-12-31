@@ -43,7 +43,7 @@ RVM = {
 # the live engine's defaults (cutout-gl.js DEF / paramsFromLook)
 FACE_FILE = "blaze_face_short_range.tflite"   # P12: the face guard's detector (vendor/mediapipe/MODELS.md)
 MODEL_CUT = {"multiclass": 0.1}   # P11: how far below 0.5 a model's mask is cut (live: cutout-gl.js)
-DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
+DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "gfColor": 1, "gfAdapt": 1, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
             "sensitivity": 1.0, "bandTight": 1.0, "colorChoke": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
 
 
@@ -984,13 +984,23 @@ class MlMatter:
             a = held + (np.minimum(held, a) - held) * moving
         self.prev_a, self.prev_y = a.astype(F32), y
         self.n += 1
-        # fast guided filter: coefficients at the processing size, applied to the full-resolution luma
+        # fast guided filter: coefficients at the processing size, applied to the full-resolution picture
         r = max(1, min(8, int(round(float(p["gfRadius"]) * pw / 640))))
+        eps = gf_eps(float(p["gfEps"]), float(y.mean()), p.get("gfAdapt", 1))
+        if p.get("gfColor", 1):
+            A3, B = color_gf_coef(cam - 0.5, a, r, eps)
+            if (W, H) != (pw, ph):
+                A3 = np.stack([mt.resize(A3[..., k], W, H) for k in range(3)], -1); B = mt.resize(B, W, H)
+                C = frame - 0.5
+            else:
+                C = cam - 0.5
+            out = np.clip((A3 * C).sum(-1) + B, 0, 1)
+            return ss(float(p["edgeLo"]), float(p["edgeHi"]), out).astype(F32)
         I = y - 0.5
         mI, mp_ = mt.box(I, r), mt.box(a, r)
         cov = mt.box(I * a, r) - mI * mp_
         var = np.maximum(mt.box(I * I, r) - mI * mI, 0)
-        A = cov / (var + float(p["gfEps"]))
+        A = cov / (var + eps)
         B = mp_ - A * mI
         A, B = mt.box(A, r), mt.box(B, r)
         if (W, H) != (pw, ph):
@@ -1000,6 +1010,34 @@ class MlMatter:
             Y = I
         out = np.clip(A * Y + B, 0, 1)
         return ss(float(p["edgeLo"]), float(p["edgeHi"]), out).astype(F32)
+
+
+def gf_eps(eps0: float, mean_luma: float, adapt: Any = 1) -> float:
+    """P13 (mirror of cutout-gl.js): the guided filter's eps follows the scene's brightness — an edge's contrast scales
+    with the exposure, so a dim room's edges fell under a fixed eps and back to the blocky mask; floor 0.35× (0.15× let
+    a very dark room's sensor noise widen the halo)."""
+    if not adapt:
+        return eps0
+    return eps0 * max(0.35, min(1.0, (max(mean_luma, 1e-3) / 0.42) ** 2))
+
+
+def color_gf_coef(I: np.ndarray, p: np.ndarray, r: int, eps: float) -> Tuple[np.ndarray, np.ndarray]:
+    """P13 colour guided filter (He et al. 2010 §3.5; mirror of FS_GFPACK3 / FS_GFCOEF3): I = the picture − 0.5 (H×W×3),
+    p = the fused matte → smoothed coefficients (a: H×W×3, b: H×W); alpha = a·(I) + b."""
+    b_ = lambda x: mt.box(x.astype(F32), r)
+    mi = np.stack([b_(I[..., k]) for k in range(3)], -1); mp_ = b_(p)
+    S = np.empty(p.shape + (3, 3), F32)
+    for i in range(3):
+        for j in range(i, 3):
+            v = b_(I[..., i] * I[..., j]) - mi[..., i] * mi[..., j]
+            if i == j:
+                v = np.maximum(v, 0) + eps
+            S[..., i, j] = S[..., j, i] = v
+    cv = np.stack([b_(I[..., k] * p) - mi[..., k] * mp_ for k in range(3)], -1)
+    a = np.linalg.solve(S, cv[..., None])[..., 0].astype(F32)
+    bb = mp_ - (a * mi).sum(-1)
+    a = np.stack([b_(a[..., k]) for k in range(3)], -1)
+    return a, b_(bb)
 
 
 def no_person(alpha: np.ndarray) -> bool:
