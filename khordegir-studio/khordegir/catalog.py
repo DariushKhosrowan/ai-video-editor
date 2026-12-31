@@ -891,7 +891,7 @@ def channel_context(root: Optional[str | Path] = None, episode: Optional[Dict[st
     if au.get("rules"):
         L.append(f"- Host: {host.get('name', 'Dariush')} (first name only on air) · sign-on after the hook: \"{host.get('sign_on', '')}\" · "
                  f"hook types: {', '.join(au.get('opening_types') or [])} · thumbnail compositions: {', '.join(au.get('thumbnail_compositions') or [])}")
-        L.append("- Authentic host rules (every format; PRINCIPLES.md #26–#30):")
+        L.append("- Authentic host rules (every format; PRINCIPLES.md #26–#30, #33):")
         L += [f"  · {x}" for x in au["rules"]]
     if au.get("checklist"):
         L.append("- AUTHENTICITY CHECKLIST (answer each before you output the package):")
