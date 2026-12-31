@@ -6,22 +6,26 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-31):** P0–P11 merged to `master` (see the commits table). P11 opens the wall closed in between
-  the raised hand and the face (the "pockets pass": the owner's grey patch between index finger, thumb side and cheek
-  / beard, with its haze and dark specks), and cuts Best's mask at 0.4 — Best now passes the grey-room gate (0.9834 →
-  0.9851), so **Auto = Best on a real GPU again** (Balanced without one; an Auto Best slower than 30 ms a frame still
-  drops to Balanced). See "P11" below.
-* **Next step:** dark-room hands — Best's 0.4 cut halved its dim-room finger notches (15.3 → 8.8 % dark face-lit) but
-  keeps a little more wall in dark gaps (9.5 → 12.3 %); the pockets pass is held back on lifted (dark) frames.
+* **Status (2026-12-31):** P0–P12 merged to `master` (commits table). P12 = the owner's dim-room frames: his **eyes**
+  went see-through / dark (eye whites the wall's colour were opened as "pockets" / keyed out) → a **face guard**: a
+  vendored face detector (BlazeFace short range) gives his face oval, the mask is 1 there and the composite keeps
+  alpha 1; the **wrist hole** (a watch by a dark sleeve taken for a pocket) is gone; **speed**: Best steps down to
+  Balanced only on a sustained median > 30 ms (not one spike), the hand detail pass switches itself off when slow,
+  and the status line shows the model's ms by step. All gates held (see "P12").
+* **Next step:** a screenshot of the status line from his PC (Best, dim room): `prep · model · post · face · detail`
+  says where the 79 ms went. Then the edge goals left from P12's first brief: finger slivers / grey between fingers,
+  dark bites along finger edges (colour decontamination), Best's blocky hair edge (guided upsampling).
 * **For the owner:** Person model **Auto** (Best on the RTX 3050). **Re-scan the background** under the light you
-  record with (Camera panel → Re-scan background) — a fresh scan still beats every guess. `docs/on-camera-guide.md`.
+  record with (Camera panel → Re-scan background). `docs/on-camera-guide.md`.
 * **Verify:**
   ```bash
   cd khordegir-studio
   PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
-  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py tests/test_presenter_p11_pocket.py
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py tests/test_presenter_p11_pocket.py tests/test_presenter_p12_face.py
   npm run lint                                    # from the repo root
   ```
+  P12 harness: `/workspace/work/perf/p12/` — `final12.sh` (all gates), `post.sh`, `smoke_worker.py` (worker path),
+  `owner12.sh` + `montage.py` (→ `/workspace/work/perf/cutout-p12.png`).
   P11 harness: `/workspace/work/perf/p11/` — `final11.sh` (all gates), `gbest.sh` (Best gates), `runset11.sh`,
   `owner.sh` + `montage.py` (owner frame → `/workspace/work/perf/cutout-p11.png`), `latency.sh` (pockets on / off).
   P10 harness: `/workspace/work/perf/p10/final.sh` (all gates → `out/final.txt`, `out/fin-*.txt`). Older harness: `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
@@ -355,6 +359,85 @@ virtual set replaced by a grey wall like his (the pocket's own grey). Before | a
 **Still imperfect:** a small grey remnant low between two fingers with Best on the owner frame (its mask there is
 unsure, < 0.5, so it is not a "sure pocket"); dark-room gaps with Best (12 %); Balanced lag-mode halo 0.13 px.
 
+### P12 — his eyes, the wrist hole and the slow Best (what was wrong, what changed)
+
+**Owner's frames (2026-12-31, his PC, P11 master, Calm study, dim room, Balanced, scan out of date).** Both eyes
+see-through / dark (eye whites and iris gone, like sunken sockets) — with the hand raised and with no hand at all; a
+black ragged hole where his watch meets the sleeve; a doubled, smeared hand; status "person model Balanced (GPU)
+34.8 ms · camera→picture 67 ms · Best was 79 ms a frame here → Balanced" (Best ran ≈ 18 ms there before).
+
+**Cause — eyes.** Every step that opens "room-coloured" patches can take an eye in a dim room with a light grey wall:
+the eye whites (and a shadowed socket) have the wall's colour, and at the model's size an eye is exactly what the P11
+pockets pass looks for (a small wall-coloured patch with skin on both sides — the synthetic test face loses 70 % of
+its eyes to it); and where the dim room leaves the model < 0.99 on his face, the colour choke / colour key in the GL
+matte compare the eye with the wall nearby. Nothing protected the inside of the face. (Not reproduced from the
+owner's screenshots themselves — they are composites; the harness's dim owner frame keeps its eyes before and after.)
+
+**Change — the face guard** (JS `hand-roi.js` `faceOval` / `faceGuard` / `faceCrop`, segmenter worker + main thread,
+`cutout-gl.js` `u_faceOv`; Python `presenter_ml.face_oval` / `face_guard` / `face_floor` / `FaceFinder`, export via
+`MediaPipeModel` + `presenter_composite`):
+* a face detector — **BlazeFace short range**, vendored (`vendor/mediapipe/blaze_face_short_range.tflite`, Apache-2.0,
+  sha256 in MODELS.md, 230 kB) — on a 128×128 square crop (side = frame height) round the top of the last mask, every
+  4th frame, on the CPU; in the worker it runs **after** the result is posted (off the camera→picture path). The
+  export runs the same model on the LiteRT interpreter (decoded with its 896 SSD anchors).
+* the **face oval**: centred between the eyes and the mouth across, on the box down; rx = 0.36 × box width, ry = 0.5 ×
+  box height — eyes, brows, nose, mouth, not the cheeks' outer edge (the P11 hand pocket beside the cheek still opens);
+* the mask is 1 inside the oval **where the model said him** (≥ 0.5 in the cell and its 8 neighbours, read before
+  the pockets pass) — first try set the whole oval and a turned head's oval reached past his profile onto the wall
+  (fast-move IoU 0.9865 → 0.9675, ghost 0.004 → 0.105); with the mask at 1 the colour choke / key / plate removal
+  are off there;
+* the composite keeps alpha ≥ the oval × smoothstep(0.6, 0.9, guarded mask) and no edge colour step (un-mix guard)
+  inside it; in lag mode only where the motion-choked matte still has him (else it held his head where it was a
+  frame ago: lag ghost 0.018 → 0.106).
+
+**Wrist hole.** A dark probe counted as a "side" of a pocket (meant for his beard), so a wall-coloured watch face
+between his hand (skin) and a dark sleeve was a pocket → opened. Now a dark side counts only within 1.9× the face
+oval (no face found: never). Test: `test_watch_between_hand_and_dark_sleeve_stays`.
+
+**Speed.** What made "Best was 79 ms": the step-down read a running average (0.8 / 0.2) that one spike (a GC, a
+shader compile, a slow detail-pass frame) pushes over 30 ms for good. Now:
+* the step-down needs the **median of the last 45 frames** > 30 ms (after 90 frames);
+* the **hand detail pass** (a second model run on the hand crop, the costliest optional step) switches itself off
+  when its median over 15 runs is > 8 ms — Best without it, not Balanced; the status line says "hand detail off (slow)";
+* Best's pockets pass runs only with body skin (a hand / arm) outside the face in the picture, and the hair class
+  and the frame colours are read back from the GPU / canvas only when it runs;
+* the status line shows the model step **by part**: `person model Best (GPU) 18 ms (prep 2 · model 13 · post 1 ·
+  face 1 · detail 3)` (face = the detector's last run, off the latency path in the worker) — the next screenshot from
+  his PC says which part is slow.
+* Not measured on his PC (no GPU here). In the sandbox (CPU, main thread) the face detector is ≈ 20 ms a run
+  (≈ the square model's time here) every 4th frame; on his CPU ≈ 1–3 ms a run, ≈ 0.5 ms a frame on average, off the
+  latency path in the worker. The post step (islands + pockets + guard) 2.4–3.8 ms here, as in P11.
+
+| Live engine (harness) | P11 | P12 |
+|---|---|---|
+| Synthetic face, eye whites = wall colour: eye cells opened (pockets) | 70 % | 0 % (alpha 1) |
+| Watch between hand and dark sleeve: opened | yes | no |
+| **Balanced** grey room: IoU / ghost (gate ≥ 0.984) | 0.9847 / 0.0103 | **0.9848 ✔** / 0.0103 |
+| **Best** grey room: IoU / ghost (gate ≥ 0.984) | 0.9851 / 0.0111 | **0.9851 ✔** / 0.0111 |
+| Balanced fast move: IoU / halo px / ghost | 0.9866 / 0.0 / 0.0044 | 0.9865 / 0.0002 / 0.0044 ✔ |
+| Best fast move: IoU / halo px / ghost | 0.9836 / 0.0 / 0.0016 | 0.9836 / 0.0 / 0.0016 ✔ |
+| Lag mode Balanced: person lost / ghost / halo | 0.57 % / 0.0175 / 0.127 px | 0.57 % / 0.0175 / 0.128 px ✔ |
+| Lag mode Best: person lost / ghost / halo | 1.4 % / 0.0126 / 0.095 px | 1.37 % / 0.0126 / 0.095 px ✔ |
+| Hand gap wall: IoU Balanced / Best | 0.9886 / 0.9869 | 0.9885 / 0.9869 |
+| Balanced bright / dim warm / dark face: IoU | 0.9794 / 0.9784 / 0.9694 | 0.9794 / 0.9782 / 0.9694 |
+| Balanced dim warm: gap kept | 4.4 % | 5.1 % |
+| Best bright / dim warm / dark face: IoU | 0.9948 / 0.9852 / 0.9716 | 0.9948 / 0.9852 / 0.9716 |
+| Balanced Dim & blur light band | +1.09 % | +1.09 % |
+| Owner frame (P11 montage): pocket opened Balanced / Best | yes / yes | yes / yes (unchanged) |
+
+Comparison image (owner hand-over-chin frame, P11 | P12): `/workspace/work/perf/cutout-p12.png` — the same on that
+(well-lit) frame; the face guard is for dim rooms. Harness: `/workspace/work/perf/p12/` — `final12.sh` (all gates →
+`out/final.txt`, `out/fin-*.txt`, `out/tests.log`), `post.sh` (lag gate + owner frame + worker smoke),
+`smoke_worker.py` (the worker path: face oval, steps), `owner12.sh` + `montage.py`, `run12.py` (passes `face` to the
+engine), dim owner frames `owner/dim`, `owner/dimw`.
+
+**Still imperfect / not done in P12:** the owner's eye holes were not reproduced from his screenshots (composites)
+— the guard covers every cause that cuts the matte inside the face, but if a frame's eyes are dark in the camera
+itself it cannot help; a face turned past ≈ 60° (no detection) has no guard; the speed numbers on his RTX 3050 are not
+measured here — the new status-line split says which step is slow; Balanced dim-warm gap kept 4.4 → 5.1 %. The
+earlier P12 edge goals (finger slivers, colour decontamination of finger edges, Best's blocky hair edge) were set
+aside for this urgent pass.
+
 ## Commits
 
 | Phase | Commit | What |
@@ -379,6 +462,7 @@ unsure, < 0.5, so it is not a "sure pocket"); dark-room gaps with Best (12 %); B
 | P9 | 82e702d | this file: P9 section |
 | P10 | b43af71 | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
 | P11 | f89e5ee…(merge) | pockets pass (JS + Python + export), rim, guards, Best 0.4 cut, Auto = Best on GPU, P11 test, this file; merged to master |
+| P12 | a564aba, (merge) | face guard (BlazeFace oval, mask + composite floor, JS + Python + export), beard side near the face only (wrist), sustained-median Best step-down, detail pass self-off, step timing in the status line, P12 test; merged to master |
 
 ## Left / ideas
 

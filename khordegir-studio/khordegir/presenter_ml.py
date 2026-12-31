@@ -584,11 +584,12 @@ class MediaPipeModel:
             self._ff = None
 
     def _face(self, frame: np.ndarray) -> Any:
-        if self._ff is None:
+        ff = getattr(self, "_ff", None)   # (a model built without __init__, as in the tests: no face detector)
+        if ff is None:
             return _NO_DETECTOR
         H, W = frame.shape[:2]
-        x0, y0, s = face_crop(self._last, W, H)
-        self.face_oval = face_oval(self._ff(np.asarray(frame, F32)[y0:y0 + s, x0:x0 + s]), (x0, y0, s), W, H)
+        x0, y0, s = face_crop(getattr(self, "_last", None), W, H)
+        self.face_oval = face_oval(ff(np.asarray(frame, F32)[y0:y0 + s, x0:x0 + s]), (x0, y0, s), W, H)
         return self.face_oval
 
     def __call__(self, frame: np.ndarray) -> np.ndarray:
