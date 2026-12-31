@@ -91,12 +91,12 @@ def _tap(a: np.ndarray, ys: np.ndarray, xs: np.ndarray, dx: int, dy: int, s: flo
     return a[np.clip(ys + int(math.floor(dy * s + 0.5)), 0, h - 1), np.clip(xs + int(math.floor(dx * s + 0.5)), 0, w - 1)]
 
 
-def color_choke(m: np.ndarray, cam: np.ndarray, y: np.ndarray, pw: int) -> np.ndarray:
+def color_choke(m: np.ndarray, cam: np.ndarray, y: np.ndarray, pw: int, mfl: float = 0.0) -> np.ndarray:
     """Colour choke (mirror of FS_MLFUSE): how much of the model's unsure band here is plainly the room — a FLAT pixel
     whose colour matches the room the model is sure of nearby (< 0.04) and none of the person it is sure of nearby
     (> 0.96). The 256×144 blob between a raised hand and the head, and between the fingers. Edge pixels (a mix) are
     left to the guided filter, so real edges are not thinned. Only the band's flat pixels are computed."""
-    u = ss(0.03, 0.1, m) * (1 - ss(0.985, 0.998, m))
+    u = ss(mfl + 0.03, mfl + 0.1, m) * (1 - ss(0.985, 0.998, m))
     out = np.zeros(m.shape, F32)
     ys, xs = np.nonzero(u > 0)
     if not ys.size:
@@ -116,12 +116,50 @@ def color_choke(m: np.ndarray, cam: np.ndarray, y: np.ndarray, pw: int) -> np.nd
     for dx, dy in COLOR_TAPS:
         mt = _tap(m, ys, xs, dx, dy, s)
         d = np.sqrt(((c - _tap(cam, ys, xs, dx, dy, s)) ** 2).sum(-1))
-        b, f = mt < 0.04, mt > 0.96
+        b, f = mt < mfl + 0.04, mt > 0.96
         dB = np.where(b, np.minimum(dB, d), dB); nB += b
         dF = np.where(f, np.minimum(dF, d), dF); nF += f
     push = np.where((nB > 0.5) & (nF > 0.5), (1 - ss(0.05, 0.1, dB)) * ss(0.14, 0.26, dF), 0.0)
     out[ys, xs] = uu * flat * push
     return out
+
+
+def mask_floor(mask: np.ndarray) -> float:
+    """P10 (mirror of KhCutout.maskFloor): the dim room's wall level in the model's mask — its 15th percentile (as
+    0..255 steps), at most 0.2. A dim room's multiclass mask gives the whole wall 0.04…0.15, never the < 0.04 the
+    colour choke / colour key count as sure room; they count from this floor instead. ≈ 0 in a normally lit room."""
+    q = np.clip(np.round(np.asarray(mask, F32) * 255), 0, 255).astype(np.int32).ravel()
+    if not q.size:
+        return 0.0
+    h = np.bincount(q, minlength=256)
+    f = int(np.searchsorted(np.cumsum(h), 0.15 * q.size))
+    return min(f, 51) / 255.0
+
+
+def color_key(m: np.ndarray, cam: np.ndarray, pw: int, mfl: float = 0.0) -> Tuple[np.ndarray, np.ndarray]:
+    """P10 colour key (mirror of FS_MLFUSE): in the model's unsure band a pixel whose colour is clearly nearer the
+    room it is sure of nearby than any part of him it is sure of nearby is the room, and the other way round (the
+    blurred fingers and the wall between hand, arm and head in a dim room). Returns (target logit, weight)."""
+    u2 = ss(mfl + 0.02, mfl + 0.1, m) * (1 - ss(0.9, 0.99, m))
+    tgt = np.zeros(m.shape, F32); wgt = np.zeros(m.shape, F32)
+    ys, xs = np.nonzero(u2 > 0)
+    if not ys.size:
+        return tgt, wgt
+    s = pw / 640.0
+    c = 0.2 * (_tap(cam, ys, xs, 0, 0, 1.0) + _tap(cam, ys, xs, 1, 0, 1.0) + _tap(cam, ys, xs, -1, 0, 1.0)
+               + _tap(cam, ys, xs, 0, 1, 1.0) + _tap(cam, ys, xs, 0, -1, 1.0))
+    dB = np.full(ys.shape, 9.0, F32); dF = np.full(ys.shape, 9.0, F32)
+    for dx, dy in COLOR_TAPS:
+        mt_ = _tap(m, ys, xs, dx, dy, s)
+        d = np.sqrt(((c - _tap(cam, ys, xs, dx, dy, s)) ** 2).sum(-1))
+        dB = np.where(mt_ < mfl + 0.04, np.minimum(dB, d), dB)
+        dF = np.where(mt_ > 0.96, np.minimum(dF, d), dF)
+    ok = (dB < 8.0) & (dF < 8.0)
+    key = dB / np.maximum(dB + dF, 1e-3)
+    conf = ss(0.05, 0.12, np.maximum(dB, dF)) * ss(0.45, 0.75, np.abs(dB - dF) / np.maximum(dB + dF, 1e-3))
+    tgt[ys, xs] = 7.0 * (2.0 * key - 1.0)
+    wgt[ys, xs] = np.where(ok, u2[ys, xs] * conf, 0.0)
+    return tgt, wgt
 
 
 def plate_agree(m: np.ndarray, cam: np.ndarray, plg: np.ndarray, sig_s: np.ndarray, pw: int, glob: float,
@@ -237,7 +275,16 @@ def merge_roi(m: np.ndarray, m2: np.ndarray, box: Tuple[int, int, int], W: int, 
     e = np.minimum(np.minimum(u, 1 - u)[None, :], np.minimum(v, 1 - v)[:, None])
     w = ss(0.0, 0.08, e)
     seg = up[Y0:Y1, X0:X1]
-    up[Y0:Y1, X0:X1] = seg + (np.minimum(r2, cap[Y0:Y1, X0:X1]) - seg) * w
+    # P10: nor cut a hole where the full mask is sure for 2.5 of its texels all round (FS_MLFUSE capR: a dark watch /
+    # sleeve the crop model read as room)
+    ero = up.copy(); dd = 2.5 * out_w / mw
+    for i in range(8):
+        an = i * 0.785398
+        ox, oy = int(round(math.cos(an) * dd)), int(round(math.sin(an) * dd))
+        sh = np.pad(up, ((abs(oy), abs(oy)), (abs(ox), abs(ox))), mode="edge")[abs(oy) + oy:abs(oy) + oy + oh, abs(ox) + ox:abs(ox) + ox + out_w]
+        ero = np.minimum(ero, sh)
+    floor = ero * ss(0.8, 0.95, ero)
+    up[Y0:Y1, X0:X1] = seg + (np.maximum(np.minimum(r2, cap[Y0:Y1, X0:X1]), floor[Y0:Y1, X0:X1]) - seg) * w
     return up.astype(F32)
 
 
@@ -639,8 +686,13 @@ class MlMatter:
             # person nearby was tried and dropped: it thinned every edge by a pixel, IoU −0.0008 on the test clip)
             L = L - bt * 3.0 * far_guess(m, pw)
         ct = float(p.get("colorChoke", 1.0))
+        mfl = mask_floor(mask) if mask is not None and not soft_model and p.get("maskFloor", 1) != 0 else 0.0
         if ct > 0 and mask is not None and not soft_model:
-            L = L - ct * 7.0 * color_choke(m, cam, y, pw)
+            L = L - ct * 7.0 * color_choke(m, cam, y, pw, mfl)
+        kt = float(p.get("colorKey", 1.0))
+        if kt > 0 and mask is not None and not soft_model:
+            tgt, wk = color_key(m, cam, pw, mfl)
+            L = L + (tgt - L) * (kt * wk)
         a = 1.0 / (1.0 + np.exp(-L))
         if mask is None and self.plate_full is None:
             a = np.zeros_like(a)

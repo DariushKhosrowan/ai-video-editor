@@ -488,8 +488,9 @@
   const FS_MLFUSE = HEAD + SIG + `
   uniform sampler2D u_cam, u_mask, u_plate, u_noise, u_prev; uniform vec2 u_px, u_mpx; uniform vec3 u_gains;
   uniform int u_mirror, u_hasMask, u_hasPlate, u_hasNoise, u_hasPrev; uniform float u_plateW, u_s0, u_temporal, u_mlo, u_mhi, u_sens;
-  uniform float u_bandT, u_bs, u_colorT, u_plateAgree, u_lag;
+  uniform float u_bandT, u_bs, u_colorT, u_plateAgree, u_lag, u_keyT, u_mfl;
   uniform sampler2D u_mask2; uniform vec4 u_roi; uniform int u_hasRoi;
+  uniform sampler2D u_flow; uniform int u_hasFlow;
   // the hair-aware band's 16 taps: 8 directions × 2 radii, processing pixels at 640 wide (presenter_ml.BAND_TAPS)
   const vec2 BT[16] = vec2[16](vec2(5, 0), vec2(4, 4), vec2(0, 5), vec2(-4, 4), vec2(-5, 0), vec2(-4, -4), vec2(0, -5), vec2(4, -4),
     vec2(11, 0), vec2(8, 8), vec2(0, 11), vec2(-8, 8), vec2(-11, 0), vec2(-8, -8), vec2(0, -11), vec2(8, -8));
@@ -510,7 +511,11 @@
   float capR(vec2 q, float m2) { vec2 h = u_mpx * 1.5;
     float d = max(max(texture(u_mask, q).r, max(texture(u_mask, q + vec2(h.x, 0.0)).r, texture(u_mask, q - vec2(h.x, 0.0)).r)),
                   max(texture(u_mask, q + vec2(0.0, h.y)).r, texture(u_mask, q - vec2(0.0, h.y)).r));
-    return min(m2, max(d, 0.0)); }
+    // P10: nor cut a hole where the full-frame mask is sure for 2.5 of its texels all round (the crop model misread a
+    // dark watch / sleeve as room: holes in his forearm, grey-room IoU 0.981); finger gaps sit nearer its edge
+    float e = texture(u_mask, q).r; vec2 h3 = u_mpx * 2.5;
+    for (int i = 0; i < 8; i++) { float an = float(i) * 0.785398; e = min(e, texture(u_mask, q + vec2(cos(an), sin(an)) * h3).r); }
+    return max(min(m2, max(d, 0.0)), e * ss(0.8, 0.95, e)); }
   float mk(vec2 q) { float m = texture(u_mask, q).r; vec2 r; float w = roiW(q, r); return w > 0.0 ? mix(m, capR(q, texture(u_mask2, r).r), w) : m; }
   float msk(vec2 q) { // the low-res mask, tent-filtered (bilinear alone shows the model's texel grid)
     vec2 h = u_mpx * 0.5; float m = 0.25 * (texture(u_mask, q + h).r + texture(u_mask, q - h).r + texture(u_mask, q + vec2(h.x, -h.y)).r + texture(u_mask, q + vec2(-h.x, h.y)).r);
@@ -522,7 +527,10 @@
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     float y = lum(q);
-    float m = u_hasMask == 1 ? msk(q) : 0.0;
+    // lag mode: the stale mask is read where this pixel was in the last frame (FS_FLOW), not where it is now
+    vec2 fl = u_hasFlow == 1 ? texture(u_flow, uv).rg : vec2(0.0);
+    vec2 qm = q + vec2(u_mirror == 1 ? -fl.x : fl.x, fl.y);
+    float m = u_hasMask == 1 ? msk(qm) : 0.0;
     // the model's confidence → a firmer logit (its soft 256×144 ramp would otherwise be a wide grey band)
     float mm = clamp((m - u_mlo) / max(1e-3, u_mhi - u_mlo), 0.002, 0.998);
     float L = log(mm / (1.0 - mm));
@@ -589,7 +597,7 @@
       // round a moving hand) a FLAT pixel whose colour matches the room the model is sure of nearby, and none of the
       // person it is sure of nearby, is the room. Flat only (an edge pixel is a mix: the guided filter places it),
       // so real edges are not thinned (a plain nearest-colour test cost 0.0008 IoU in P7).
-      float u = ss(0.03, 0.1, m) * (1.0 - ss(0.985, 0.998, m));
+      float u = ss(u_mfl + 0.03, u_mfl + 0.1, m) * (1.0 - ss(0.985, 0.998, m));
       if (u > 0.0) {
         vec2 h2 = u_px * 2.0;
         float gr = max(max(abs(lum(q + vec2(h2.x, 0.0)) - lum(q - vec2(h2.x, 0.0))), abs(lum(q + vec2(0.0, h2.y)) - lum(q - vec2(0.0, h2.y)))),
@@ -600,16 +608,55 @@
           float dB = 9.0, dF = 9.0, nB = 0.0, nF = 0.0;
           for (int i = 0; i < 32; i++) { vec2 qt = q + floor(CT[i] * u_bs + 0.5) * u_px; float mt = mk(qt);
             vec3 ct = col2(qt);
-            if (mt < 0.04) { dB = min(dB, length(c - ct)); nB += 1.0; }
+            if (mt < u_mfl + 0.04) { dB = min(dB, length(c - ct)); nB += 1.0; }
             else if (mt > 0.96) { dF = min(dF, length(c - ct)); nF += 1.0; } }
           float push = nB > 0.5 && nF > 0.5 ? (1.0 - ss(0.05, 0.1, dB)) * ss(0.14, 0.26, dF) : 0.0;
           L -= u_colorT * 7.0 * u * flt * push;
         }
       }
     }
+    if (u_keyT > 0.0 && u_hasMask == 1) {
+      // P10 colour key in the model's unsure band (its blurred fingers / the wall between the hand, the arm and the head
+      // in a dim room, where the 256-texel mask cannot follow): a pixel whose colour is clearly nearer the colours of the
+      // room the model is sure of nearby than any part of him it is sure of nearby is the room, and the other way round.
+      // Only when the two answers differ clearly (a dark shirt on a dark wall: no say); a mixed edge pixel sits between
+      // them (no say: the guided filter places it).
+      float u2 = ss(u_mfl + 0.02, u_mfl + 0.1, m) * (1.0 - ss(0.9, 0.99, m));
+      if (u2 > 0.0) {
+        vec3 c = 0.2 * (col2(q) + col2(q + vec2(u_px.x, 0.0)) + col2(q - vec2(u_px.x, 0.0)) + col2(q + vec2(0.0, u_px.y)) + col2(q - vec2(0.0, u_px.y)));
+        float dB = 9.0, dF = 9.0;
+        for (int i = 0; i < 32; i++) { vec2 qt = q + floor(CT[i] * u_bs + 0.5) * u_px; float mt = mk(qt);
+          if (mt < u_mfl + 0.04 || mt > 0.96) { vec3 ct = col2(qt); if (mt < u_mfl + 0.04) dB = min(dB, length(c - ct)); else dF = min(dF, length(c - ct)); } }
+        if (dB < 8.0 && dF < 8.0) {
+          float key = dB / max(dB + dF, 1e-3);
+          float conf = ss(0.05, 0.12, max(dB, dF)) * ss(0.45, 0.75, abs(dB - dF) / max(dB + dF, 1e-3));
+          L = mix(L, 7.0 * (2.0 * key - 1.0), u_keyT * u2 * conf);
+        }
+      }
+    }
     // P9: the mask is older than the picture (a slow computer: the newest camera frame shown with the last mask) —
     // where the picture moves the matte is choked so no wall band rides along with a moving hand
-    L -= u_lag * 6.0 * moving;
+    // P10: only along the old mask's edge (deep inside him the stale mask is still right, so the choke no longer eats
+    // his moving body — P9 lost 78 % of him), and only on pixels whose colour matches the room the stale mask is sure of
+    // nearby more than the person it is sure of (a pixel his hand just left looks like the wall; his own skin does not)
+    if (u_lag > 0.0 && moving > 0.0 && u_hasMask == 1) {
+      float ero = 1.0, dil = 0.0;
+      for (int i = 0; i < 16; i++) { float mt = mk(qm + floor(CT[i] * u_bs + 0.5) * u_px); ero = min(ero, mt); dil = max(dil, mt); }
+      float edge = 1.0 - ss(0.85, 0.97, ero);
+      if (edge > 0.0) {
+        vec3 c = col2(q); float dB = 9.0, dF = 9.0;
+        for (int i = 0; i < 32; i++) { vec2 o3 = floor(CT[i] * u_bs + 0.5) * u_px, qt = q + o3; float mt = mk(qm + o3); vec3 ct = col2(qt);
+          // a tap counts only where the picture did not change there (the stale mask still describes it): a tap the
+          // mask calls "him" that is wall now (he left) would otherwise make the wall look like him
+          vec2 ut = u_mirror == 1 ? vec2(1.0 - qt.x, qt.y) : qt;
+          if (abs(Y(ct) - texture(u_prev, ut).g) > 0.035) continue;
+          if (mt < u_mfl + 0.04) dB = min(dB, length(c - ct)); else if (mt > 0.96) dF = min(dF, length(c - ct)); }
+        // nearer the room's colours than his; no sure room in reach (60 px): unlike every sure part of him
+        float room = dB < 8.0 ? (dF < 8.0 ? ss(-0.03, 0.05, dF - dB) : 1.0) : (dF < 8.0 ? ss(0.1, 0.2, dF) : 0.0);
+        L -= u_lag * moving * edge * 14.0 * room;
+        //GROW
+      }
+    }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
     if (u_hasPrev == 1 && u_temporal > 0.0) {
@@ -620,6 +667,30 @@
       a = mix(held, min(held, a), moving);
     }
     o = vec4(a, y, 0.0, 1.0);
+  }`;
+  // P10 lag mode (slow computer: the mask is older than the picture): where did each part of the picture come from?
+  // Block matching at a quarter of the processing size (160×90 at 640): a 3×3 block of camera luma (3 px apart) against
+  // the last frame's luma (u_prev.g, output space), searched ±15 px in 3-px steps, with a small bias for staying put.
+  // A flat block (the wall) or a match no clearly better than "no move" stays at zero. FS_MLFUSE reads the old mask
+  // where this pixel was in that frame (motion-compensated), so a fast hand carries its own mask with it.
+  const FS_FLOW = HEAD + `
+  uniform sampler2D u_cam, u_prev; uniform vec2 u_px; uniform int u_mirror; uniform float u_bs;
+  float cy(vec2 u) { vec2 q = u_mirror == 1 ? vec2(1.0 - u.x, u.y) : u; return Y(texture(u_cam, q).rgb); }
+  vec2 tap(int k) { return vec2(float(k % 5 - 2), float(k / 5 - 2)); }
+  void main() {
+    vec2 st = u_px * 3.0 * u_bs; float c[25]; float mx = -1.0, lo = 2.0;
+    for (int k = 0; k < 25; k++) { c[k] = cy(uv + tap(k) * st); mx = max(mx, c[k]); lo = min(lo, c[k]); }
+    if (mx - lo < 0.03) { o = vec4(0.0, 0.0, 0.0, 1.0); return; }
+    float best = 1e9, s0 = 0.0; vec2 bd = vec2(0.0);
+    for (int dy = -5; dy <= 5; dy++) for (int dx = -5; dx <= 5; dx++) {
+      vec2 d = vec2(float(dx), float(dy)) * st; float s = 0.0;
+      for (int k = 0; k < 25; k++) s += abs(c[k] - texture(u_prev, uv + d + tap(k) * st).g);
+      s /= 25.0;
+      if (dx == 0 && dy == 0) s0 = s;
+      s += 0.0007 * length(vec2(float(dx), float(dy)));
+      if (s < best) { best = s; bd = d; } }
+    if (s0 - best < 0.005) bd = vec2(0.0);
+    o = vec4(bd, 0.0, 1.0);
   }`;
   // (I, p, I·p, I·I) for the guided filter
   const FS_GFPACK = HEAD + `
@@ -723,7 +794,7 @@
       this.P = { key: this._prog(FS_KEY), refine: this._prog(FS_REFINE), blur: this._prog(FS_BLUR), temporal: this._prog(FS_TEMPORAL), comp: this._prog(FS_COMP), bg: this._prog(FS_BG), stats: this._prog(FS_STATS), ap: this._prog(FS_AUTOPLATE),
         dn: this._prog(FS_DENOISE), rk: this._prog(FS_ROOMKEY), pm: this._prog(FS_PREMUL), fill: this._prog(FS_FILL), cp: this._prog(FS_COPYPLATE),
         learn: this._prog(FS_LEARN), gst: this._prog(FS_GSTAT),
-        mlfuse: this._prog(FS_MLFUSE), gfpack: this._prog(FS_GFPACK), box: this._prog(FS_BOX), gfcoef: this._prog(FS_GFCOEF), gfapply: this._prog(FS_GFAPPLY),
+        mlfuse: this._prog(FS_MLFUSE), gfpack: this._prog(FS_GFPACK), box: this._prog(FS_BOX), gfcoef: this._prog(FS_GFCOEF), gfapply: this._prog(FS_GFAPPLY), flow: this._prog(FS_FLOW),
         rbprep: this._prog(FS_RBPREP), gblur: this._prog(FS_GBLUR), rbnorm: this._prog(FS_RBNORM), plstat: this._prog(FS_PLSTAT) };
       this.vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
@@ -771,6 +842,7 @@
     setMask(data, w, h, extra) {
       const gl = this.gl;
       if (!data) { this.hasMask = false; this.hasRoi = false; return; }
+      KhCutout.maskFloor(data, this);   // this.maskFloorV: the dim room's wall level (FS_MLFUSE u_mfl)
       gl.bindTexture(gl.TEXTURE_2D, this.tMask); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data); this.hasMask = true; this.maskW = w; this.maskH = h;
       const x = extra || {};
@@ -1062,16 +1134,21 @@
       this.M = { pw, ph, hf, a: this._target(pw, ph), b: this._target(pw, ph), pack: this._target(pw, ph, false, true), h: this._target(pw, ph, false, true),
         v: this._target(pw, ph, false, true), coef: this._target(pw, ph, false, true), cm: this._target(pw, ph, false, true),
         rb: this._target(rw, rh, false, true), rbh: this._target(rw, rh, false, true), rbv: this._target(rw, rh, true, true),
-        rbA: this._target(rw, rh), rbB: this._target(rw, rh), rw, rh, cur: null, prev: null, hasPrev: false, rbPrev: null, rbHas: false };
+        rbA: this._target(rw, rh), rbB: this._target(rw, rh), flow: this._target(Math.round(pw / 4), Math.round(ph / 4), false, true), rw, rh, cur: null, prev: null, hasPrev: false, rbPrev: null, rbHas: false };
       this.M.cur = this.M.a; this.M.prev = this.M.b;
       return this.M;
     }
     _mlMatte(px) {
       const gl = this.gl, p = this.p, M = this._mlTargets();
-      let P = this.P.mlfuse; gl.useProgram(P.p);
+      const useFlow = !!(p.maskLag && M.hasPrev && M.hf && this.hasMask && p.lagFlow !== 0);
+      let P;
+      if (useFlow) { P = this.P.flow; gl.useProgram(P.p); this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_prev", M.cur.t, 1);
+        gl.uniform2fv(P.u.u_px, px); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1f(P.u.u_bs, this.pw / 640); this._draw(P, M.flow); }
+      P = this.P.mlfuse; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_mask", this.tMask, 1); this._bind(P, "u_plate", this.tPlate, 2);
       this._bind(P, "u_noise", this.tNoise, 3); this._bind(P, "u_prev", M.cur.t, 4);
-      this._bind(P, "u_mask2", this.hasRoi ? this.tMask2 : this.tMask, 5); gl.uniform1i(P.u.u_hasRoi, this.hasRoi ? 1 : 0);
+      this._bind(P, "u_mask2", this.hasRoi ? this.tMask2 : this.tMask, 5);
+      this._bind(P, "u_flow", M.flow.t, 6); gl.uniform1i(P.u.u_hasFlow, useFlow ? 1 : 0); gl.uniform1i(P.u.u_hasRoi, this.hasRoi ? 1 : 0);
       gl.uniform4fv(P.u.u_roi, this.hasRoi ? this.roi : [0, 0, 1, 1]); gl.uniform1f(P.u.u_lag, p.maskLag ? 1 : 0);
       gl.uniform2fv(P.u.u_px, px); gl.uniform2fv(P.u.u_mpx, [1 / (this.maskW || 256), 1 / (this.maskH || 144)]); gl.uniform3fv(P.u.u_gains, this.mlGains || [1, 1, 1]);
       gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_hasPlate, this.hasPlate && !this.plateStale ? 1 : 0);
@@ -1081,7 +1158,7 @@
       gl.uniform1f(P.u.u_mlo, p.mlLo == null ? 0.2 : +p.mlLo); gl.uniform1f(P.u.u_mhi, p.mlHi == null ? 0.8 : +p.mlHi);
       gl.uniform1f(P.u.u_sens, p.sensitivity || 1);
       gl.uniform1f(P.u.u_bandT, p.bandTight == null ? 1 : +p.bandTight); gl.uniform1f(P.u.u_bs, this.pw / 640);
-      gl.uniform1f(P.u.u_colorT, p.colorChoke == null ? 1 : +p.colorChoke); gl.uniform1f(P.u.u_plateAgree, this.plateAgree == null ? 0.5 : this.plateAgree);
+      gl.uniform1f(P.u.u_colorT, p.colorChoke == null ? 1 : +p.colorChoke); gl.uniform1f(P.u.u_keyT, p.colorKey == null ? 1 : +p.colorKey); gl.uniform1f(P.u.u_mfl, p.maskFloor === 0 ? 0 : (this.maskFloorV || 0)); gl.uniform1f(P.u.u_plateAgree, this.plateAgree == null ? 0.5 : this.plateAgree);
       const nxt = M.cur === M.a ? M.b : M.a;
       this._draw(P, nxt); M.prev = M.cur; M.cur = nxt; M.hasPrev = true;
       const out = this.cur === this.T.tA ? this.T.tB : this.T.tA;
@@ -1229,6 +1306,25 @@
   }
   KhCutout.DEFAULTS = DEF;
   // look (presets.json, resolved by PresenterCore.resolveLook) → engine params
+  // P10: in a dim room the multiclass model gives the whole wall 0.04…0.15 "person" — never the < 0.04 its sure-room
+  // tests look for, so the colour choke, the hair band and the colour key had no room to compare with and the wall
+  // between his fingers, hand and head stayed. The mask's floor (its 15th percentile, when above 0.02; at most 0.2)
+  // is taken off and the rest stretched back to 0…1. A normally lit room (floor ≈ 0) is untouched.
+  // Mirror: presenter_ml.mask_floor. Returns the same array or a new one; o.maskFloorV keeps the floor found.
+  // P10: in a dim room the multiclass model gives the whole wall 0.04…0.15 "person" — never the < 0.04 its sure-room
+  // tests look for, so the colour choke and the colour key had no room to compare with and the wall between his
+  // fingers, hand and head stayed. The mask's floor (its 15th percentile, at most 0.2; ≈ 0 in a normally lit room)
+  // is kept in o.maskFloorV and FS_MLFUSE counts "sure room" from it (u_mfl). The mask itself is not changed
+  // (stretching it tightened every finger edge: more notches). Mirror: presenter_ml.mask_floor.
+  KhCutout.maskFloor = function (d, o) {
+    const n = d.length, h = new Uint32Array(256);
+    for (let i = 0; i < n; i++) h[d[i]] += 1;
+    let acc = 0, f = 0; const want = 0.15 * n;
+    for (let i = 0; i < 256; i++) { acc += h[i]; if (acc >= want) { f = i; break; } }
+    f = Math.min(f, 51) / 255;
+    if (o) o.maskFloorV = f;
+    return f;
+  };
   KhCutout.paramsFromLook = function (look, setMeta) {
     const k = look.key || {}, g = look.grade || {}, l = look.light || {}, s = look.shadow || {}, it = look.integrate || {};
     const dir = l.dir || [-0.6, -0.3], n = Math.hypot(dir[0], dir[1]) || 1;

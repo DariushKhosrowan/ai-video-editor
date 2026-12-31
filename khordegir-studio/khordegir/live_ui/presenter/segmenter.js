@@ -7,8 +7,7 @@
 
    P9 — lag: the worker gets the FULL frame (one copy on the page, transferred, handed back with the mask), makes the
    model's copy itself, and the next camera frame goes out the moment a result lands (no waiting for the next animation
-   tick). "auto" = the multiclass model on a real GPU (WebGL delegate; SwiftShader / llvmpipe do not count), else the
-   square one. The multiclass model adds the hand detail pass (hand-roi.js): data2 = a 256×256 mask of the crop roi. */
+   tick). "auto" = the square one (P10; P9 had picked the multiclass model on a real GPU). The multiclass model adds the hand detail pass (hand-roi.js): data2 = a 256×256 mask of the crop roi. */
 (function (root) {
   "use strict";
   const MW = 256, MH = 144;
@@ -89,10 +88,9 @@
       const auto = !opts.model || opts.model === "auto";
       if (opts.worker !== false && root.Worker) {
         const url = opts.workerUrl || "/live_ui/presenter/segmenter-worker.js";
-        // auto: the multiclass model only on a real GPU, else the square one on the CPU
+        // auto (P10): the square model (Balanced). P9 made it the multiclass one on a real GPU, but that missed the
+        // grey-room gate (IoU 0.9833 < 0.984 after two fixes) — Best stays one choice away (Person model → Best).
         if (auto) {
-          const wk = await KhSegmenterWorker.create(base, url, "multiclass", "require");
-          if (wk) { wk.mw = 256; wk.mh = 256; wk.model = "multiclass"; wk.auto = true; return wk; }
           const ws = await KhSegmenterWorker.create(base, url, "square", "off");
           if (ws) { ws.mw = 256; ws.mh = 256; ws.model = "square"; ws.auto = true; ws.noGpu = KhSegmenter.lastRenderer || "no GPU"; return ws; }
         } else {
@@ -101,7 +99,7 @@
           if (wk) { wk.mw = md.w; wk.mh = md.h; wk.model = opts.model || "landscape"; return wk; }
         }
       }
-      const model = auto ? (opts.gpu === false ? "square" : "multiclass") : opts.model;
+      const model = auto ? "square" : opts.model;
       const md = pick(model);
       try {
         const mod = await import(base + "/vision_bundle.mjs");

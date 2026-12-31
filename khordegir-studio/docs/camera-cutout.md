@@ -6,25 +6,24 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-31):** P0–P8 merged to `master` (29aa852). **P9 is on the branch (a5ddea5 + docs), NOT merged:**
-  latency is fixed (camera→picture 57.9 → 21.4 ms over a 17.9 ms model) and motion halo/ghost hold, but two harness
-  regressions block the merge — grey-room clip with the new default *Best* (multiclass) model IoU 0.981 / ghost 0.0205
-  (gate ≥0.984 / ≤0.02; *Balanced* square still 0.9841), and lag mode (slow computer, model slower than the camera)
-  loses the person in motion (person lost 77.6 %, IoU 0.807). See "P9" below.
-* **Next step:** fix lag mode (the motion choke on the stale mask is far too strong) and the multiclass grey-room
-  edge (or keep *Balanced* as default until it passes), re-run `/workspace/work/perf/p9/final.sh`, then merge.
-* **For the owner:** **re-scan the background** once with the camera you use now (Camera panel → Re-scan background):
-  his "room calibrated" scan was made before (another camera / light). P8 ignores it on its own ("Background scan out
-  of date — re-scan"), but a fresh scan is what makes the cut cleanest. The default person model is now *Balanced*
-  (square 256×256); on a slow laptop Advanced → Person model → *Fast* is the old one. `docs/on-camera-guide.md`.
+* **Status (2026-12-31):** P0–P10 merged to `master` (see the commits table). P10 fixed slow-computer mode (motion-
+  compensated stale mask: person lost 77.6 % → 1.5 %, ghost 0.11 → 0.012), the hand detail pass's holes, and dim-room
+  hands (mask floor + colour key: dim warm gap kept 3.0 → 1.1 % with Best, 10.3 → 7.4 % with Balanced; Dim & blur
+  light band +3.2 → +1.6 %). **Auto = Balanced** (square): *Best* (multiclass) still misses the grey-room gate by
+  0.0007 (0.9833), so it is opt-in. See "P10" below.
+* **Next step:** dark-room fingers (notches 15–19 %, dark face-lit gap kept ~10 %): the 256-texel full-frame mask is
+  the limit; a detail pass that works on lifted frames without the halo seen in P10 is the open idea.
+* **For the owner:** Person model **Auto** (Balanced); Advanced → Person model → **Best** for the finest hands on the
+  RTX 3050. **Re-scan the background** under the light you record with (Camera panel → Re-scan background).
+  `docs/on-camera-guide.md`.
 * **Verify:**
   ```bash
   cd khordegir-studio
   PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
-  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py
   npm run lint                                    # from the repo root
   ```
-  Harness (outside the repo): `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
+  P10 harness: `/workspace/work/perf/p10/final.sh` (all gates → `out/final.txt`, `out/fin-*.txt`). Older harness: `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
   and fast-move clips), `run_live.py --lag N --model M`, `metrics5.py` (gap / halo), `montage5.py`
   (→ `/workspace/work/perf/cutout-handgap.png`).
 * **Open decisions:** none blocking (see "Decisions").
@@ -236,6 +235,56 @@ brightness (larger eps in the dark so the filter stops following sensor noise, s
 softer lag-mode choke scaled by measured motion. Harness: `/workspace/work/perf/p9/` (`final.sh`, `runset.sh`,
 `run9.py`; results in `out/final.txt`, `out/fin-*.txt`, `out/latency.txt`).
 
+### P10 — slow-computer mode, dim-room hands, default model (what was wrong, what changed)
+
+**Causes.** (1) Lag mode (the model slower than the camera: newest frame + last mask) choked the matte wherever the
+picture moved — the inside of a moving body too, so 78 % of a waving presenter vanished. (2) The P9 hand detail pass
+could cut holes inside a sure forearm (a dark watch / sleeve the crop model read as room): grey-room IoU of *Best*
+0.981. (3) In a dim room the multiclass model gives the whole wall 0.04–0.15 "person", never the < 0.04 that the
+colour choke counts as sure room — so in the dark the colour tests never ran and the wall between fingers, hand and
+head stayed.
+
+**Changes.**
+* **Lag mode, motion-compensated** (`FS_FLOW`): block matching at a quarter of the processing size (5×5 luma blocks,
+  ±15 px in 3-px steps, bias to "no move", flat blocks stay put) finds where each part of the picture was in the last
+  frame; the stale mask is read there. A remaining choke works only along the old mask's edge and only on pixels
+  whose colour matches the sure room more than the sure person (taps where the picture changed are ignored). Runs
+  only in lag mode (half-float targets); `lagFlow: 0` turns it off.
+* **Hand detail pass floor** (`capR`, `presenter_ml.merge_roi`): the crop's mask may not cut below the full mask where
+  that is sure (≥ 0.8…0.95) 2.5 texels all round.
+* **Mask floor** (`KhCutout.maskFloor`, `presenter_ml.mask_floor`): the mask's 15th percentile (≤ 0.2) is the room's
+  level; the colour choke and the new colour key count "sure room" from it (the mask itself is not stretched — that
+  tightened every finger edge).
+* **Colour key** (`colorKey`, default 1; `presenter_ml.color_key`): in the model's unsure band a pixel whose colour is
+  clearly nearer the sure room nearby than any sure part of him is room, and the other way round; mixed edge pixels
+  and dark-shirt-on-dark-wall get no say.
+* **Default model: Auto = Balanced** (square). *Best* stayed 0.0007 under the grey-room gate after two attempts, so
+  per the stop rule it is opt-in (Advanced → Person model → Best). Export still always runs Best.
+* Tried and dropped: a hand detail pass on dim frames with the crop denoised + levelled on its own (the crop model
+  then drew a fat halo round the fingers: gap kept 9.7 → 16 %); guided-filter eps 0.0003 / radius 7 in the dark
+  (no change: the 256-texel mask, not the filter, is the limit).
+
+| Live engine (harness) | P9 | P10 |
+|---|---|---|
+| **Balanced** bright hand: IoU / gap kept / hand edge | 0.9743 / 3.1 % / 22.6 | 0.9790 / 1.2 % / 19.2 |
+| Balanced dim warm: IoU / gap kept / hand edge | 0.9743 / 10.3 % / 33.3 | 0.9773 / 7.4 % / 30.7 |
+| Balanced dark face: IoU / gap kept / notches | 0.9674 / 11.1 % / 7.6 % | 0.9690 / 10.8 % / 6.7 % |
+| Balanced fist bright / dark: IoU | 0.9656 / 0.9702 | 0.9698 / 0.9716 |
+| Balanced Dim & blur light band | +3.19 % | +1.58 % |
+| Balanced grey room: IoU / ghost (gate ≥0.984 / ≤0.02) | 0.9841 / 0.0186 | **0.9847 / 0.0103 ✔** |
+| Balanced fast move: halo px / ghost | 0.024 / 0.017 | 0.0003 / 0.0054 ✔ |
+| **Best** dim warm: IoU / gap kept / hand edge | 0.9792 / 3.0 % / 30.2 | 0.9835 / 1.1 % / 25.5 |
+| Best dark face: IoU / gap kept / notches | 0.9695 / 9.7 % / 15.8 % | 0.9712 / 9.5 % / 15.3 % |
+| Best grey room: IoU / ghost | 0.9810 / 0.0205 ✘ | 0.9833 / 0.0102 (IoU still ✘ → opt-in) |
+| **Lag mode** Best: IoU / person lost / ghost / halo | 0.807 / 77.6 % / 0.11 / 0.26 px | **0.962 / 1.5 % / 0.012 / 0.093 px** |
+| Lag mode Balanced: IoU / person lost / ghost / halo | — | 0.978 / 0.6 % / 0.018 / 0.128 px |
+
+**Still imperfect:** dark-room fingers (notches 15 % Best / 19 % Balanced in the dim warm room, gap kept ~10 % in
+the dark face-lit room) — the full-frame 256-texel mask is the limit there and the detail pass is off on lifted
+frames; lag-mode halo for Balanced 0.13 px (gate 0.1, normal mode 0.0003). Harness: `/workspace/work/perf/p10/`
+(`final.sh`, `runset10.sh`, `run10.py` with `--noroi` / `--nodarkroi`, `lag.sh`, `gr.sh`, `one.sh`; results
+`out/final.txt`, `out/fin-*.txt`).
+
 ## Commits
 
 | Phase | Commit | What |
@@ -256,6 +305,9 @@ softer lag-mode choke scaled by measured motion. Harness: `/workspace/work/perf/
 | P8 | de9d90d | this file: Resume here, P8 section and numbers, on-camera guide, STUDIO-FEATURES; plate.json server test |
 | P8 | d4869f6 | panel render guard (status null before the stage loads); live picture if the model stalls > 0.4 s |
 | P8 | (docs commit) | this table; merged to master |
+| P9 | a5ddea5 | live loop without the extra tick, Best + hand detail pass, lag mode, Dim & blur band, export fixes |
+| P9 | 82e702d | this file: P9 section |
+| P10 | (this commit) | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
 
 ## Left / ideas
 

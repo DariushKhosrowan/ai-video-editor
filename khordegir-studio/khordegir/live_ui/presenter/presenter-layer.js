@@ -123,8 +123,9 @@
   // 1.8× the landscape model's rows on a 16:9 frame, so a raised hand's fingers and the gap to the head stay apart;
   // Fast = the landscape 256×144 one (least CPU, Low power always uses it), Best =
   // the square one, Best = multiclass on the GPU delegate; Low power always Fast). A change reloads it.
-  // P9: "auto" (the default) = Best (multiclass + the hand detail pass) when WebGL runs on a real GPU, else Balanced
-  // (square); Low power always Fast. Best measured too slow here (> 30 ms a frame after 2 s) steps down to Balanced.
+  // P10: "auto" (the default) = Balanced (square); Low power always Fast. Best (multiclass + the hand detail pass) is a
+  // choice; P9's "Best on a real GPU" auto missed the grey-room gate. Best measured too slow (> 30 ms a frame after
+  // 2 s) still steps down to Balanced when it was picked by auto.
   function segWanted() {
     const m = (L.params && L.params.segModel) || (L.look && L.look.matte && L.look.matte.model) || "auto";
     if (L.low && m !== "landscape") return "landscape";

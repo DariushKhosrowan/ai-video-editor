@@ -327,7 +327,7 @@ def test_live_colour_choke_and_stale_scan_keep_no_wall_in_the_hand_gap(browser):
     from test_presenter_export_ml import hand_gap_scene
     img, gt, seg, gap, stale = hand_gap_scene()
     w, h = 640, 360
-    a0, _, _ = _run(browser, [img] * 3, [seg] * 3, w, h, {"matte": "ml", "colorChoke": 0})
+    a0, _, _ = _run(browser, [img] * 3, [seg] * 3, w, h, {"matte": "ml", "colorChoke": 0, "colorKey": 0})
     a1, _, _ = _run(browser, [img] * 3, [seg] * 3, w, h, {"matte": "ml"})
     assert a0[-1][gap].mean() > 0.5 and a1[-1][gap].mean() < 0.3, (a0[-1][gap].mean(), a1[-1][gap].mean())
     assert a1[-1][gt > 0.98].mean() > 0.97

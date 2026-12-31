@@ -297,7 +297,7 @@ def hand_gap_scene(seed=3):
 def test_export_colour_choke_opens_the_gap_between_hand_and_head():
     img, gt, seg, gap, _ = hand_gap_scene()
     a0 = a1 = None
-    m0, m1 = pml.MlMatter(params={"colorChoke": 0}), pml.MlMatter()
+    m0, m1 = pml.MlMatter(params={"colorChoke": 0, "colorKey": 0}), pml.MlMatter()
     for _ in range(3):
         a0, a1 = m0.alpha(img, seg), m1.alpha(img, seg)
     assert a0[gap].mean() > 0.5, a0[gap].mean()                          # the model's blob shows without it (sanity)
