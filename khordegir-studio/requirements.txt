@@ -2,6 +2,7 @@
 PyYAML>=6.0
 playwright>=1.45.0
 numpy>=1.24          # Smart mix (background music levels, khordegir/smart_mix.py); without it the manual music mix runs
+scipy>=1.10          # Presenter export matte (khordegir/presenter_ml.py: islands / pockets / hand detail, scipy.ndimage) and its tests
 # Presenter export matte (khordegir/presenter_ml.py) — all optional, the export falls back step by step to the room key:
 #   mediapipe            runs the live person model (vendored .tflite) at full resolution — the default export matte
 #   onnxruntime          MODNet (bundled in khordegir/vendor/models) and Best (RVM); NVIDIA: onnxruntime-gpu instead
