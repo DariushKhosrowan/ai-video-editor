@@ -9,6 +9,7 @@ server's refusal into #exStep, which is `hidden` since the job panel replaced it
 import json
 import os
 import shutil
+import sys
 import threading
 import time
 import urllib.request
@@ -93,7 +94,11 @@ def test_a_command_that_reports_its_failure_only_as_a_progress_event_gets_it_in_
     script.write_text(f"import sys\nprint({stp.PROGRESS_PREFIX!r} + {json.dumps(json.dumps(ev))})\nsys.exit(4)\n")
 
     def fake_popen(cmd, *a, **k):
-        return real([cmd[0], str(script)], *a, **k)
+        # keep the priority prefix (perf.py: `nice -n N ionice …` since the export-priority work) and swap only the
+        # `python -m khordegir …` part for the fake script: cmd[0] is `nice` whenever the export runs below the
+        # Studio's priority, and `nice fake.py` failed with "Permission denied" (126) instead of running the script
+        i = cmd.index(sys.executable)
+        return real([*cmd[:i], sys.executable, str(script)], *a, **k)
     monkeypatch.setattr("khordegir.live.subprocess.Popen", fake_popen)
     j = Jobs()
     job = _wait(j, j.start_chain([{"label": "Finish → MP4", "args": ["finish", "x.webm"], "required": True}], PKG_DIR.parent))
@@ -278,5 +283,19 @@ def test_desktop_forwards_page_errors_to_its_terminal():
     main = (desk / "main.js").read_text(encoding="utf-8")
     srv = (desk / "lib" / "servers.js").read_text(encoding="utf-8")
     assert 'reportError:' in pre and '"kd:renderer-error"' in pre
-    assert 'ipcMain.on("kd:renderer-error"' in main and "process.stderr.write" in main
-    assert "[studio error]" in srv and "process.stderr.write" in srv
+    # The terminal is written through lib/safeio.js (safeio.err → process.stderr), never with a raw
+    # `process.stderr.write`: that crashed the app with "write EIO" once its terminal was gone (#78; AGENTS.md §3,
+    # desktop/test/no-raw-stdio.test.js). This test asked for the raw call before that fix and was left behind.
+    safeio = (desk / "lib" / "safeio.js").read_text(encoding="utf-8")
+    assert "process.stderr" in safeio and "const err = (text) => write(\"stderr\", text)" in safeio
+    handler = main[main.index('ipcMain.on("kd:renderer-error"'):]
+    handler = handler[:handler.index("});")]
+    assert "logError(" in handler  # a page error is printed on the terminal (and kept in the log file)
+    log_error = main[main.index("function logError("):]
+    log_error = log_error[:log_error.index("\n}\n")]
+    assert "[studio error]" in log_error and "safeio.err(" in log_error
+    assert "[studio error]" in srv and 'require("./safeio").err(' in srv  # the servers' error lines, also when packaged
+    import re
+    raw = re.compile(r"process\.(stdout|stderr)\.write\s*\(")
+    for name, src in (("main.js", main), ("lib/servers.js", srv)):
+        assert not [l for l in src.split("\n") if raw.search(l.split("//")[0])], f"{name}: raw terminal write"
