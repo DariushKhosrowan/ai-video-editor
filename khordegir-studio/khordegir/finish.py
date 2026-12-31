@@ -471,8 +471,10 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
            voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
            check_picture: bool = True, resume: bool = True, only: Optional[str] = None,
            progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None,
-           upload: Any = False) -> Dict[str, Any]:
-    """``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
+           upload: Any = False, branding: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """``branding``: a spec from ``branding.make`` / ``branding.from_prefs`` (None = no crest intro, lower-third or end
+    screen); added to the finished file as the last step.
+    ``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
     the same; ``crf`` is then its CRF). ``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
     audio is enhanced before the video is finished.
@@ -509,7 +511,8 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     voice = with_room_tone(rec, voice)
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
-                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload)
+                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload,
+                     branding=branding)
     res = run_finish_job(job, resume=resume, only=only)
     try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
         from . import exports as _ex
@@ -517,7 +520,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
                                 "crf": crf, "quality": _quality_label(crf, upload),
                                 "voice": ("voice file " + vf.name) if vf else ((voice or {}).get("preset") or ("Podcast voice" if voice else "")),
                                 "music": ", ".join(map(str, (music or {}).get("tracks") or [])) or bool(music),
-                                "logo": bool(watermark)}, folder=pdir)
+                                "logo": bool(watermark), "branding": (branding or {}).get("parts") or []}, folder=pdir)
     except Exception:  # noqa: BLE001 — the registry never blocks a finished export
         pass
     return res
@@ -579,7 +582,8 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]],
                music: Optional[Dict[str, Any]], vf: Optional[Path], vf_lufs: Optional[float], auto_crisp: bool,
                check_picture: bool, has_pic: bool, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
-               argv: Optional[List[str]] = None, upload: Any = False) -> "_FinishJob":
+               argv: Optional[List[str]] = None, upload: Any = False,
+               branding: Optional[Dict[str, Any]] = None) -> "_FinishJob":
     """Build the resumable Finish job (see steps.py). Steps, in order (only those the options need):
 
     picture  check the recorded picture shows this project's slides (as-recorded exports)
@@ -588,6 +592,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
     visuals  re-render the slides crisp (per-beat checkpoints inside)
     encode   / mux / swap: the finished MP4 (logo burned in)
     music    background music under the voice
+    branding crest intro / lower-third / end screen (branding.py), when switched on
     provenance  the .provenance.json report next to the MP4
     """
     from . import provenance as prov
@@ -602,7 +607,8 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
         job.manifest["title"] = job.title
         job.manifest.setdefault("meta", {})["out"] = str(dst)
         session = is_session(rec)
-        body_out = (lambda j: j.work / f"body{dst.suffix}") if music else dst
+        post = bool(music or branding)  # a later step (music, channel branding) writes the finished file
+        body_out = (lambda j: j.work / f"body{dst.suffix}") if post else dst
         last = ""
         session_pic = session and session_has_video(rec)
 
@@ -627,7 +633,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     shutil.copy2(sidecar_path(fin), sidecar_path(dst))
                 return {k: v for k, v in r.items() if k != "out"}
             job.add(Step("stitch", do_stitch, label="Join the session's parts", outputs={"out": st_out},
-                         final=("out",) if plain and not music else (), inputs=[rec],
+                         final=("out",) if plain and not post else (), inputs=[rec],
                          options={"crf": crf, "wm": _wm_opts(watermark) if as_rec else None, "parts": session_plan(json.loads(rec.read_text(encoding="utf-8"))),
                                   "audio_only": not session_pic, **_q(upload if as_rec else False)}, weight=2))
             src_step = last = "stitch"
@@ -640,7 +646,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                                  inputs=[vf], options={"lufs": vf_lufs}, cache=True, weight=2))
                     job.add(Step("swap", lambda ctx: (swap_audio(ctx.output("stitch", "out"), ctx.output("voice", "wav"), ctx.out("out"), prog(ctx), upload), {})[1],
                                  label="Put the voice under the picture", deps=["stitch", "voice"], outputs={"out": body_out},
-                                 final=() if music else ("out",), weight=1))
+                                 final=() if post else ("out",), weight=1))
                     last = "swap"
                 else:
                     def do_voice_video(ctx):
@@ -650,7 +656,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                         return ve.enhance(ctx.output("stitch", "out"), ctx.out("out"), log=say, **ve.enhance_kwargs(voice),
                                           **({"audio_bitrate": SMALLEST_AUDIO} if upload == "smallest" else {}))
                     job.add(Step("voice", do_voice_video, label="Podcast voice clean-up", deps=["stitch"], outputs={"out": body_out},
-                                 final=() if music else ("out",), options={"voice": voice, **({"q": "smallest"} if upload == "smallest" else {})}, cache=True, weight=4))
+                                 final=() if post else ("out",), options={"voice": voice, **({"q": "smallest"} if upload == "smallest" else {})}, cache=True, weight=4))
                     last = "voice"
         # ---- voice (single takes, and crisp sessions)
         take_src = (lambda: Path(job.output_path(job.steps["stitch"], "out"))) if session else (lambda: rec)
@@ -702,7 +708,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                                         "detail": f"slides rendered from {Path(v.get('project') or (pdir or '')).name}"}}
                 job.add(Step("mux", do_mux, label="Combine slides + voice" + (" + logo" if watermark else ""),
                              deps=(["voice"] if has_voice else []) + ["visuals"] + (["presenter"] if pres else []) + ([src_step] if src_step else []),
-                             outputs={"out": body_out}, final=() if music else ("out",), inputs=[] if session else [rec],
+                             outputs={"out": body_out}, final=() if post else ("out",), inputs=[] if session else [rec],
                              options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=3))
                 last = "mux"
             else:
@@ -711,7 +717,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                               upload=upload)
                     return {"logo": watermark["file"]} if watermark else {}
                 job.add(Step("encode", do_encode, label="Encode the MP4" + (" + logo" if watermark else ""),
-                             deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if music else ("out",),
+                             deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if post else ("out",),
                              inputs=[rec], options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=6))
                 last = "encode"
         # ---- music
@@ -736,7 +742,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
             def do_music(ctx):
                 r = _music.mix(ctx.output(base, "out"), ctx.out("out"), spec, log=say, progress=prog(ctx))
-                tmp, fin = ctx.out("out"), ctx.final_path("out")
+                tmp, fin = ctx.out("out"), dst  # credits / report sit beside the finished MP4 (also when branding follows)
                 if r.get("credits"):
                     c = Path(r["credits"])
                     cf = fin.with_name(fin.stem + ".music-credits.txt")
@@ -749,7 +755,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     if c.is_file() and c != sf:
                         os.replace(c, sf)
                     r["smart_report"] = str(sf)
-                r["out"] = str(fin)
+                r["out"] = str(dst)
                 return r
             tracks = []
             for t in spec.get("tracks") or []:
@@ -757,9 +763,21 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     tracks.append(_music.resolve(t, spec.get("project"))["path"])
                 except Exception:
                     pass
-            job.add(Step("music", do_music, label="Background music", deps=[base], outputs={"out": dst}, final=("out",),
+            job.add(Step("music", do_music, label="Background music", deps=[base], outputs={"out": (lambda j: j.work / f"music{dst.suffix}") if branding else dst},
+                         final=() if branding else ("out",),
                          inputs=tracks, options={k: v for k, v in spec.items()}, version=1, weight=2))
             last = "music"
+        # ---- channel branding: crest intro, lower-third, end screen (branding.py) — the very last picture step
+        if branding:
+            from . import branding as _brand
+            bbase = last
+
+            def do_brand(ctx):
+                return _brand.apply(ctx.output(bbase, "out"), ctx.out("out"), branding, crf=crf, upload=upload, log=say, progress=prog(ctx))
+            job.add(Step("branding", do_brand, label="Channel branding (" + " + ".join(branding["parts"]) + ")", deps=[bbase],
+                         outputs={"out": dst}, final=("out",), options={"brand": _brand.options(branding), "crf": crf, **_q(upload)},
+                         version=1, weight=3))
+            last = "branding"
         # ---- provenance
         slides = "re-rendered" if crisp else "as recorded"
 
@@ -795,7 +813,7 @@ def _adopt_legacy(fj: "_FinishJob") -> None:
     """A take finished by Studio before resumable jobs (no manifest): when its MP4 was written but a later step (the
     music mix) crashed, keep that MP4 as the finished picture + voice and only run what is left."""
     job, dst = fj.job, fj.dst
-    if job.exists() or "music" not in job.steps or not dst.is_file():
+    if job.exists() or "music" not in job.steps or "branding" in job.steps or not dst.is_file():
         return
     from .steps import output_ok, move_into_place
     if dst.stat().st_mtime < fj.rec.stat().st_mtime or not output_ok(dst):
@@ -852,6 +870,8 @@ def run_finish_job(fj: "_FinishJob", *, resume: bool = True, only: Optional[str]
         res["voice_file" if job.steps["voice"].outputs.get("wav") == "voice-file.wav" else "voice"] = r["voice"]
     if "music" in job.steps:
         res["music"] = r["music"]
+    if "branding" in job.steps:
+        res["branding"] = {k: v for k, v in (r.get("branding") or {}).items() if k != "out"}
     if "presenter" in job.steps:
         pr = r.get("presenter") or {}
         res["presenter"] = {k: pr.get(k) for k in ("matte", "engine", "camera", "timeline", "fallback") if pr.get(k) is not None}

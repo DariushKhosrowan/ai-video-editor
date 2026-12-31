@@ -264,6 +264,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
     p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
+    p_fin.add_argument("--brand", default=None, help="Channel branding on the finished MP4 (branding.py): any of intro,lower,end — a short animated crest intro, a name/title lower-third and an end screen (subscribe + next video); name and handle from channel.yaml / video.yaml branding:, English or Persian (RTL) from the video's language; off = none")
+    p_fin.add_argument("--brand-intro-sec", type=float, default=2.5, help="Crest intro length, 1.5-4 s (default 2.5)")
+    p_fin.add_argument("--brand-end-sec", type=float, default=10.0, help="End screen length, 5-20 s (default 10)")
+    p_fin.add_argument("--brand-lower-at", type=float, default=3.0, help="Lower-third start, seconds into the video (default 3)")
+    p_fin.add_argument("--brand-lower-sec", type=float, default=6.0, help="Lower-third length, 2-20 s (default 6)")
+    p_fin.add_argument("--brand-crest", default=None, help="Crest image for the intro / end screen (default: the bundled channel crest, assets/logos/mazda-media-512.png)")
     p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "normalize", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended; normalize = loudness only, the sound itself unchanged: one gain to --voice-lufs + a true-peak safety limiter ≤ -1.5 dBTP)")
     p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
     p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")
@@ -991,6 +997,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .music import make as make_music
         mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
                          args.music_project or args.project, auto=args.music_mix, strength=args.music_strength) if args.music and args.music != "off" else None
+        brand = None
+        if args.brand and args.brand != "off":
+            from . import branding as _brand
+            from . import provenance as _prov
+            try:
+                _bdir = _prov.take_project(Path(args.recording).resolve(), args.project)
+            except Exception:
+                _bdir = Path(args.project).resolve() if args.project else None
+            brand = _brand.make(args.brand, _bdir, intro_sec=args.brand_intro_sec, end_sec=args.brand_end_sec,
+                                lower_at=args.brand_lower_at, lower_sec=args.brand_lower_sec, crest=args.brand_crest)
         from .voice_file import parse_lufs
         from .provenance import ProvenanceError
         try:
@@ -1003,7 +1019,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=_crf, upload=level_of(_q), watermark=wm,
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
                          voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
-                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv))
+                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv), branding=brand)
         except ProvenanceError as e:
             print(f"✗ {e}", flush=True)
             return 3
@@ -1026,6 +1042,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
             _print_music(res["music"])
+        if res.get("branding"):
+            _b = res["branding"]
+            print(f"  branding: {' + '.join(_b.get('parts') or [])} · {_b.get('name', '')} {_b.get('handle', '')}".rstrip()
+                  + (" · Persian (RTL)" if _b.get("lang") == "fa" else ""))
         if res.get("note"):
             print("  note:", res["note"])
         try:  # a finished take of a playlist episode: planned/scripted → recorded

@@ -95,6 +95,8 @@
       <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
       <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
       <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
+      <label class="check" data-feature="export.brand_toggle" title="Crest intro (~2.5 s), a name / title lower-third and an end screen (Subscribe + Next video) added at Finish → MP4. Name and handle from channel.yaml; Persian videos right-to-left"><input type="checkbox" id="mBrand"> Channel branding on finished videos (crest intro, lower-third, end screen)</label>
+      <button data-feature="export.branding" data-act="brandingDlg" title="Choose the crest intro, lower-third and end screen one by one, their timing, and preview the cards">Channel branding… (crest intro, lower-third, end screen)</button>
       <hr><div class="mlabel">One step on the last take</div>
       <button data-feature="export.voice_last" data-act="voiceLast" data-tool="voice">Enhance voice of the last take → &lt;take&gt;-voice (video copied)</button>
       <button data-feature="export.voice_preview" data-act="voiceLast" data-tool="voice_preview">Podcast voice A/B preview (15 s, before / after)</button>
@@ -712,6 +714,14 @@
       <label>Opacity <span class="range"><input type="range" id="exLogoOpacity" min="0" max="1" step="0.05"> <output id="exLogoOpacityVal"></output></span></label>
       <label>Size <span class="range"><input type="range" id="exLogoSize" min="4" max="30" step="1"> <output id="exLogoSizeVal"></output></span></label>
     </fieldset>
+    <fieldset class="ex-sec" id="exSecBrand" data-feature="export.branding_section"><legend><label class="check"><input type="checkbox" id="exBrand" title="Crest intro, lower-third and end screen on the finished MP4 — raw takes stay clean"> Channel branding</label></legend>
+      <p class="hint" id="exBrandWho"></p>
+      <label class="check"><input type="checkbox" id="ex_brandIntro"> Crest intro (~2.5 s before the video)</label>
+      <label class="check"><input type="checkbox" id="ex_brandLower"> Lower-third (name / title while you speak)</label>
+      <label class="check"><input type="checkbox" id="ex_brandEnd"> End screen (Subscribe + Next video)</label>
+      <label>End screen length (s) <input type="number" id="exBrandEndSec" min="5" max="20" step="1"></label>
+      <button type="button" class="btn" data-act="brandingDlg">More… (timing, preview)</button>
+    </fieldset>
     <fieldset class="ex-sec" id="exSecExtras"><legend>Extras (after the MP4)</legend>
       <label class="check"><input type="checkbox" id="exStills" title="contact-sheet.png + slides.pdf in the project" value="stills"> Contact sheet + slides PDF</label>
       <label class="check"><input type="checkbox" id="exCues" title="Sound-cue sheet + edit list" value="cues"> Sound-cue sheet + edit list</label>
@@ -814,7 +824,8 @@
 <script src="/live_ui/presenter/camera-panel.js?v=20261231s2"></script>
 <script src="/live_ui/ready-check.js?v=20261231a"></script>
 <script src="/live_ui/lens-cue.js?v=20261231b"></script>
-<script src="/live_ui/studio.js?v=20261231lc2"></script>
+<script src="/live_ui/branding-ui.js?v=20261231a"></script>
+<script src="/live_ui/studio.js?v=20261231br"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

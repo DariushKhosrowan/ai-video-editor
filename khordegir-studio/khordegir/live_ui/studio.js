@@ -52,6 +52,7 @@
     dictPronAccent: "us", // 🌐 online samples: the preferred accent ("us" default — the US IPA shown; "uk"; "any"), every recording stays offered
     dictPronOut: "@studio", dictPronOutLabel: "", // Pronunciation output: "@studio" = Same as Studio sound (default), "" = System default, else an output
     logo: true, logoFile: "", logoOpacity: 0.35, logoSize: 12, logoMargin: 2.5, logoPos: "br",
+    brandIntro: false, brandLower: false, brandEnd: false, brandIntroSec: 2.5, brandEndSec: 10, brandLowerAt: 3, brandLowerSec: 6, // channel branding (branding-ui.js)
     voice: false, voicePreset: "podcast", voiceStrength: "auto", voiceLufs: -16,
     voiceTruePeak: -1, voiceDenoise: "auto", voiceAiMix: "auto", voiceDereverb: "auto", voiceHighpass: "auto", voiceWarmth: 0, voicePresence: 0,
     voiceAir: 0, voiceDeess: "auto", voiceCompress: "auto", voiceBreath: "auto", voicePlosive: "auto", voiceHum: "auto", voiceRepair: "auto", voiceLevel: "auto", voiceTube: "auto", voiceDepth: "auto",
@@ -185,6 +186,7 @@
     document.body.classList.toggle("no-flags", !prefs.flags); $("mFlags").checked = !!prefs.flags;
     if (typeof renderFlags === "function" && window.studio.ready) renderFlags();
     $("mLogo").checked = !!prefs.logo; $("mVoice").checked = !!prefs.voice; $("mMusic").checked = !!prefs.music;
+    if (window.KhBranding) window.KhBranding.show();
     if ($("mProjView")) $("mProjView").checked = projOn;
     if ($("pProjView")) { $("pProjView").checked = projOn; }
     if ($("mMonitor")) $("mMonitor").checked = !!prefs.monitor;
@@ -2283,6 +2285,7 @@
   }
   // everything derived from prefs: labels, values, the summary line
   function exShow() {
+    if (window.KhBranding) window.KhBranding.exShow(prefs);
     const p = prefs, pl = musicPlaylist(p);
     $("exMusicList").textContent = pl.length ? pl.map(musicTitle).join(" → ") : "(none)";
     const t = musicTracks.find((x) => x.id === $("exMusicPick").value);
@@ -2560,6 +2563,7 @@
         : "Manual · " + prefs.musicLevel + " dB" + (+prefs.musicDuck ? " · ducks " + prefs.musicDuck + " dB" : " · no ducking")) + " · " + pl;
     } },
     exSecLogo: { toggle: "exLogo", sum: () => (FOLD_POS[prefs.logoPos] || "bottom right") + " · " + Math.round(prefs.logoOpacity * 100) + "% opacity · size " + prefs.logoSize + "%" },
+    exSecBrand: { toggle: "exBrand", sum: () => (window.KhBranding ? window.KhBranding.summary(prefs, window.KhBranding.who()) : "") },
     exSecExtras: { open: false, sum: () => {
       const x = exExtras().map((v) => ({ stills: "contact sheet + PDF", cues: "cue sheet + edit list", build: "slide clips + prompter", golden: "golden check" }[v]));
       return x.length ? x.join(", ") : "None";
@@ -3882,6 +3886,7 @@ function _bytesRate(r) {
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
     cameraPanel: () => (window.KhPresenterPanel ? window.KhPresenterPanel.toggle() : setStatus("Camera panel not loaded — reload the Studio", true)),
+    brandingDlg: () => (window.KhBranding ? window.KhBranding.open() : setStatus("Channel branding not loaded — reload the Studio", true)),
     readyCheck: () => (window.KhReadyCheck ? window.KhReadyCheck.toggle() : setStatus("Ready check not loaded — reload the Studio", true)),
     cameraTest: () => (window.KhPresenterPanel ? window.KhPresenterPanel.openTest() : setStatus("Camera panel not loaded — reload the Studio", true)),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
@@ -4269,12 +4274,13 @@ function _bytesRate(r) {
     recording: ["soundOut", "soundOutLabel", "source", "mic", "clean", "cam", "camDev", "camPos", "camSize", "countdown", "quality", "encoder", "mbps", "direct", "perfWarn", "prefix", "folder", "keepLive", "levelWarn", "sfx", "jobAutoClose"],
     retakes: ["flags", "autoFlag", "retakeCountdown", "preroll"],
     logo: ["logo", "logoOpacity", "logoSize", "logoMargin", "logoPos"],   // your uploaded logo file stays
+    branding: ["brandIntro", "brandLower", "brandEnd", "brandIntroSec", "brandEndSec", "brandLowerAt", "brandLowerSec"],
     voice: Object.keys(DEFAULTS).filter((k) => /^voice/.test(k)),
     music: Object.keys(DEFAULTS).filter((k) => /^music/.test(k)),
     vibe: Object.keys(DEFAULTS).filter((k) => /^vibe/.test(k)), // the footer 🎧 panel's own "Reset to defaults"
   };
   const EXPORT_SECTIONS = { exSecSource: ["exportSource"], exSecVideo: ["exportVideo", "exportQuality"], exSecVoice: SECTION_KEYS.voice,
-    exSecMusic: SECTION_KEYS.music, exSecLogo: SECTION_KEYS.logo, exSecExtras: ["exportExtras", "exportOpen"] };
+    exSecMusic: SECTION_KEYS.music, exSecLogo: SECTION_KEYS.logo, exSecBrand: SECTION_KEYS.branding, exSecExtras: ["exportExtras", "exportOpen"] };
   function resetKeys(keys) {
     keys.forEach((k) => { if (k in DEFAULTS) prefs[k] = JSON.parse(JSON.stringify(DEFAULTS[k])); });
     save();
