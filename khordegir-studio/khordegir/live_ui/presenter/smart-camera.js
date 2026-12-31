@@ -107,6 +107,35 @@
     }
     zoomAt(t) { return zoomAt(this.moves, t); }
   }
+  // hand motion from two small luma frames (w×h, 0…255): the share of the lower part of the picture (where the hands
+  // gesture, below the face) that changed by more than the noise, after the global change (auto exposure, a light
+  // switched on) is taken out — 0 still … 1 the hands moving a lot (≈ 12 % of that area changing)
+  function motionScore(prev, cur, w, h) {
+    if (!prev || !cur || prev.length !== cur.length || !w || !h) return 0;
+    const y0 = Math.floor(h * 0.4);
+    let sum = 0, n = 0;
+    for (let y = y0; y < h; y++) for (let x = 0; x < w; x++) { const k = y * w + x; sum += cur[k] - prev[k]; n++; }
+    const g = n ? sum / n : 0;
+    let moved = 0;
+    for (let y = y0; y < h; y++) for (let x = 0; x < w; x++) { const k = y * w + x; if (Math.abs(cur[k] - prev[k] - g) > 18) moved++; }
+    return n ? Math.min(1, moved / n / 0.12) : 0;
+  }
+  // live: the motion of a <video>, read small (64×36) at most every 100 ms
+  class MotionMeter {
+    constructor() { this.prev = null; this.c = null; this.value = 0; this.last = 0; }
+    update(video, now) {
+      if (now - this.last < 90) return this.value;
+      this.last = now;
+      if (typeof document === "undefined" || !video || !(video.videoWidth > 0)) return this.value;
+      if (!this.c) { this.c = document.createElement("canvas"); this.c.width = 64; this.c.height = 36; this.g = this.c.getContext("2d", { willReadFrequently: true }); }
+      try { this.g.drawImage(video, 0, 0, 64, 36); } catch (_) { return this.value; }
+      const d = this.g.getImageData(0, 0, 64, 36).data, y = new Float32Array(64 * 36);
+      for (let i = 0, k = 0; i < y.length; i++, k += 4) y[i] = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+      this.value = motionScore(this.prev, y, 64, 36); this.prev = y;
+      return this.value;
+    }
+  }
+  SmartCamera.motionScore = motionScore; SmartCamera.MotionMeter = MotionMeter;
   SmartCamera.INTENSITY = INTENSITY; SmartCamera.analyzeLine = analyzeLine; SmartCamera.zoomAt = zoomAt; SmartCamera.DATE_RE = DATE_RE;
   if (typeof module !== "undefined" && module.exports) module.exports = SmartCamera;
   else root.KhSmartCamera = SmartCamera;

@@ -75,6 +75,8 @@
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
   let reader = null; // Read aloud (practice): { beat, token, timer, once } while the computer is reading
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
+  // the beats' spoken text, in order (the Camera panel's Smart camera reads the script for hooks, key lines and dates)
+  window.studio.beatTexts = () => beats.map((b) => (b && b.say) || "");
   // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
   const power = { on: false, since: 0 };
   let vibe = null; // the vibe music player (set up with its controls below); applyPrefs() may run before that line

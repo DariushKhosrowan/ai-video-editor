@@ -330,3 +330,101 @@ def test_smart_look_shader_matches_the_export_maths():
         assert np.abs(got - want).max() < 22, (k, got, want)   # same look (the shader's mip ≈ the export's box blur)
     assert r2["pts"]["below"][3] > 20                            # the drop shadow under the corner bubble
     assert r2["pts"]["far"][3] == 0                              # and nothing far from it
+
+
+# ---------------------------------------------------------------------------------------------------- feeds + panel
+def test_hand_motion_score_ignores_a_light_change_and_sees_the_hands():
+    r = _node(_load("smart-camera.js") + """
+    const S = m.exports, W = 64, H = 36, a = new Float32Array(W * H).fill(100);
+    const light = a.map((v) => v + 40);                                   // auto exposure / a lamp switched on
+    const face = a.slice(); for (let y = 2; y < 14; y++) for (let x = 26; x < 38; x++) face[y * W + x] = 190;   // the head moves (top)
+    const hands = a.slice(); for (let y = 18; y < 34; y++) for (let x = 8; x < 30; x++) hands[y * W + x] = 200;  // a hand gesture (below)
+    console.log(JSON.stringify({ still: S.motionScore(a, a, W, H), light: S.motionScore(a, light, W, H), face: S.motionScore(a, face, W, H),
+      hands: S.motionScore(a, hands, W, H), none: S.motionScore(null, a, W, H) }));""")
+    assert r["still"] == 0 and r["light"] == 0 and r["face"] == 0 and r["none"] == 0
+    assert r["hands"] > 0.5                       # above every intensity's motionPull → the camera pulls back
+
+
+def test_server_publishes_the_smart_camera_move(tmp_path):
+    from khordegir.live import LiveApp
+    proj = tmp_path / "p"
+    proj.mkdir()
+    (proj / "video.yaml").write_text("title: t\nslides:\n  - say: hello\n", encoding="utf-8")
+    app = LiveApp(proj)
+    seq0 = int(app.state.presenter.get("seq") or 0)
+    out = app.state.set_presenter({"smart": {"seq": 7, "zoom": 1.3, "ease": 0.45, "reason": "hook"}, "bogus": 1})
+    assert out["smart"] == {"seq": 7, "zoom": 1.3, "ease": 0.45, "reason": "hook"} and "bogus" not in out
+    assert out["seq"] == seq0 + 1
+    assert app.state.wait_presenter(seq0, 0.1)["smart"]["zoom"] == 1.3
+
+
+GL = ARGS + ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"]
+_NOPROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+@needs_pw
+def test_camera_panel_smart_controls_alt_z_and_the_take_log(tmp_path):
+    from khordegir.live import LiveApp
+    import time
+    proj = tmp_path / "p"
+    proj.mkdir()
+    (proj / "video.yaml").write_text("title: t\nslides:\n  - say: hello there\n    title: One\n"
+                                     "  - say: Imagine a city buried in ash in 79 AD.\n    title: Two\n", encoding="utf-8")
+    srv = LiveApp(proj).make_server("127.0.0.1", 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    live = lambda: json.loads(_NOPROXY.open(base + "/live/presenter", timeout=10).read())["state"]   # noqa: E731
+
+    def until(fn, what, timeout=30.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            v = fn()
+            if v:
+                return v
+            time.sleep(0.2)
+        raise AssertionError("timed out: " + what)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=GL)
+            ctx = b.new_context(viewport={"width": 1400, "height": 900}, permissions=["camera", "microphone"])
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base + "/studio", wait_until="domcontentloaded")
+            pg.wait_for_function("() => window.studio && window.studio.ready && !!window.KhPresenterPanel && !!window.KhSmartCamera", timeout=40000)
+            assert pg.evaluate("studio.beatTexts()")[1].startswith("Imagine")
+            pg.evaluate("() => { KhPresenterPanel.open(); KhPresenterPanel.setEnabled(true); KhPresenterPanel.switchTo({ layout: 'full', look: 'dark-studio' }); }")
+            # the Smart section: Smart look on by default (its toggles), Smart camera off
+            assert pg.is_checked("#cpLookOn") and not pg.is_checked("#cpSmartCam")
+            assert pg.is_checked("[data-look-t=stabilize]") and pg.is_checked("[data-look-t=even]") and not pg.is_checked("[data-look-t=warm]")
+            pg.check("[data-look-t=warm]")
+            until(lambda: ((live().get("params") or {}).get("look") or {}).get("warm") == 0.6, "warm grade on the server")
+            pg.uncheck("[data-look-t=stabilize]")
+            until(lambda: ((live().get("params") or {}).get("look") or {}).get("stabilize") is False, "stabilization off on the server")
+            pg.evaluate("() => { const r = document.querySelector('[data-look-s=vignette]'); r.value = 0.3; r.dispatchEvent(new Event('input')); }")
+            until(lambda: ((live().get("params") or {}).get("look") or {}).get("vignette") == 0.3, "vignette on the server")
+            # Alt+Z punches in (Smart camera off too), again backs out; a recording take logs each move
+            pg.evaluate("() => { KhPresenterPanel._P.raw = { log: [], clock: () => 2.5 }; }")
+            pg.keyboard.press("Alt+KeyZ")
+            until(lambda: (live().get("smart") or {}).get("zoom", 1) > 1.1, "punch-in on the server")
+            pg.keyboard.press("Alt+KeyZ")
+            until(lambda: (live().get("smart") or {}).get("zoom") == 1, "back out on the server")
+            log = pg.evaluate("KhPresenterPanel._P.raw.log")
+            assert [e["smartWhy"] for e in log] == ["manual", "manual-out"] and log[0]["t"] == 2.5 and log[0]["smartZoom"] > 1.1
+            pg.evaluate("() => { KhPresenterPanel._P.raw = null; }")
+            # Smart camera on, Viral: the hook beat (2: "Imagine…", a date too) punches in
+            pg.click("[data-smart=viral]")
+            pg.check("#cpSmartCam")
+            until(lambda: pg.evaluate("!!KhPresenterPanel._SC.timer"), "the Smart camera running")
+            pg.evaluate("() => { KhPresenterPanel._SC.motion = { update: () => 0 }; studio.beat = 2; }")   # (the fake camera's own motion aside)
+            mv = until(lambda: (live().get("smart") or {}).get("reason") == "hook" and live()["smart"], "the hook punch-in")
+            assert mv["zoom"] == 1.45 and mv["ease"] == 0
+            assert ((live().get("params") or {}).get("smartCam") or {}) == {"on": True, "intensity": "viral"}
+            assert "Viral" in pg.inner_text("#cpSmartStat")
+            # Background removal on → the Smart camera stops and the picture goes back wide
+            pg.check("#cpCutout")
+            until(lambda: not pg.evaluate("!!KhPresenterPanel._SC.timer") and (live().get("smart") or {}).get("zoom") == 1, "back wide with the cutout")
+            assert not [e for e in errs if "Smart" in e or "smart" in e], errs
+            b.close()
+    finally:
+        srv.shutdown()

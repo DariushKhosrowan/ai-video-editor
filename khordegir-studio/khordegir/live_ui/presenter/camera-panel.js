@@ -118,6 +118,7 @@
   }
   function onKey(ev) {
     if (!ev.altKey || ev.ctrlKey || ev.metaKey) return;
+    if (ev.code === "KeyZ" || (!ev.code && /^z$/i.test(ev.key))) { ev.preventDefault(); punchIn(); return; }
     const k = ev.code && ev.code.startsWith("Digit") ? ev.code.slice(5) : ev.key;
     const map = { 1: "off", 2: "corner", 3: "side", 4: "full" };
     if (map[k]) {
@@ -150,6 +151,8 @@
     const raw = { id: side.id, file: side.file, mr, sent: 0, chain: Promise.resolve(), clock, t0: clock(), log: [], failed: false,
       settings: { width: st.width, height: st.height, fps: st.frameRate, mime: mr.mimeType || mime, bitrate: bps } };
     raw.log.push(Object.assign({ t: +raw.t0.toFixed(3), enabled: true }, P.spec));
+    // the Smart camera's zoom when the take starts (Export replays the moves from there)
+    if (SC.cam && Math.abs(SC.cam.zoom - 1) > 0.004) raw.log.push({ t: +raw.t0.toFixed(3), smartZoom: SC.cam.zoom, smartEase: 0, smartWhy: "start" });
     mr.ondataavailable = (ev) => {
       if (!ev.data || !ev.data.size || raw.failed) return;
       const blob = ev.data, off = raw.sent; raw.sent += blob.size;
@@ -274,6 +277,21 @@
         <div class="cp-crop" id="cpCropBox" title="Drag the box to move the crop · scroll to zoom"><video id="cpCropVideo" muted playsinline autoplay></video><div id="cpCropRect"></div></div>
         <div class="stat" id="cpCropStat">Drag the box on the picture. The export crops the full-resolution recording the same way, so it stays sharp and matches this preview.</div>
         <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpCropTakes" title="Earlier takes of this video keep their raw camera (.camera.webm): give them this crop (and this background-removal setting) — the next Export uses it">Apply this crop to earlier takes</button></div></section>
+      <section data-feature="presenter.smart" id="cpSmart"><h4>Smart camera</h4>
+        <label class="toggle" title="A virtual camera operator for the natural camera: punches in on the script's hooks, key lines and dates, cuts wide ↔ close on sentence breaks, pulls back when your hands move. The take keeps its moves; Export replays them exactly"><input type="checkbox" id="cpSmartCam"> Smart camera — punch in on hooks, cut on sentences</label>
+        <div class="row" id="cpSmartInt" style="margin-top:6px"><button type="button" class="chip" data-smart="calm" title="Rare, gentle eased moves">Calm</button><button type="button" class="chip" data-smart="dynamic" title="A cut every second sentence, punch-ins on hooks">Dynamic</button><button type="button" class="chip" data-smart="viral" title="Tight, a hard cut on every sentence">Viral</button></div>
+        <div class="stat" id="cpSmartStat">Alt+Z punches in by hand, live (again: back out) — also with Smart camera off.</div>
+        <h4 style="margin-top:8px">Smart look</h4>
+        <label class="toggle" title="Exposure and white balance from your face, gently — never pumping. Off = the camera's own exposure and colour (the vignette and shadow below have their own sliders)"><input type="checkbox" id="cpLookOn"> Smart look — exposure &amp; colour from your face</label>
+        <div id="cpLookOpts">
+        <label class="toggle" style="font-weight:400" title="A shadow side or dark corner lifted toward its surroundings, a hot spot (window, lamp) tamed, highlights roll off"><input type="checkbox" data-look-t="even"> Even lighting</label>
+        <label class="toggle" style="font-weight:400" title="A touch less redness on skin only — never a beauty filter"><input type="checkbox" data-look-t="skin"> Natural skin</label>
+        <label class="toggle" style="font-weight:400" title="An edge-preserving denoise, only when the picture is dark"><input type="checkbox" data-look-t="denoise"> Low-light denoise (automatic)</label>
+        <label class="toggle" style="font-weight:400" title="A warm, slightly filmic &quot;history channel&quot; grade"><input type="checkbox" data-look-t="warm"> Warm grade</label>
+        <label class="toggle" style="font-weight:400" title="Takes a little shake out (the picture is 3 % tighter so no edge shows)"><input type="checkbox" data-look-t="stabilize"> Light stabilization</label>
+        <label class="sl" title="Soft darkening at the camera window's edges (0 = none)"><span>Vignette</span><input type="range" data-look-s="vignette" min="0" max="0.5" step="0.01"><output data-look-o="vignette"></output></label>
+        <label class="sl" title="A subtle drop shadow under a corner bubble or side window (0 = none)"><span>Shadow</span><input type="range" data-look-s="shadow" min="0" max="1" step="0.05"><output data-look-o="shadow"></output></label>
+        </div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
       <section><h4>Layout</h4><div class="row" id="cpLayouts">${LAYOUTS.map(([v, n, k]) => `<button type="button" class="chip" data-layout="${v}">${n}<kbd>${k}</kbd></button>`).join("")}</div>
         <div class="row" id="cpPos" style="margin-top:6px"></div>
@@ -327,6 +345,11 @@
     el.querySelectorAll("[data-crop]").forEach((b) => (b.onclick = () => setCrop({ preset: b.dataset.crop })));
     $("cpZoom").oninput = () => { const c = crop(); setCrop({ preset: "custom", zoom: +$("cpZoom").value, cx: c.cx, cy: c.cy }, true); };
     $("cpCropTakes").onclick = () => cropTakes();
+    $("cpSmartCam").onchange = () => { setSmartCam({ on: $("cpSmartCam").checked }); say($("cpSmartCam").checked ? "Smart camera on — " + smartCfg().intensity : "Smart camera off"); };
+    el.querySelectorAll("[data-smart]").forEach((b) => (b.onclick = () => setSmartCam({ intensity: b.dataset.smart })));
+    $("cpLookOn").onchange = () => setLook({ on: $("cpLookOn").checked });
+    el.querySelectorAll("[data-look-t]").forEach((c) => (c.onchange = () => setLook({ [c.dataset.lookT]: LOOK_TOGGLE[c.dataset.lookT][c.checked ? 0 : 1] })));
+    el.querySelectorAll("[data-look-s]").forEach((r) => (r.oninput = () => setLook({ [r.dataset.lookS]: +r.value }, true)));
     cropDrag();
     el.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => { P.state.lookIdx = +b.dataset.i; if (!P.state.enabled) setEnabled(true); switchTo({ look: b.dataset.look }, "Look: " + b.textContent.trim()); }));
     el.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => { if (!P.state.enabled && b.dataset.layout !== "off") setEnabled(true); switchTo(Object.assign({}, P.spec, { layout: b.dataset.layout })); }));
@@ -357,7 +380,7 @@
     $("cpResetAll").onclick = () => resetAll();
     $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); previewRefresh(); };
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
-    $("cpReset").onclick = () => { P.state.params = { cutout: P.state.params.cutout === true, crop: P.state.params.crop, mirror: P.state.params.mirror }; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
+    $("cpReset").onclick = () => { P.state.params = { cutout: P.state.params.cutout === true, crop: P.state.params.crop, mirror: P.state.params.mirror, look: P.state.params.look, smartCam: P.state.params.smartCam }; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
     $("cpCal").onclick = calibrate;
     el.querySelectorAll("[data-room]").forEach((b) => (b.onclick = () => { P.state.params.room = b.dataset.room; persist(); post({ params: P.state.params }); render(); previewRefresh(); }));
     const roomSl = (id, key, def) => { $(id).oninput = () => { P.state.params[key] = +$(id).value; $(id + "V").textContent = (+$(id).value).toFixed(2); persist(); sendSoon({ params: P.state.params }); previewRefresh(); }; };
@@ -474,6 +497,88 @@
       st.textContent = r.ok ? `✓ Room calibrated — ${what} — saved with this project. Step back in.` : "Calibrated for now (not saved: " + r.error + ")";
     } catch (e) { st.textContent = "Could not calibrate: " + e.message; }
   }
+  // ---------------------------------------------------------------- Smart camera + Smart look (natural camera)
+  // Smart camera (smart-camera.js): this panel is the operator — it hears the voice (the Studio's mic meter), sees the
+  // hands (a small motion read of the camera), follows the beats, decides the moves and posts each one to every stage
+  // page (/live/presenter/set {smart}); a recording take logs them ({t, smartZoom, smartEase}) and Export replays them.
+  const SC = { cam: null, timer: 0, seq: Date.now(), beat: 0, motion: null, video: null, last: null };
+  const LOOK_TOGGLE = { even: [0.45, 0], skin: [0.5, 0], denoise: [-1, 0], warm: [0.6, 0], stabilize: [true, false] };
+  const lookDefaults = () => (root.KhSmartLook ? root.KhSmartLook.LOOK_DEFAULTS : { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.18, shadow: 0.6, stabilize: true });
+  function lookCfg() { return Object.assign({}, lookDefaults(), P.state.params.look || {}); }
+  function setLook(change, soon) {
+    P.state.params.look = Object.assign({}, P.state.params.look || {}, change); persist();
+    if (soon) sendSoon({ params: P.state.params }, 80); else post({ params: P.state.params });
+    renderSmart();
+  }
+  function smartCfg() { const s = P.state.params.smartCam || {}; return { on: s.on === true, intensity: ["calm", "dynamic", "viral"].includes(s.intensity) ? s.intensity : "dynamic" }; }
+  function setSmartCam(change) {
+    P.state.params.smartCam = Object.assign(smartCfg(), change); persist(); post({ params: P.state.params });
+    if (SC.cam) SC.cam.setIntensity(smartCfg().intensity);
+    smartSync(); renderSmart();
+  }
+  // runs only for the natural camera (Background removal off), camera on, switch on
+  const smartWanted = () => smartCfg().on && P.state.enabled && P.state.params.cutout !== true && !!root.KhSmartCamera;
+  function beatTexts() { const st = S(); try { return st.beatTexts ? st.beatTexts() : []; } catch (_) { return []; } }
+  function smartCam() {
+    if (!SC.cam && root.KhSmartCamera) { SC.cam = new root.KhSmartCamera({ intensity: smartCfg().intensity }); SC.cam.setBeats(beatTexts()); }
+    return SC.cam;
+  }
+  function emitMove(m) {
+    if (!m) return null;
+    SC.seq += 1; SC.last = m;
+    post({ smart: { seq: SC.seq, zoom: m.zoom, ease: m.ease, reason: m.reason } });
+    if (P.raw) P.raw.log.push({ t: +P.raw.clock().toFixed(3), smartZoom: m.zoom, smartEase: m.ease, smartWhy: m.reason });
+    const s = P.el && $("cpSmartStat"); if (s) s.textContent = smartLine();
+    return m;
+  }
+  function smartLine() {
+    const c = smartCfg(), z = SC.cam ? SC.cam.zoom : 1, why = SC.last ? { hook: "hook", date: "date", key: "key line", sentence: "sentence", hands: "hands moving", wide: "wide", manual: "Alt+Z", "manual-out": "Alt+Z", off: "off" }[SC.last.reason] || SC.last.reason : "";
+    if (P.state.params.cutout === true) return "Smart camera works with the natural camera (Background removal off).";
+    return (SC.timer ? `${c.intensity[0].toUpperCase() + c.intensity.slice(1)} · zoom ${z.toFixed(2)}×${why ? " (" + why + ")" : ""}` : c.on ? "Waiting for the camera…" : "Off") + " — Alt+Z punches in by hand.";
+  }
+  function smartTick() {
+    const cam = smartCam(); if (!cam) return;
+    const t = performance.now() / 1000, beat = +S().beat || 0;
+    if (beat && beat !== SC.beat) { if (!cam.beats.length) cam.setBeats(beatTexts()); SC.beat = beat; emitMove(cam.onBeat(beat, t)); }
+    if (!SC.video && P.stream) { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.srcObject = P.stream; v.play().catch(() => {}); SC.video = v; }
+    if (SC.video && P.stream && SC.video.srcObject !== P.stream) { SC.video.srcObject = P.stream; SC.video.play().catch(() => {}); }
+    if (!SC.motion) SC.motion = new root.KhSmartCamera.MotionMeter();
+    const motion = SC.video ? SC.motion.update(SC.video, performance.now()) : 0;
+    const m = S().meter, voice = m && m.voiceDb != null && performance.now() - (m.last || 0) < 1000 ? m.voiceDb : -120;
+    emitMove(cam.update(t, voice, motion));
+  }
+  function smartSync() {
+    if (smartWanted() && !SC.timer) {
+      const cam = smartCam(); if (cam) { cam.setIntensity(smartCfg().intensity); cam.setBeats(beatTexts()); SC.beat = +S().beat || 0; }
+      SC.timer = setInterval(smartTick, 100);
+    } else if (!smartWanted() && SC.timer) {
+      clearInterval(SC.timer); SC.timer = 0;
+      if (SC.video) { SC.video.srcObject = null; SC.video = null; } SC.motion = null;
+      if (SC.cam && SC.cam.zoom > 1.001) { SC.cam.manual = false; emitMove(SC.cam._move(performance.now() / 1000, 1, 0.3, "off")); }
+    }
+  }
+  // Alt+Z: punch in now (again: back out) — works with Smart camera off too (natural camera)
+  function punchIn() {
+    if (P.state.params.cutout === true) { say("Alt+Z punch-in works with the natural camera (Background removal off)", "warn"); return null; }
+    if (!P.state.enabled) setEnabled(true);
+    const cam = smartCam(); if (!cam) return null;
+    const m = emitMove(cam.punch(performance.now() / 1000));
+    if (m) say(m.zoom > 1 ? `Punch in ${m.zoom.toFixed(2)}× (Alt+Z again: back out)` : "Back out (wide)");
+    renderSmart();
+    return m;
+  }
+  function renderSmart() {
+    if (!P.el || !$("cpSmartCam")) return;
+    const c = smartCfg(), lk = lookCfg(), nat = P.state.params.cutout !== true;
+    $("cpSmartCam").checked = c.on; $("cpSmartCam").disabled = !nat;
+    P.el.querySelectorAll("[data-smart]").forEach((b) => b.classList.toggle("on", c.intensity === b.dataset.smart));
+    $("cpSmartStat").textContent = smartLine();
+    $("cpLookOn").checked = !!lk.on; $("cpLookOn").disabled = !nat; $("cpLookOpts").hidden = !nat;
+    P.el.querySelectorAll("[data-look-t]").forEach((x) => { x.disabled = !lk.on; });   // they refine Smart look
+    P.el.querySelectorAll("[data-look-t]").forEach((x) => { const k = x.dataset.lookT; x.checked = k === "stabilize" ? !!lk.stabilize : k === "denoise" ? +lk.denoise !== 0 : +lk[k] > 0; });
+    P.el.querySelectorAll("[data-look-s]").forEach((r) => { const k = r.dataset.lookS; r.value = +lk[k] || 0; P.el.querySelector(`[data-look-o="${k}"]`).textContent = (+lk[k] || 0).toFixed(2); });
+  }
+
   // ---------------------------------------------------------------- camera crop (natural camera and cutout alike)
   const PCo = () => root.PresenterCore;
   function crop() { return PCo().normalizeCrop(P.state.params.crop || "wide"); }
@@ -540,6 +645,7 @@
       if (v != null) r.value = v;
       el.querySelector(`[data-o="${k}"]`).textContent = v != null ? (+v).toFixed(2) : "look";
     });
+    renderSmart();
     $("cpMirror").checked = !!P.state.params.mirror; $("cpHd").checked = prefs().presenter.quality === "1080p";
     // the new controls: the look's own value until moved
     const lk = root.PresenterCore && st.look ? (() => { try { return root.PresenterCore.resolveLook(st.look); } catch (_) { return null; } })() : null;
@@ -866,8 +972,12 @@
     P.state.params.cutout = P.state.params.cutout === true;
     if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame })).catch(() => {});
     else post({ enabled: false, params: P.state.params, view: P.state.view });
+    // a fresh session starts wide (a stage page may remember an earlier move) and the Smart camera follows on/off,
+    // the camera switch and Background removal from here on
+    post({ smart: { seq: SC.seq, zoom: 1, ease: 0, reason: "boot" } });
+    clearInterval(SC.sync); SC.sync = setInterval(smartSync, 500); smartSync();
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
-    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, _P: P, _PV: () => PV };
+    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, punchIn, setSmartCam, setLook, smartLine, _SC: SC, _P: P, _PV: () => PV };
 })(window);
