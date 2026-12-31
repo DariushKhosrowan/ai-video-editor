@@ -2,6 +2,14 @@
 
 > هر PR، هر قالب و هر پیشنهاد AI باید با این سند بخواند. اگر نخواند، رد می‌شود.
 
+## پیش‌نیازها و قواعد کار برای ایجنت‌ها / Agent prerequisites & rules
+
+### ۰. مرحله‌به‌مرحله کار کن، بعد از هر مرحله push کن / Work in phases, push after every phase
+
+**فارسی:** هر ایجنت هوش مصنوعی باید پیش از شروع، کارش را به مرحله‌های کوچک تقسیم کند. بعد از هر مرحله: تست‌های مربوط را اجرا کند، commit کند و روی شاخهٔ ریموت push کند (بعد از مرحلهٔ اول یک PR پیش‌نویس باز کند). هرگز بیش از یک مرحله کارِ push‌نشده نگه ندارد. سندباکس‌ها ممکن است ریست یا خراب شوند؛ کارِ push‌نشده یعنی کارِ ازدست‌رفته.
+
+**English:** Every AI agent must split its task into small phases before starting. After each phase: run the relevant tests, commit, and push to the remote branch (open a draft PR after the first phase). Never keep more than one phase of work unpushed. Sandboxes can reset or corrupt; unpushed work is lost work.
+
 ## اصل محوری محصول (درخواست صاحب پروژه، ۲۰۲۶-۱۱-۲۵) / Core product principle
 
 **فارسی:** همه‌چیز باید برای یک کاربر کاملاً تازه‌کار، در یک محیط بسیار ساده، قابل ساخت و بازنویسی باشد؛ چیزی شبیه پاورپوینت اما با انیمیشن‌های کاملاً آماده.
