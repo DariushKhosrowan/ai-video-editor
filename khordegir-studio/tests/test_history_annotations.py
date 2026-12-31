@@ -8,7 +8,10 @@
   over the provenance tag, event targets / duplicates / order / slide end, contract version, dropped callouts;
 * Python ↔ JS (template.js Stage.history.annotations) plans and progress bit-identical at 16:9, 9:16 and 1:1;
 * the real stage draws marks, labels, strip and inset under the tag at 16:9 and 9:16, nothing wraps;
-* the 5.1 example (no annotations) builds no annotation layer; the example `history-annotations` lints clean.
+* the 5.1 example (no annotations) builds no annotation layer; the example `history-annotations` lints clean;
+* content-aware placement: every still asset has a current content map (data/content-maps.json, by sha256), busy()
+  measures it, a callout that must sit on the image takes the quietest free place (ring slots, then the grid search),
+  a stale / missing map and a callout over busy content are linted; Python ↔ JS busy() and plans bit-identical.
 """
 from __future__ import annotations
 
@@ -67,6 +70,13 @@ def _variants():
     s["evidence_annotations"][3]["zoom"] = 4
     s["evidence_annotations"][1]["certainty"] = "low"
     s["events"] = [e for e in s["events"] if e["action"] == "reveal_annotation"]
+    out.append(s)
+    # crowded: every annotation of both beats on screen together with longer labels (the content-aware search and
+    # its busy fallback)
+    s = copy.deepcopy(base[0])
+    s.pop("events")
+    for a in s["evidence_annotations"]:
+        a["label"] = a["label"] + " (on screen with all the others)"
     out.append(s)
     return out
 
@@ -158,7 +168,7 @@ def test_plan_without_annotations_is_the_51_plan():
 
 
 def test_detail_zoom_capped_and_shrunk_to_fit():
-    s = _variants()[-1]
+    s = _variants()[3]   # the letter variant (wide detail, zoom 4)
     p = AN.plan(s, _asset("illus.synthetic.letter"), 1920, 1080)
     d = [o for o in p["annotations"] if o["id"] == "an.payment"][0]["inset"]
     assert d["zoom"] < 4 and d["zoom_text"] == AN.zoom_text(d["zoom"])
@@ -342,6 +352,8 @@ def _clean(v):
 @needs_node
 def test_plan_and_progress_twin_bit_identical():
     cases = [{"s": s, "a": _asset(EV.record(s)["asset_ref"])} for s in _variants()]
+    # the same slides on an asset whose content map is stale (sha256 differs): list-order placement on both sides
+    cases += [{"s": c["s"], "a": dict(c["a"], sha256="0" * 64)} for c in cases[:2]]
     py = [[AN.plan(c["s"], c["a"], w, h) for w, h in SIZES] for c in cases]
     times = [0.0, 1.3, 1.9, 2.5, 4.4, 5.5, 6.9, 9.0]
     pyp = [[[AN.progress(o["window"], t) for t in times] for o in p[0]["annotations"]] for p in py]
@@ -360,6 +372,8 @@ def test_plan_and_progress_twin_bit_identical():
     assert any(o["label"] and o["label"]["slot"] and not o["label"]["slot"].startswith("P") for o in flat)
     assert any(o["inset"] and o["inset"]["placed"] for o in flat) and any(o["strip"] for o in flat)
     assert {o["shape"] for o in flat} == set(AN.SHAPES)
+    assert any(o["label"] and o["label"]["slot"] == "Q" for o in flat)                 # the content-aware search
+    assert any(o["label"] and o["label"]["busy"] > 0 for o in flat)
 
 
 @needs_node
@@ -478,3 +492,113 @@ def test_stage_51_example_has_no_annotation_layer():
         return out
 
     assert _run(go) == [0, 4]   # mount, image, neatline, tag — as in 5.1
+
+
+# ------------------------------------------------------------------------------------------------ content maps
+def _stills():
+    reg = json.loads((ROOT / "khordegir" / "assets" / "history" / "registry.json").read_text(encoding="utf-8"))
+    return [a for a in reg["assets"] if a.get("kind") in ("illustration", "photo", "document", "image", "scan")
+            and str(a.get("format")).lower() in ("svg", "png", "jpg", "jpeg", "webp")]
+
+
+def test_every_still_asset_has_a_current_content_map():
+    assert _stills()
+    for a in _stills():
+        cm = AN.content_map(_asset(a["id"]))
+        assert cm is not None, a["id"]
+        assert len(cm["cells"]) == cm["rows"] and all(len(r) == cm["cols"] for r in cm["cells"])
+        assert all(0 <= v <= 9 for r in cm["cells"] for v in r)
+        assert cm["rows"] == int(cm["cols"] * a["dimensions"][1] / a["dimensions"][0] + 0.5)
+    stale = dict(_asset("illus.synthetic.letter"), sha256="0" * 64)
+    assert AN.content_map(stale) is None and AN.content_map(None) is None
+
+
+def test_content_map_tool_is_current():
+    pytest.importorskip("playwright.sync_api")
+    r = subprocess.run([sys.executable, str(ROOT / "docs" / "historical-visual-system" / "tools" / "build_content_maps.py"),
+                        "--check"], capture_output=True, text=True, timeout=300)
+    if "Executable doesn't exist" in r.stderr or "playwright install" in r.stderr:
+        pytest.skip("Playwright Chromium not installed")
+    assert r.returncode == 0, r.stderr[-2000:]
+
+
+def test_busy_measures_image_content():
+    a = _asset("illus.synthetic.letter")
+    cm = AN.content_map(a)
+    img = [100.0, 50.0, 1200.0, 1500.0]   # 1 px per asset px
+    assert AN.busy(cm, img, [100.0 + 150, 50.0 + 120, 300, 40]) == 0.0            # blank paper inside the border
+    assert AN.busy(cm, img, [150.0 + 100, 50.0 + 440, 500, 40]) > AN.QUIET         # line 2 of the text
+    assert AN.busy(cm, img, [1400.0, 50.0, 200, 40]) == 0.0                         # off the image
+    assert AN.busy(None, img, [250.0, 490.0, 500, 40]) == 0.0                       # no map: no cost
+    whole = AN.busy(cm, img, img)
+    assert 0 < whole < 1
+
+
+def _no_content(monkeypatch):
+    monkeypatch.setattr(AN, "CONTENT", {})
+
+
+def test_callouts_on_the_image_take_the_quietest_free_place(monkeypatch):
+    """9:16 courtyard: no paper is free for the arcade callout (the tag, caption, inset and the iwan's label block it),
+    so it sits on the image. With the content map it covers next to nothing; placed by list order alone (no map) it
+    covered the arcade's own detail."""
+    s = _doc()["slides"][0]
+    a = _asset("illus.synthetic.caravanserai")
+    cm = AN.content_map(a)
+    p = AN.plan(s, a, 1080, 1920)
+    arc = next(o for o in p["annotations"] if o["id"] == "an.arcade")
+    assert arc["label"]["placed"] and _hit(arc["label"]["box"], p["image"])
+    assert arc["label"]["busy"] <= AN.QUIET
+    for w, h in SIZES:
+        for o in AN.plan(s, a, w, h)["annotations"]:
+            if o["label"] and o["label"]["placed"]:
+                assert o["label"]["busy"] <= AN.QUIET, (w, h, o["id"])
+                assert abs(AN.busy(cm, AN.plan(s, a, w, h)["image"], o["label"]["box"]) - o["label"]["busy"]) < 1e-12
+    _no_content(monkeypatch)
+    p0 = AN.plan(s, a, 1080, 1920)
+    arc0 = next(o for o in p0["annotations"] if o["id"] == "an.arcade")
+    assert arc0["label"]["placed"] and arc0["label"]["busy"] == 0.0     # no map: no measure, list order
+    assert AN.busy(cm, p0["image"], arc0["label"]["box"]) > AN.QUIET        # … and it lands on busy content
+    assert arc0["label"]["slot"] != "Q"
+
+
+def test_without_a_content_map_the_grid_search_is_not_used(monkeypatch):
+    _no_content(monkeypatch)
+    for s, w, h, p in _all_plans():
+        for o in p["annotations"]:
+            if o["label"]:
+                assert o["label"]["slot"] != "Q" and o["label"]["busy"] == 0.0
+            if o["inset"]:
+                assert o["inset"]["busy"] == 0.0
+
+
+def test_lint_stale_content_map_and_busy_callout(tmp_path, monkeypatch):
+    def crowd(d):
+        s = d["slides"][0]
+        s.pop("events")
+        for a in s["evidence_annotations"]:
+            a["label"] = "A much longer description of " + a["label"].lower() + " and everything around it"
+    w = [m for lvl, m in _lint(tmp_path, crowd) if lvl == "WARN"]
+    assert any("covers busy image content" in m or "has no free place" in m for m in w), w
+    monkeypatch.setattr(AN, "CONTENT", {k: dict(v, sha256="0" * 64) for k, v in AN.CONTENT.items()})
+    w2 = [m for lvl, m in _lint(tmp_path, lambda d: None) if lvl == "WARN"]
+    assert any("content map of 'illus.synthetic.caravanserai' is stale" in m for m in w2), w2
+    assert any("content map of 'illus.synthetic.letter' is stale" in m for m in w2), w2
+
+
+@needs_node
+def test_busy_twin_bit_identical():
+    a = _asset("illus.synthetic.caravanserai")
+    imgs = [[332.0, 64.0, 1256.0, 785.0], [64.0, 579.0, 952.0, 595.0], [17.3, 41.9, 333.3, 208.31]]
+    import random
+    rnd = random.Random(52)
+    boxes = [[rnd.uniform(0, 1300), rnd.uniform(0, 900), rnd.uniform(1, 600), rnd.uniform(1, 120)] for _ in range(60)]
+    py = [[AN.busy(AN.content_map(a), im, b) for b in boxes] for im in imgs]
+    js = _harness(f"const a={json.dumps(a)},I={json.dumps(imgs)},B={json.dumps(boxes)};"
+                  "const cm=H.annotations.contentMap(a);"
+                  "process.stdout.write(JSON.stringify([cm===null, I.map((im)=>B.map((b)=>H.annotations.busy(cm,im,b)))]));")
+    r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0, r.stderr
+    nul, got = json.loads(r.stdout)
+    assert nul is False and got == py
+    assert any(v > AN.QUIET for row in py for v in row) and any(v == 0.0 for row in py for v in row)
