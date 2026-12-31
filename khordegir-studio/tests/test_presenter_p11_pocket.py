@@ -33,25 +33,30 @@ def pocket_scene(grey_shirt: bool = False, seed: int = 5):
     front of his chin from the left — palm low, four fingers up, the index finger touching his cheek at its tip and
     the thumb side reaching his beard at the bottom: the wall between them is closed in on all sides.
     → (image, true alpha, the model's mask 256×144 with the pocket filled at 1.0, the pocket region)."""
+    from scipy.ndimage import label
     rng = np.random.default_rng(seed)
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     head = np.hypot(xx - 400, (yy - 140) * 0.8) < 75
-    beard = head & (yy > 160)
+    neck = (np.abs(xx - 400) < 50) & (yy > 180) & (yy < 262)
+    head = head | neck
+    beard = head & (yy > 185) & (yy < 240)
     body = (yy > 250) & (np.abs(xx - 400) < 170)
-    palm = (np.abs(xx - 280) < 52) & (yy > 210) & (yy < 300)
+    palm = (np.abs(xx - 270) < 50) & (yy > 200) & (yy < 300)
     fingers = np.zeros_like(head)
-    for cx in (238, 262, 286, 310):   # four fingers, 18 px wide, 6 px apart, up from the palm
+    for cx in (232, 256, 280):   # three fingers up from the palm, apart from his face
         fingers |= (np.abs(xx - cx) < 9) & (yy > 110) & (yy < 215)
-    index = (np.abs(xx - (318 + (215 - yy) * 0.12)) < 9) & (yy > 120) & (yy < 215)   # leaning in to the cheek
-    thumb = (np.abs(yy - (250 - (xx - 320) * 0.5)) < 10) & (xx > 320) & (xx < 345)  # reaching the beard
+    index = (xx > 304) & (xx < 334) & (yy > 112) & (yy < 300)      # the index finger, its tip on his cheek
+    thumb = (xx > 304) & (xx < 372) & (yy > 236) & (yy < 256)      # the thumb side, reaching his beard
     hand = palm | fingers | index | thumb
     a = (head | body | hand).astype(np.float32)
-    pocket = (xx > 332) & (xx < 352) & (yy > 175) & (yy < 228) & (a < 0.5)
+    lab, _ = label(a < 0.5)
+    pocket = lab == lab[222, 346]                                    # the wall closed in by finger, cheek and thumb
+    assert pocket.sum() < 3000
     col = np.where(beard[..., None], BEARD, SKIN)
     col = np.where((body & ~hand & ~head)[..., None], WALL * 0.98 if grey_shirt else PINK, col)
     if grey_shirt:   # his grey shirt runs up between the hand and the chin (in front of the thumb): the "pocket" is
         # his shirt now, one piece with the rest of it
-        up = (xx > 332) & (xx < 352) & (yy > 175) & (yy < 262)
+        up = pocket | ((xx > 340) & (xx < 360) & (yy > 200) & (yy < 262))
         a = np.maximum(a, up.astype(np.float32))
         col = np.where(up[..., None], WALL * 0.98, col)
     a = gaussian_filter(a, 0.7)

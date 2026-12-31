@@ -204,7 +204,7 @@ def islands(person: np.ndarray, skin: Optional[np.ndarray], face: Optional[np.nd
 
 def _skin_like(c: np.ndarray) -> np.ndarray:
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
-    return (r > 0.1) & (r >= g) & (g >= b * 0.8) & (r - b > 0.04) & (r - b > 0.1 * r)
+    return (0.299 * r + 0.587 * g + 0.114 * b > 0.2) & (r - g > 0.07) & (g >= b * 0.8) & (r - b > 0.1 * r)
 
 
 def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None) -> np.ndarray:
@@ -254,10 +254,11 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
         sk = sk | (skin > 0.5)
     if face is not None:
         sk = sk | (face > 0.5)
-    nRoom = np.zeros(nl + 1); nPers = np.zeros(nl + 1); nSkin = np.zeros(nl + 1); nUn = np.zeros(nl + 1)
+    nRoom = np.zeros(nl + 1); nPers = np.zeros(nl + 1); nSkin = np.zeros(nl + 1); nUn = np.zeros(nl + 1); sD = np.zeros((4, nl + 1))
     cmean = cs / np.maximum(area, 1)[:, None]
     pers = (q >= 128) & ~cand
-    for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
+    dark = (col * np.array([0.299, 0.587, 0.114], F32)).sum(-1) < 0.2   # his beard / hair (for the both-sides test)
+    for di, (dx, dy) in enumerate(((-1, 0), (1, 0), (0, -1), (0, 1))):
         y0, y1 = max(0, -dy), mh - max(0, dy)
         x0, x1 = max(0, -dx), mw - max(0, dx)
         la = lab[y0:y1, x0:x1]
@@ -275,12 +276,17 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
         nRoom += np.bincount(la[r_], minlength=nl + 1)
         nPers += np.bincount(la[p_], minlength=nl + 1)
         nSkin += np.bincount(la[p_ & sk[ty, tx]], minlength=nl + 1)
+        sD[di] = np.bincount(la[p_ & (sk[ty, tx] | dark[ty, tx])], minlength=nl + 1)
         un = np.sqrt(((col[ty, tx] - cmean[la]) ** 2).sum(-1)) > 0.1
         nUn += np.bincount(la[p_ & un], minlength=nl + 1)
     a_ = area[idx]; nP = nPers[idx]; nR = nRoom[idx]; nS = nSkin[idx]
     # clearly unlike him round it: most of the border's probes differ from the patch's mean colour
-    acc = ((a_ >= 12) & (a_ <= 0.04 * n) & (nP >= 0.5 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= 0.06)
-           & (nUn[idx] >= 0.6 * nP) & (nP > 0))
+    sm = np.maximum(2, 0.2 * nP)
+    acc = ((a_ >= 12) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= 0.06)
+           & (nUn[idx] >= 0.6 * nP) & (nP > 0)
+           # closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and
+           # right, or above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
+           & (((sD[0, idx] >= sm) & (sD[1, idx] >= sm)) | ((sD[2, idx] >= sm) & (sD[3, idx] >= sm))))
     if not acc.any():
         return person
     out = np.asarray(person, F32).copy()

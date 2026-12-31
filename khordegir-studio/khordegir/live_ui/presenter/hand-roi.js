@@ -84,11 +84,11 @@
   // SURE there (≈ 1.0), so no edge test downstream ever reaches it, and with no valid background scan nothing else
   // does either. Here, at the model's size with the frame's colours (rgba: the model's own copy, mw×mh RGBA 0..255):
   // a patch of "person" whose colour matches the room the model is sure of nearby (≤ 160 camera px at 720p), that is
-  // mostly bordered by him (not by the room), and a good share of that border is skin (a hand, his face — not his
-  // shirt), and clearly unlike the parts of him round it, is the room: its mask drops to the room's level.
+  // mostly bordered by him (≥ 75 %, not by the room), a good share of that border is skin (a hand, his face — not
+  // his shirt or hair) on both sides of it, and clearly unlike the parts of him round it, is the room: its mask drops to the room's level.
   // A grey shirt in a grey room is one big patch bordered by shirt, not a small one bordered by skin: it stays.
   // Mirror: presenter_ml.pockets. Changes person in place; returns the number of cells opened.
-  function skinLike(r, g, b) { return r > 0.1 && r >= g && g >= b * 0.8 && r - b > 0.04 && r - b > 0.1 * r; }
+  function skinLike(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b > 0.2 && r - g > 0.07 && g >= b * 0.8 && r - b > 0.1 * r; }
   let B0 = null;
   function buf(n) {
     if (!B0 || B0.n !== n) B0 = { n, col: new Float32Array(n * 3), tmp: new Float32Array(n * 3), cand: new Uint8Array(n), dB: new Float32Array(n),
@@ -144,7 +144,7 @@
     for (let i0 = 0; i0 < n; i0++) {
       if (!cand[i0] || lab[i0]) continue;
       nl += 1; let sp = 0, np = 0, nq = 0; stack[sp++] = i0; lab[i0] = nl;
-      let cr = 0, cg = 0, cb = 0, sd = 0, nRoom = 0, nPers = 0, nSkin = 0;
+      let cr = 0, cg = 0, cb = 0, sd = 0, nRoom = 0, nPers = 0, nSkin = 0; const sD = [0, 0, 0, 0];
       while (sp) {
         const k = stack[--sp], x = k % mw; pix[np++] = k;
         cr += col[k * 3]; cg += col[k * 3 + 1]; cb += col[k * 3 + 2]; sd += dB[k];
@@ -160,10 +160,16 @@
           const x3 = x + 4 * dx, y3 = y + 4 * dy, j3 = y3 * mw + x3;
           const t = x3 >= 0 && x3 < mw && y3 >= 0 && y3 < mh && person[j3] >= 128 && !cand[j3] ? j3 : j;
           prb[nq++] = t;
-          if ((skin && skin[t] > 0.5) || (face && face[t] > 0.5) || skinLike(col[t * 3], col[t * 3 + 1], col[t * 3 + 2])) nSkin += 1;
+          const isSkin = (skin && skin[t] > 0.5) || (face && face[t] > 0.5) || skinLike(col[t * 3], col[t * 3 + 1], col[t * 3 + 2]);
+          if (isSkin) nSkin += 1;
+          if (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2) sD[d] += 1;   // or his dark beard / hair
         }
       }
-      if (!nPers || np < 12 || np > 0.04 * n || nPers < 0.5 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > 0.06) continue;
+      if (!nPers || np < 12 || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > 0.06) continue;
+      // closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and right, or
+      // above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
+      const sm = Math.max(2, 0.2 * nPers);
+      if (!((sD[0] >= sm && sD[1] >= sm) || (sD[2] >= sm && sD[3] >= sm))) continue;
       // clearly unlike him round it: most of the border's probes differ from the patch's mean colour
       let nu = 0; const mr = cr / np, mg = cg / np, mb = cb / np;
       for (let t = 0; t < nq; t++) { const k = prb[t]; if (Math.hypot(col[k * 3] - mr, col[k * 3 + 1] - mg, col[k * 3 + 2] - mb) > 0.1) nu += 1; }
