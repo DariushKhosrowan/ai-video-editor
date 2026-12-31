@@ -846,6 +846,7 @@
       gl.bindTexture(gl.TEXTURE_2D, this.tMask); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data); this.hasMask = true; this.maskW = w; this.maskH = h;
       const x = extra || {};
+      this.maskModel = x.model || "";   // P11: "multiclass" (Best) is cut at 0.4 (FS_MLFUSE u_mlo / u_mhi)
       if (x.data2 && x.roi) {
         if (!this.tMask2) this.tMask2 = this._tex(true);
         gl.bindTexture(gl.TEXTURE_2D, this.tMask2); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
@@ -1155,7 +1156,10 @@
       gl.uniform1i(P.u.u_hasNoise, this.hasNoise ? 1 : 0); gl.uniform1i(P.u.u_hasPrev, M.hasPrev ? 1 : 0);
       gl.uniform1f(P.u.u_plateW, p.plateFuse == null ? 1 : +p.plateFuse); gl.uniform1f(P.u.u_s0, this.mlS0 || 0.02);
       gl.uniform1f(P.u.u_temporal, Math.max(0, Math.min(0.9, p.mlTemporal == null ? 0.5 : +p.mlTemporal)));
-      gl.uniform1f(P.u.u_mlo, p.mlLo == null ? 0.2 : +p.mlLo); gl.uniform1f(P.u.u_mhi, p.mlHi == null ? 0.8 : +p.mlHi);
+      // P11: Best's (multiclass) mask is cut at 0.4, not 0.5 — its soft curly-hair edge sat at 0.4…0.5 (grey-room IoU
+      // 0.9834 → 0.9852); a look's own mlLo / mlHi still apply, moved the same way (presenter_ml.MODEL_CUT)
+      const mco = this.maskModel === "multiclass" ? 0.1 : 0;
+      gl.uniform1f(P.u.u_mlo, (p.mlLo == null ? 0.2 : +p.mlLo) - mco); gl.uniform1f(P.u.u_mhi, (p.mlHi == null ? 0.8 : +p.mlHi) - mco);
       gl.uniform1f(P.u.u_sens, p.sensitivity || 1);
       gl.uniform1f(P.u.u_bandT, p.bandTight == null ? 1 : +p.bandTight); gl.uniform1f(P.u.u_bs, this.pw / 640);
       gl.uniform1f(P.u.u_colorT, p.colorChoke == null ? 1 : +p.colorChoke); gl.uniform1f(P.u.u_keyT, p.colorKey == null ? 1 : +p.colorKey); gl.uniform1f(P.u.u_mfl, p.maskFloor === 0 ? 0 : (this.maskFloorV || 0)); gl.uniform1f(P.u.u_plateAgree, this.plateAgree == null ? 0.5 : this.plateAgree);

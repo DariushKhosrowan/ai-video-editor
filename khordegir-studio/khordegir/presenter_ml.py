@@ -41,6 +41,7 @@ RVM = {
              "url": "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx"},
 }
 # the live engine's defaults (cutout-gl.js DEF / paramsFromLook)
+MODEL_CUT = {"multiclass": 0.1}   # P11: how far below 0.5 a model's mask is cut (live: cutout-gl.js)
 DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
             "sensitivity": 1.0, "bandTight": 1.0, "colorChoke": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
 
@@ -230,18 +231,31 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
     bc = np.bincount(bj[room], minlength=nbx * nby).astype(F32)
     bm = np.stack([np.bincount(bj[room], col[..., c][room], minlength=nbx * nby) for c in range(3)], -1) / np.maximum(bc, 1)[:, None]
     ok = bc >= 3
+    # each block's room colours within ±4 blocks, as a short list (a mean within 0.01 of one already listed is left out)
+    lists = []
+    for by_ in range(nby):
+        for bx_ in range(nbx):
+            L = []
+            for v in range(max(0, by_ - 4), min(nby - 1, by_ + 4) + 1):
+                for u in range(max(0, bx_ - 4), min(nbx - 1, bx_ + 4) + 1):
+                    j = v * nbx + u
+                    if not ok[j]:
+                        continue
+                    c = bm[j].astype(F32)
+                    if any(float(((c - e) ** 2).sum()) < 1e-4 for e in L):
+                        continue
+                    L.append(c)
+            lists.append(np.array(L, F32).reshape(-1, 3))
     ys, xs = np.nonzero(q >= 128)
     dB = np.full(ys.shape, 9.0, F32)
-    by, bx = ys // bh, xs // bw
+    bi = (ys // bh) * nbx + (xs // bw)
     c0 = col[ys, xs]
-    for v in range(-4, 5):
-        for u in range(-4, 5):
-            vv, uu = by + v, bx + u
-            inb = (vv >= 0) & (vv < nby) & (uu >= 0) & (uu < nbx)
-            j = np.clip(vv, 0, nby - 1) * nbx + np.clip(uu, 0, nbx - 1)
-            good = inb & ok[j]
-            d = np.sqrt(((c0 - bm[j]) ** 2).sum(-1))
-            dB = np.where(good, np.minimum(dB, d), dB)
+    for j in np.unique(bi):
+        L = lists[j]
+        if not len(L):
+            continue
+        k = bi == j
+        dB[k] = np.sqrt(((c0[k][:, None, :] - L[None]) ** 2).sum(-1).min(1))
     cand = np.zeros((mh, mw), bool); dmap = np.zeros((mh, mw), F32)
     k = dB < 0.07
     cand[ys[k], xs[k]] = True; dmap[ys[k], xs[k]] = dB[k]
@@ -736,7 +750,7 @@ class MlMatter:
         pw = min(self.proc_w, w)
         return pw, max(2, int(round(h * pw / w)))
 
-    def alpha(self, frame: np.ndarray, mask: Optional[np.ndarray], soft_model: bool = False) -> np.ndarray:
+    def alpha(self, frame: np.ndarray, mask: Optional[np.ndarray], soft_model: bool = False, model: str = "") -> np.ndarray:
         """``soft_model``: the mask is already a full-resolution alpha (MODNet / RVM) — no firm logit on it."""
         p = self.p
         H, W = frame.shape[:2]
@@ -750,7 +764,9 @@ class MlMatter:
         if soft_model:
             L = np.log(np.clip(m, 0.002, 0.998) / (1 - np.clip(m, 0.002, 0.998)))
         else:
-            mm = np.clip((m - p["mlLo"]) / max(1e-3, p["mlHi"] - p["mlLo"]), 0.002, 0.998)
+            # P11: Best's (multiclass) mask is cut at 0.4 (mirror of cutout-gl.js maskModel): its curly-hair edge sat at 0.4…0.5
+            mco = MODEL_CUT.get(model, 0.0)
+            mm = np.clip((m - p["mlLo"] + mco) / max(1e-3, p["mlHi"] - p["mlLo"]), 0.002, 0.998)
             L = np.log(mm / (1 - mm))
         # camera motion (frame difference, 4 neighbours, 3× on dark pixels): where he moves the matte may only shrink
         moving = np.zeros(m.shape, F32)

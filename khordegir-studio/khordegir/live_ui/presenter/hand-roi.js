@@ -122,22 +122,29 @@
     for (let i = 0; i < n; i++) if (person[i] < roomT) { const x = i % mw, y = (i - x) / mw, j = ((y / bh | 0) * nbx + (x / bw | 0));
       bc[j] += 1; bs[j * 3] += col[i * 3]; bs[j * 3 + 1] += col[i * 3 + 1]; bs[j * 3 + 2] += col[i * 3 + 2]; }
     for (let j = 0; j < nb; j++) if (bc[j] >= 3) { bs[j * 3] /= bc[j]; bs[j * 3 + 1] /= bc[j]; bs[j * 3 + 2] /= bc[j]; } else bc[j] = 0;
-    // each block's range of room colours within ±4 blocks: a cell outside it (+0.07) is no candidate (most of him)
-    for (let by = 0; by < nby; by++) for (let bx = 0; bx < nbx; bx++) { const o = (by * nbx + bx) * 3;
+    // each block's room colours within ±4 blocks, as a short list (a mean within 0.01 of one already listed is left
+    // out — a plain wall gives dozens of near-equal means), and their range: a cell outside it (+0.07) is no candidate
+    const lst = new Array(nb).fill(null);   // built when a cell of him in that block first needs it
+    const blockList = (bi) => {
+      const by = bi / nbx | 0, bx = bi - by * nbx, o = bi * 3, L = [];
       for (let v = Math.max(0, by - 4); v <= Math.min(nby - 1, by + 4); v++) for (let u = Math.max(0, bx - 4); u <= Math.min(nbx - 1, bx + 4); u++) {
         const j = v * nbx + u; if (!bc[j]) continue;
-        for (let c = 0; c < 3; c++) { const e = bs[j * 3 + c]; if (e < lo[o + c]) lo[o + c] = e; if (e > hi[o + c]) hi[o + c] = e; } } }
+        const r = bs[j * 3], g = bs[j * 3 + 1], b = bs[j * 3 + 2]; let dup = false;
+        for (let t = 0; t < L.length; t += 3) { const er = r - L[t], eg = g - L[t + 1], eb = b - L[t + 2]; if (er * er + eg * eg + eb * eb < 1e-4) { dup = true; break; } }
+        if (dup) continue;
+        L.push(r, g, b);
+        if (r < lo[o]) lo[o] = r; if (r > hi[o]) hi[o] = r; if (g < lo[o + 1]) lo[o + 1] = g; if (g > hi[o + 1]) hi[o + 1] = g; if (b < lo[o + 2]) lo[o + 2] = b; if (b > hi[o + 2]) hi[o + 2] = b; }
+      return (lst[bi] = Float32Array.from(L)); };
     const cand = B.cand, dB = B.dB; cand.fill(0);
     let nc = 0;
     for (let i = 0; i < n; i++) {
       if (person[i] < 128) continue;
-      const x = i % mw, y = (i - x) / mw, bx = x / bw | 0, by = y / bh | 0, o = (by * nbx + bx) * 3;
+      const x = i % mw, y = (i - x) / mw, bi = (y / bh | 0) * nbx + (x / bw | 0), o = bi * 3;
+      const L = lst[bi] || blockList(bi);
       const r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
       if (r < lo[o] - 0.07 || r > hi[o] + 0.07 || g < lo[o + 1] - 0.07 || g > hi[o + 1] + 0.07 || b < lo[o + 2] - 0.07 || b > hi[o + 2] + 0.07) continue;
       let d = 81;
-      for (let v = Math.max(0, by - 4); v <= Math.min(nby - 1, by + 4); v++) for (let u = Math.max(0, bx - 4); u <= Math.min(nbx - 1, bx + 4); u++) {
-        const j = v * nbx + u; if (!bc[j]) continue;
-        const er = r - bs[j * 3], eg = g - bs[j * 3 + 1], eb = b - bs[j * 3 + 2], e = er * er + eg * eg + eb * eb; if (e < d) d = e; }
+      for (let t = 0; t < L.length; t += 3) { const er = r - L[t], eg = g - L[t + 1], eb = b - L[t + 2], e = er * er + eg * eg + eb * eb; if (e < d) d = e; }
       if (d < 0.0049) { cand[i] = 1; dB[i] = Math.sqrt(d); nc += 1; }
     }
     if (!nc) return 0;

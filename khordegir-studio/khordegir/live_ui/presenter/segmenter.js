@@ -44,7 +44,7 @@
         const t0 = this.sentAt;
         if (d.mask) {
           if (this.latest && this.latest.frame && this.latest.frame !== d.frame) this.latest.frame.close();
-          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0 };
+          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0, model: this.model === "multiclass" ? "multiclass" : "" };
         } else if (d.frame) d.frame.close();
         if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; }
         if (t0 != null) this.lat = this.lat ? this.lat * 0.8 + (now() - t0) * 0.2 : now() - t0;   // send → result
@@ -154,7 +154,7 @@
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
           if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
             this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted);
-          res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
+          res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "" };
         });
         // the hand detail pass (see segmenter-worker.js)
         // (not on a lifted dark frame: a dim crop with no face in it fools the model into grey fog — tried in P9)

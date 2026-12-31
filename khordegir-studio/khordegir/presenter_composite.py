@@ -608,7 +608,8 @@ class Renderer:
                 # BMV2's own alpha at full resolution, as it is (our guided filter on top made its edges worse, P8)
                 a = seg if seg.shape == cam.shape[:2] else mt.resize(seg, cam.shape[1], cam.shape[0])
             else:
-                a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"))
+                a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"),
+                                  model=str(getattr(self.model, "model", "") or "") if self.engine == "mediapipe" else "")
             # nobody in the picture for ~1 s → the plain camera eases in (the live no-person fallback)
             self.lost = self.lost + 1 if pml.no_person(a) else 0
             self.whole += ((1.0 if self.lost >= self.fps else 0.0) - self.whole) * 0.12
