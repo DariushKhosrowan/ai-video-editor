@@ -41,6 +41,7 @@ RVM = {
              "url": "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx"},
 }
 # the live engine's defaults (cutout-gl.js DEF / paramsFromLook)
+FACE_FILE = "blaze_face_short_range.tflite"   # P12: the face guard's detector (vendor/mediapipe/MODELS.md)
 MODEL_CUT = {"multiclass": 0.1}   # P11: how far below 0.5 a model's mask is cut (live: cutout-gl.js)
 DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
             "sensitivity": 1.0, "bandTight": 1.0, "colorChoke": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
@@ -208,8 +209,11 @@ def _skin_like(c: np.ndarray) -> np.ndarray:
     return (0.299 * r + 0.587 * g + 0.114 * b > 0.2) & (r - g > 0.07) & (g >= b * 0.8) & (r - b > 0.1 * r)
 
 
+_NO_DETECTOR = object()
+
+
 def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None,
-            lifted: bool = False, hair: Optional[np.ndarray] = None) -> np.ndarray:
+            lifted: bool = False, hair: Optional[np.ndarray] = None, oval: Any = _NO_DETECTOR) -> np.ndarray:
     """P11 (mirror of KhHandRoi.pockets): enclosed room pockets — a small patch of wall his hand and his face close in
     on, which the person model fills at ≈ 1.0 (no edge test reaches it; no valid scan). A patch of "person" whose
     colour (3×3 mean) matches the sure room's colour nearby (blocks of ≈ 40 camera px, ±4 blocks), mostly bordered by
@@ -275,6 +279,8 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
     cmean = cs / np.maximum(area, 1)[:, None]
     pers = (q >= 128) & ~cand
     dark = (col * np.array([0.299, 0.587, 0.114], F32)).sum(-1) < 0.2   # his beard / hair (for the both-sides test)
+    if oval is not _NO_DETECTOR:   # P12: a dark probe counts as a side (his beard) only near his face — not a watch / sleeve
+        dark = dark & near_oval(oval, mw, mh, 1.9)
     for di, (dx, dy) in enumerate(((-1, 0), (1, 0), (0, -1), (0, 1))):
         y0, y1 = max(0, -dy), mh - max(0, dy)
         x0, x1 = max(0, -dx), mw - max(0, dx)
@@ -340,6 +346,100 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
         lab = np.where(newL > 0, newL, lab)
         out[newL > 0] = np.minimum(out[newL > 0], f / 255.0)
     return out
+
+
+def face_oval(det: Optional[Dict[str, Any]], crop: Tuple[int, int, int], W: int, H: int) -> Optional[Tuple[float, float, float, float]]:
+    """P12 (mirror of KhHandRoi.faceOval): the face oval (cx, cy, rx, ry in 0..1 of the frame) from a detection on a
+    square crop (``det``: score, box [x, y, w, h] and kp [[x, y] × 6] in 0..1 of the crop; crop = x0, y0, side in px):
+    the eyes, brows, nose and mouth — inside the cheeks' outer edge, where a hand pocket can sit."""
+    if not det or det.get("score", 0) < 0.5:
+        return None
+    bx, by, bw, bh = det["box"]
+    x0, y0, s = crop
+    kp = det.get("kp") or []
+    ex = 0.25 * (kp[0][0] + kp[1][0]) + 0.5 * kp[3][0] if len(kp) >= 4 else bx + bw / 2
+    return ((x0 + ex * s) / W, (y0 + (by + bh / 2) * s) / H, 0.36 * bw * s / W, 0.5 * bh * s / H)
+
+
+def near_oval(ov: Optional[Tuple[float, float, float, float]], mw: int, mh: int, k: float = 1.0) -> np.ndarray:
+    """The cells of an mw×mh grid over the frame inside the oval scaled by k (cell centres; mirror of KhHandRoi.near)."""
+    if ov is None:
+        return np.zeros((mh, mw), bool)
+    cx, cy, rx, ry = ov
+    yy, xx = np.mgrid[0:mh, 0:mw]
+    return (((xx + 0.5) / mw - cx) / (rx * k)) ** 2 + (((yy + 0.5) / mh - cy) / (ry * k)) ** 2 <= 1.0
+
+
+def face_guard(person: np.ndarray, ov: Optional[Tuple[float, float, float, float]]) -> np.ndarray:
+    """P12: the mask is 1 inside the face oval (the owner's eyes went see-through in a dim room). Returns a copy."""
+    if ov is None:
+        return person
+    out = np.asarray(person, F32).copy()
+    out[near_oval(ov, out.shape[1], out.shape[0])] = 1.0
+    return out
+
+
+def face_floor(alpha: np.ndarray, ov: Optional[Tuple[float, float, float, float]]) -> np.ndarray:
+    """P12 (cutout-gl.js u_faceOv): alpha is at least 1 − smoothstep(0.92, 1.05, oval distance) — 1 inside his face."""
+    if ov is None:
+        return alpha
+    H, W = alpha.shape[:2]
+    cx, cy, rx, ry = ov
+    yy, xx = np.mgrid[0:H, 0:W]
+    e = np.sqrt((((xx + 0.5) / W - cx) / rx) ** 2 + (((yy + 0.5) / H - cy) / ry) ** 2)
+    return np.maximum(alpha, 1.0 - ss(0.92, 1.05, e)).astype(F32)
+
+
+def face_crop(person: Optional[np.ndarray], W: int, H: int) -> Tuple[int, int, int]:
+    """Where to look for his face (mirror of KhHandRoi.faceCrop): a square of the frame's height round the top of the
+    person mask (0..1 at the model size; the last frame's)."""
+    s = min(W, H)
+    cx = W / 2
+    if person is not None:
+        mh, mw = person.shape
+        rows = np.nonzero((person > 128 / 255).sum(1) >= 3)[0]
+        if len(rows):
+            y0 = int(rows[0]); y1 = min(mh, y0 + max(2, int(round(0.2 * mh))))
+            ys, xs = np.nonzero(person[y0:y1] > 128 / 255)
+            if len(xs):
+                cx = (xs.mean() + 0.5) / mw * W
+    return int(round(max(0, min(W - s, cx - s / 2)))), int(round((H - s) / 2)), s
+
+
+class FaceFinder:
+    """BlazeFace short range (vendor/mediapipe, Apache-2.0) on the LiteRT interpreter: the best face on a 128×128
+    picture → {score, box, kp} in 0..1 (the live engine runs the same model through MediaPipe's FaceDetector)."""
+
+    def __init__(self) -> None:
+        try:
+            from ai_edge_litert.interpreter import Interpreter  # type: ignore
+        except ImportError:
+            from tflite_runtime.interpreter import Interpreter  # type: ignore
+        self._it = Interpreter(model_path=str(MP_DIR / FACE_FILE), num_threads=1)
+        self._it.allocate_tensors()
+        self._in = self._it.get_input_details()[0]["index"]
+        outs = {o["name"]: o["index"] for o in self._it.get_output_details()}
+        self._reg, self._cls = outs["regressors"], outs["classificators"]
+        an = []
+        for stride, k in ((8, 2), (16, 6)):
+            g = 128 // stride
+            for y in range(g):
+                for x in range(g):
+                    an += [((x + 0.5) / g, (y + 0.5) / g)] * k
+        self._an = np.array(an, F32)
+
+    def __call__(self, img: np.ndarray) -> Optional[Dict[str, Any]]:
+        x = mt.resize(np.asarray(img, F32)[..., :3], 128, 128) * 2.0 - 1.0
+        self._it.set_tensor(self._in, x[None].astype(F32))
+        self._it.invoke()
+        reg = self._it.get_tensor(self._reg)[0]
+        cls = self._it.get_tensor(self._cls)[0][:, 0]
+        i = int(np.argmax(cls))
+        score = float(1.0 / (1.0 + math.exp(-max(-80.0, min(80.0, float(cls[i]))))))
+        a = self._an[i]
+        cx, cy, w, h = reg[i, 0] / 128 + a[0], reg[i, 1] / 128 + a[1], reg[i, 2] / 128, reg[i, 3] / 128
+        kp = [[float(reg[i, 4 + 2 * k] / 128 + a[0]), float(reg[i, 5 + 2 * k] / 128 + a[1])] for k in range(6)]
+        return {"score": score, "box": [float(cx - w / 2), float(cy - h / 2), float(w), float(h)], "kp": kp}
 
 
 def hand_roi(skin: np.ndarray, person: np.ndarray, W: int, H: int, face: Optional[np.ndarray] = None) -> Optional[Tuple[int, int, int]]:
@@ -466,6 +566,26 @@ class MediaPipeModel:
             _, self.h, self.w, _ = [int(v) for v in self._in["shape"]]
             self.kind = "litert"
         self.provider = self.kind
+        # P12: the face guard (his face oval is always him); none when the detector cannot load
+        self.face_oval: Optional[Tuple[float, float, float, float]] = None
+        self._last: Optional[np.ndarray] = None
+        try:
+            self._ff: Optional[FaceFinder] = FaceFinder() if (MP_DIR / FACE_FILE).exists() else None
+        except Exception:
+            self._ff = None
+
+    def _face(self, frame: np.ndarray) -> Any:
+        if self._ff is None:
+            return _NO_DETECTOR
+        H, W = frame.shape[:2]
+        x0, y0, s = face_crop(self._last, W, H)
+        self.face_oval = face_oval(self._ff(np.asarray(frame, F32)[y0:y0 + s, x0:x0 + s]), (x0, y0, s), W, H)
+        return self.face_oval
+
+    def __call__(self, frame: np.ndarray) -> np.ndarray:
+        out = self._call(frame)
+        self._last = out
+        return out
 
     def _classes(self, frame: np.ndarray) -> np.ndarray:
         """Per-class confidence at the model size (H×W×C; C = 1 for the selfie models, 6 for multiclass)."""
@@ -484,16 +604,21 @@ class MediaPipeModel:
             return (e / e.sum(-1, keepdims=True)).astype(F32)
         return np.clip(out, 0, 1).astype(F32)
 
-    def __call__(self, frame: np.ndarray) -> np.ndarray:
+    def _call(self, frame: np.ndarray) -> np.ndarray:
+        ov = self._face(frame)
+        g = None if ov is _NO_DETECTOR else ov
         c = self._classes(frame)
         # P11: the model's copy of the frame at its size, for the enclosed-pocket test (pockets)
         rgb = mt.resize(np.asarray(frame, F32)[..., :3], c.shape[1], c.shape[0])
         if c.shape[-1] == 1:
-            return pockets(c[..., 0], rgb, lifted=self.skip_detail)
+            return face_guard(pockets(c[..., 0], rgb, lifted=self.skip_detail, oval=ov), g)
         if self.model != "multiclass":
-            return pockets(c[..., -1], rgb, lifted=self.skip_detail)
+            return face_guard(pockets(c[..., -1], rgb, lifted=self.skip_detail, oval=ov), g)
         person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
-        person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail, hair=c[..., 1])
+        # P12: the pockets pass only with a hand / arm (body skin outside the face) in the picture
+        if int(((c[..., 2] > 0.5) & (c[..., 3] < 0.5)).sum()) >= 24:
+            person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail, hair=c[..., 1], oval=ov)
+        person = face_guard(person, g)
         if not self.detail or self.skip_detail:
             return person
         H, W = frame.shape[:2]

@@ -331,7 +331,11 @@
     L.oldBm = old && old !== L.frameBm ? old : null;
     L.resCap = m.cap; L.segN = (L.segN || 0) + 1;
     // Best (auto) too slow on this computer: Balanced from now on (status says so)
-    if (L.seg && L.seg.auto && L.seg.model === "multiclass" && L.segN > 60 && L.seg.ms > 30 && !L.segDown) { L.segDown = "Best was " + Math.round(L.seg.ms) + " ms a frame here"; L.segTried = false; setTimeout(ensureSeg, 0); }
+    // P12: the step down needs a SUSTAINED slow Best — the median of its last 45 frames over 30 ms — not one spike in a
+    // running average (the owner's "Best was 79 ms" on an RTX 3050 that runs it in ≈ 18 ms); and only once the hand
+    // detail pass, the costliest optional step, had its chance to switch itself off (segmenter-worker.js)
+    const segMed = L.seg && L.seg.medianMs ? L.seg.medianMs() : (L.seg ? L.seg.ms : 0);
+    if (L.seg && L.seg.auto && L.seg.model === "multiclass" && L.segN > 90 && segMed > 30 && !L.segDown) { L.segDown = "Best was " + Math.round(segMed) + " ms a frame here"; L.segTried = false; setTimeout(ensureSeg, 0); }
     if (L.seg && L.seg.lat) { const want = L.seg.lat > 48 && L.segN > 30; if (want !== !!L.lagMode && (want || L.seg.lat < 34)) { L.lagMode = want; if (L.engine) L.engine.setParams({ maskLag: want ? 1 : 0 }); } }
   }
   // the camera's frame clock drives the model: each new camera frame goes to the worker the moment it is decoded
@@ -586,6 +590,7 @@
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), segModel: L.seg ? L.seg.model || "" : "", segGpu: L.seg ? L.seg.delegate || "" : "",
         segDown: L.segDown || "", noGpu: L.seg && L.seg.noGpu ? L.seg.noGpu : "", detail: !!(L.seg && L.seg.detail),
+        segSteps: L.seg && L.seg.steps ? Object.assign({}, L.seg.steps) : null, face: !!(L.seg && L.seg.faceOn), detailOff: !!(L.seg && L.seg.detailOff),
         latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
         visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
