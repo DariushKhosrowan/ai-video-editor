@@ -773,7 +773,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             bbase = last
 
             def do_brand(ctx):
-                return _brand.apply(ctx.output(bbase, "out"), ctx.out("out"), branding, crf=crf, upload=upload, log=say)
+                return _brand.apply(ctx.output(bbase, "out"), ctx.out("out"), branding, crf=crf, upload=upload, log=say, progress=prog(ctx))
             job.add(Step("branding", do_brand, label="Channel branding (" + " + ".join(branding["parts"]) + ")", deps=[bbase],
                          outputs={"out": dst}, final=("out",), options={"brand": _brand.options(branding), "crf": crf, **_q(upload)},
                          version=1, weight=3))

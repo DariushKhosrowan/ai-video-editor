@@ -90,6 +90,12 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
 
+## Channel branding (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Channel branding on finished videos** — a short animated **crest intro** (the crest grows in softly, channel name + handle fade in, ~2.5 s, 1.5–4), a **lower-third** (name / title card that slides in bottom-left — bottom-right in Persian — at 3 s for 6 s by default) and an **end screen** (thank-you line, **Subscribe** under the crest, an empty **Next video** frame for YouTube's end-screen element; 5–20 s, default 10). Added by Finish → MP4 as its very last step (after logo and music), at the video's own size and frame rate; raw takes stay clean. Name and handle come from `channel.yaml` (`name` / `handle`), the lower-third from the channel host; a video overrides them with `branding: {name, handle, lower_third: {name, title}, next}` in video.yaml. English cards in Montserrat / Inter, Persian cards right-to-left in Vazirmatn (drawn by headless Chromium; without it the crest is used alone). Off by default | Export → Channel branding on finished videos (all three) · Export → Channel branding… (each part, timing, Preview cards) · Export… → Channel branding (per export); CLI `khordegir finish <take> --brand intro,lower,end [--brand-intro-sec 2.5 --brand-end-sec 10 --brand-lower-at 3 --brand-lower-sec 6 --brand-crest file.png]` |
+
 ## Channel: playlists and YouTube publishing (2026-12-21)
 
 | Feature | Where |

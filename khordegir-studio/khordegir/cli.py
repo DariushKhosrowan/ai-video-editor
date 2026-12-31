@@ -269,7 +269,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--brand-end-sec", type=float, default=10.0, help="End screen length, 5-20 s (default 10)")
     p_fin.add_argument("--brand-lower-at", type=float, default=3.0, help="Lower-third start, seconds into the video (default 3)")
     p_fin.add_argument("--brand-lower-sec", type=float, default=6.0, help="Lower-third length, 2-20 s (default 6)")
-    p_fin.add_argument("--brand-crest", default=None, help="Crest image for the intro / end screen (default: the bundled Mazda Podcast crest)")
+    p_fin.add_argument("--brand-crest", default=None, help="Crest image for the intro / end screen (default: the bundled channel crest, assets/logos/mazda-media-512.png)")
     p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "normalize", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended; normalize = loudness only, the sound itself unchanged: one gain to --voice-lufs + a true-peak safety limiter ≤ -1.5 dBTP)")
     p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
     p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")

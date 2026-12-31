@@ -284,9 +284,45 @@ def duration(p: Path) -> float:
         return 0.0
 
 
-def build_graph(spec: Dict[str, Any], cards: Dict[str, Path], body_dur: float, body_audio: bool = True) -> Dict[str, Any]:
+def video_geometry(p: Path) -> Dict[str, Any]:
+    """{w, h, fps} of the first video stream (even sizes; 1920×1080 / 30 when unknown) — the branded file keeps the
+    finished video's own size and frame rate, so a 4K or 720p export is not rescaled."""
+    out = {"w": W, "h": H, "fps": FPS}
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        return out
+    r = subprocess.run([ffprobe, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,avg_frame_rate,r_frame_rate",
+                        "-of", "json", str(p)], capture_output=True, text=True)
+    try:
+        st = (json.loads(r.stdout or "{}").get("streams") or [{}])[0]
+        w, h = int(st.get("width") or 0), int(st.get("height") or 0)
+        if w >= 16 and h >= 16:
+            out["w"], out["h"] = w - w % 2, h - h % 2
+        for k in ("avg_frame_rate", "r_frame_rate"):
+            a, _, b = str(st.get(k) or "").partition("/")
+            f = float(a) / float(b or 1) if a else 0.0
+            if 5 <= f <= 120:
+                out["fps"] = round(f, 3)
+                break
+    except (ValueError, ZeroDivisionError, TypeError, IndexError):
+        pass
+    return out
+
+
+def _fit(w: int, h: int, valign: str = "center") -> str:
+    """Scale a 1920×1080 card into w×h keeping its shape (transparent bars); ``valign`` bottom keeps a lower-third low."""
+    y = "(oh-ih)" if valign == "bottom" else "(oh-ih)/2"
+    return f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:{y}:color=0x00000000"
+
+
+def build_graph(spec: Dict[str, Any], cards: Dict[str, Path], body_dur: float, body_audio: bool = True,
+                geometry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
     """{inputs: [ffmpeg input args after the body (input 0)], graph, vout, aout, total} — the intro, the lower-third on
-    the body and the end screen, joined into one 1920×1080 / 30 fps stream."""
+    the body and the end screen, joined into one stream at the body's own size and frame rate (``geometry``: {w, h,
+    fps}; 1920×1080 / 30 by default). The cards are drawn at 1920×1080 and scaled to fit."""
+    geo = dict({"w": W, "h": H, "fps": FPS}, **(geometry or {}))
+    vw, vh, fps = int(geo["w"]), int(geo["h"]), geo["fps"]
+    k = min(vw / W, vh / H)  # card scale
     inputs: List[List[str]] = []
     idx = [1]
 
@@ -296,16 +332,16 @@ def build_graph(spec: Dict[str, Any], cards: Dict[str, Path], body_dur: float, b
         idx[0] += 1
         return i
 
-    norm = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,fps={FPS},setsar=1,format=yuv420p"
+    norm = f"scale={vw}:{vh}:force_original_aspect_ratio=decrease,pad={vw}:{vh}:(ow-iw)/2:(oh-ih)/2,fps={fps},setsar=1,format=yuv420p"
     g: List[str] = [f"[0:v:0]{norm},setpts=PTS-STARTPTS[body0]"]
     body = "[body0]"
     if "lower" in spec["parts"] and "lower" in cards and body_dur > 1:
         at = min(spec["lower_at"], max(0.0, body_dur - 2.5))
         d = min(spec["lower_sec"], max(1.5, body_dur - at - 0.2))
-        li = add(["-loop", "1", "-framerate", str(FPS), "-t", f"{at + d + 0.5:.3f}", "-i", str(cards["lower"])])
+        li = add(["-loop", "1", "-framerate", f"{fps:g}", "-t", f"{at + d + 0.5:.3f}", "-i", str(cards["lower"])])
         fd = 0.45
-        slide = 60 * (1 if not spec.get("rtl") else -1)
-        g.append(f"[{li}:v]format=rgba,fade=in:st={at:.3f}:d={fd}:alpha=1,fade=out:st={at + d - fd:.3f}:d={fd}:alpha=1[lt]")
+        slide = round(60 * k) * (1 if not spec.get("rtl") else -1)
+        g.append(f"[{li}:v]format=rgba,{_fit(vw, vh, 'bottom')},fade=in:st={at:.3f}:d={fd}:alpha=1,fade=out:st={at + d - fd:.3f}:d={fd}:alpha=1[lt]")
         x = f"'if(lt(t,{at:.3f}),{-slide},if(lt(t,{at + fd:.3f}),{-slide}*(1-(t-{at:.3f})/{fd}),0))'"
         g.append(f"{body}[lt]overlay=x={x}:y=0:eof_action=pass:enable='between(t,{at:.3f},{at + d:.3f})',format=yuv420p[bodyl]")
         body = "[bodyl]"
@@ -317,18 +353,19 @@ def build_graph(spec: Dict[str, Any], cards: Dict[str, Path], body_dur: float, b
     total = body_dur
     if "intro" in spec["parts"]:
         T = spec["intro_sec"]
-        ci = add(["-loop", "1", "-framerate", str(FPS), "-t", f"{T:.3f}", "-i", spec["crest"]])
-        g.append(f"color=c={BG}:s={W}x{H}:r={FPS}:d={T:.3f},format=yuv420p[ibg]")
-        # the crest grows from 78 % to 100 % of 420 px in the first 0.9 s (eased) and fades in
-        # (scaled per frame, then padded back to a fixed 420×420 canvas so the size never changes mid-stream)
-        g.append(f"[{ci}:v]format=rgba,fade=in:st=0:d=0.6:alpha=1,scale=420:420,"
-                 f"scale=w='trunc(420*(0.78+0.22*min(1,t/0.9)*(2-min(1,t/0.9)))/2)*2':h=-2:eval=frame,"
-                 f"pad=420:420:'(ow-iw)/2':'(oh-ih)/2':color=0x00000000:eval=frame,format=rgba[icr]")
-        g.append(f"[ibg][icr]overlay=x='(W-w)/2':y='(H-h)/2-110':shortest=1[ic]")
+        cs = max(16, int(round(420 * k / 2)) * 2)  # the crest: 420 px on 1080p
+        ci = add(["-loop", "1", "-framerate", f"{fps:g}", "-t", f"{T:.3f}", "-i", spec["crest"]])
+        g.append(f"color=c={BG}:s={vw}x{vh}:r={fps:g}:d={T:.3f},format=yuv420p[ibg]")
+        # the crest grows from 78 % to 100 % in the first 0.9 s (eased) and fades in (scaled per frame, then padded
+        # back to a fixed square canvas so the size never changes mid-stream)
+        g.append(f"[{ci}:v]format=rgba,fade=in:st=0:d=0.6:alpha=1,scale={cs}:{cs},"
+                 f"scale=w='trunc({cs}*(0.78+0.22*min(1,t/0.9)*(2-min(1,t/0.9)))/2)*2':h=-2:eval=frame,"
+                 f"pad={cs}:{cs}:'(ow-iw)/2':'(oh-ih)/2':color=0x00000000:eval=frame,format=rgba[icr]")
+        g.append(f"[ibg][icr]overlay=x='(W-w)/2':y='(H-h)/2-{round(110 * k)}':shortest=1[ic]")
         cur = "[ic]"
         if "title" in cards:
-            ti = add(["-loop", "1", "-framerate", str(FPS), "-t", f"{T:.3f}", "-i", str(cards["title"])])
-            g.append(f"[{ti}:v]format=rgba,fade=in:st=0.7:d=0.6:alpha=1[ititle]")
+            ti = add(["-loop", "1", "-framerate", f"{fps:g}", "-t", f"{T:.3f}", "-i", str(cards["title"])])
+            g.append(f"[{ti}:v]format=rgba,{_fit(vw, vh)},fade=in:st=0.7:d=0.6:alpha=1[ititle]")
             g.append(f"{cur}[ititle]overlay=0:0:shortest=1[it]")
             cur = "[it]"
         g.append(f"{cur}fade=out:st={T - 0.45:.3f}:d=0.45,format=yuv420p,setsar=1[intro]")
@@ -341,26 +378,34 @@ def build_graph(spec: Dict[str, Any], cards: Dict[str, Path], body_dur: float, b
     if "end" in spec["parts"]:
         T = spec["end_sec"]
         box = end_crest_box(spec)
+        ox, oy = (vw - W * k) / 2, (vh - H * k) / 2  # where the fitted card sits
+        bs = max(16, int(round(box["size"] * k / 2)) * 2)
+        bx, by = round(ox + box["x"] * k), round(oy + box["y"] * k)
         if "end" in cards:
-            ei = add(["-loop", "1", "-framerate", str(FPS), "-t", f"{T:.3f}", "-i", str(cards["end"])])
-            g.append(f"[{ei}:v]format=yuv420p,scale={W}:{H},setsar=1[ebg]")
+            ei = add(["-loop", "1", "-framerate", f"{fps:g}", "-t", f"{T:.3f}", "-i", str(cards["end"])])
+            g.append(f"color=c={BG}:s={vw}x{vh}:r={fps:g}:d={T:.3f}[ebk]")
+            g.append(f"[{ei}:v]format=rgba,{_fit(vw, vh)}[ecard]")
+            g.append("[ebk][ecard]overlay=0:0:shortest=1,format=yuv420p,setsar=1[ebg]")
         else:
-            g.append(f"color=c={BG}:s={W}x{H}:r={FPS}:d={T:.3f},format=yuv420p[ebg]")
-        ci = add(["-loop", "1", "-framerate", str(FPS), "-t", f"{T:.3f}", "-i", spec["crest"]])
-        g.append(f"[{ci}:v]format=rgba,scale={box['size']}:-1,fade=in:st=0.3:d=0.8:alpha=1[ecr]")
-        g.append(f"[ebg][ecr]overlay={box['x']}:{box['y']}:shortest=1,fade=in:st=0:d=0.5,format=yuv420p,setsar=1[endv]")
+            g.append(f"color=c={BG}:s={vw}x{vh}:r={fps:g}:d={T:.3f},format=yuv420p[ebg]")
+        ci = add(["-loop", "1", "-framerate", f"{fps:g}", "-t", f"{T:.3f}", "-i", spec["crest"]])
+        g.append(f"[{ci}:v]format=rgba,scale={bs}:-2,fade=in:st=0.3:d=0.8:alpha=1[ecr]")
+        g.append(f"[ebg][ecr]overlay={bx}:{by}:shortest=1,fade=in:st=0:d=0.5,format=yuv420p,setsar=1[endv]")
         g.append(f"anullsrc=r=48000:cl=stereo,atrim=0:{T:.3f}[aend]")
         segs_v.append("[endv]")
         segs_a.append("[aend]")
         total += T
     n = len(segs_v)
     g.append("".join(v + a for v, a in zip(segs_v, segs_a)) + f"concat=n={n}:v=1:a=1[vout][aout]")
-    return {"inputs": inputs, "graph": ";".join(g), "vout": "[vout]", "aout": "[aout]", "total": round(total, 3)}
+    return {"inputs": inputs, "graph": ";".join(g), "vout": "[vout]", "aout": "[aout]", "total": round(total, 3),
+            "size": [vw, vh], "fps": fps}
 
 
 def apply(src: str | Path, dst: str | Path, spec: Dict[str, Any], crf: int = 18, upload: Any = False,
-          log: Optional[Callable[[str], None]] = None, work: Optional[Path] = None) -> Dict[str, Any]:
-    """``src`` (a finished MP4) → ``dst`` with the crest intro / lower-third / end screen of ``spec``."""
+          log: Optional[Callable[[str], None]] = None, work: Optional[Path] = None,
+          progress: Optional[Callable[..., None]] = None) -> Dict[str, Any]:
+    """``src`` (a finished MP4) → ``dst`` with the crest intro / lower-third / end screen of ``spec``. The encode runs
+    on the GPU the Performance mode picks (perf.run), on the CPU again when that fails."""
     src, dst = Path(src), Path(dst)
     say = log or (lambda m: None)
     tmpd = Path(tempfile.mkdtemp(prefix="khordegir-brand-", dir=str(work) if work else None))
@@ -369,20 +414,27 @@ def apply(src: str | Path, dst: str | Path, spec: Dict[str, Any], crf: int = 18,
         if "lower" in spec["parts"] and "lower" not in cards:
             say("branding: lower-third skipped (no text card)")
         body_dur = duration(src)
-        gr = build_graph(spec, cards, body_dur, _has_audio(src))
+        geo = video_geometry(src)
+        gr = build_graph(spec, cards, body_dur, _has_audio(src), geo)
         from . import perf
         args = [_ffmpeg(), "-y", "-v", "error", "-i", str(src)]
         for a in gr["inputs"]:
             args += a
-        args += ["-filter_complex", gr["graph"], "-map", gr["vout"], "-map", gr["aout"], *perf.cpu_args(crf, "medium", upload),
-                 "-pix_fmt", "yuv420p", "-r", str(FPS), *perf.audio_args(upload), "-movflags", "+faststart", str(dst)]
-        subprocess.run(args, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        args += ["-filter_complex", gr["graph"], "-map", gr["vout"], "-map", gr["aout"],
+                 *perf.cpu_args(crf, "medium", upload, geo["h"], geo["fps"]),
+                 "-pix_fmt", "yuv420p", "-r", f"{geo['fps']:g}", *perf.audio_args(upload), "-movflags", "+faststart", str(dst)]
+        if progress is None:
+            perf.run(args, lambda c: subprocess.run(c, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True), log=say)
+        else:
+            from .steps import run_ffmpeg
+            perf.run(args, lambda c: run_ffmpeg(c, duration=gr["total"], progress=progress), log=say)
         say(f"branding: {' + '.join(spec['parts'])} · {spec['name']}" + (f" {spec['handle']}" if spec.get("handle") else "")
             + (" (Persian, RTL)" if spec.get("rtl") else ""))
         return {"out": str(dst), "parts": spec["parts"], "cards": sorted(cards), "duration": gr["total"],
                 "name": spec["name"], "handle": spec.get("handle", ""), "lang": spec.get("lang", "en")}
     except subprocess.CalledProcessError as e:
-        raise RuntimeError("branding: ffmpeg failed: " + (e.stderr or b"").decode("utf-8", "replace")[-800:]) from e
+        err = e.stderr if isinstance(e.stderr, str) else (e.stderr or b"").decode("utf-8", "replace")
+        raise RuntimeError("branding: ffmpeg failed: " + err[-800:]) from e
     finally:
         shutil.rmtree(tmpd, ignore_errors=True)
 

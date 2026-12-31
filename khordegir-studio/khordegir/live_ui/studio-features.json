@@ -666,6 +666,12 @@
    "before": "(new) — nothing told you which lines to say into the camera",
    "after": "On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…, Persian too) the prompter shows **Look at the lens ▲** at its top edge, pulsing at first, and the line gets an accent; `lens: true / false` on a beat in video.yaml forces it; View → **Eye-contact cue on hook lines** (on by default). Only in the prompter, never in the video",
    "selector": "[data-feature='prompter.lens_cue']"
+  },
+  {
+   "id": "channel_branding",
+   "before": "(new) — finished videos had no channel intro, name card or end screen",
+   "after": "Export → **Channel branding on finished videos** (all three at once) / **Channel branding…** (each part, timing, preview), and Export… → Channel branding per export: a short animated **crest intro** (~2.5 s, 1.5–4), a **lower-third** (name / title, bottom-left; bottom-right in Persian) and an **end screen** (thank-you, Subscribe under the crest, a Next-video frame; 5–20 s, default 10) added by Finish → MP4 as its last step. Name and handle from channel.yaml, a video's `branding:` block in video.yaml overrides them; Persian videos right-to-left in Vazirmatn. Off by default; CLI `khordegir finish <take> --brand intro,lower,end`",
+   "selector": "#mBrand,[data-feature='export.branding'],#exSecBrand"
   }
  ]
 }
