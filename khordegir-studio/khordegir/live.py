@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
+from . import branding, finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
 from .prefs_store import PROJECT_KEYS, PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -2337,6 +2337,7 @@ class LiveApp:
         if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
             args += ["--project", str(self.pdir)]  # the expectation: finish refuses a take of another project
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
+            args += branding.cli_args(branding.from_prefs(self.prefs(), self.pdir))  # → Channel branding: intro / lower-third / end
             args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
             args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
         if TOOLS[tool][0] == "music":  # the Music settings apply whether or not Finish uses them
@@ -2431,6 +2432,7 @@ class LiveApp:
         if out is not None:
             args += ["-o", str(out)]
         args += watermark.cli_args(watermark.from_prefs(prefs, tproj))
+        args += branding.cli_args(branding.from_prefs(prefs, tproj))  # crest intro / lower-third / end screen (branding.py)
         vf = None
         if body.get("voiceFile"):  # your own enhanced voice (Adobe Podcast …) instead of the built-in clean-up
             vf = voice_file.find_enhanced(rec)
@@ -2458,7 +2460,7 @@ class LiveApp:
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
                 "profile": prof.get("badge", ""), "profileId": prof.get("id", ""),
                 "voiceFile": vf.name if vf else "", **prov.identity(tproj),
-                "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
+                "music": bool(music_lib.from_prefs(prefs, tproj)), "branding": branding.describe(branding.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
                 "publish": pub["publish"] if pub else None}
         jid = self.jobs.start_chain(steps, PKG_DIR.parent, {"export": info})
         return {"job": jid, **info}
@@ -3255,6 +3257,20 @@ class LiveApp:
                     return self._json(app.voice_status())
                 if p == "/live/soundcheck":
                     return self._json(app.last_sound_check())
+                if p == "/live/branding":  # Export → Channel branding…: what the cards will say (channel.yaml ⊕ video.yaml)
+                    from . import branding as _brand
+                    spec = _brand.make("intro,lower,end", app.pdir)
+                    return self._json(dict(_brand.describe(spec), on=bool(_brand.from_prefs(app.prefs(), app.pdir))))
+                if p == "/live/branding/preview":  # one card as PNG (headless Chromium draws it, Persian shaped)
+                    from . import branding as _brand
+                    card = (parse_qs(url.query).get("card") or ["end"])[0]
+                    if card not in ("title", "lower", "end"):
+                        return self._json({"error": "card: title | lower | end"}, 400)
+                    spec = _brand.from_prefs(dict(app.prefs(), brandIntro=True, brandLower=True, brandEnd=True), app.pdir)
+                    try:
+                        return self._send(200, _brand.preview_png(spec, card), "image/png", {"Cache-Control": "no-store"})
+                    except Exception as e:  # noqa: BLE001
+                        return self._json({"error": str(e)}, 503)
                 if p == "/live/logo":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
