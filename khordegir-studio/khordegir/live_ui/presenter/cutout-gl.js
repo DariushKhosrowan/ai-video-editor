@@ -885,8 +885,10 @@
       if (p.matte !== "key") {   // the person-model matte (default): model + background scan + guided filter
         this._mlMatte(px);
         this.frame += 1;
-        if (this.frame % 10 === 1) this._stats();
-        if (this.frame % 8 === 3) this._plateStats();
+        const asy = p.asyncRead !== false && typeof gl.fenceSync === "function";
+        if (asy) this._rbPoll();
+        if (this.frame % 10 === 1) { if (asy && this.frame > 1) this._rbStart("st", [() => this._statsDraw(1), () => this._statsDraw(0)], (r) => this._stats(r)); else this._stats(); }
+        if (this.frame % 8 === 3 && this.hasPlate) { if (asy) this._rbStart("pl", [() => this._plateDraw(0), () => this._plateDraw(1)], (r) => { if (this.hasPlate) this._plateStats(r); }); else this._plateStats(); }
         if (p.bgMode === "blur" || p.bgMode === "dim") this._roomBlur();
         return true;
       }
@@ -1024,12 +1026,46 @@
       if (this._modeVotes >= (ri.decided ? 3 : 1)) { ri.mode = want; this._modeVotes = 0; ri.reason = want === "dark" ? `dim picture (mean ${y.toFixed(2)})` : `bright wall (mean ${y.toFixed(2)})`; }
       ri.decided = true;
     }
-    _stats() {
+    _statsDraw(part) {
       const gl = this.gl, P = this.P.stats; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_alpha", this.cur.t, 1); this._bind(P, "u_key", this.T.key.t, 2); this._bind(P, "u_mask", this.tMask, 3);
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0);
-      gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.stats);
-      const km = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, km);
+      gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.stats);
+    }
+    // P13 — the 32×18 read-outs (stats, scan check) without a GPU stall: readPixels into a pixel-pack buffer + a fence,
+    // the data is picked up on a later frame once the fence has passed (a sync readPixels on this thread waited for the
+    // whole frame's GPU work, every 8th / 10th frame). params.asyncRead === false → the old synchronous read.
+    _rbStart(name, parts, done) {
+      const gl = this.gl, J = this.rbJobs || (this.rbJobs = []);
+      if (J.some((j) => j.name === name)) return;
+      const bufs = parts.map((draw, i) => {
+        draw();
+        const key = name + i, B = this.rbBufs || (this.rbBufs = {});
+        if (!B[key]) { B[key] = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B[key]); gl.bufferData(gl.PIXEL_PACK_BUFFER, 32 * 18 * 4, gl.STREAM_READ); }
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, B[key]); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, 0);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        return B[key];
+      });
+      const f = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      J.push({ name, f, bufs, done, age: 0 });
+    }
+    _rbPoll(all) {
+      const gl = this.gl, J = this.rbJobs; if (!J || !J.length) return;
+      for (let i = 0; i < J.length;) {
+        const j = J[i]; j.age += 1;
+        const st = gl.clientWaitSync(j.f, 0, 0);
+        // not passed yet: wait (a frame or two); after 4 frames take it anyway (a stall then, rather than stale stats)
+        if (st === gl.TIMEOUT_EXPIRED && !all && j.age < 4) { i++; continue; }
+        const arr = j.bufs.map((b) => { const a = new Uint8Array(32 * 18 * 4); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, a); return a; });
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteSync(j.f); J.splice(i, 1);
+        j.done(arr);
+      }
+    }
+    _stats(pre) {
+      const gl = this.gl;
+      let km;
+      if (pre) km = pre[0];
+      else { this._statsDraw(1); km = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, km); }
       // the person model gates the key only when it covers most of what is clearly not the wall: a model that finds
       // just a head (a cartoon, a turned back) must not cut the rest away — then the mask only fills holes
       if (this.hasMask) {
@@ -1038,8 +1074,9 @@
         const agree = kc > 8 ? both / kc : 1;
         this.gate += ((agree > 0.6 ? 1 : 0) - this.gate) * 0.5;
       } else this.gate = 0;
-      gl.uniform1i(P.u.u_part, 0); this._draw(P, this.T.stats);
-      const px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      let px;
+      if (pre) px = pre[1];
+      else { this._statsDraw(0); px = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, px); }
       let x0 = 1, y0 = 1, x1 = 0, y1 = 0, sa = 0, sw = 0; const fg = [0, 0, 0], wall = [0, 0, 0];
       for (let j = 0; j < 18; j++) for (let i = 0; i < 32; i++) {
         const k = (j * 32 + i) * 4, a = px[k + 3] / 255;
@@ -1215,13 +1252,19 @@
     }
     // exposure / white balance since the background scan (per-channel gains on surely-room cells) + "the camera moved
     // or the light changed" (what is left after the gains stays large for ~2 s)
-    _plateStats() {
-      if (!this.hasPlate) return;
+    _plateDraw(part) {
       const gl = this.gl, P = this.P.plstat; gl.useProgram(P.p);
       this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2); this._bind(P, "u_alpha", this.cur.t, 3);
       gl.uniform1i(P.u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0);
-      gl.uniform1i(P.u.u_part, 0); this._draw(P, this.T.stats); const a = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, a);
-      gl.uniform1i(P.u.u_part, 1); this._draw(P, this.T.stats); const b = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, b);
+      gl.uniform1i(P.u.u_part, part); this._draw(P, this.T.stats);
+    }
+    _plateStats(pre) {
+      if (!this.hasPlate) return;
+      const gl = this.gl;
+      let a, b;
+      if (pre) { a = pre[0]; b = pre[1]; }
+      else { this._plateDraw(0); a = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, a);
+        this._plateDraw(1); b = new Uint8Array(32 * 18 * 4); gl.readPixels(0, 0, 32, 18, gl.RGBA, gl.UNSIGNED_BYTE, b); }
       const r = [[], [], []], cells = [];
       for (let i = 0; i < 32 * 18; i++) {
         const k = i * 4; if (a[k + 3] < 200) continue;   // a cell near him

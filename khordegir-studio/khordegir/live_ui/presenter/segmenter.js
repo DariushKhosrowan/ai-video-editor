@@ -48,7 +48,7 @@
           this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0, model: this.model === "multiclass" ? "multiclass" : "", face: d.face || null };
         } else if (d.frame) d.frame.close();
         if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; this.hist.push(d.ms); if (this.hist.length > 45) this.hist.shift(); }
-        if (d.steps) this.steps = d.steps;
+        if (d.steps) { this.steps = d.steps; if (this.copyMs != null) this.steps.copy = +this.copyMs.toFixed(1); }
         if (d.detailOff && this.detail) { this.detail = false; this.detailOff = true; }
         if (t0 != null) this.lat = this.lat ? this.lat * 0.8 + (now() - t0) * 0.2 : now() - t0;   // send → result
         if (d.lift) this.lift = d.lift;
@@ -65,7 +65,9 @@
       this.sentAt = now(); this.capAt = cap == null ? this.sentAt : cap;
       // one full-resolution copy of the camera frame (the composite's picture); the worker resizes it for the model and
       // hands it back with the mask — no second copy, no pixel read-back on this thread
-      createImageBitmap(src).then((full) => { this.w.postMessage({ frame: full, ts: t, mw: this.mw, mh: this.mh, lowlight: this.lowlight, roi: this.roiOn }, [full]); })
+      const tb = now();
+      // P13: copyMs = the page's copy of the camera frame; t0abs lets the worker say how long the frame waited in its queue
+      createImageBitmap(src).then((full) => { this.copyMs = now() - tb; this.w.postMessage({ frame: full, ts: t, mw: this.mw, mh: this.mh, lowlight: this.lowlight, roi: this.roiOn, pack: this.packOn !== false, glResize: this.glResize, t0abs: (root.performance && performance.timeOrigin || 0) + now() }, [full]); })
         .catch(() => { this.busy = false; });
     }
     // non-blocking: sends this frame when the worker is free (else the newest frame goes out when it frees up) and returns
@@ -103,7 +105,7 @@
           if (ws) { ws.mw = 256; ws.mh = 256; ws.model = "square"; ws.auto = true; ws.noGpu = KhSegmenter.lastRenderer || "no GPU"; return ws; }
         } else {
           const md = pick(opts.model);
-          const wk = await KhSegmenterWorker.create(base, url, opts.model, opts.gpu === false ? "off" : "auto");
+          const wk = await KhSegmenterWorker.create(base, url, opts.model, opts.gpu === false ? "off" : opts.gpu === "force" ? "force" : "auto");
           if (wk) { wk.mw = md.w; wk.mh = md.h; wk.model = opts.model || "landscape"; return wk; }
         }
       }

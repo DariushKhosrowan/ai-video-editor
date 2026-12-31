@@ -590,7 +590,7 @@
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), segModel: L.seg ? L.seg.model || "" : "", segGpu: L.seg ? L.seg.delegate || "" : "",
         segDown: L.segDown || "", noGpu: L.seg && L.seg.noGpu ? L.seg.noGpu : "", detail: !!(L.seg && L.seg.detail),
-        segSteps: L.seg && L.seg.steps ? Object.assign({}, L.seg.steps) : null, face: !!(L.seg && L.seg.faceOn), detailOff: !!(L.seg && L.seg.detailOff),
+        segSteps: L.seg && L.seg.steps ? Object.assign({}, L.seg.steps, { draw: +(L.stats.drawMs || 0).toFixed(1) }) : null, face: !!(L.seg && L.seg.faceOn), detailOff: !!(L.seg && L.seg.detailOff),
         latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
         visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
