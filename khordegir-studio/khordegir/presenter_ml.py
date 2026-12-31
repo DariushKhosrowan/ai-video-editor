@@ -214,7 +214,8 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
     colour (3×3 mean) matches the sure room's colour nearby (blocks of ≈ 40 camera px, ±4 blocks), mostly bordered by
     him, a good share of that border skin, and clearly unlike the parts of him round it, drops to the room's level.
     ``person`` 0..1 at the model size, ``rgb`` the model's copy of the frame at that size (0..1); ``lifted``: a dark
-    frame lifted for the model (a closer colour match is asked: a dark wristband matched the lifted wall). Returns a copy."""
+    frame lifted for the model (a bigger patch and a closer colour match are asked: a dark wristband and a shadowed
+    forearm matched the lifted wall). Returns a copy."""
     from scipy import ndimage as ndi
     mh, mw = person.shape
     n = mw * mh
@@ -284,7 +285,7 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
     a_ = area[idx]; nP = nPers[idx]; nR = nRoom[idx]; nS = nSkin[idx]
     # clearly unlike him round it: most of the border's probes differ from the patch's mean colour
     sm = np.maximum(2, 0.2 * nP)
-    acc = ((a_ >= 12) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= (0.045 if lifted else 0.06))
+    acc = ((a_ >= (16 if lifted else 12)) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= (0.035 if lifted else 0.06))
            & (nUn[idx] >= 0.6 * nP) & (nP > 0)
            # not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
            & ((cmean[idx] * np.array([0.299, 0.587, 0.114], F32)).sum(-1) >= 0.2)
