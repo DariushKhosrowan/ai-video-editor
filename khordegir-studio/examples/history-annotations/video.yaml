@@ -1,0 +1,142 @@
+# history-annotations — Phase 5.2 example of the historical documentary visual system: annotations on images and
+# documents. Two history_evidence beats, each showing ONE evidence record with its provenance tag, then annotations
+# revealed one by one by events:
+#   1. an ILLUSTRATION (a generic caravanserai courtyard, own schematic drawing): a highlight box on the central iwan,
+#      a polygon on the left arcade, a point callout on a pack animal and a zoom-to-detail inset on the bales — the
+#      bales' reading is an interpretation, labelled as such;
+#   2. a SYNTHETIC FIXTURE document (a made-up merchant's note in French): an underline under line 2 with its
+#      transcription + translation strip, a dashed interpretation box on the margin note, a circle on the seal, a
+#      detail inset on the payment line.
+# Every image is the repository's own synthetic fixture (rights_status synthetic): no historical claim is made; the
+# annotations describe the drawings and the fixture's own text (editorial source).
+#   python3 -m khordegir lint examples/history-annotations
+#   python3 -m khordegir render examples/history-annotations --fps 30 -o /tmp/hist-annotations            # 16:9
+#   python3 -m khordegir render examples/history-annotations --fps 30 -f 9:16 -o /tmp/hist-annotations-v  # 9:16
+title: "Annotations on images and documents (synthetic)"
+theme: mazda-living-atlas
+seed: 52
+presenter: hidden
+history:
+  contract: hsd/1.13.0
+  asset_registry: builtin
+  assets: [illus.synthetic.caravanserai, illus.synthetic.letter]
+  formats: ["16:9", "9:16"]
+  sources:
+    - id: src.editorial.annotations
+      title: "Editorial note: synthetic fixtures and their annotations"
+      type: editorial_note
+      note: "Both images are own drawings made for these examples. The courtyard depicts no specific building; the note's French text was written for the fixture, and its transcription and translation are ours."
+slides:
+  - template: history_evidence
+    say: "A drawing, not a record. Here is the main hall, the arcade, a pack animal, and the goods."
+    duration: 9
+    id: scene.annotations.courtyard
+    evidence:
+      - id: ev.courtyard
+        kind: site
+        status: illustrative
+        label: "A caravanserai courtyard"
+        asset_ref: illus.synthetic.caravanserai
+        basis: "a generic four-iwan courtyard drawn for this example, not a specific building"
+        certainty: low
+        source_refs: [src.editorial.annotations]
+    evidence_view: {show: ev.courtyard}
+    evidence_annotations:
+      - id: an.iwan
+        record: ev.courtyard
+        shape: box
+        box: [0.42, 0.18, 0.16, 0.38]
+        label: "Central iwan, the main hall"
+        reading: observation
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.arcade
+        record: ev.courtyard
+        shape: polygon
+        points: [[0.1, 0.36], [0.27, 0.36], [0.27, 0.52], [0.1, 0.52]]
+        label: "Arcade of guest rooms"
+        reading: observation
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.animal
+        record: ev.courtyard
+        shape: point
+        point: [0.2, 0.69]
+        label: "Pack animal"
+        reading: observation
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.bales
+        record: ev.courtyard
+        shape: detail
+        box: [0.275, 0.84, 0.18, 0.06]
+        zoom: 2
+        label: "Bales of goods"
+        reading: interpretation
+        certainty: low
+        source_refs: [src.editorial.annotations]
+    events:
+      - {id: e.iwan, action: reveal_annotation, target: an.iwan, at_s: 1.2, duration_s: 1.2}
+      - {id: e.arcade, action: reveal_annotation, target: an.arcade, at_s: 2.6, duration_s: 1.2}
+      - {id: e.animal, action: reveal_annotation, target: an.animal, at_s: 4.0, duration_s: 1.0}
+      - {id: e.bales, action: reveal_annotation, target: an.bales, at_s: 5.4, duration_s: 1.4}
+  - template: history_evidence
+    say: "And a note made for this test: what it says, what was added, the seal, the payment."
+    duration: 10
+    id: scene.annotations.letter
+    evidence:
+      - id: ev.letter
+        kind: document
+        status: synthetic
+        label: "Synthetic merchant's note (test document)"
+        asset_ref: illus.synthetic.letter
+        certainty: unknown
+        source_refs: [src.editorial.annotations]
+    evidence_view: {show: ev.letter}
+    evidence_annotations:
+      - id: an.line2
+        record: ev.letter
+        shape: underline
+        box: [0.125, 0.2863, 0.6164, 0.0354]
+        label: "Line 2: the goods received"
+        reading: observation
+        callout: paper
+        transcription: "Reçu dix ballots de soie grège"
+        translation: "Received ten bales of raw silk"
+        credit: "Editorial transcription and translation of the fixture's own text"
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.note
+        record: ev.letter
+        shape: box
+        box: [0.79, 0.3, 0.135, 0.06]
+        label: "Added in a second ink"
+        reading: interpretation
+        callout: paper
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.seal
+        record: ev.letter
+        shape: circle
+        point: [0.775, 0.7533]
+        r: 0.105
+        label: "Seal, no legend"
+        reading: observation
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+      - id: an.payment
+        record: ev.letter
+        shape: detail
+        box: [0.12, 0.435, 0.42, 0.06]
+        zoom: 2
+        label: "The payment"
+        reading: observation
+        certainty: medium
+        source_refs: [src.editorial.annotations]
+    events:
+      - {id: e.line2, action: reveal_annotation, target: an.line2, at_s: 1.2, duration_s: 1.2}
+      - {id: e.note, action: reveal_annotation, target: an.note, at_s: 2.8, duration_s: 1.0}
+      - {id: e.line2.off, action: hide_annotation, target: an.line2, at_s: 4.2, duration_s: 0.6}
+      - {id: e.seal, action: reveal_annotation, target: an.seal, at_s: 5.0, duration_s: 1.0}
+      - {id: e.note.off, action: hide_annotation, target: an.note, at_s: 6.0, duration_s: 0.4}
+      - {id: e.payment, action: reveal_annotation, target: an.payment, at_s: 6.4, duration_s: 1.4}

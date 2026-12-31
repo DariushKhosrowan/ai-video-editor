@@ -375,6 +375,9 @@ def validate_scene(scene: Any, ctx: Optional[SceneContext] = None, strict_keys: 
     if scene.get("evidence") is not None or scene.get("evidence_view") is not None:  # Phase 5.1 provenance
         from . import evidence as EV
         out.extend(EV.evidence_issues(scene, ctx.registry, ctx.source_types, bool(ctx.source_types)))
+    if scene.get("evidence_annotations") is not None:  # Phase 5.2 annotations on evidence stills
+        from . import annotate as AN
+        out.extend(AN.annotation_issues(scene, ctx.registry))
     from .units import unit_issues  # Phase 3.1: sides, units, unit packs, strengths, formations
     out.extend(unit_issues(scene, ctx))
     if any(k in scene for k in ("polities", "features", "events")):  # Phase 2.3: polities, territory states + events
@@ -589,8 +592,19 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         if aliases.get(str(s.get("template", "")).strip()) == "history_evidence":  # Phase 5.1: one record on screen
             from . import evidence as EV
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in EV.slide_issues(s))
+            if s.get("evidence_annotations"):  # Phase 5.2: placement / honesty per export format
+                from . import annotate as AN
+                for fmt in export_formats(doc, s):
+                    fw, fh = {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(fmt, (1920, 1080))
+                    seen_msgs = set()
+                    for lvl, msg in AN.slide_issues(s, fmt, fw, fh, ctx.registry):
+                        if (lvl, msg) not in seen_msgs:
+                            seen_msgs.add((lvl, msg))
+                            res.append((idx, lvl, f"history scene: {msg}"))
         elif s.get("evidence_view") is not None:
             res.append((idx, "WARN", "history scene: evidence_view is drawn by the history_evidence template only"))
+        if s.get("evidence_annotations") and aliases.get(str(s.get("template", "")).strip()) != "history_evidence":
+            res.append((idx, "WARN", "history scene: annotations are drawn by the history_evidence template only"))
         if s.get("map_transition") is not None:  # Phase 2.4: transitions between map beats (transitions.py)
             from .transitions import field_issues as _mt_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _mt_issues(s))

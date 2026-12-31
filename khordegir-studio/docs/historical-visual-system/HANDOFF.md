@@ -2,7 +2,8 @@
 
 Read this first in every new session, then verify it against `git log` and the code (never trust it blindly).
 Branch: `master` (PR #77 `feat/historical-visual-system-spec-v1` merged as `cc7d7cf`, 2026-12-29: contract
-`hsd/1.12.0`, engine `1.13.0`). New work: `fix/history-<topic>` or `feat/history-<n>` off `origin/master`.
+`hsd/1.12.0`, engine `1.13.0`; Phase 5.2 merged 2026-12-31: contract `hsd/1.13.0`, engine `1.14.0`). New work:
+`fix/history-<topic>` or `feat/history-<n>` off `origin/master`.
 Phase plan and status table: [IMPLEMENTATION-ROADMAP.md](IMPLEMENTATION-ROADMAP.md) (top section).
 Newest checkpoint first.
 
@@ -12,6 +13,92 @@ tests pass and its HANDOFF checkpoint is committed — *before* the next phase s
 stranded on a side branch. Each next phase branches from the updated PR #77 head. With the owner's approval, PR #77 (phases 1.1–5.1)
 was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
 (`fix/history-<topic>`) and is merged back into `master` once tested.
+
+**Owner rule (2026-12-29): never wait for the owner's approval between phases.** When a phase or sub-phase is done
+(tests green, HANDOFF checkpoint committed), always merge it `--no-ff` into `feat/historical-visual-system-spec-v1`
+(PR #77), push, and immediately start the next phase from the updated head. Roadmap rows never say "for review; not
+merged": a finished row says where it was merged.
+
+**Owner rule (2026-12-29): master merges are automatic.** After each finished phase is merged into `feat/historical-visual-system-spec-v1` (PR #77) and pushed, merge that
+branch `--no-ff` into `master` and push `master` too, automatically — after the full test suite passes on the merge
+result (`KHORDEGIR_SKIP_BROWSER=1` for the general suite, plus the history tests with browser; the known pre-existing
+failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ignored). Then start the next phase.
+
+**Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
+meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
+unpushed.
+
+**How the rules apply now that PR #77 is merged (2026-12-31).** PR #77 is closed (merged into `master` as `cc7d7cf`),
+so "merge into PR #77" now means: merge the finished `feat/history-<n>` / `fix/history-<topic>` branch `--no-ff` into
+`master` (after the full suite passes on the merge result), push `master`, and start the next phase off `origin/master`.
+
+---
+
+## Phase 5.2 checkpoint — annotations on images and documents (2026-12-31)
+
+Branch `feat/history-5.2-annotations` (11 commits off `54d8889`, then `7af796c` = merge of `origin/master` `163fac6`,
+`71dba10` content-aware placement + determinism, `c0c7916` tests, this checkpoint); merged `--no-ff` into `master`
+(PR #77 is already merged, so the phase goes straight to `master` — see the rules above). Contract **`hsd/1.13.0`**
+(`evidence_annotations`, actions `reveal_annotation` / `hide_annotation`), engine **`1.14.0`**; SCENE-DATA-CONTRACT
+§11.20; roadmap row 5.2 + acceptance.
+
+* **What it does**: on a `history_evidence` still, sourced annotations in image space — point, circle, box, polygon,
+  underline, zoom-to-detail inset, transcription / translation strip — revealed / hidden by events, drawn under the
+  provenance tag, interpretations dashed and labelled, every claim cited (lint), placed collision-free (5.2 commits
+  `780d07f` … `c1ebdd2`).
+* **Merge with master** (`7af796c`): conflicts only in the three history docs. Kept master's branch line and its
+  polish checkpoints (legend layout, render determinism, render hang, render coverage) and the branch's owner rules,
+  with a note on how they apply now that PR #77 is merged; contract §11.1 engine row `1.14.0`. `history-contract.js`
+  regenerated (no diff). The code merged cleanly (`stage_export.py`, `history-contract.js` auto-merged).
+* **Content-aware callout placement** (the open acceptance item): per-asset content maps
+  (`khordegir/history/data/content-maps.json`, 32-column busyness grid 0–9, built by
+  `tools/build_content_maps.py`, `--check`, pinned to the asset's sha256); `annotate.busy` / `A.busy` (bit-identical).
+  On the image a callout takes the quietest free ring slot (≤ 0.25), else a grid search around the mark (cost = busy
+  + 0.2 × leader / 360 px), else the paper with a long leader, else the least busy place with a WARN; insets inside the
+  image take the quietest corner. No (current) map → the old list order, exactly. Example at 9:16: the arcade callout
+  sat on the arcade's own detail (busy 0.45); it now sits on the quiet floor (0.03). Lint WARNs: callout / inset over
+  busy content; missing / stale map.
+* **Determinism fix**: an annotated frame (courtyard, 16:9, frame 140) gave `b94acd2b…` cold and `c3d030a2…` after
+  frames 120…139 (same DOM) — the template re-inserted only its annotation layer. `history_evidence` now re-inserts
+  paper, image group and caption every frame (master's history_map cure). The 5.1 example's renders are unchanged.
+* **Small fix**: the "annotation on a record the slide does not show" WARN printed the old `on` key (`None`).
+* **Tests**: `test_history_annotations.py` 20 → 27 (content maps current / busy / quiet placement / no-map fallback /
+  lint / busy twin; crowded + stale-map variants in the plan parity test); new `test_history_annotations_render.py`
+  (4: frames independent of seek history at 16:9 + 9:16 — fails on the old template; whole-box re-insert; `render
+  --format-type png-seq` = the stage, 16:9 and 9:16, tolerance 0).
+
+**Verified** (merged tree, 2-CPU arm64 sandbox, Playwright 1.66.1 / chromium-headless-shell 1260): history tests
+785 passed / 0 failed / 1 skipped (`NATURAL_EARTH_DIR` not set) (before this work, on the merge with master: 773 passed / 1 failed (the docs-version check, fixed by this
+checkpoint) / 1 skipped); general suite (`KHORDEGIR_SKIP_BROWSER=1`, `-k "not history"`) 1050 passed / 10 failed / 168 skipped —
+all 10 fail identically on `origin/master` `163fac6` and none touches 5.2 code: `test_channel_yaml_defaults_and_rules_in_sync_with_principles`
+(the known one), `test_export_errors_visible.py` × 2 (`nice: … Permission denied` in the sandbox; `desktop/main.js` /
+`lib/servers.js` lack `process.stderr.write`), `test_room_tone_profile_lowers_the_noise_and_keeps_sync`
+(`noise_profile` is `None`), and 6 presenter tests (`test_presenter_export_ml.py` × 2, `test_presenter_p10_dim_lag.py`,
+`test_presenter_p9_hands_lag.py` × 3: `scipy` is not installed in this sandbox); desktop
+`node --test` 114 / 114 (the `update.test.js` speed-format test passes on master now); root `npm test` 76 / 77 — the
+failing `stageRenderer resolves Chromium binary` test is environmental and not touched by this branch
+(`lib/` is identical to master; `findChromiumBinary()` finds no Chromium where it looks in this sandbox); lint of `history-annotations` and `history-evidence`: 0 errors, 0 warnings;
+`build_content_maps.py --check` and `build_annotation_fixture.py --check` current.
+
+**Render hashes** (`render <copy named like the example> --fps 30 --no-frame-cache [-f 9:16]`, one at a time):
+
+| Example | Format | 01 / 02 (sha256) | Durations | Runs |
+|---|---|---|---|---|
+| history-annotations | 16:9 | `5550b766d803c957…` / `02cd5190b30569e6…` | 9.0 / 10.0 s | 2 / 2 identical |
+| history-annotations | 9:16 | `afd6350088d82326…` / `3719f9e1202e9610…` | 9.0 / 10.0 s | 2 / 2 identical |
+| history-evidence (5.1) | 16:9 | `8653cc9c…` / `0d7ac683…` | 5.0 / 5.0 s | 1 — = the 5.1 reference |
+| history-evidence (5.1) | 9:16 | `331950e9…` / `f8c73942…` | 5.0 / 5.0 s | 1 — = the 5.1 reference |
+
+Frames inspected (8.9 s, both beats, 16:9 and 9:16): every callout readable, the 9:16 arcade label on plain floor, the
+seal label on blank paper, insets beside / above the image, nothing over the provenance tag.
+
+**Open items**
+* Leaders may cross each other (only crossing a text box is refused); the courtyard's bales leader crosses the iwan's.
+* Content maps are measured once per asset with Chromium; a Chromium upgrade could change a cell by one step (the
+  `--check` test would say so — rebuild and commit).
+* Carried over from 5.1: no rights-cleared authentic original in an example yet.
+
+**Next:** 5.3 documentary scene transitions.
 
 ---
 
