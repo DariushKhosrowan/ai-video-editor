@@ -1,4 +1,4 @@
-"""Authentic host + variety (PRINCIPLES.md #26–#30, #33, channel.yaml `authenticity:`, khordegir/authenticity.py).
+"""Authentic host + variety (PRINCIPLES.md #26–#30, #33–#34, channel.yaml `authenticity:`, khordegir/authenticity.py).
 
 Soft WARNs only: a strong hook first (never a greeting, reflection or bland setup), a first-name sign-on right after it,
 sparing host reflections apart from quoted sources, an angle, a hook type / title pattern / thumbnail composition that
