@@ -473,6 +473,10 @@
       lowWin.start = 0;
     }
   }
+  // Ready to record? (ready-check.js) listens through this same meter: started for the check when nothing runs it
+  window.studio.meterRunning = () => !!meterSrc;
+  window.studio.startTestMic = async () => { if (meterSrc) return; testStream = await micStream(); meterOn(testStream); };
+  window.studio.stopTestMic = () => { if (!testStream || rec) return; testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); };
   function meterOff() {
     clearInterval(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; meterStream = null;
     $("meterFill").style.width = "0"; $("meterRms").style.width = "0"; $("meterHold").classList.remove("on", "clip"); $("meter").classList.remove("clip");
@@ -824,6 +828,7 @@
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     meter.clips = 0; meter.maxDb = -120;
+    window.studio.recCam = cam || null;   // the live health light (ready-check.js) watches the take's camera
     // the music leads in by the pre-roll / countdown, so that when the take starts it is exactly where it belongs
     const vibeLead = from ? (prefs.preroll > 0 && from.t >= 0.3 ? Math.min(prefs.preroll, from.t) : Math.round(prefs.retakeCountdown)) : Math.round(prefs.countdown);
     vibeOnRecord("start", { from, lead: vibeLead });
@@ -1076,7 +1081,7 @@
       const hl = sidecar.health;
       if (hl && (hl.audioLostMs > 40 || (hl.videoFrames && hl.videoDropped / hl.videoFrames > 0.05)))
         setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
-      clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null;
+      clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null; window.studio.recCam = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
       renderFlags();
@@ -1532,6 +1537,8 @@
     speakNext();
   }
 
+  window.studio.record = () => toggleRecord();
+  window.studio.isRecording = () => !!rec && rec.mr.state === "recording";
   function toggleRecord() {
     if (window.studio.countingDown) { window.studio.cancelCountdown = true; if (window.studio.stopPreroll) window.studio.stopPreroll(); return; }
     if (rec) stopRecording(); else startRecording();
@@ -3872,6 +3879,7 @@ function _bytesRate(r) {
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
     cameraPanel: () => (window.KhPresenterPanel ? window.KhPresenterPanel.toggle() : setStatus("Camera panel not loaded — reload the Studio", true)),
+    readyCheck: () => (window.KhReadyCheck ? window.KhReadyCheck.toggle() : setStatus("Ready check not loaded — reload the Studio", true)),
     cameraTest: () => (window.KhPresenterPanel ? window.KhPresenterPanel.openTest() : setStatus("Camera panel not loaded — reload the Studio", true)),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };

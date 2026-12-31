@@ -77,6 +77,13 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Word Play** — learn the saved words: ~10 rounds mixing picture → word, simple definition → word, word → definition, ▶ listen → spell (▶ offline voice, 🌐 online sample on request), fill the gap, synonym / antonym and a matching-pairs board; distractors from the other saved words (similar dictionary words when few; 0–3 saved: offers common words to add); Leitner spaced review per word (1, 2, 4, 8, 16 days) saved server-side in batches, due count, day streak, XP, a light CSS celebration; keys 1–4 / Enter / Esc and touch; offline (pictures only online); never while recording; reads aloud by itself only with "read the word aloud when tapped" | View → ▶ Word Play…, or ★ My words → ▶ Play — see `docs/word-game.md` |
 | **Word Levels** — learn new words world by world: ~15 worlds merged from the WordNet categories (Food & Drink, People, Body & Health, Feelings, Animals, Nature & Weather, Places, Things & Tools, Moving & Travel, Talking & Writing, Mind & Senses, Time & Events, Work, Money & Society, Everyday Actions, Describing Words); levels of ~10 words from the most frequent (most useful) to rarer ones, built offline from the installed dictionary and cached (no offensive, proper-noun or very obscure words); a level = meet the words (IPA, ▶ offline / 🌐 online sample, simple meaning) + one Word Play round per word; 80 %+ right passes (1–3 ★) and opens the next level; map with stars and overall progress, ★ Most valuable next across worlds; words of passed levels join ★ My words and Word Play's spaced review (XP + streak shared); one save per level; pictures only for the current round; never while recording | View → 🗺 Word Levels…, ★ My words → 🗺 Levels, Word Play → 🗺 Levels — see `docs/word-game.md` |
 
+## Ready to record? (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Ready to record?** — a quick look before a take: **Framing** (face found, centred, headroom, not too small), **Focus** (sharp, not soft), **Light** (bright enough, not blown out, no strong light behind you), **Mic** (sound arrives, good level, no clipping, quiet room). Each line green / amber / red with one sentence on what to fix; **● Record now** starts the take (countdown as usual). Nothing is changed — it only looks and listens | Record → Ready to record? · **Alt+R** |
+| **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
+
 ## Channel: playlists and YouTube publishing (2026-12-21)
 
 | Feature | Where |
