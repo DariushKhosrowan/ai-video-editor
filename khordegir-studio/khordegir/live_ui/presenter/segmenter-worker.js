@@ -51,7 +51,7 @@ self.onmessage = async (ev) => {
     let out = null, w = mw, h = mh, mask2 = null, roi = null, skin = null, face = null;
     let input = null;
     try { input = await createImageBitmap(full, { resizeWidth: mw, resizeHeight: mh, resizeQuality: "high" }); } catch (_) { input = null; }
-    let lifted = false;
+    let lifted = false, px = null;
     // dark frame (phone lamp off): lift the model's copy to a normal exposure first (lowlight.js)
     if (input && self.KhLowLight && self.OffscreenCanvas && lowMode !== "off") {
       try {
@@ -60,7 +60,15 @@ self.onmessage = async (ev) => {
         const im = ctx.getImageData(0, 0, mw, mh);
         lastLift = self.KhLowLight.enhance(im, d.lowlight || lowMode, multi ? 0.6 : 0.35);
         if (lastLift.lifted) { ctx.putImageData(im, 0, 0); lifted = true; }
+        px = im.data;
       } catch (_) { /* the plain copy */ }
+    }
+    // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets)
+    if (input && !px && self.KhHandRoi && self.OffscreenCanvas && d.pockets !== false) {
+      try {
+        if (!canvas || canvas.width !== mw || canvas.height !== mh) { canvas = new OffscreenCanvas(mw, mh); ctx = canvas.getContext("2d", { willReadFrequently: true }); }
+        ctx.drawImage(input, 0, 0); px = ctx.getImageData(0, 0, mw, mh).data;
+      } catch (_) { px = null; }
     }
     try {
       if (input) seg.segmentForVideo(lifted ? canvas : input, d.ts, (r) => {
@@ -73,6 +81,7 @@ self.onmessage = async (ev) => {
         if (multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();   // class 2 = body skin (hands, arms)
         if (multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();   // class 3 = face skin
         if (multi && self.KhHandRoi) self.KhHandRoi.islands(out, skin, face, w, h);
+        if (px && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face);
       });
     } catch (e) { out = null; }
     // the detail pass on the raised hand (not on a lifted dark frame: a dim crop with no face in it fools the model)

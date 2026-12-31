@@ -129,12 +129,15 @@
       const t0 = now();
       try {
         this.g.imageSmoothingQuality = "high"; this.g.drawImage(src, 0, 0, this.mw, this.mh);
-        let lifted = false;
+        let lifted = false, px = null;
         if (root.KhLowLight && this.lowlight !== "off") {   // dark frame: lift the model's copy (lowlight.js)
           const im = this.g.getImageData(0, 0, this.mw, this.mh);
           this.lift = root.KhLowLight.enhance(im, this.lowlight, this.md.multi ? this.minGamma || 0.6 : 0.35);
           if (this.lift.lifted) { this.g.putImageData(im, 0, 0); lifted = true; }
+          px = im.data;
         }
+        // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets)
+        if (!px && root.KhHandRoi && this.pocketsOn !== false) { try { px = this.g.getImageData(0, 0, this.mw, this.mh).data; } catch (_) { px = null; } }
         const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts));
         this.last = t;
         let res = null, skin = null, face = null;
@@ -149,6 +152,8 @@
           if (this.md.multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();
           if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
+          if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
+            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face);
           res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
         });
         // the hand detail pass (see segmenter-worker.js)
