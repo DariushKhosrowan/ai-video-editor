@@ -46,6 +46,10 @@
     #lensCue .arr { font-size: 1.1em; }
     #lensCue.pulse { animation: lensPulse .65s ease-in-out 4; }
     @keyframes lensPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+    /* View → Prompter above stage: the reading line stays at the very top edge (under the webcam), so the cue floats
+       in the prompter's top corner instead of pushing the line down */
+    body.layout-top #read { position: relative; }
+    body.layout-top #lensCue { position: absolute; top: .35em; inset-inline-end: .6em; margin: 0; font-size: clamp(12px, calc(var(--fs, 52px) * .3), 20px); }
     body.lens-hook #now { box-shadow: inset .12em 0 0 var(--p-acc, #ffcc4d); padding-left: .3em; }
     @media (prefers-reduced-motion: reduce) { #lensCue.pulse { animation: none; } }`;
     document.head.appendChild(st);
