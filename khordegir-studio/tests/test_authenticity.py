@@ -163,6 +163,7 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
     for n in range(26, 31):
         assert f"#{n} " in principles
     assert "#33 " in principles
+    assert "#34 " in principles
     assert a["host"]["name"] == "Dariush" and a["channel_description_draft"]["status"] == "draft"
     assert "Khosrowan" not in a["channel_description_draft"]["text"] and "I'm Dariush" in a["channel_description_draft"]["text"]
     assert ch["rules"][0].startswith("Strong hook in the first 3 seconds")
@@ -178,5 +179,9 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
     assert "During the first 60 seconds, do not narrate a table of contents" in ctx
     assert "Use chronological and cause-and-effect order when it clarifies the story" in ctx
     assert "End once the central question has been answered" in ctx
+    assert "first 15–20 seconds" in ctx
+    assert "Come in from the cold" in ctx
+    assert "Mystery / Current Events" in ctx
+    assert "first 30 seconds" in ctx
     doc_ = chn.for_series(ch, "documentary")["authenticity"]
     assert doc_["opening_types"][0] == "contradiction" and doc_["host"]["name"] == "Dariush"
