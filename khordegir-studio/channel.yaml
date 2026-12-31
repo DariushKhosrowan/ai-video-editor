@@ -74,11 +74,19 @@ authenticity:                      # authentic host + variety, every format (PRI
   - Real PD/CC archive pictures first; one source picture in at most 2 episodes and one B-roll clip in at most 3, AI images only for symbolic scenes in the channel's own warm painterly look, no generic stock footage.
   - Fewer, better episodes; every episode passes the authenticity checklist before it is published.
   - After the hook and short sign-on, go straight into the first story beat or source-backed context; do not add an opening agenda, chapter list, lengthy disclaimer or personal verdict first.
+  - For a scene-led explanatory opening, make the first roughly 15–25 seconds one compact movement: establish a specific, verifiable human-level scene, connect it to the central event or problem, and finish on one clear story question when that fits naturally. The first frame and sentence must still hook immediately; 25 seconds is a ceiling/guide, never a quota to pad.
+  - During the first 60 seconds, do not narrate a table of contents, personal stance, channel meta-commentary or a generic disclaimer such as "every fact here is sourced." Introduce source attribution naturally alongside the claim it supports and document the full audit in FACT-AUDIT.md.
   - Delay any personal reflection until the viewer has received the key context and evidence; clearly separate interpretation from fact. For topics that require neutrality, do not state a personal political position; present relevant positions fairly.
+  - Keep the main body easy to follow with short spoken sentences and smooth transitions. Use chronological and cause-and-effect order when it clarifies the story; do not force chronology when the evidence or a comparison-based format calls for another structure.
+  - End once the central question has been answered: give a concise, memorable takeaway, preserve any important uncertainty, and use only a brief, relevant call to action. Avoid a prolonged wind-down or repeated summary.
   checklist:                       # pre-publish, every episode (PRINCIPLES.md #30)
   - The first sentence is a strong hook (startling fact, source quote, mystery question or vivid moment), delivered calmly.
   - The host signs on with his first name right after the hook, within ~30 s; no surname or personal details.
   - After the hook and brief sign-on, the first story beat begins without a section rundown or extended personal stance.
+  - For a scene-led explanatory opening, the first roughly 15–25 seconds connect a specific, verified human-level scene to the central event and one clear question without padding.
+  - No chapter list, personal stance, channel meta-commentary or generic source disclaimer appears in the first 60 seconds; source attribution appears naturally with the relevant claim.
+  - The main body uses a clear chronological/cause-and-effect progression when suitable, short spoken sentences and smooth transitions without forcing chronology on a story that needs another structure.
+  - The ending delivers a concise takeaway and brief relevant CTA without a prolonged wind-down.
   - Any personal reflection appears only after sufficient context and evidence, is clearly separated from fact, and is omitted where a neutral treatment is required.
   - At least one gentle reflection or reasoned judgement in the host's voice, kept apart from sourced fact.
   - Active voice to the viewer ("you", "I"), not a passive encyclopedia read.
