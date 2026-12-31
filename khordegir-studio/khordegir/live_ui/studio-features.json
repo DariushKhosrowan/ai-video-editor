@@ -648,6 +648,12 @@
    "before": "(new) — Full / Corner showed an empty stage with no reason when the camera or the stage preview failed; no way to see the raw camera or pick a camera from the Camera panel",
    "after": "Record → Test camera… (Alt+9, also the Test camera button in Camera & cutout): the raw camera feed, a camera picker, resolution and measured fps, and a plain message for permission denied / no camera / camera in use by another app; a red box in the panel and an error card on the stage preview instead of a blank stage",
    "selector": "[data-feature='record.camera_test']"
+  },
+  {
+   "id": "lens_cue",
+   "before": "(new) — nothing told you which lines to say into the camera",
+   "after": "On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…, Persian too) the prompter shows **Look at the lens ▲** at its top edge, pulsing at first, and the line gets an accent; `lens: true / false` on a beat in video.yaml forces it; View → **Eye-contact cue on hook lines** (on by default). Only in the prompter, never in the video",
+   "selector": "[data-feature='prompter.lens_cue']"
   }
  ]
 }

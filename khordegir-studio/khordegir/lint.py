@@ -33,6 +33,8 @@ COMMON_KEYS = frozenset({
     "cine_kit",
     # private production note (hook, cold open, 00:00...): teleprompter only, never rendered
     "writer_note",
+    # prompter only: the "Look at the lens" cue on this beat forced on (true) / off (false) — live_ui/lens-cue.js
+    "lens",
     # clean screen opt-out (default: eyebrows, kickers, chapter chips and counters are not drawn)
     "presentation_labels",
     # calm cinema (edit_style: calm, stage/calm.js): shots, camera move + focal point, ambient life, chapter card

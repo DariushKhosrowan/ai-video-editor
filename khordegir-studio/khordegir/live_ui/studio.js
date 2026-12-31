@@ -46,6 +46,7 @@
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true, autoUpdate: true,
     readVoice: "", readRate: 0.9, readPitch: 1, readGap: 0.6, readStop: false,
     dictTap: true, dictLine: false, dictFa: false, // dictionary.js: tap a word → English definitions/synonyms/antonyms; dictFa: show Persian (meaning, phrase translation, line under the prompter)
+    lensCue: true, // the "Look at the lens" cue on hook lines (lens-cue.js)
     dictSpeak: false, dictFirst: "simple", dictPics: true, // dictionary v2: read the word aloud when tapped; Simple or WordNet definitions first; sense pictures
     dictPronSource: "offline", // ▶ pronunciation: "offline" (the Studio voice, default, never the network) | "online" (a recorded sample when available)
     dictPronAccent: "us", // 🌐 online samples: the preferred accent ("us" default — the US IPA shown; "uk"; "any"), every recording stays offered
@@ -75,6 +76,7 @@
   let beats = [], meta = {}, state = null, live = null, skew = 0, startedAt = Date.now() / 1000;
   let reader = null; // Read aloud (practice): { beat, token, timer, once } while the computer is reading
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
+  window.studio.beatAt = (n) => beats[n - 1] || null;
   // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
   const power = { on: false, since: 0 };
   let vibe = null; // the vibe music player (set up with its controls below); applyPrefs() may run before that line
@@ -182,7 +184,7 @@
     if ($("pProjView")) { $("pProjView").checked = projOn; }
     if ($("mMonitor")) $("mMonitor").checked = !!prefs.monitor;
     $("mMirror").checked = !!prefs.mirror; $("mThumb").checked = !!prefs.thumb; $("mNextLine").checked = !!prefs.nextLine; $("mWebcam").checked = !!prefs.cam;
-    $("mDictTap").checked = prefs.dictTap !== false; $("mDictLine").checked = !!prefs.dictLine; $("mDictSpeak").checked = !!prefs.dictSpeak;
+    $("mDictTap").checked = prefs.dictTap !== false; $("mDictLine").checked = !!prefs.dictLine; $("mDictSpeak").checked = !!prefs.dictSpeak; $("mLensCue").checked = prefs.lensCue !== false;
     if (window.KhordegirDict) window.KhordegirDict.apply(prefs);
     document.querySelectorAll('input[name=mlayout]').forEach((i) => { i.checked = i.value === prefs.layout; });
     document.querySelectorAll('input[name=msrc]').forEach((i) => { i.checked = i.value === prefs.source; });
@@ -344,6 +346,7 @@
     $("beatNo").textContent = `${s.beat} / ${s.total}`;
     $("chapter").textContent = [b.chapter, b.note ? `📝 ${b.note}` : ""].filter(Boolean).join("  ·  "); // note = writer-only, never on video
     if (!(reader && reader.beat === s.beat)) $("now").innerHTML = fmtSay(b.say);
+    if (window.KhLensCue) window.KhLensCue.onBeat(b, s.beat);   // eye contact on the hook lines
     $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
     document.body.classList.toggle("is-blank", !!s.blank);
     $("read").scrollTop = 0;
@@ -4245,7 +4248,7 @@ function _bytesRate(r) {
 
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
+    prompter: ["lensCue", "fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     performance: ["perfMode", "perfAppGpu"],
@@ -4311,6 +4314,7 @@ function _bytesRate(r) {
   $("mNextLine").onchange = () => { prefs.nextLine = $("mNextLine").checked; save(); };
   $("mDictTap").onchange = () => { prefs.dictTap = $("mDictTap").checked; save(); setStatus(prefs.dictTap ? "Dictionary on — tap a word for its definitions, synonyms and antonyms (never while recording)" : "Dictionary off — a tap on the prompter steps back / forward"); };
   $("mDictLine").onchange = () => { prefs.dictLine = $("mDictLine").checked; save(); };
+  $("mLensCue").onchange = () => { prefs.lensCue = $("mLensCue").checked; save(); if (window.KhLensCue) window.KhLensCue.refresh(); setStatus(prefs.lensCue ? "👁 Hook lines show “Look at the lens” at the top of the prompter" : "Lens cue off"); };
   $("mDictSpeak").onchange = () => { prefs.dictSpeak = $("mDictSpeak").checked; save(); setStatus(prefs.dictSpeak ? "🔊 A tapped word is read aloud (never while recording)" : "Tapped words are no longer read aloud — 🔊 in the popup still does"); };
   $("mLabels").onchange = () => { prefs.labels = $("mLabels").checked; save(); };
   $("mWebcam").onchange = () => { prefs.cam = $("mWebcam").checked; save(); };
