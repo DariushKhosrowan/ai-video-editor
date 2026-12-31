@@ -6,23 +6,24 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-31):** P0–P10 merged to `master` (see the commits table). P10 fixed slow-computer mode (motion-
-  compensated stale mask: person lost 77.6 % → 1.5 %, ghost 0.11 → 0.012), the hand detail pass's holes, and dim-room
-  hands (mask floor + colour key: dim warm gap kept 3.0 → 1.1 % with Best, 10.3 → 7.4 % with Balanced; Dim & blur
-  light band +3.2 → +1.6 %). **Auto = Balanced** (square): *Best* (multiclass) still misses the grey-room gate by
-  0.0007 (0.9833), so it is opt-in. See "P10" below.
-* **Next step:** dark-room fingers (notches 15–19 %, dark face-lit gap kept ~10 %): the 256-texel full-frame mask is
-  the limit; a detail pass that works on lifted frames without the halo seen in P10 is the open idea.
-* **For the owner:** Person model **Auto** (Balanced); Advanced → Person model → **Best** for the finest hands on the
-  RTX 3050. **Re-scan the background** under the light you record with (Camera panel → Re-scan background).
-  `docs/on-camera-guide.md`.
+* **Status (2026-12-31):** P0–P11 merged to `master` (see the commits table). P11 opens the wall closed in between
+  the raised hand and the face (the "pockets pass": the owner's grey patch between index finger, thumb side and cheek
+  / beard, with its haze and dark specks), and cuts Best's mask at 0.4 — Best now passes the grey-room gate (0.9834 →
+  0.9851), so **Auto = Best on a real GPU again** (Balanced without one; an Auto Best slower than 30 ms a frame still
+  drops to Balanced). See "P11" below.
+* **Next step:** dark-room hands — Best's 0.4 cut halved its dim-room finger notches (15.3 → 8.8 % dark face-lit) but
+  keeps a little more wall in dark gaps (9.5 → 12.3 %); the pockets pass is held back on lifted (dark) frames.
+* **For the owner:** Person model **Auto** (Best on the RTX 3050). **Re-scan the background** under the light you
+  record with (Camera panel → Re-scan background) — a fresh scan still beats every guess. `docs/on-camera-guide.md`.
 * **Verify:**
   ```bash
   cd khordegir-studio
   PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
-  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py tests/test_presenter_p11_pocket.py
   npm run lint                                    # from the repo root
   ```
+  P11 harness: `/workspace/work/perf/p11/` — `final11.sh` (all gates), `gbest.sh` (Best gates), `runset11.sh`,
+  `owner.sh` + `montage.py` (owner frame → `/workspace/work/perf/cutout-p11.png`), `latency.sh` (pockets on / off).
   P10 harness: `/workspace/work/perf/p10/final.sh` (all gates → `out/final.txt`, `out/fin-*.txt`). Older harness: `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
   and fast-move clips), `run_live.py --lag N --model M`, `metrics5.py` (gap / halo), `montage5.py`
   (→ `/workspace/work/perf/cutout-handgap.png`).
@@ -285,6 +286,75 @@ frames; lag-mode halo for Balanced 0.13 px (gate 0.1, normal mode 0.0003). Harne
 (`final.sh`, `runset10.sh`, `run10.py` with `--noroi` / `--nodarkroi`, `lag.sh`, `gr.sh`, `one.sh`; results
 `out/final.txt`, `out/fin-*.txt`).
 
+### P11 — enclosed wall pockets between the hand and the face (what was wrong, what changed)
+
+**Owner's frame (2026-12-31).** Modern studio, Balanced, "background scan out of date". An open hand in front of his
+chin: a grey patch of his real wall stayed in the pocket closed in by the index finger, the thumb side and his cheek /
+beard, with dark specks and ragged bits along the finger edges next to it.
+
+**Cause.** The person model (256-texel mask over the frame) fills a small patch of wall that his hand and his face
+close in on at ≈ 1.0 — it is SURE there. Every edge test downstream (colour choke, colour key, hair band) works only in
+the model's unsure band, and with no valid scan nothing else touches a sure pixel, so the wall stayed. Its blurred rim
+(finger edges mixed with the wall) became the grey haze and dark specks.
+
+**Change — the pockets pass** (`KhHandRoi.pockets` in `hand-roi.js`, mirror `presenter_ml.pockets`; run in both
+segmenter paths — main thread and worker — and in the export's `MediaPipeModel`, for every model), at the model's size
+on the model's own copy of the frame (3×3-mean colours):
+* *candidates*: cells the model calls him (≥ 0.5) whose colour is within 0.07 of the mean colour of the room the model
+  is sure of (≤ floor + 0.04) in blocks of ≈ 40 camera px, ±4 blocks (≈ 160 px) round it;
+* a connected patch of candidates opens (mask → the room's level) only when it is 12…4 % of the frame's cells, ≥ 75 %
+  of its border is him (not the room), ≥ 30 % of that border is skin, he has skin or his dark beard on **both** sides
+  of it (left and right, or above and below, each ≥ 1/5 of the border), ≥ 60 % of his colours round it (probed 3 cells
+  out — the cell next to the patch is a mix) differ from the patch by > 0.1, the patch matches the room by ≤ 0.06 on
+  average, and it is not dark (luma ≥ 0.2: hair, eyebrows, a wristband between skin match a dark wall);
+* on a lifted (dark) frame it must be bigger (≥ 16 cells) and match closer (≤ 0.035): a shadowed forearm matched the
+  lifted wall;
+* *rim* (2 rounds): a cell of him next to an opened patch whose colour is nearer the patch than his own colour 3 cells
+  further out opens too — the blurred finger edge mixed with the wall (the grey haze / dark specks beside it).
+* Guards found on the harness: a grey shirt under the hand is one big patch bordered by shirt (stays); gaps in curly
+  hair and a sleeve edge in the grey room are bordered by hair / the room (stay); in the dark face-lit clip the
+  forehead hair, eyebrows, the wristband and a shadowed forearm stay (dark / lifted rules).
+* With Best the multiclass classes decide instead of colour: a patch mostly bordered by his hair class is a gap in
+  his hair (left), and the two sides count only his skin / face / hair classes (a watch between hand and sleeve has
+  clothes on one side).
+* **Best's cut at 0.4** (`cutout-gl.js` `maskModel`, `presenter_ml.MODEL_CUT`; segmenter results carry `model`): the
+  grey room's misses with Best were its curly-hair edge, which the multiclass model gives 0.4…0.5. Attempt 1 (hair
+  band off) 0.9836; attempt 2 (cut 0.4) 0.9852 (0.9851 in the final run) with every other Best gate held → Auto = Best on a real GPU again.
+* Cost of the pockets pass: 29 ms → ≈ 3 ms a frame on the sandbox's slow CPU after optimising (separable colour mean,
+  per-block room-colour lists built on demand and deduplicated, squared distances, frontier-only rim, reused buffers).
+  In the browser harness (main thread, CPU, busy sandbox) the person-model step measured 33.1 → 37.1 ms with the pass
+  on (+4.0 ms, A/B on the same clip, 2 runs each) — there the model step itself is 33 ms; scaled to the owner's
+  13.6 ms model step that is ≈ +1.6 ms, inside the +3 ms budget, but it is not measured on his PC yet (Left / ideas).
+* Dropped: the first rule set opened gaps in curly hair, sleeve edges (grey room 0.9847 → 0.9815) and, in the dark
+  face-lit room, hair, eyebrows, a wristband and a shadowed forearm (−0.003 IoU) — all fixed by the rules above.
+
+The owner frame was a screenshot of the composite, so the harness rebuilt a camera frame from it: his matte kept, the
+virtual set replaced by a grey wall like his (the pocket's own grey). Before | after: `/workspace/work/perf/cutout-p11.png`.
+
+| Live engine (harness) | P10 | P11 |
+|---|---|---|
+| Owner frame, pocket opened (Balanced / Best) | no / no | yes / yes (small grey remnant low between two fingers with Best) |
+| Balanced bright hand: IoU / gap kept | 0.9790 / 1.2 % | 0.9794 / 0.4 % |
+| Balanced dim warm: IoU / gap kept | 0.9773 / 7.4 % | 0.9784 / 4.4 % |
+| Balanced dark face: IoU / gap kept / notches | 0.9690 / 10.8 % / 6.7 % | 0.9694 / 10.0 % / 6.7 % |
+| Balanced fist dark / bright: IoU | 0.9716 / 0.9698 | 0.9716 / 0.9686 |
+| Balanced Dim & blur light band | +1.58 % | +1.09 % |
+| Balanced grey room: IoU / ghost | 0.9847 / 0.0103 | 0.9847 / 0.0103 ✔ |
+| Balanced fast move: IoU / halo px / ghost | 0.9858 / 0.0003 / 0.0054 | 0.9866 / 0.0 / 0.0044 ✔ |
+| Balanced hand gap wall: IoU / gap kept | 0.9881 / 0.22 % | 0.9886 / 0.16 % |
+| Lag mode Balanced: person lost / ghost / halo | 0.6 % / 0.018 / 0.128 px | 0.57 % / 0.0175 / 0.127 px |
+| **Best** grey room: IoU / ghost (gate ≥ 0.984 / ≤ 0.02) | 0.9833 ✘ / 0.0102 | **0.9851 ✔ / 0.0111** |
+| Best fast move: IoU / halo px / ghost | 0.9834 / 0.0 / 0.0011 | 0.9836 / 0.0 / 0.0016 ✔ |
+| Best hand gap wall: IoU | 0.9865 | 0.9869 |
+| Lag mode Best: person lost / ghost / halo | 1.5 % / 0.012 / 0.093 px | 1.4 % / 0.0126 / 0.095 px ✔ |
+| Best bright hand: IoU / hand edge | 0.9957 / 7.0 | 0.9948 / 7.9 |
+| Best dim warm: IoU / gap kept / notches | 0.9835 / 1.1 % / 18.9 % | 0.9852 / 1.6 % / 15.3 % |
+| Best dark face: IoU / gap kept / notches | 0.9712 / 9.5 % / 15.3 % | 0.9716 / 12.3 % / 8.8 % |
+| Best fist dark / bright: IoU | 0.9726 / 0.9945 | 0.9730 / 0.9938 |
+
+**Still imperfect:** a small grey remnant low between two fingers with Best on the owner frame (its mask there is
+unsure, < 0.5, so it is not a "sure pocket"); dark-room gaps with Best (12 %); Balanced lag-mode halo 0.13 px.
+
 ## Commits
 
 | Phase | Commit | What |
@@ -307,10 +377,12 @@ frames; lag-mode halo for Balanced 0.13 px (gate 0.1, normal mode 0.0003). Harne
 | P8 | (docs commit) | this table; merged to master |
 | P9 | a5ddea5 | live loop without the extra tick, Best + hand detail pass, lag mode, Dim & blur band, export fixes |
 | P9 | 82e702d | this file: P9 section |
-| P10 | (this commit) | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
+| P10 | b43af71 | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
+| P11 | f89e5ee…(merge) | pockets pass (JS + Python + export), rim, guards, Best 0.4 cut, Auto = Best on GPU, P11 test, this file; merged to master |
 
 ## Left / ideas
 
+* Real-webcam check of the P11 pockets pass's cost on the owner's PC (status line: person model ms with Auto / Best).
 * Real-webcam check on the owner's ROG Strix (RTX 3050): ms a frame with the Fast vs Best person model, and an RVM
   export with onnxruntime-gpu — not measurable in the sandbox (SwiftShader, no CUDA).
 * A real clip of the owner waving in his own room (Iriun) as the regression clip; the P8 clips are Pexels 4586958
