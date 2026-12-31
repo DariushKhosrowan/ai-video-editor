@@ -29,7 +29,7 @@ SCHEMA = 2
 STATE_SCHEMA = 1
 PROJECT_SCHEMA = 1
 # Settings a project may keep for itself (View menu + prompter speed/font): ~/.khordegir/project-prefs.json
-PROJECT_KEYS = ("layout", "split", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff",
+PROJECT_KEYS = ("layout", "split", "topH", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff",
                 "fs", "font", "lh", "readRate", "readGap", "readStop")
 RECENT_MAX = 10
 ENV = "KHORDEGIR_CONFIG_DIR"
