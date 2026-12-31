@@ -125,7 +125,7 @@
       if (!P.state.enabled && map[k] !== "off") setEnabled(true);
       switchTo(Object.assign({}, P.spec, { layout: map[k] }), "Presenter: " + map[k]);
     } else if (k === "5") { ev.preventDefault(); if (!P.state.enabled) setEnabled(true); nextLook(); }
-    else if (k === "0") { ev.preventDefault(); setEnabled(!P.state.enabled); say(P.state.enabled ? "Cutout on" : "Cutout off"); }
+    else if (k === "0") { ev.preventDefault(); setEnabled(!P.state.enabled); say(P.state.enabled ? (P.state.params.cutout === true ? "Camera on — cutout" : "Camera on") : "Camera off"); }
     else if (k === "9") { ev.preventDefault(); openTest(); }
   }
 
@@ -175,7 +175,7 @@
     const doc = Object.assign({
       version: 1, camera: raw.file.split(/[\\/]/).pop(), offset: +(raw.startedAt != null ? raw.startedAt : raw.t0).toFixed(3),
       note: "offset = seconds on the take's clock when the camera file starts; events t on the take clock",
-      settings: raw.settings, look: st.state || null, params: P.state.params, enabled: P.state.enabled, autoFrame: P.state.autoFrame,
+      settings: raw.settings, look: st.state || null, params: Object.assign({}, P.state.params, { cutout: P.state.params.cutout === true }), enabled: P.state.enabled, autoFrame: P.state.autoFrame,
       plate: (st.plate && prefs().presenter.plateFile) || "presenter/plate.png", room: st.room || null, events: raw.log, failed: raw.failed,
     }, extra || {});
     try {
@@ -233,7 +233,12 @@
     #camPanel #cpTestCut { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 8px; background: #1a1d24 center / cover no-repeat; }
     #camPanel #cpTest select { width: 100%; margin: 6px 0; }
     #camPanel #cpTestMsg.bad { color: var(--k-danger-text, #ff8a75); font-weight: 600; }
-    #camPanel #cpTestMsg.ok { color: var(--k-ok, #7ddc8a); }`;
+    #camPanel #cpTestMsg.ok { color: var(--k-ok, #7ddc8a); }
+    #camPanel .cp-crop { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; margin-top: 6px; touch-action: none; }
+    #camPanel .cp-crop video { width: 100%; height: 100%; object-fit: fill; display: block; }
+    #camPanel .cp-crop.mirror video { transform: scaleX(-1); }
+    #camPanel #cpCropRect { position: absolute; border: 2px solid var(--k-accent, #ffcc4d); box-shadow: 0 0 0 9999px rgba(0,0,0,.45); border-radius: 3px; cursor: grab; }
+    #camPanel #cpCropRect:active { cursor: grabbing; }`;
     document.head.appendChild(st);
   }
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -260,8 +265,15 @@
         <div class="stat" id="cpTestInfo">—</div>
         <div class="stat" id="cpTestMsg" role="status"></div>
         <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpTestRetry">Retry</button><button type="button" class="chip" id="cpTestClose">Close test</button></div></section>
-      <section><label class="toggle"><input type="checkbox" id="cpOn"> Show me — live cutout (no green screen)<kbd>Alt+0</kbd></label>
+      <section><label class="toggle"><input type="checkbox" id="cpOn"> Show me in the video (camera)<kbd>Alt+0</kbd></label>
         <div class="stat" id="cpStat">Off — nothing runs while it is off.</div></section>
+      <section data-feature="presenter.crop"><h4>Camera crop</h4>
+        <label class="toggle" title="Off (default): your real room — the camera picture as it is, cropped here. On: the live cutout puts you in front of a look's background (no green screen)"><input type="checkbox" id="cpCutout"> Background removal (cut me out of the room)</label>
+        <div class="row" id="cpCropPresets" style="margin-top:6px"><button type="button" class="chip" data-crop="tight" title="Head and shoulders">Tight</button><button type="button" class="chip" data-crop="medium" title="Chest up">Medium</button><button type="button" class="chip" data-crop="wide" title="The whole camera picture">Wide</button></div>
+        <label class="sl" title="1 = the whole picture · up to 4× (use Camera 1080p under Advanced for a sharp tight crop)"><span>Zoom</span><input type="range" id="cpZoom" min="1" max="4" step="0.05"><output id="cpZoomV"></output></label>
+        <div class="cp-crop" id="cpCropBox" title="Drag the box to move the crop · scroll to zoom"><video id="cpCropVideo" muted playsinline autoplay></video><div id="cpCropRect"></div></div>
+        <div class="stat" id="cpCropStat">Drag the box on the picture. The export crops the full-resolution recording the same way, so it stays sharp and matches this preview.</div>
+        <div class="row" style="margin-top:6px"><button type="button" class="chip" id="cpCropTakes" title="Earlier takes of this video keep their raw camera (.camera.webm): give them this crop (and this background-removal setting) — the next Export uses it">Apply this crop to earlier takes</button></div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
       <section><h4>Layout</h4><div class="row" id="cpLayouts">${LAYOUTS.map(([v, n, k]) => `<button type="button" class="chip" data-layout="${v}">${n}<kbd>${k}</kbd></button>`).join("")}</div>
         <div class="row" id="cpPos" style="margin-top:6px"></div>
@@ -311,6 +323,11 @@
     P.el = el;
     el.querySelector("[data-close]").onclick = close;
     $("cpOn").onchange = () => setEnabled($("cpOn").checked);
+    $("cpCutout").onchange = () => { P.state.params.cutout = $("cpCutout").checked; persist(); post({ params: P.state.params }); say(P.state.params.cutout ? "Background removal on" : "Background removal off — natural camera"); render(); };
+    el.querySelectorAll("[data-crop]").forEach((b) => (b.onclick = () => setCrop({ preset: b.dataset.crop })));
+    $("cpZoom").oninput = () => { const c = crop(); setCrop({ preset: "custom", zoom: +$("cpZoom").value, cx: c.cx, cy: c.cy }, true); };
+    $("cpCropTakes").onclick = () => cropTakes();
+    cropDrag();
     el.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => { P.state.lookIdx = +b.dataset.i; if (!P.state.enabled) setEnabled(true); switchTo({ look: b.dataset.look }, "Look: " + b.textContent.trim()); }));
     el.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => { if (!P.state.enabled && b.dataset.layout !== "off") setEnabled(true); switchTo(Object.assign({}, P.spec, { layout: b.dataset.layout })); }));
     el.querySelectorAll("[data-view]").forEach((b) => (b.onclick = () => { P.state.view = b.dataset.view; persist(); post({ view: P.state.view }); render(); }));
@@ -340,7 +357,7 @@
     $("cpResetAll").onclick = () => resetAll();
     $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); previewRefresh(); };
     $("cpHd").onchange = () => { prefs().presenter.quality = $("cpHd").checked ? "1080p" : "720p"; persist(); if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, reset: false })); } };
-    $("cpReset").onclick = () => { P.state.params = {}; persist(); post({ params: {} }); render(); previewRefresh(); };
+    $("cpReset").onclick = () => { P.state.params = { cutout: P.state.params.cutout === true, crop: P.state.params.crop, mirror: P.state.params.mirror }; persist(); post({ params: P.state.params }); render(); previewRefresh(); };
     $("cpCal").onclick = calibrate;
     el.querySelectorAll("[data-room]").forEach((b) => (b.onclick = () => { P.state.params.room = b.dataset.room; persist(); post({ params: P.state.params }); render(); previewRefresh(); }));
     const roomSl = (id, key, def) => { $(id).oninput = () => { P.state.params[key] = +$(id).value; $(id + "V").textContent = (+$(id).value).toFixed(2); persist(); sendSoon({ params: P.state.params }); previewRefresh(); }; };
@@ -417,21 +434,21 @@
   // side → Blur background in the side panel). The camera chosen in Test camera is kept (it is not a cutout setting).
   async function resetAll(skipConfirm) {
     if (!skipConfirm && !(root.confirm ? root.confirm("Reset every camera & cutout setting to the defaults?\n\nLook and background, all sliders, the background scan, the exposure lock and the view go back to how they were out of the box.") : true)) return false;
-    P.state.params = {}; P.state.view = "cutout"; P.state.autoFrame = true; P.state.guides = false;
+    P.state.params = { cutout: false }; P.state.view = "cutout"; P.state.autoFrame = true; P.state.guides = false;
     const pr = prefs(); pr.presenter.quality = "720p";
     if (P.locked) { try { await lockExposure(false); } catch (_) {} }
     P.locked = false;
     await forgetScan(true);
     const l = layer(); if (l) l.guides(false);
     persist();
-    await post({ params: {}, view: "cutout", autoFrame: true });
+    await post({ params: P.state.params, view: "cutout", autoFrame: true });
     const ls0 = l && l.status ? l.status() : null;
     const lay = (ls0 && ls0.state && ls0.state.layout) || (P.spec && P.spec.layout) || "full";
     const look = lay === "corner" ? "corner-bubble" : lay === "off" ? null : "blur-room";
     if (look) switchTo({ look, layout: lay }, "Reset — " + (look === "blur-room" ? "Blur background" : "Corner bubble"));
     $("cpScanStat").textContent = "Reset ✓ — every camera setting is back to its default (background scan forgotten).";
     $("cpScan").textContent = "Scan background (step out)"; $("cpScanWarn").hidden = true;
-    if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: {}, view: "cutout", autoFrame: true })).catch(() => {}); }
+    if (!P.raw) { releaseStream(); if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: "cutout", autoFrame: true })).catch(() => {}); }
     render(); previewRefresh();
     return true;
   }
@@ -457,8 +474,55 @@
       st.textContent = r.ok ? `✓ Room calibrated — ${what} — saved with this project. Step back in.` : "Calibrated for now (not saved: " + r.error + ")";
     } catch (e) { st.textContent = "Could not calibrate: " + e.message; }
   }
+  // ---------------------------------------------------------------- camera crop (natural camera and cutout alike)
+  const PCo = () => root.PresenterCore;
+  function crop() { return PCo().normalizeCrop(P.state.params.crop || "wide"); }
+  function setCrop(c, soon) {
+    P.state.params.crop = PCo().normalizeCrop(c); persist();
+    if (P.raw) P.raw.log.push({ t: +P.raw.clock().toFixed(3), crop: P.state.params.crop });
+    if (soon) sendSoon({ params: P.state.params }, 60); else post({ params: P.state.params });
+    renderCrop();
+  }
+  // the window the camera fills in the current layout → the crop box's aspect on the preview
+  function cropWin() { const l = layer(), st = (l && l.status().state) || P.spec || {}; return PCo().cameraWindow(st); }
+  function renderCrop() {
+    if (!P.el) return;
+    const c = crop(), v = $("cpCropVideo"), box = $("cpCropBox");
+    P.el.querySelectorAll("[data-crop]").forEach((b) => b.classList.toggle("on", c.preset === b.dataset.crop));
+    $("cpZoom").value = c.zoom; $("cpZoomV").textContent = c.zoom.toFixed(2) + "×";
+    $("cpCutout").checked = P.state.params.cutout === true;
+    box.classList.toggle("mirror", !!P.state.params.mirror);
+    if (P.stream && v.srcObject !== P.stream) { v.srcObject = P.stream; v.play().catch(() => {}); }
+    const vw = v.videoWidth || 1280, vh = v.videoHeight || 720, win = cropWin();
+    box.style.aspectRatio = vw + " / " + vh;
+    const s = PCo().cropSource(c, vw, vh, win[2] / win[3]), r = $("cpCropRect");
+    Object.assign(r.style, { left: (s.x / vw) * 100 + "%", top: (s.y / vh) * 100 + "%", width: (s.w / vw) * 100 + "%", height: (s.h / vh) * 100 + "%" });
+    const sharp = vh / c.zoom;
+    $("cpCropStat").textContent = `${c.preset === "custom" ? "Custom" : c.preset[0].toUpperCase() + c.preset.slice(1)} · ${Math.round(s.w)}×${Math.round(s.h)} of the ${vw}×${vh} camera` +
+      (sharp < 540 ? " — soft: switch on Camera 1080p (Advanced) or zoom out" : "") + ". Drag the box; the export crops the full-resolution recording the same way.";
+  }
+  function cropDrag() {
+    const box = $("cpCropBox"), r = $("cpCropRect");
+    r.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); r.setPointerCapture(e.pointerId);
+      const b = box.getBoundingClientRect(), c0 = crop(), x0 = e.clientX, y0 = e.clientY;
+      const mv = (ev) => setCrop({ preset: "custom", zoom: c0.zoom, cx: c0.cx + (ev.clientX - x0) / b.width, cy: c0.cy + (ev.clientY - y0) / b.height }, true);
+      const up = () => { r.removeEventListener("pointermove", mv); r.removeEventListener("pointerup", up); };
+      r.addEventListener("pointermove", mv); r.addEventListener("pointerup", up);
+    });
+    box.addEventListener("wheel", (e) => { e.preventDefault(); const c = crop(); setCrop({ preset: "custom", zoom: c.zoom * (e.deltaY < 0 ? 1.06 : 1 / 1.06), cx: c.cx, cy: c.cy }, true); }, { passive: false });
+  }
+  async function cropTakes() {
+    const st = $("cpCropStat");
+    st.textContent = "Applying the crop to the earlier takes…";
+    try {
+      const r = await (await fetch("/live/presenter/crop-takes", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ crop: crop(), cutout: P.state.params.cutout === true }) })).json();
+      st.textContent = r.ok ? (r.takes.length ? `✓ ${r.takes.length} earlier take${r.takes.length === 1 ? "" : "s"} will be cropped like this on Export (originals kept as .presenter.orig.json).` : "No earlier takes with a raw camera in this video's recordings.") : "Could not apply: " + r.error;
+    } catch (e) { st.textContent = "Could not apply: " + e.message; }
+  }
   function render() {
     if (!P.el) return;
+    renderCrop();
     const el = P.el, l = layer(), ls = l ? l.status() : null, st = (ls && ls.state) || {};
     $("cpOn").checked = P.state.enabled;
     el.querySelectorAll("[data-look]").forEach((b) => b.classList.toggle("on", P.state.enabled && st.look === b.dataset.look));
@@ -797,6 +861,9 @@
   function boot() {
     const p = prefs().presenter;
     P.state.enabled = !!p.enabled; P.state.params = Object.assign({}, p.params || {}); P.state.view = p.view || "cutout"; P.state.autoFrame = p.autoFrame !== false;
+    // Background removal is OFF unless it was switched on (the natural camera is the default); always explicit, so a
+    // take's sidecar says which it was (an old sidecar without the key was a cutout take)
+    P.state.params.cutout = P.state.params.cutout === true;
     if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame })).catch(() => {});
     else post({ enabled: false, params: P.state.params, view: P.state.view });
   }

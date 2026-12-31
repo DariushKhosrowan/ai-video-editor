@@ -143,14 +143,15 @@ def test_reset_puts_every_setting_back_and_forgets_the_scan(browser, served):
           return { params: P.state.params, view: P.state.view, auto: P.state.autoFrame, guides: P.state.guides, locked: !!P.locked,
                    quality: pr.quality, scan: pr.scan || null, saved: pr.params, savedView: pr.view, stat: document.getElementById('cpScanStat').textContent,
                    scanBtn: document.getElementById('cpScan').textContent }; }""")
-        assert st["params"] == {} and st["saved"] == {}
+        # every setting back to the defaults; Background removal stays explicitly off (the natural camera's default)
+        assert st["params"] == {"cutout": False} and st["saved"] == {"cutout": False}
         assert st["view"] == "cutout" and st["savedView"] == "cutout"
         assert st["auto"] is True and st["guides"] is False and st["locked"] is False
         assert st["quality"] == "720p" and st["scan"] is None
         assert "Reset ✓" in st["stat"] and st["scanBtn"].startswith("Scan background")
         # the server forgot the scan and took the defaults; every stage follows
         assert not (proj / "presenter" / "plate.png").exists()
-        live = _until(lambda: (lambda s: s if s.get("view") == "cutout" and not s.get("params") else None)(_live(base)), "server state reset")
+        live = _until(lambda: (lambda s: s if s.get("view") == "cutout" and (s.get("params") or {}) == {"cutout": False} else None)(_live(base)), "server state reset")
         assert not live.get("plate") and live.get("autoFrame") is True
         _until(lambda: (_live(base).get("spec") or {}).get("look") == "blur-room", "full layout → Blur background")
         lay = page.evaluate("() => document.getElementById('stageFrame').contentWindow.KhPresenterLayer.status()")
