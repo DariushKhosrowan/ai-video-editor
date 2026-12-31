@@ -1171,9 +1171,11 @@ with a leader line from the mark's edge; its text is the label, plus — in rust
 image, never a different picture) with a band "label · ×zoom" and the qualifier on a second line. A transcription /
 translation strip sits inside the image's bottom edge: "“transcription”", "Translation: …", the credit. Everything is
 a child of the image group (it fades with the image) and is inserted **before the provenance tag**, so the tag is
-always drawn on top. A slide without annotations builds exactly the 5.1 DOM. The annotation layer is removed and re-inserted every frame so it and the image
-under it are re-rasterised whole (a partial raster of a fading label over the image differed between two renders —
-the same cure as `history_map`'s `data-frame-wrap`, Round 2).
+always drawn on top. A slide without annotations builds exactly the 5.1 DOM. Every frame, the template removes and
+re-inserts its paper, its image group (annotation layer and tag included) and its caption, so each frame gets new
+layout objects / paint clients and is rasterised like a first, cold frame: a frame's PNG is a pure function of its
+seek time (an annotated frame at 16:9 came out differently after the 20 frames before it had been painted; the same
+cure as `history_map`'s map box in `fix/history-network-determinism`; `tests/test_history_annotations_render.py`).
 
 **Timing.** An annotation no event targets is shown with the image. `reveal_annotation` draws the mark over the first
 60 % of `duration_s` (solid strokes draw on along their perimeter; dashed ones fade) and the leader + label / inset /
@@ -1188,9 +1190,24 @@ below it, then inside its corners; the zoom is capped to 85 % of the frame width
 up to three times until it fits); callout labels (the label placer's measuring `labels.text_width`, safe frame
 `labels.MARGIN`, collision rule `labels._hit` and list order as rank: first the two rings of 8 slots around the mark
 that are off the image, then the paper beside / above / below the image (three rows; only with a leader ≤ 360 px
-unless `callout: paper`), then the ring slots on the image). A candidate is refused when it overlaps the tag, the caption, a mark, a strip, an inset or a
-label, when its leader would cross a text box (tag, caption, strip, label, inset — Liang–Barsky), or when an earlier
-leader crosses it. A callout or inset with no free place is **dropped with its mark** (never an unexplained mark).
+unless `callout: paper`), then the image itself — content-aware, below). A candidate is refused when it overlaps the
+tag, the caption, a mark, a strip, an inset or a label, when its leader would cross a text box (tag, caption, strip,
+label, inset — Liang–Barsky), or when an earlier leader crosses it. A callout or inset with no free place is
+**dropped with its mark** (never an unexplained mark).
+
+**Content-aware placement on the image.** Every still image asset of the registry has a **content map**
+(`khordegir/history/data/content-maps.json`, built by `docs/historical-visual-system/tools/build_content_maps.py`,
+`--check`): a grid of 32 columns × round(32 × h / w) rows, each cell 0 (flat paper / sky) … 9 (text, figures, edges),
+measured once on the image rasterised by Chromium (luminance gradient + spread per cell) and stored with the asset's
+sha256 — a map whose asset changed is ignored. `annotate.busy(map, image box, box)` = Σ cell × overlap area / (9 ×
+box area): 0 off the image or over flat paper, 1 over dense detail. When a callout cannot go on the paper, the placer
+(1) takes the ring slot on the image covering the least content if that is ≤ `QUIET` (0.25); (2) otherwise searches
+a grid of label places around the mark (step ½ label height, leaders ≤ 360 px × k) for the lowest busy + 0.2 ×
+leader / 360 px, again only if ≤ `QUIET`; (3) otherwise the paper with a long leader (`callout: near`) rather than
+busy content; (4) only then the least busy place found, with a lint WARN. Detail insets that must sit inside the image
+take the quietest free corner (≤ `QUIET`, else after the zoom has shrunk, else the least busy one, WARN). Ties keep
+list order. With no (current) map every cost is 0 and placement is the list order above — exactly the earlier plans.
+The maps reach the JS twin through `HISTORY_CONTRACT.annotations.content`; `busy` and the plans are bit-identical.
 
 **Lint** (`annotate.annotation_issues`, `annotate.slide_issues` per `history.formats`; ERROR unless noted):
 * `record` must be an evidence id of the scene — no annotation on an image without an evidence record;
@@ -1201,7 +1218,9 @@ leader crosses it. A callout or inset with no free place is **dropped with its m
 * events: `reveal_annotation` / `hide_annotation` target annotations only (and annotations are timed only by them),
   one of each per annotation, a hide not before its reveal ends, both ending within the slide;
 * per format: a mark over the provenance tag (ERROR); a dropped callout / inset, cut text, two strips on screen
-  together, a mark under a visible strip, a raster detail magnified > 2× its source resolution (WARN);
+  together, a mark under a visible strip, a raster detail magnified > 2× its source resolution, a callout or inset
+  left over busy image content (busy > 0.25) (WARN);
+* a missing or stale content map for an annotated image (WARN: placement falls back to list order);
   an annotation on a record the slide does not show, or on another template (WARN).
 
 Also: `density.shot_count` counts each `reveal_annotation` target of a `history_evidence` slide as a shot (a new
