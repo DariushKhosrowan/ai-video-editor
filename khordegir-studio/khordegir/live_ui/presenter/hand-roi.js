@@ -79,7 +79,153 @@
     for (const d of drop) if (d) dropped += 1;
     return dropped;
   }
-  const API = { find, islands };
+  // P11: enclosed room pockets. The person model fills a small patch of wall that his hand and his face (or head) close
+  // in on all sides — the grey wall between the index finger, the thumb side and the cheek / beard: the model is
+  // SURE there (≈ 1.0), so no edge test downstream ever reaches it, and with no valid background scan nothing else
+  // does either. Here, at the model's size with the frame's colours (rgba: the model's own copy, mw×mh RGBA 0..255):
+  // a patch of "person" whose colour matches the room the model is sure of nearby (≤ 160 camera px at 720p), that is
+  // mostly bordered by him (≥ 75 %, not by the room), a good share of that border is skin (a hand, his face — not
+  // his shirt or hair) on both sides of it, and clearly unlike the parts of him round it, is the room: its mask drops to the room's level.
+  // A grey shirt in a grey room is one big patch bordered by shirt, not a small one bordered by skin: it stays.
+  // lifted: a dark frame lifted for the model — a bigger patch and a closer colour match are asked (a dark wristband
+  // and a shadowed forearm matched the lifted wall).
+  // Mirror: presenter_ml.pockets. Changes person in place; returns the number of cells opened.
+  function skinLike(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b > 0.2 && r - g > 0.07 && g >= b * 0.8 && r - b > 0.1 * r; }
+  let B0 = null;
+  function buf(n) {
+    if (!B0 || B0.n !== n) B0 = { n, col: new Float32Array(n * 3), tmp: new Float32Array(n * 3), cand: new Uint8Array(n), dB: new Float32Array(n),
+      lab: new Int32Array(n), stack: new Int32Array(n), pix: new Int32Array(n), prb: new Int32Array(4 * n), pm: new Float32Array(n * 3 + 3), okL: new Uint8Array(n + 1) };
+    return B0;
+  }
+  function pockets(person, rgba, mw, mh, skin, face, lifted, hair) {
+    const n = mw * mh;
+    if (!rgba || rgba.length < n * 4) return 0;
+    const hist = new Int32Array(256);
+    for (let i = 0; i < n; i++) hist[person[i]] += 1;
+    let f = 0, acc = 0;
+    for (f = 0; f < 256; f++) { acc += hist[f]; if (acc >= 0.15 * n) break; }
+    f = Math.min(f, 51);
+    const roomT = f + 10;
+    // the colour, 3×3 mean (edge pixels repeated)
+    const B = buf(n), col = B.col;
+    // separable: rows of 3, then columns of 3
+    const tmp = B.tmp;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      const k0 = (y * mw + Math.max(0, x - 1)) * 4, k1 = (y * mw + x) * 4, k2 = (y * mw + Math.min(mw - 1, x + 1)) * 4, i = (y * mw + x) * 3;
+      tmp[i] = rgba[k0] + rgba[k1] + rgba[k2]; tmp[i + 1] = rgba[k0 + 1] + rgba[k1 + 1] + rgba[k2 + 1]; tmp[i + 2] = rgba[k0 + 2] + rgba[k1 + 2] + rgba[k2 + 2]; }
+    for (let y = 0; y < mh; y++) { const y0 = Math.max(0, y - 1) * mw, y2 = Math.min(mh - 1, y + 1) * mw;
+      for (let x = 0; x < mw; x++) { const i = (y * mw + x) * 3, i0 = (y0 + x) * 3, i2 = (y2 + x) * 3;
+        col[i] = (tmp[i0] + tmp[i] + tmp[i2]) / 2295; col[i + 1] = (tmp[i0 + 1] + tmp[i + 1] + tmp[i2 + 1]) / 2295; col[i + 2] = (tmp[i0 + 2] + tmp[i + 2] + tmp[i2 + 2]) / 2295; } }
+    // the sure room's mean colour in blocks of ≈ 40 camera px (32 × 18 over the frame)
+    const bw = Math.max(1, Math.round(mw / 32)), bh = Math.max(1, Math.round(mh / 18)), nbx = Math.ceil(mw / bw), nby = Math.ceil(mh / bh), nb = nbx * nby;
+    const bs = new Float32Array(nb * 3), bc = new Int32Array(nb), lo = new Float32Array(nb * 3).fill(9), hi = new Float32Array(nb * 3).fill(-9);
+    for (let i = 0; i < n; i++) if (person[i] < roomT) { const x = i % mw, y = (i - x) / mw, j = ((y / bh | 0) * nbx + (x / bw | 0));
+      bc[j] += 1; bs[j * 3] += col[i * 3]; bs[j * 3 + 1] += col[i * 3 + 1]; bs[j * 3 + 2] += col[i * 3 + 2]; }
+    for (let j = 0; j < nb; j++) if (bc[j] >= 3) { bs[j * 3] /= bc[j]; bs[j * 3 + 1] /= bc[j]; bs[j * 3 + 2] /= bc[j]; } else bc[j] = 0;
+    // each block's room colours within ±4 blocks, as a short list (a mean within 0.01 of one already listed is left
+    // out — a plain wall gives dozens of near-equal means), and their range: a cell outside it (+0.07) is no candidate
+    const lst = new Array(nb).fill(null);   // built when a cell of him in that block first needs it
+    const blockList = (bi) => {
+      const by = bi / nbx | 0, bx = bi - by * nbx, o = bi * 3, L = [];
+      for (let v = Math.max(0, by - 4); v <= Math.min(nby - 1, by + 4); v++) for (let u = Math.max(0, bx - 4); u <= Math.min(nbx - 1, bx + 4); u++) {
+        const j = v * nbx + u; if (!bc[j]) continue;
+        const r = bs[j * 3], g = bs[j * 3 + 1], b = bs[j * 3 + 2]; let dup = false;
+        for (let t = 0; t < L.length; t += 3) { const er = r - L[t], eg = g - L[t + 1], eb = b - L[t + 2]; if (er * er + eg * eg + eb * eb < 1e-4) { dup = true; break; } }
+        if (dup) continue;
+        L.push(r, g, b);
+        if (r < lo[o]) lo[o] = r; if (r > hi[o]) hi[o] = r; if (g < lo[o + 1]) lo[o + 1] = g; if (g > hi[o + 1]) hi[o + 1] = g; if (b < lo[o + 2]) lo[o + 2] = b; if (b > hi[o + 2]) hi[o + 2] = b; }
+      return (lst[bi] = Float32Array.from(L)); };
+    const cand = B.cand, dB = B.dB; cand.fill(0);
+    let nc = 0;
+    for (let i = 0; i < n; i++) {
+      if (person[i] < 128) continue;
+      const x = i % mw, y = (i - x) / mw, bi = (y / bh | 0) * nbx + (x / bw | 0), o = bi * 3;
+      const L = lst[bi] || blockList(bi);
+      const r = col[i * 3], g = col[i * 3 + 1], b = col[i * 3 + 2];
+      if (r < lo[o] - 0.07 || r > hi[o] + 0.07 || g < lo[o + 1] - 0.07 || g > hi[o + 1] + 0.07 || b < lo[o + 2] - 0.07 || b > hi[o + 2] + 0.07) continue;
+      let d = 81;
+      for (let t = 0; t < L.length; t += 3) { const er = r - L[t], eg = g - L[t + 1], eb = b - L[t + 2], e = er * er + eg * eg + eb * eb; if (e < d) d = e; }
+      if (d < 0.0049) { cand[i] = 1; dB[i] = Math.sqrt(d); nc += 1; }
+    }
+    if (!nc) return 0;
+    const lab = B.lab, stack = B.stack, pix = B.pix, prb = B.prb; lab.fill(0);
+    let nl = 0, opened = 0; const pm = B.pm, okL = B.okL; okL.fill(0); const done = [];
+    for (let i0 = 0; i0 < n; i0++) {
+      if (!cand[i0] || lab[i0]) continue;
+      nl += 1; let sp = 0, np = 0, nq = 0; stack[sp++] = i0; lab[i0] = nl;
+      let cr = 0, cg = 0, cb = 0, sd = 0, nRoom = 0, nPers = 0, nSkin = 0, nHair = 0; const sD = [0, 0, 0, 0];
+      while (sp) {
+        const k = stack[--sp], x = k % mw; pix[np++] = k;
+        cr += col[k * 3]; cg += col[k * 3 + 1]; cb += col[k * 3 + 2]; sd += dB[k];
+        const y = (k - x) / mw;
+        for (let d = 0; d < 4; d++) {
+          const dx = d === 0 ? -1 : d === 1 ? 1 : 0, dy = d === 2 ? -1 : d === 3 ? 1 : 0;
+          if (x + dx < 0 || x + dx >= mw || y + dy < 0 || y + dy >= mh) continue;
+          const j = k + dy * mw + dx;
+          if (cand[j]) { if (!lab[j]) { lab[j] = nl; stack[sp++] = j; } continue; }
+          if (person[j] < 128) { nRoom += 1; continue; }
+          nPers += 1;
+          // his colour there: 3 cells further out (the cell next to the patch is a mix of him and the wall)
+          const x3 = x + 4 * dx, y3 = y + 4 * dy, j3 = y3 * mw + x3;
+          const t = x3 >= 0 && x3 < mw && y3 >= 0 && y3 < mh && person[j3] >= 128 && !cand[j3] ? j3 : j;
+          prb[nq++] = t;
+          const isSkin = (skin && skin[t] > 0.5) || (face && face[t] > 0.5) || skinLike(col[t * 3], col[t * 3 + 1], col[t * 3 + 2]);
+          if (isSkin) nSkin += 1;
+          if (hair && hair[t] > 0.5) nHair += 1;
+          // the sides: with the multiclass classes, only his skin, face or hair (beard) classes — a watch between his hand
+          // and a sleeve has clothes on one side; without them, skin-coloured or dark (beard) probes
+          if (hair && skin && face ? (skin[t] > 0.5 || face[t] > 0.5 || hair[t] > 0.5)
+            : (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2)) sD[d] += 1;
+        }
+      }
+      if (!nPers || np < (lifted ? 16 : 12) || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > (lifted ? 0.035 : 0.06)) continue;
+      // closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and right, or
+      // above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
+      // with the multiclass model's hair class: a patch mostly in his hair is a gap in it (not opened), and the sides
+      // need only 2 probes each; without it (Balanced) each side needs a fifth of the border (hair highlights look like skin)
+      if (hair && nHair >= 0.4 * nPers) continue;
+      const sm = hair ? 2 : Math.max(2, 0.2 * nPers);
+      if (!((sD[0] >= sm && sD[1] >= sm) || (sD[2] >= sm && sD[3] >= sm))) continue;
+      // clearly unlike him round it: most of the border's probes differ from the patch's mean colour
+      let nu = 0; const mr = cr / np, mg = cg / np, mb = cb / np;
+      for (let t = 0; t < nq; t++) { const k = prb[t]; if (Math.hypot(col[k * 3] - mr, col[k * 3 + 1] - mg, col[k * 3 + 2] - mb) > 0.1) nu += 1; }
+      if (nu < 0.6 * nPers) continue;
+      // not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
+      if (0.299 * mr + 0.587 * mg + 0.114 * mb < 0.2) continue;
+      for (let t = 0; t < np; t++) { const k = pix[t]; if (person[k] > f) person[k] = f; done.push(k); }
+      opened += np; pm[nl * 3] = mr; pm[nl * 3 + 1] = mg; pm[nl * 3 + 2] = mb; okL[nl] = 1;
+    }
+    if (!opened) return 0;
+    // the rim (2 rounds): a cell of "him" next to an opened patch whose colour is nearer the patch than his own colour
+    // 3 cells further out is the wall mixed into a blurred finger edge (the grey haze / dark specks left beside it)
+    for (let it = 0; it < 2; it++) {
+      const add = [], seen = new Set();
+      // the cells next to what is open (ascending, as a full scan would visit them)
+      const fr = [];
+      for (const k0 of done) { const x0 = k0 % mw;
+        if (x0 > 0) fr.push(k0 - 1); if (x0 < mw - 1) fr.push(k0 + 1); if (k0 >= mw) fr.push(k0 - mw); if (k0 < n - mw) fr.push(k0 + mw); }
+      fr.sort((p, q) => p - q);
+      for (const k of fr) {
+        if (seen.has(k)) continue; seen.add(k);
+        if (lab[k] && okL[lab[k]] || person[k] < 128) continue;
+        const x = k % mw, y = (k - x) / mw;
+        for (let d = 0; d < 4; d++) {
+          const dx = d === 0 ? -1 : d === 1 ? 1 : 0, dy = d === 2 ? -1 : d === 3 ? 1 : 0;
+          if (x + dx < 0 || x + dx >= mw || y + dy < 0 || y + dy >= mh) continue;
+          const j = k + dy * mw + dx, L = lab[j]; if (!L || !okL[L]) continue;
+          const x3 = x - 3 * dx, y3 = y - 3 * dy; if (x3 < 0 || x3 >= mw || y3 < 0 || y3 >= mh) continue;
+          const h = y3 * mw + x3;
+          const dP = Math.hypot(col[k * 3] - pm[L * 3], col[k * 3 + 1] - pm[L * 3 + 1], col[k * 3 + 2] - pm[L * 3 + 2]);
+          const dH = Math.hypot(col[k * 3] - col[h * 3], col[k * 3 + 1] - col[h * 3 + 1], col[k * 3 + 2] - col[h * 3 + 2]);
+          if (dP < dH) { add.push(k, L); break; }
+        }
+      }
+      for (let t = 0; t < add.length; t += 2) { const k = add[t]; lab[k] = add[t + 1]; if (person[k] > f) person[k] = f; opened += 1; done.push(k); }
+      if (!add.length) break;
+    }
+    return opened;
+  }
+  const API = { find, islands, pockets };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.KhHandRoi = API;
 })(typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : globalThis);

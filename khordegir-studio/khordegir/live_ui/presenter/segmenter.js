@@ -7,7 +7,7 @@
 
    P9 — lag: the worker gets the FULL frame (one copy on the page, transferred, handed back with the mask), makes the
    model's copy itself, and the next camera frame goes out the moment a result lands (no waiting for the next animation
-   tick). "auto" = the square one (P10; P9 had picked the multiclass model on a real GPU). The multiclass model adds the hand detail pass (hand-roi.js): data2 = a 256×256 mask of the crop roi. */
+   tick). "auto" = the multiclass model (Best) on a real GPU, else the square one (P11; P10 had made it square). The multiclass model adds the hand detail pass (hand-roi.js): data2 = a 256×256 mask of the crop roi. */
 (function (root) {
   "use strict";
   const MW = 256, MH = 144;
@@ -44,7 +44,7 @@
         const t0 = this.sentAt;
         if (d.mask) {
           if (this.latest && this.latest.frame && this.latest.frame !== d.frame) this.latest.frame.close();
-          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0 };
+          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0, model: this.model === "multiclass" ? "multiclass" : "" };
         } else if (d.frame) d.frame.close();
         if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; }
         if (t0 != null) this.lat = this.lat ? this.lat * 0.8 + (now() - t0) * 0.2 : now() - t0;   // send → result
@@ -88,9 +88,12 @@
       const auto = !opts.model || opts.model === "auto";
       if (opts.worker !== false && root.Worker) {
         const url = opts.workerUrl || "/live_ui/presenter/segmenter-worker.js";
-        // auto (P10): the square model (Balanced). P9 made it the multiclass one on a real GPU, but that missed the
-        // grey-room gate (IoU 0.9833 < 0.984 after two fixes) — Best stays one choice away (Person model → Best).
+        // auto (P11): the multiclass model (Best) on a real GPU, else the square one (Balanced) on the CPU. P10 had made
+        // Auto = Balanced because Best missed the grey-room gate (0.9833); P11's 0.4 cut for Best passes it (0.9852).
+        // presenter-layer.js still drops an Auto Best that takes > 30 ms a frame back to Balanced.
         if (auto) {
+          const wk = await KhSegmenterWorker.create(base, url, "multiclass", "require");
+          if (wk) { wk.mw = 256; wk.mh = 256; wk.model = "multiclass"; wk.auto = true; return wk; }
           const ws = await KhSegmenterWorker.create(base, url, "square", "off");
           if (ws) { ws.mw = 256; ws.mh = 256; ws.model = "square"; ws.auto = true; ws.noGpu = KhSegmenter.lastRenderer || "no GPU"; return ws; }
         } else {
@@ -99,7 +102,7 @@
           if (wk) { wk.mw = md.w; wk.mh = md.h; wk.model = opts.model || "landscape"; return wk; }
         }
       }
-      const model = auto ? "square" : opts.model;
+      const model = auto ? (opts.gpu === false ? "square" : "multiclass") : opts.model;
       const md = pick(model);
       try {
         const mod = await import(base + "/vision_bundle.mjs");
@@ -129,15 +132,18 @@
       const t0 = now();
       try {
         this.g.imageSmoothingQuality = "high"; this.g.drawImage(src, 0, 0, this.mw, this.mh);
-        let lifted = false;
+        let lifted = false, px = null;
         if (root.KhLowLight && this.lowlight !== "off") {   // dark frame: lift the model's copy (lowlight.js)
           const im = this.g.getImageData(0, 0, this.mw, this.mh);
           this.lift = root.KhLowLight.enhance(im, this.lowlight, this.md.multi ? this.minGamma || 0.6 : 0.35);
           if (this.lift.lifted) { this.g.putImageData(im, 0, 0); lifted = true; }
+          px = im.data;
         }
+        // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets)
+        if (!px && root.KhHandRoi && this.pocketsOn !== false) { try { px = this.g.getImageData(0, 0, this.mw, this.mh).data; } catch (_) { px = null; } }
         const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts));
         this.last = t;
-        let res = null, skin = null, face = null;
+        let res = null, skin = null, face = null, hair = null;
         this.seg.segmentForVideo(this.small, t, (r) => {
           const cm = r && r.confidenceMasks, m = cm && (this.md.multi ? cm[0] : cm[cm.length - 1]);
           if (!m) return;
@@ -148,8 +154,11 @@
           else for (let i = 0; i < o.length && i < f.length; i++) o[i] = f[i] * 255;
           if (this.md.multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();
           if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
+          if (this.md.multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
-          res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
+          if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
+            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted, hair);
+          res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "" };
         });
         // the hand detail pass (see segmenter-worker.js)
         // (not on a lifted dark frame: a dim crop with no face in it fools the model into grey fog — tried in P9)

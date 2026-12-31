@@ -45,8 +45,10 @@ def test_hand_detail_pass_cannot_hole_a_sure_forearm():
     assert out[cy, cx] > 0.9, out[cy, cx]
 
 
-def test_lag_mode_is_motion_compensated_and_auto_is_balanced():
+def test_lag_mode_is_motion_compensated_and_auto_picks_by_gpu():
     gl = (PRES / "cutout-gl.js").read_text()
     assert "const FS_FLOW" in gl and "u_hasFlow" in gl and "KhCutout.maskFloor" in gl and "u_keyT" in gl
     seg = (PRES / "segmenter.js").read_text()
-    assert 'const model = auto ? "square" : opts.model;' in seg
+    # P11: Auto = Best (multiclass) again on a real GPU (its 0.4 cut passes the grey-room gate), Balanced without one
+    assert 'const model = auto ? (opts.gpu === false ? "square" : "multiclass") : opts.model;' in seg
+    assert 'KhSegmenterWorker.create(base, url, "multiclass", "require")' in seg

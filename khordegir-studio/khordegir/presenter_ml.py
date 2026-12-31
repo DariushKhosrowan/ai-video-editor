@@ -41,6 +41,7 @@ RVM = {
              "url": "https://github.com/PeterL1n/RobustVideoMatting/releases/download/v1.0.0/rvm_mobilenetv3_fp32.onnx"},
 }
 # the live engine's defaults (cutout-gl.js DEF / paramsFromLook)
+MODEL_CUT = {"multiclass": 0.1}   # P11: how far below 0.5 a model's mask is cut (live: cutout-gl.js)
 DEFAULTS = {"plateFuse": 1.0, "mlTemporal": 0.5, "gfRadius": 4, "gfEps": 0.0012, "edgeLo": 0.03, "edgeHi": 0.97, "mlLo": 0.2, "mlHi": 0.8,
             "sensitivity": 1.0, "bandTight": 1.0, "colorChoke": 1.0, "bgBlur": 0.6, "bgDim": 0.45, "bgDesat": 0.55, "bgStill": 0.2, "polishOn": True, "polish": 0.6}
 
@@ -202,6 +203,145 @@ def islands(person: np.ndarray, skin: Optional[np.ndarray], face: Optional[np.nd
     return out
 
 
+def _skin_like(c: np.ndarray) -> np.ndarray:
+    r, g, b = c[..., 0], c[..., 1], c[..., 2]
+    return (0.299 * r + 0.587 * g + 0.114 * b > 0.2) & (r - g > 0.07) & (g >= b * 0.8) & (r - b > 0.1 * r)
+
+
+def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None,
+            lifted: bool = False, hair: Optional[np.ndarray] = None) -> np.ndarray:
+    """P11 (mirror of KhHandRoi.pockets): enclosed room pockets — a small patch of wall his hand and his face close in
+    on, which the person model fills at ≈ 1.0 (no edge test reaches it; no valid scan). A patch of "person" whose
+    colour (3×3 mean) matches the sure room's colour nearby (blocks of ≈ 40 camera px, ±4 blocks), mostly bordered by
+    him, a good share of that border skin, and clearly unlike the parts of him round it, drops to the room's level.
+    ``person`` 0..1 at the model size, ``rgb`` the model's copy of the frame at that size (0..1); ``lifted``: a dark
+    frame lifted for the model (a bigger patch and a closer colour match are asked: a dark wristband and a shadowed
+    forearm matched the lifted wall). Returns a copy."""
+    from scipy import ndimage as ndi
+    mh, mw = person.shape
+    n = mw * mh
+    q = np.clip(np.round(np.asarray(person, F32) * 255), 0, 255).astype(np.int32)
+    f = min(int(np.searchsorted(np.cumsum(np.bincount(q.ravel(), minlength=256)), 0.15 * n)), 51)
+    room = q < f + 10
+    col = ndi.uniform_filter(np.asarray(rgb, F32)[..., :3], size=(3, 3, 1), mode="nearest")
+    bw, bh = max(1, int(round(mw / 32))), max(1, int(round(mh / 18)))
+    nbx, nby = -(-mw // bw), -(-mh // bh)
+    yy, xx = np.mgrid[0:mh, 0:mw]
+    bj = (yy // bh) * nbx + (xx // bw)
+    bc = np.bincount(bj[room], minlength=nbx * nby).astype(F32)
+    bm = np.stack([np.bincount(bj[room], col[..., c][room], minlength=nbx * nby) for c in range(3)], -1) / np.maximum(bc, 1)[:, None]
+    ok = bc >= 3
+    # each block's room colours within ±4 blocks, as a short list (a mean within 0.01 of one already listed is left out)
+    lists = []
+    for by_ in range(nby):
+        for bx_ in range(nbx):
+            L = []
+            for v in range(max(0, by_ - 4), min(nby - 1, by_ + 4) + 1):
+                for u in range(max(0, bx_ - 4), min(nbx - 1, bx_ + 4) + 1):
+                    j = v * nbx + u
+                    if not ok[j]:
+                        continue
+                    c = bm[j].astype(F32)
+                    if any(float(((c - e) ** 2).sum()) < 1e-4 for e in L):
+                        continue
+                    L.append(c)
+            lists.append(np.array(L, F32).reshape(-1, 3))
+    ys, xs = np.nonzero(q >= 128)
+    dB = np.full(ys.shape, 9.0, F32)
+    bi = (ys // bh) * nbx + (xs // bw)
+    c0 = col[ys, xs]
+    for j in np.unique(bi):
+        L = lists[j]
+        if not len(L):
+            continue
+        k = bi == j
+        dB[k] = np.sqrt(((c0[k][:, None, :] - L[None]) ** 2).sum(-1).min(1))
+    cand = np.zeros((mh, mw), bool); dmap = np.zeros((mh, mw), F32)
+    k = dB < 0.07
+    cand[ys[k], xs[k]] = True; dmap[ys[k], xs[k]] = dB[k]
+    if not cand.any():
+        return person
+    lab, nl = ndi.label(cand)
+    idx = np.arange(1, nl + 1)
+    area = np.bincount(lab.ravel(), minlength=nl + 1).astype(F32)
+    cs = np.stack([np.bincount(lab.ravel(), col[..., c].ravel(), minlength=nl + 1) for c in range(3)], -1)
+    sd = np.bincount(lab.ravel(), dmap.ravel(), minlength=nl + 1)
+    sk = _skin_like(col)
+    if skin is not None:
+        sk = sk | (skin > 0.5)
+    if face is not None:
+        sk = sk | (face > 0.5)
+    nRoom = np.zeros(nl + 1); nPers = np.zeros(nl + 1); nSkin = np.zeros(nl + 1); nHair = np.zeros(nl + 1); nUn = np.zeros(nl + 1); sD = np.zeros((4, nl + 1))
+    cmean = cs / np.maximum(area, 1)[:, None]
+    pers = (q >= 128) & ~cand
+    dark = (col * np.array([0.299, 0.587, 0.114], F32)).sum(-1) < 0.2   # his beard / hair (for the both-sides test)
+    for di, (dx, dy) in enumerate(((-1, 0), (1, 0), (0, -1), (0, 1))):
+        y0, y1 = max(0, -dy), mh - max(0, dy)
+        x0, x1 = max(0, -dx), mw - max(0, dx)
+        la = lab[y0:y1, x0:x1]
+        jy, jx = np.mgrid[y0:y1, x0:x1]
+        jy, jx = jy + dy, jx + dx
+        src = la > 0
+        r_ = src & ~cand[jy, jx] & (q[jy, jx] < 128)
+        p_ = src & pers[jy, jx]
+        # his colour there: 3 cells further out (the cell next to the patch is a mix of him and the wall)
+        y3, x3 = jy + 3 * dy, jx + 3 * dx
+        inb = (y3 >= 0) & (y3 < mh) & (x3 >= 0) & (x3 < mw)
+        y3c, x3c = np.clip(y3, 0, mh - 1), np.clip(x3, 0, mw - 1)
+        use3 = inb & pers[y3c, x3c]
+        ty, tx = np.where(use3, y3c, jy), np.where(use3, x3c, jx)
+        nRoom += np.bincount(la[r_], minlength=nl + 1)
+        nPers += np.bincount(la[p_], minlength=nl + 1)
+        nSkin += np.bincount(la[p_ & sk[ty, tx]], minlength=nl + 1)
+        if hair is not None:
+            nHair += np.bincount(la[p_ & (hair[ty, tx] > 0.5)], minlength=nl + 1)
+        # the sides: with the multiclass classes, only his skin, face or hair (beard) classes — a watch between his hand
+        # and a sleeve has clothes on one side; without them, skin-coloured or dark (beard) probes
+        side = ((skin[ty, tx] > 0.5) | (face[ty, tx] > 0.5) | (hair[ty, tx] > 0.5)) if (hair is not None and skin is not None and face is not None) else (sk[ty, tx] | dark[ty, tx])
+        sD[di] = np.bincount(la[p_ & side], minlength=nl + 1)
+        un = np.sqrt(((col[ty, tx] - cmean[la]) ** 2).sum(-1)) > 0.1
+        nUn += np.bincount(la[p_ & un], minlength=nl + 1)
+    a_ = area[idx]; nP = nPers[idx]; nR = nRoom[idx]; nS = nSkin[idx]
+    # clearly unlike him round it: most of the border's probes differ from the patch's mean colour
+    # with the multiclass model's hair class: a patch mostly in his hair is a gap in it (not opened), and the sides need
+    # only 2 probes each; without it (Balanced) each side needs a fifth of the border (hair highlights look like skin)
+    sm = np.full(nP.shape, 2.0) if hair is not None else np.maximum(2, 0.2 * nP)
+    noHair = nHair[idx] < 0.4 * np.maximum(nP, 1)
+    acc = ((a_ >= (16 if lifted else 12)) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= (0.035 if lifted else 0.06))
+           & (nUn[idx] >= 0.6 * nP) & (nP > 0) & noHair
+           # not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
+           & ((cmean[idx] * np.array([0.299, 0.587, 0.114], F32)).sum(-1) >= 0.2)
+           # closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and
+           # right, or above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
+           & (((sD[0, idx] >= sm) & (sD[1, idx] >= sm)) | ((sD[2, idx] >= sm) & (sD[3, idx] >= sm))))
+    if not acc.any():
+        return person
+    out = np.asarray(person, F32).copy()
+    okL = np.zeros(nl + 1, bool); okL[idx[acc]] = True
+    sel = okL[lab]
+    out[sel] = np.minimum(out[sel], f / 255.0)
+    # the rim (2 rounds): a cell of "him" next to an opened patch whose colour is nearer the patch than his own colour
+    # 3 cells further out is the wall mixed into a blurred finger edge (the grey haze / dark specks left beside it)
+    lab = np.where(sel, lab, 0)
+    for _ in range(2):
+        newL = np.zeros((mh, mw), np.int64)
+        free = (q >= 128) & (lab == 0)
+        for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):   # the JS's order: the first direction that opens it wins
+            ky, kx = np.mgrid[0:mh, 0:mw]
+            jy, jx, hy, hx = ky + dy, kx + dx, ky - 3 * dy, kx - 3 * dx
+            inb = (jy >= 0) & (jy < mh) & (jx >= 0) & (jx < mw) & (hy >= 0) & (hy < mh) & (hx >= 0) & (hx < mw)
+            L = np.where(inb, lab[np.clip(jy, 0, mh - 1), np.clip(jx, 0, mw - 1)], 0)
+            h = col[np.clip(hy, 0, mh - 1), np.clip(hx, 0, mw - 1)]
+            dP = np.sqrt(((col - cmean[L]) ** 2).sum(-1)); dH = np.sqrt(((col - h) ** 2).sum(-1))
+            hit = free & (newL == 0) & (L > 0) & (dP < dH)
+            newL[hit] = L[hit]
+        if not newL.any():
+            break
+        lab = np.where(newL > 0, newL, lab)
+        out[newL > 0] = np.minimum(out[newL > 0], f / 255.0)
+    return out
+
+
 def hand_roi(skin: np.ndarray, person: np.ndarray, W: int, H: int, face: Optional[np.ndarray] = None) -> Optional[Tuple[int, int, int]]:
     """Mirror of KhHandRoi.find: the square crop (x, y, s) in camera pixels round his raised hand, or None."""
     from scipy import ndimage as ndi
@@ -346,11 +486,14 @@ class MediaPipeModel:
 
     def __call__(self, frame: np.ndarray) -> np.ndarray:
         c = self._classes(frame)
+        # P11: the model's copy of the frame at its size, for the enclosed-pocket test (pockets)
+        rgb = mt.resize(np.asarray(frame, F32)[..., :3], c.shape[1], c.shape[0])
         if c.shape[-1] == 1:
-            return c[..., 0]
+            return pockets(c[..., 0], rgb, lifted=self.skip_detail)
         if self.model != "multiclass":
-            return c[..., -1]
+            return pockets(c[..., -1], rgb, lifted=self.skip_detail)
         person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
+        person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail, hair=c[..., 1])
         if not self.detail or self.skip_detail:
             return person
         H, W = frame.shape[:2]
@@ -615,7 +758,7 @@ class MlMatter:
         pw = min(self.proc_w, w)
         return pw, max(2, int(round(h * pw / w)))
 
-    def alpha(self, frame: np.ndarray, mask: Optional[np.ndarray], soft_model: bool = False) -> np.ndarray:
+    def alpha(self, frame: np.ndarray, mask: Optional[np.ndarray], soft_model: bool = False, model: str = "") -> np.ndarray:
         """``soft_model``: the mask is already a full-resolution alpha (MODNet / RVM) — no firm logit on it."""
         p = self.p
         H, W = frame.shape[:2]
@@ -629,7 +772,9 @@ class MlMatter:
         if soft_model:
             L = np.log(np.clip(m, 0.002, 0.998) / (1 - np.clip(m, 0.002, 0.998)))
         else:
-            mm = np.clip((m - p["mlLo"]) / max(1e-3, p["mlHi"] - p["mlLo"]), 0.002, 0.998)
+            # P11: Best's (multiclass) mask is cut at 0.4 (mirror of cutout-gl.js maskModel): its curly-hair edge sat at 0.4…0.5
+            mco = MODEL_CUT.get(model, 0.0)
+            mm = np.clip((m - p["mlLo"] + mco) / max(1e-3, p["mlHi"] - p["mlLo"]), 0.002, 0.998)
             L = np.log(mm / (1 - mm))
         # camera motion (frame difference, 4 neighbours, 3× on dark pixels): where he moves the matte may only shrink
         moving = np.zeros(m.shape, F32)
