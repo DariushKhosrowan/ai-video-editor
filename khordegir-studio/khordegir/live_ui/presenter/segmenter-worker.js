@@ -66,13 +66,16 @@ self.onmessage = async (ev) => {
         px = im.data;
       } catch (_) { /* the plain copy */ }
     }
-    // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets)
-    if (input && !px && self.KhHandRoi && self.OffscreenCanvas && d.pockets !== false) {
+    // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets) — P12: read back only when the
+    // pass runs (Best: only with a hand in the picture), not on every frame
+    const getPx = () => {
+      if (px || !input || !self.KhHandRoi || !self.OffscreenCanvas || d.pockets === false) return px;
       try {
         if (!canvas || canvas.width !== mw || canvas.height !== mh) { canvas = new OffscreenCanvas(mw, mh); ctx = canvas.getContext("2d", { willReadFrequently: true }); }
         ctx.drawImage(input, 0, 0); px = ctx.getImageData(0, 0, mw, mh).data;
       } catch (_) { px = null; }
-    }
+      return px;
+    };
     // P12: the face box (every 3rd frame, a square crop round the top of the last mask), before the model's post steps
     let t1 = performance.now(); st.prep = t1 - t0;
     if (fdet && self.KhHandRoi) {
@@ -99,15 +102,17 @@ self.onmessage = async (ev) => {
         else for (let i = 0; i < f.length; i++) out[i] = f[i] * 255;
         if (multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();   // class 2 = body skin (hands, arms)
         if (multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();   // class 3 = face skin
-        if (multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();   // class 1 = hair
         const t2 = performance.now(); st.model = t2 - t1;
         if (multi && self.KhHandRoi) self.KhHandRoi.islands(out, skin, face, w, h);
+        const pre = fOval ? out.slice() : null;
         // P12: with the body-skin class, the pockets pass runs only when a hand / arm is in the picture (a pocket is
         // closed in by his hand)
         let handIn = !multi || !skin;
         if (!handIn) { let c = 0; for (let i = 0; i < skin.length; i++) if (skin[i] > 0.5 && (!face || face[i] < 0.5)) { if (++c >= 24) { handIn = true; break; } } }
-        if (px && handIn && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face, lifted, hair, fdet ? fOval : undefined);
-        if (self.KhHandRoi && fOval) self.KhHandRoi.faceGuard(out, w, h, fOval);
+        // class 1 = hair: read back from the GPU only when the pockets pass needs it
+        if (handIn && multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
+        if (handIn && getPx() && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face, lifted, hair, fdet ? fOval : undefined);
+        if (self.KhHandRoi && fOval) self.KhHandRoi.faceGuard(out, w, h, fOval, pre);
         st.post = performance.now() - t2;
       });
     } catch (e) { out = null; }

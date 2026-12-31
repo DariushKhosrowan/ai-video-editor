@@ -370,24 +370,33 @@ def near_oval(ov: Optional[Tuple[float, float, float, float]], mw: int, mh: int,
     return (((xx + 0.5) / mw - cx) / (rx * k)) ** 2 + (((yy + 0.5) / mh - cy) / (ry * k)) ** 2 <= 1.0
 
 
-def face_guard(person: np.ndarray, ov: Optional[Tuple[float, float, float, float]]) -> np.ndarray:
-    """P12: the mask is 1 inside the face oval (the owner's eyes went see-through in a dim room). Returns a copy."""
+def face_guard(person: np.ndarray, ov: Optional[Tuple[float, float, float, float]], pre: Optional[np.ndarray] = None) -> np.ndarray:
+    """P12 (mirror of KhHandRoi.faceGuard): the mask is 1 inside the face oval where the model said "him" (≥ 0.5 in the
+    cell and its 8 neighbours) before any pass opened something (``pre``; default the mask itself) — the owner's eyes
+    went see-through in a dim room; a turned head's oval past his profile stays wall. Returns a copy."""
     if ov is None:
         return person
+    from scipy import ndimage as ndi
     out = np.asarray(person, F32).copy()
-    out[near_oval(ov, out.shape[1], out.shape[0])] = 1.0
+    b = np.clip(np.round(np.asarray(out if pre is None else pre, F32) * 255), 0, 255) >= 128
+    ok = ndi.binary_erosion(b, np.ones((3, 3), bool), border_value=1)
+    out[near_oval(ov, out.shape[1], out.shape[0]) & ok] = 1.0
     return out
 
 
-def face_floor(alpha: np.ndarray, ov: Optional[Tuple[float, float, float, float]]) -> np.ndarray:
-    """P12 (cutout-gl.js u_faceOv): alpha is at least 1 − smoothstep(0.92, 1.05, oval distance) — 1 inside his face."""
+def face_floor(alpha: np.ndarray, ov: Optional[Tuple[float, float, float, float]], mask: Optional[np.ndarray] = None) -> np.ndarray:
+    """P12 (cutout-gl.js u_faceOv): alpha is at least (1 − smoothstep(0.92, 1.05, oval distance)) × smoothstep(0.6, 0.9,
+    the guarded mask) — 1 inside his face, nothing past his profile."""
     if ov is None:
         return alpha
     H, W = alpha.shape[:2]
     cx, cy, rx, ry = ov
     yy, xx = np.mgrid[0:H, 0:W]
     e = np.sqrt((((xx + 0.5) / W - cx) / rx) ** 2 + (((yy + 0.5) / H - cy) / ry) ** 2)
-    return np.maximum(alpha, 1.0 - ss(0.92, 1.05, e)).astype(F32)
+    f = 1.0 - ss(0.92, 1.05, e)
+    if mask is not None:
+        f = f * ss(0.6, 0.9, mt.resize(np.asarray(mask, F32), W, H) if mask.shape[:2] != (H, W) else np.asarray(mask, F32))
+    return np.maximum(alpha, f).astype(F32)
 
 
 def face_crop(person: Optional[np.ndarray], W: int, H: int) -> Tuple[int, int, int]:
@@ -610,15 +619,15 @@ class MediaPipeModel:
         c = self._classes(frame)
         # P11: the model's copy of the frame at its size, for the enclosed-pocket test (pockets)
         rgb = mt.resize(np.asarray(frame, F32)[..., :3], c.shape[1], c.shape[0])
-        if c.shape[-1] == 1:
-            return face_guard(pockets(c[..., 0], rgb, lifted=self.skip_detail, oval=ov), g)
-        if self.model != "multiclass":
-            return face_guard(pockets(c[..., -1], rgb, lifted=self.skip_detail, oval=ov), g)
+        if c.shape[-1] == 1 or self.model != "multiclass":
+            m0 = c[..., 0] if c.shape[-1] == 1 else c[..., -1]
+            return face_guard(pockets(m0, rgb, lifted=self.skip_detail, oval=ov), g, m0)
         person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
+        pre = person.copy()
         # P12: the pockets pass only with a hand / arm (body skin outside the face) in the picture
         if int(((c[..., 2] > 0.5) & (c[..., 3] < 0.5)).sum()) >= 24:
             person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail, hair=c[..., 1], oval=ov)
-        person = face_guard(person, g)
+        person = face_guard(person, g, pre)
         if not self.detail or self.skip_detail:
             return person
         H, W = frame.shape[:2]

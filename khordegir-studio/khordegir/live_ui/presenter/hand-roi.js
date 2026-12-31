@@ -253,11 +253,18 @@
       for (let x = xa; x <= xb; x++) o[y * mw + x] = 1; }
     return o;
   }
-  // the mask is 255 inside the face oval; returns the number of cells raised
-  function faceGuard(person, mw, mh, ov) {
+  // the mask is 255 inside the face oval where the model said "him" (≥ 0.5 in the cell and its 8 neighbours) before any
+  // pass opened something (pre: the mask then; default the mask itself) — a turned head's oval reaches past his profile
+  // onto the wall, and that wall stays wall. Returns the number of cells raised.
+  function faceGuard(person, mw, mh, ov, pre) {
     if (!ov) return 0;
-    const m = near(ov, mw, mh, 1); let k = 0;
-    for (let i = 0; i < m.length; i++) if (m[i] && person[i] < 255) { person[i] = 255; k += 1; }
+    const m = near(ov, mw, mh, 1), b = pre || person; let k = 0;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      const i = y * mw + x; if (!m[i] || person[i] === 255) continue;
+      let ok = true;
+      for (let v = Math.max(0, y - 1); v <= Math.min(mh - 1, y + 1) && ok; v++) for (let u = Math.max(0, x - 1); u <= Math.min(mw - 1, x + 1); u++) if (b[v * mw + u] < 128) { ok = false; break; }
+      if (ok) { person[i] = 255; k += 1; }
+    }
     return k;
   }
   // where to look for his face: a square crop (side = the frame's height) round the top of the person mask

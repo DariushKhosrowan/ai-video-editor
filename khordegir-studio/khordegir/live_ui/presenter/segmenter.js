@@ -184,11 +184,12 @@
           if (this.md.multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
           const t2 = now(); st.model = t2 - t1;
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
+          const pre = fOval ? o.slice() : null;
           let handIn = !this.md.multi || !skin;   // P12: Best — the pockets pass only with a hand / arm in the picture
           if (!handIn) { let c = 0; for (let i = 0; i < skin.length; i++) if (skin[i] > 0.5 && (!face || face[i] < 0.5)) { if (++c >= 24) { handIn = true; break; } } }
           if (px && handIn && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
             this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted, hair, fOval);
-          if (root.KhHandRoi && fOval) root.KhHandRoi.faceGuard(o, m.width || this.mw, m.height || this.mh, fOval);
+          if (root.KhHandRoi && fOval) root.KhHandRoi.faceGuard(o, m.width || this.mw, m.height || this.mh, fOval, pre);
           st.post = now() - t2;
           res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "", face: fOval ? [fOval.cx, fOval.cy, fOval.rx, fOval.ry] : null };
         });

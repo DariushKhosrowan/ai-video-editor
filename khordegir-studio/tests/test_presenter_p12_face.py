@@ -73,13 +73,13 @@ def test_eyes_matching_the_wall_are_never_opened():
     assert ek.sum() >= 12
     old = pml.pockets(seg, rgb)                         # P11 (no face detector): the eyes are "pockets"
     assert old[ek].mean() < 0.5, old[ek].mean()          # — the owner's see-through eyes
-    new = pml.face_guard(pml.pockets(seg, rgb, oval=ov), ov)
+    new = pml.face_guard(pml.pockets(seg, rgb, oval=ov), ov, seg)
     assert new[ek].min() > 0.99, new[ek].min()
     # the final matte (export path) and the composite floor: alpha 1 on the eyes
     m = pml.MlMatter()
     for _ in range(3):
         a = m.alpha(img, new)
-    a = pml.face_floor(a, ov)
+    a = pml.face_floor(a, ov, new)
     assert a[eyes].min() > 0.99, a[eyes].min()
     assert a[gt > 0.98].mean() > 0.97
     # the floor is 1 inside the oval, nothing outside it
@@ -103,6 +103,19 @@ def wrist_scene():
     return m.astype(np.float32), rgb.astype(np.float32), watch
 
 
+def test_turned_head_oval_never_adds_wall():
+    """A head in profile: the oval (centred between the eyes and the mouth) reaches past his profile onto the wall —
+    the guard raises only cells the model already called him, and the floor follows the guarded mask."""
+    img, gt, seg, eyes, ov = face_scene()
+    cx, cy, rx, ry = ov
+    side = (cx - 1.6 * rx, cy, rx, ry)                    # an oval half over the wall left of his head
+    out = pml.face_guard(seg, side, seg)
+    wall = _at_mask(gt < 0.01)
+    assert out[wall].max() <= seg[wall].max() + 1e-6
+    f = pml.face_floor(np.zeros((H, W), np.float32), side, out)
+    assert f[gt < 0.01].max() < 0.05
+
+
 def test_watch_between_hand_and_dark_sleeve_stays():
     m, rgb, watch = wrist_scene()
     old = pml.pockets(m, rgb)                            # P11: skin above + "beard" (dark) below → opened
@@ -117,8 +130,8 @@ def _js(fn: str, q: np.ndarray, rgba: np.ndarray, ov) -> np.ndarray:
     o = "null" if ov is None else json.dumps({"cx": ov[0], "cy": ov[1], "rx": ov[2], "ry": ov[3]})
     prog = ("const vm=require('vm');const g={};vm.runInNewContext(" + json.dumps(src) + ",{globalThis:g,self:g});"
             "const p=Uint8Array.from(" + json.dumps(q.ravel().tolist()) + "),px=Uint8Array.from(" + json.dumps(rgba.ravel().tolist()) + ");"
-            f"const ov={o};g.KhHandRoi.pockets(p,px,256,144,null,null,false,null,ov);"
-            + ("g.KhHandRoi.faceGuard(p,256,144,ov);" if fn == "guard" else "") + "console.log(JSON.stringify(Array.from(p)));")
+            f"const ov={o};const pre=Uint8Array.from(p);g.KhHandRoi.pockets(p,px,256,144,null,null,false,null,ov);"
+            + ("g.KhHandRoi.faceGuard(p,256,144,ov,pre);" if fn == "guard" else "") + "console.log(JSON.stringify(Array.from(p)));")
     r = subprocess.run(["node", "-"], input=prog, capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     return np.array(json.loads(r.stdout), np.float32).reshape(144, 256) / 255
@@ -134,7 +147,7 @@ def test_face_guard_js_python_parity():
     q = np.clip(np.round(seg * 255), 0, 255).astype(np.uint8)
     rgba = _rgba(mt.resize(img, 256, 144))
     js = _js("guard", q, rgba, ov)
-    py = pml.face_guard(pml.pockets(q.astype(np.float32) / 255, rgba[..., :3].astype(np.float32) / 255, oval=ov), ov)
+    py = pml.face_guard(pml.pockets(q.astype(np.float32) / 255, rgba[..., :3].astype(np.float32) / 255, oval=ov), ov, q.astype(np.float32) / 255)
     assert (np.abs(js - py) < 1.5 / 255).mean() > 0.998
     assert js[_at_mask(eyes)].min() > 0.99
 
