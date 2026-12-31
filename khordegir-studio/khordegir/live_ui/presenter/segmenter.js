@@ -153,7 +153,7 @@
           if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
           if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
-            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face);
+            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted);
           res = { data: o, w: m.width || this.mw, h: m.height || this.mh };
         });
         // the hand detail pass (see segmenter-worker.js)

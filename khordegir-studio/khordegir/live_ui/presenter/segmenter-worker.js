@@ -81,7 +81,7 @@ self.onmessage = async (ev) => {
         if (multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();   // class 2 = body skin (hands, arms)
         if (multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();   // class 3 = face skin
         if (multi && self.KhHandRoi) self.KhHandRoi.islands(out, skin, face, w, h);
-        if (px && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face);
+        if (px && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face, lifted);
       });
     } catch (e) { out = null; }
     // the detail pass on the raised hand (not on a lifted dark frame: a dim crop with no face in it fools the model)

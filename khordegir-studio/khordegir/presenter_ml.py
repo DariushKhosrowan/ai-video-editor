@@ -207,12 +207,14 @@ def _skin_like(c: np.ndarray) -> np.ndarray:
     return (0.299 * r + 0.587 * g + 0.114 * b > 0.2) & (r - g > 0.07) & (g >= b * 0.8) & (r - b > 0.1 * r)
 
 
-def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None) -> np.ndarray:
+def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None,
+            lifted: bool = False) -> np.ndarray:
     """P11 (mirror of KhHandRoi.pockets): enclosed room pockets — a small patch of wall his hand and his face close in
     on, which the person model fills at ≈ 1.0 (no edge test reaches it; no valid scan). A patch of "person" whose
     colour (3×3 mean) matches the sure room's colour nearby (blocks of ≈ 40 camera px, ±4 blocks), mostly bordered by
     him, a good share of that border skin, and clearly unlike the parts of him round it, drops to the room's level.
-    ``person`` 0..1 at the model size, ``rgb`` the model's copy of the frame at that size (0..1). Returns a copy."""
+    ``person`` 0..1 at the model size, ``rgb`` the model's copy of the frame at that size (0..1); ``lifted``: a dark
+    frame lifted for the model (a closer colour match is asked: a dark wristband matched the lifted wall). Returns a copy."""
     from scipy import ndimage as ndi
     mh, mw = person.shape
     n = mw * mh
@@ -282,8 +284,10 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
     a_ = area[idx]; nP = nPers[idx]; nR = nRoom[idx]; nS = nSkin[idx]
     # clearly unlike him round it: most of the border's probes differ from the patch's mean colour
     sm = np.maximum(2, 0.2 * nP)
-    acc = ((a_ >= 12) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= 0.06)
+    acc = ((a_ >= 12) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= (0.045 if lifted else 0.06))
            & (nUn[idx] >= 0.6 * nP) & (nP > 0)
+           # not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
+           & ((cmean[idx] * np.array([0.299, 0.587, 0.114], F32)).sum(-1) >= 0.2)
            # closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and
            # right, or above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
            & (((sD[0, idx] >= sm) & (sD[1, idx] >= sm)) | ((sD[2, idx] >= sm) & (sD[3, idx] >= sm))))
@@ -462,11 +466,11 @@ class MediaPipeModel:
         # P11: the model's copy of the frame at its size, for the enclosed-pocket test (pockets)
         rgb = mt.resize(np.asarray(frame, F32)[..., :3], c.shape[1], c.shape[0])
         if c.shape[-1] == 1:
-            return pockets(c[..., 0], rgb)
+            return pockets(c[..., 0], rgb, lifted=self.skip_detail)
         if self.model != "multiclass":
-            return pockets(c[..., -1], rgb)
+            return pockets(c[..., -1], rgb, lifted=self.skip_detail)
         person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
-        person = pockets(person, rgb, c[..., 2], c[..., 3])
+        person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail)
         if not self.detail or self.skip_detail:
             return person
         H, W = frame.shape[:2]

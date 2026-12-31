@@ -87,6 +87,7 @@
   // mostly bordered by him (≥ 75 %, not by the room), a good share of that border is skin (a hand, his face — not
   // his shirt or hair) on both sides of it, and clearly unlike the parts of him round it, is the room: its mask drops to the room's level.
   // A grey shirt in a grey room is one big patch bordered by shirt, not a small one bordered by skin: it stays.
+  // lifted: a dark frame lifted for the model — a closer colour match is asked (a dark wristband matched the lifted wall).
   // Mirror: presenter_ml.pockets. Changes person in place; returns the number of cells opened.
   function skinLike(r, g, b) { return 0.299 * r + 0.587 * g + 0.114 * b > 0.2 && r - g > 0.07 && g >= b * 0.8 && r - b > 0.1 * r; }
   let B0 = null;
@@ -95,7 +96,7 @@
       lab: new Int32Array(n), stack: new Int32Array(n), pix: new Int32Array(n), prb: new Int32Array(4 * n), pm: new Float32Array(n * 3 + 3), okL: new Uint8Array(n + 1) };
     return B0;
   }
-  function pockets(person, rgba, mw, mh, skin, face) {
+  function pockets(person, rgba, mw, mh, skin, face, lifted) {
     const n = mw * mh;
     if (!rgba || rgba.length < n * 4) return 0;
     const hist = new Int32Array(256);
@@ -165,7 +166,7 @@
           if (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2) sD[d] += 1;   // or his dark beard / hair
         }
       }
-      if (!nPers || np < 12 || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > 0.06) continue;
+      if (!nPers || np < 12 || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > (lifted ? 0.045 : 0.06)) continue;
       // closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and right, or
       // above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
       const sm = Math.max(2, 0.2 * nPers);
@@ -174,6 +175,8 @@
       let nu = 0; const mr = cr / np, mg = cg / np, mb = cb / np;
       for (let t = 0; t < nq; t++) { const k = prb[t]; if (Math.hypot(col[k * 3] - mr, col[k * 3 + 1] - mg, col[k * 3 + 2] - mb) > 0.1) nu += 1; }
       if (nu < 0.6 * nPers) continue;
+      // not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
+      if (0.299 * mr + 0.587 * mg + 0.114 * mb < 0.2) continue;
       for (let t = 0; t < np; t++) { const k = pix[t]; if (person[k] > f) person[k] = f; done.push(k); }
       opened += np; pm[nl * 3] = mr; pm[nl * 3 + 1] = mg; pm[nl * 3 + 2] = mb; okL[nl] = 1;
     }
