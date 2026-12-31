@@ -125,7 +125,10 @@ def _first_frame(path: Path):
 
 @pytest.mark.skipif(not shutil.which("ffmpeg"), reason="ffmpeg")
 def test_export_natural_camera_crops_the_full_resolution_frame(tmp_path):
-    take = _make_take(tmp_path, {"cutout": False, "crop": {"preset": "tight"}})
+    # Smart look (PR #91) is on by default: its stabilization tightens the picture 3 %, its exposure / white balance
+    # change the colours and its vignette darkens the corners. This test measures the crop's geometry by colour, so it
+    # switches Smart look and the vignette off explicitly
+    take = _make_take(tmp_path, {"cutout": False, "crop": {"preset": "tight"}, "look": {"on": False, "stabilize": False, "vignette": 0}})
     out = tmp_path / "pres.mp4"
     r = pc.render_take(take, out, data={}, project=tmp_path, quality="hq")
     assert r["engine"] == "natural" and r["crop"]["preset"] == "tight"
@@ -176,6 +179,9 @@ def test_existing_take_gets_a_crop_and_keeps_its_original_sidecar(tmp_path, caps
     pc.apply_crop(take, {"zoom": 2, "cx": 0.3, "cy": 0.4})
     assert "crop" not in json.loads(orig.read_text())["params"]
     assert pc.load_sidecar(take)["params"]["crop"] == {"preset": "custom", "zoom": 2.0, "cx": 0.3, "cy": 0.4}
+    # (the crop's geometry is measured by colour: Smart look, on by default, would grade the picture — switched off)
+    sp = take.with_name("take-001.presenter.json")
+    sd = json.loads(sp.read_text()); sd["params"]["look"] = {"on": False, "vignette": 0}; sp.write_text(json.dumps(sd), encoding="utf-8")
     out = tmp_path / "pres.mp4"
     r = pc.render_take(take, out, data={}, project=tmp_path)
     assert r["engine"] == "natural"
@@ -292,7 +298,7 @@ def test_stage_layer_runs_the_natural_camera_with_no_model(tmp_path):
             pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(url + "/stage")
             pg.wait_for_function("window.KhPresenterLayer && window.PresenterCore && PresenterCore.presets().length", timeout=30000)
-            pg.evaluate("() => { const L = KhPresenterLayer; if (!L.status().state) L.init({}); L.setParams({ cutout: false, crop: { preset: 'tight' } }); L.setSpec({ layout: 'full' }); return L.setEnabled(true); }")
+            pg.evaluate("() => { const L = KhPresenterLayer; if (!L.status().state) L.init({}); L.setParams({ cutout: false, crop: { preset: 'tight' }, look: { stabilize: false } }); L.setSpec({ layout: 'full' }); return L.setEnabled(true); }")
             # (a headless page on a software GPU gets few animation frames: wait for the glide to settle, not a fixed time)
             want = ps.crop_placement("tight", 1280, 720, (0, 0, 1920, 1080))
             pg.wait_for_function("([w]) => { const s = KhPresenterLayer.status(); return s.natRunning && s.opacity > 0.99 && s.natRect && Math.abs(s.natRect.w - w) < 2; }",
@@ -302,8 +308,16 @@ def test_stage_layer_runs_the_natural_camera_with_no_model(tmp_path):
             for k in "xywh":
                 assert abs(st["natRect"][k] - want[k]) < 2, (st["natRect"], want)
             # Wide → the picture glides to the whole frame
-            pg.evaluate("KhPresenterLayer.setParams({ crop: 'wide' })")
+            pg.evaluate("KhPresenterLayer.setParams({ cutout: false, crop: 'wide', look: { stabilize: false } })")
             pg.wait_for_function("() => { const r = KhPresenterLayer.status().natRect; return Math.abs(r.w - 1920) < 4 && Math.abs(r.x) < 4; }", timeout=60000)
+            # Smart look's light stabilization (on by default since PR #91): the picture 3 % larger about the centre, and
+            # whatever shake correction it applies it still covers the whole window (no camera edge shows)
+            pg.evaluate("KhPresenterLayer.setParams({ cutout: false, crop: 'wide', look: {} })")   # the defaults
+            pg.wait_for_function("() => { const r = KhPresenterLayer.status().natRect; return Math.abs(r.w - 1920 * 1.03) < 4; }", timeout=60000)
+            st = pg.evaluate("KhPresenterLayer.status()")
+            r = st["natRect"]
+            assert st["look"]["stabilize"] is True
+            assert r["x"] <= 0.5 and r["y"] <= 0.5 and r["x"] + r["w"] >= 1919.5 and r["y"] + r["h"] >= 1079.5, r
             # Background removal on → the cutout engine takes over, the natural loop stops
             pg.evaluate("KhPresenterLayer.setParams({ cutout: true })")
             pg.wait_for_function("!KhPresenterLayer.status().natural && !KhPresenterLayer.status().natRunning", timeout=20000)

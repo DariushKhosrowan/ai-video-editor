@@ -259,6 +259,17 @@
     const s = cropSource(crop, camW, camH, win[2] / win[3]), k = win[2] / s.w;
     return { x: win[0] - s.x * k, y: win[1] - s.y * k, w: camW * k, h: camH * k };
   }
+  // a placement zoomed by z about the window's centre (the Smart camera's punch-in, the stabilizer's margin), then
+  // shifted by (dx, dy) output px, and kept covering the window (no camera edge ever shows). Same as
+  // presenter_studio.zoom_placement
+  function zoomPlacement(rect, win, z, dx, dy) {
+    z = Math.max(1, +z || 1);
+    const cx = win[0] + win[2] / 2, cy = win[1] + win[3] / 2;
+    const ux = (cx - rect.x) / rect.w, uy = (cy - rect.y) / rect.h, w = rect.w * z, h = rect.h * z;
+    let x = cx - ux * w + (+dx || 0), y = cy - uy * h + (+dy || 0);
+    x = Math.min(win[0], Math.max(win[0] + win[2] - w, x)); y = Math.min(win[1], Math.max(win[1] + win[3] - h, y));
+    return { x, y, w, h };
+  }
   // the window's corner radius: the corner bubble is a soft rounded square, the side panel and full screen square
   const windowRadius = (state) => ((state && state.layout) === "corner" ? Math.round(cameraWindow(state)[2] * 0.14) : 0);
   // a point of the window (0…1) → the crop centre that puts it there (dragging the crop box on the preview)
@@ -288,7 +299,7 @@
   const api = { W, H, TRANSITION_S, setPresets, loadPresets, findPreset, resolveLook, normalizeLayout, parseBg, normalizePos, beatSpec,
     applySpec, defaultLook, initialState, transitionSeconds, cornerBox, sidePanel, stageRect, frameTarget, Reframer, easeInOut, lerpRect,
     plausiblePerson, visibleFraction, cameraErrorInfo, MIN_PERSON_H, MIN_PERSON_W,
-    CROP_PRESETS, normalizeCrop, cameraWindow, cropSource, cropPlacement, windowRadius, cropCentreFromBox,
+    CROP_PRESETS, normalizeCrop, cameraWindow, cropSource, cropPlacement, windowRadius, cropCentreFromBox, zoomPlacement,
     presets: () => (DOC ? DOC.presets.map(clone) : []) };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.PresenterCore = api;

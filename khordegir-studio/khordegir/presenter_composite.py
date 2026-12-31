@@ -30,6 +30,7 @@ from . import matting as mt
 from . import presenter_integrate as pi
 from . import presenter_ml as pml
 from . import presenter_studio as ps
+from . import smart_look as sl
 from .ffstream import FfmpegStream
 
 F32 = np.float32
@@ -643,6 +644,12 @@ class Renderer:
         if self.natural and self.crop is None:
             self.crop = ps.normalize_crop("wide")
         self.mirror = bool(self.params.get("mirror")) if self.params.get("mirror") is not None else None
+        # Smart look (exposure / WB from the face, even light, skin, denoise, grade, stabilization, vignette, shadow) and
+        # the Smart camera's moves recorded with the take — the live preview's own maths (smart_look.py)
+        self.lk = sl.look_params(self.params)
+        self.meter = sl.Meter(fps)
+        self.stab = sl.Stabilizer() if self.lk.get("on") and self.lk.get("stabilize") else None
+        self.smart = sl.smart_moves(side)
 
     def look(self, look_id: str, meta: Optional[Dict[str, Any]]) -> Look:
         k = f"{look_id}|{(meta or {}).get('id', '')}"
@@ -687,13 +694,42 @@ class Renderer:
         if opacity <= 0.001:
             return stage if stage is not None else bg
         mirror = self.mirror if self.mirror is not None else bool(self.look(state.get("look") or "corner-bubble", meta).mirror)
-        P, A = place(cam, np.ones(cam.shape[:2], F32), rect, mirror=mirror)
+        view = np.ascontiguousarray(cam[:, ::-1]) if mirror else cam      # crop / look / place in view orientation
+        # the Smart camera's punch-in + the stabilizer's margin and correction (zoomed about the window's centre)
+        z = sl.smart_zoom_at(self.smart, t) * (sl.STAB_ZOOM if self.stab is not None else 1.0)
+        dx = dy = 0.0
+        if self.stab is not None:
+            cx, cy = self.stab.step(sl.luma_small(view), 1.0 / self.fps)
+            k = rect["w"] * z / self.cw
+            dx, dy = cx * self.cw / sl.SW * k, cy * self.ch / sl.SH * k
+        if z > 1.0001 or dx or dy:
+            rect = ps.zoom_placement(rect, win, z, dx, dy)
+        # only the part of the camera that shows is processed (plus a margin for the look's neighbourhood)
+        k = rect["w"] / self.cw
+        x0 = int(max(0, math.floor((win[0] - rect["x"]) / k) - 16)); x1 = int(min(self.cw, math.ceil((win[0] + win[2] - rect["x"]) / k) + 16))
+        y0 = int(max(0, math.floor((win[1] - rect["y"]) / k) - 16)); y1 = int(min(self.ch, math.ceil((win[1] + win[3] - rect["y"]) / k) + 16))
+        if self.trans is not None or x1 <= x0 or y1 <= y0:
+            x0, y0, x1, y1 = 0, 0, self.cw, self.ch
+        sub = view[y0:y1, x0:x1]
+        if self.lk.get("on"):
+            src = {"x": (win[0] - rect["x"]) / k, "y": (win[1] - rect["y"]) / k, "w": win[2] / k, "h": win[3] / k}
+            st = self.meter.update(view, src)
+            sub = sl.apply_look(sub, st, self.lk)
+        srect = {"x": rect["x"] + x0 * k, "y": rect["y"] + y0 * k, "w": (x1 - x0) * k, "h": (y1 - y0) * k}
+        P, A = place(sub, np.ones(sub.shape[:2], F32), srect)
+        radius = ps.window_radius(eff)
         if self.trans is None:   # the window clips the picture (during a glide the picture glides whole, as live)
-            key = (tuple(round(v, 3) for v in win), ps.window_radius(eff))
+            key = (tuple(round(v, 3) for v in win), radius)
             wm = getattr(self, "_wm", {})
             if key not in wm:
-                wm = self._wm = {key: window_mask(win, key[1])}   # one window at a time is cached
-            A = A * wm[key]
+                vig = sl.vignette_in_window(win, float(self.lk.get("vignette") or 0), OUT_W, OUT_H)
+                shd = sl.shadow_alpha(win, radius, float(self.lk.get("shadow") or 0), OUT_W, OUT_H) if (radius > 0 or win[2] < OUT_W - 1) else None
+                wm = self._wm = {key: (window_mask(win, radius), vig, shd)}   # one window at a time is cached
+            mask, vig, shd = wm[key]
+            A = A * mask
+            P = P * vig[..., None]
+            if shd is not None:
+                bg = bg * (1 - shd * opacity)[..., None]
         A = A * opacity
         return np.clip(bg * (1 - A[..., None]) + P * A[..., None], 0, 1).astype(F32)
 

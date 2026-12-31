@@ -124,9 +124,9 @@ class LiveState:
         return snap
 
     def set_presenter(self, change: Dict[str, Any]) -> Dict[str, Any]:
-        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate}`` (only the
-        keys given change). Published to every live page at once."""
-        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset")
+        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate, smart}`` (only the
+        keys given change; ``smart`` = the Smart camera's latest move ``{seq, zoom, ease, reason}``). Published to every live page at once."""
+        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset", "smart")
         with self._lock:
             cur = dict(self.presenter)
             for k in allowed:

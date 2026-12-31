@@ -23,6 +23,8 @@
     low: false, autoFrame: true, fpsCap: 30, stats: { fps: 0, ms: 0, segMs: 0 }, setCache: {}, setMeta: null, flicker: 0,
     // the natural camera (Background removal off — the default): its own canvas and loop, no model, no matte
     nat: null, natRunning: false, natRaf: 0, natLast: 0, natRect: null, natWin: null, natFrom: null, natFadeTo: 0, natReframer: null,
+    // Smart look's meter + stabilizer, and the Smart camera's current move (posted by the Camera panel)
+    meter: null, stab: null, stabCor: [0, 0], smart: { seq: -1, from: 1, to: 1, t0: 0, ease: 0 },
   };
   // Background removal (Camera panel switch, params.cutout): off unless switched on → the real camera picture, cropped
   const natural = () => !(L.params && L.params.cutout === true);
@@ -128,7 +130,8 @@
     if (!L.nat) {
       const c = els.nat;
       c.width = capture ? 1920 : 1280; c.height = capture ? 1080 : 720;
-      try { L.nat = new root.KhNaturalCam(c); L.nat.setOpacity(0); }
+      // Smart look (exposure / white balance from the face, even light, skin, denoise, grade, vignette, shadow) when loaded
+      try { L.nat = new (root.KhSmartLookCam || root.KhNaturalCam)(c); L.nat.setOpacity(0); }
       catch (e) { showError(PC().cameraErrorInfo({ name: "Error", message: "camera canvas unavailable: " + e.message })); return false; }
     }
     return true;
@@ -475,10 +478,19 @@
   function natStop() { L.natRunning = false; cancelAnimationFrame(L.natRaf); }
   // where the picture goes now: the crop (Camera panel → Crop) into the layout's window, eased (a preset / zoom / drag
   // change glides in a quarter second; a layout change takes the look's transition)
+  // Smart look settings (Camera panel → Smart look; params.look) over the defaults
+  function lookNow() { const SL = root.KhSmartLook; return Object.assign({}, SL ? SL.LOOK_DEFAULTS : { on: false }, (L.params && L.params.look) || {}); }
+  // the Smart camera's zoom now: the last move eases from where it found the zoom (0 s = a cut) — smart-camera.js zoomAt
+  function smartZoom(now) {
+    const m = L.smart; if (!m || m.seq < 0) return 1;
+    const k = m.ease > 0 ? Math.max(0, Math.min(1, (now - m.t0) / 1000 / m.ease)) : 1;
+    return m.from + (m.to - m.from) * (k * k * (3 - 2 * k));
+  }
   function natTarget(v) {
-    const win = PC().cameraWindow(L.state || {});
-    const crop = (L.params && L.params.crop) || "wide";
-    return { win, rect: PC().cropPlacement(crop, v.videoWidth || 1280, v.videoHeight || 720, win), radius: PC().windowRadius(L.state || {}) };
+    const win = PC().cameraWindow(L.state || {}), vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+    const crop = PC().normalizeCrop((L.params && L.params.crop) || "wide"), lk = lookNow();
+    return { win, rect: PC().cropPlacement(crop, vw, vh, win), radius: PC().windowRadius(L.state || {}), vw, vh, lk,
+      stab: !!(lk.on && lk.stabilize && root.KhSmartLook) };
   }
   function natTick(now) {
     if (!L.natRunning) return;
@@ -503,6 +515,26 @@
       if (k >= 1) { L.natFrom = null; L.natReframer.jump(tg.rect); }
     }
     L.natRect = rect; L.natWin = win;
+    // the Smart camera's punch-in (a cut stays a cut: applied after the glide) and the stabilizer's 3 % margin
+    const z = smartZoom(now) * (tg.stab ? root.KhSmartLook.Stabilizer.ZOOM : 1);
+    let sdx = 0, sdy = 0;
+    if (tg.stab) {
+      if (!L.stab) L.stab = new root.KhSmartLook.Stabilizer();
+      const c = L.stab.update(v, dt), S = root.KhSmartLook.Stabilizer, k = rect.w * z / tg.vw;
+      L.stabCor = [c[0] * tg.vw / S.SW, c[1] * tg.vh / S.SH]; sdx = L.stabCor[0] * k; sdy = L.stabCor[1] * k;
+    } else if (L.stab) { L.stab = null; L.stabCor = [0, 0]; }
+    if (z > 1.0001 || sdx || sdy) rect = PC().zoomPlacement(rect, win, z, sdx, sdy);
+    L.natRect = rect;
+    // Smart look: exposure / white balance from the face in the crop's head area (smoothed)
+    if (n.setLook) {
+      n.setLook(tg.lk);
+      if (tg.lk.on) {
+        if (!L.meter) L.meter = new root.KhSmartLook.Meter();
+        const kk = tg.vw / rect.w, src = { x: (win[0] - rect.x) * kk, y: (win[1] - rect.y) * kk, w: win[2] * kk, h: win[3] * kk };
+        if (L.params && L.params.mirror) src.x = tg.vw - src.x - src.w;   // the meter reads the camera unmirrored
+        n.setStats(L.meter.update(v, now, src, tg.vw, tg.vh));
+      }
+    }
     n.setPlacement(rect, win, tg.radius);
     n.render();
     L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
@@ -559,6 +591,8 @@
       if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine && !natural()) ensureSeg(); if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror }); }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
+      // a Smart camera move (Camera panel / Alt+Z): ease to its zoom from wherever the zoom is now
+      if (p.smart && p.smart.seq != null && p.smart.seq !== L.smart.seq) { const now = performance.now(); L.smart = { seq: p.smart.seq, from: smartZoom(now), to: +p.smart.zoom || 1, t0: now, ease: +p.smart.ease || 0 }; }
       if (p.plate !== undefined && p.plate !== L.plate) setPlateUrl(p.plate);
       if (p.spec && JSON.stringify(p.spec) !== JSON.stringify(L.override)) {
         L.override = p.spec; L.state = PC().applySpec(L.state || PC().initialState({}), p.spec); changed = true;
@@ -575,6 +609,7 @@
       if (L.engine && L.state && !natural()) { L.engine.setParams(lookParams()); ensureSeg(); }
     },
     setView(v) { L.view = v || "cutout"; if (L.engine) L.engine.setView(L.view); },
+    setSmart(m) { const now = performance.now(); L.smart = { seq: m && m.seq != null ? m.seq : L.smart.seq + 1, from: smartZoom(now), to: +(m && m.zoom) || 1, t0: now, ease: +(m && m.ease) || 0 }; },
     setLow,
     guides(on) { build(); els.guides.classList.toggle("on", !!on && !capture); },
     setPlate: setPlateUrl,
@@ -675,7 +710,8 @@
         visible: natural() ? (L.natWin ? +PC().visibleFraction({ x: L.natWin[0], y: L.natWin[1], w: L.natWin[2], h: L.natWin[3] }).toFixed(3) : 0) : (L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0),
         opacity: natural() ? (L.nat ? +L.nat.opacity.toFixed(2) : 0) : (L.engine ? +L.engine.opacity.toFixed(2) : 0),
         natural: natural(), natRunning: L.natRunning, natKind: L.nat ? L.nat.kind : "", natRect: L.natRect, natWin: L.natWin,
-        crop: PC().normalizeCrop((L.params && L.params.crop) || "wide"),
+        crop: PC().normalizeCrop((L.params && L.params.crop) || "wide"), smartZoom: +smartZoom(performance.now()).toFixed(3),
+        look: L.nat && L.nat.look ? Object.assign({}, L.nat.look) : null, lookStats: L.nat && L.nat.stats ? L.nat.stats : null, stab: L.stabCor.map((x) => +x.toFixed(2)),
         camSize: L.video ? [L.video.videoWidth || 0, L.video.videoHeight || 0] : null };
     },
     _L: L,
