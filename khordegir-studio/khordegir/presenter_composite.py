@@ -228,7 +228,7 @@ class Look:
         if o.get("edgeSoft") is not None:
             e = max(0.0, min(1.0, float(o["edgeSoft"])))
             self.ml.update(gfEps=0.0002 + e * 0.002, edgeLo=0.06 * (1 - e), edgeHi=1 - 0.06 * (1 - e))
-        self.seg_model = str(o.get("segModel") or ma.get("model") or "square")
+        self.seg_model = str(o.get("segModel") or ma.get("model") or "auto")
         on = po.get("on", True) if o.get("polishOn") is None else bool(o.get("polishOn"))
         self.polish = float(o.get("polish", po.get("strength", 0.6))) if on else 0.0
 
@@ -593,12 +593,22 @@ class Renderer:
         if self.model is not None:
             if self.quality == "hq" or self.n % 2 == 0 or self.last_seg is None:
                 # a dark frame (the phone lamp off) is lifted to a normal exposure for the model only
-                self.last_seg = self.model(mt.lift_low_light(cam, getattr(lk, "lowlight", "auto"))[0])
+                mdl = getattr(self.model, "fallback", None) if self.engine == "bmv2" else self.model
+                multi = getattr(mdl, "model", "") == "multiclass"
+                lifted, info = mt.lift_low_light(cam, getattr(lk, "lowlight", "auto"), 0.6 if multi else 0.35)
+                if hasattr(mdl, "skip_detail"):
+                    mdl.skip_detail = bool(info.get("lifted"))   # no hand detail pass on a dark frame (live does the same)
+                # BMV2 reads the real picture and the scan; the person model the lifted copy
+                self.last_seg = self.model(cam, lifted) if self.engine == "bmv2" else self.model(lifted)
             seg = self.last_seg
         if use_ml:
             # the live engine's person-model matte (presenter_ml.py): fused with the scan, motion-aware, guided
             self.ml.p.update({k: v for k, v in lk.ml.items() if v is not None})
-            a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"))
+            if self.engine == "bmv2" and getattr(self.model, "used", "") == "bmv2" and seg is not None:
+                # BMV2's own alpha at full resolution, as it is (our guided filter on top made its edges worse, P8)
+                a = seg if seg.shape == cam.shape[:2] else mt.resize(seg, cam.shape[1], cam.shape[0])
+            else:
+                a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"))
             # nobody in the picture for ~1 s → the plain camera eases in (the live no-person fallback)
             self.lost = self.lost + 1 if pml.no_person(a) else 0
             self.whole += ((1.0 if self.lost >= self.fps else 0.0) - self.whole) * 0.12
@@ -609,7 +619,12 @@ class Renderer:
                 pic = pml.polish(cam, a, lk.polish, pml.face_from_bbox(ps.bbox_from_alpha(mt.resize(a, 64, 36))))
             # his own room behind him: the edge pixels already hold that room → no un-mix (it made a dark ring);
             # a cut-out over a set / the slide: de-halo against the scan (or the wall model)
-            fgc = pic if room_mode else self.matter.foreground(pic, a)
+            if room_mode:   # P9: the room taken out of his edge pixels (the drawn room is blurred / dimmed) — no light band
+                rb = self.room(cam, a, room_mode, self.ml.p, lk.polish)
+                a = pml.room_choke(cam, a, self.room.raw)
+                fgc = pml.room_unmix(pic, a, self.room.raw)
+            else:
+                fgc = self.matter.foreground(pic, a)
             self.grader.update_ml(cam, a, lk)
         else:
             if seg is not None and seg.shape != cam.shape[:2]:
@@ -648,7 +663,6 @@ class Renderer:
         if room_mode and use_ml:
             # Blur background / Dim & blur: his real room, blurred (normalised convolution, never his colour), placed
             # with the same rect as him; the framing makes the picture cover the frame
-            rb = self.room(cam, a, room_mode, self.ml.p, lk.polish)
             Rp, Ra = place(rb, np.ones(a.shape, F32), rect, mirror=lk.mirror)
             bg = Rp + bg * (1 - Ra[..., None])
             blur = Backgrounds.blur_small(bg, 3.0)
@@ -694,7 +708,20 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     want = engine or os.environ.get("KHORDEGIR_PRESENTER_ENGINE") or str((side.get("params") or {}).get("exportEngine") or "auto")
     if (side.get("params") or {}).get("matte") == "key" and not engine:
         want = "modnet"   # the owner picked the old room key live: the export keeps its MODNet-fused key
-    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "square"))
+    # a fresh background scan (P9 → BMV2): the scan exists and was made with this camera at this size (plate.json);
+    # a light change during the take is caught frame by frame (Bmv2Model.scan_ok → the person model for those frames)
+    fresh = False
+    if plate is not None and pp is not None:
+        fresh = True
+        try:
+            pm = json.loads(pp.with_name("plate.json").read_text(encoding="utf-8")).get("cam") or {}
+            if pm.get("w") and pm.get("h") and (int(pm["w"]), int(pm["h"])) != (int(info["w"] or cw), int(info["h"] or ch)):
+                fresh = False
+                log("presenter: the background scan was made with another camera size — not used for BMV2")
+        except (OSError, ValueError, TypeError):
+            pass
+    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "auto"),
+                                  plate=plate, fresh_scan=fresh)
     offset = float(side.get("offset") or 0)
     ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
     ck.mkdir(parents=True, exist_ok=True)
@@ -742,7 +769,7 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     tmp = out.with_name(out.stem + ".tmp" + out.suffix)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(tmp)], check=True)
     os.replace(tmp, out)
-    names = {"rvm": "Best (RVM)", "mediapipe": "person model (live engine, full resolution)", "modnet": "modnet", "key": "key (live quality)"}
+    names = {"bmv2": "BMV2 with the background scan", "rvm": "Best (RVM)", "mediapipe": "person model (live engine, full resolution)", "modnet": "modnet", "key": "key (live quality)"}
     return {"out": str(out), "frames": total_frames, "matte": names.get(kind, kind), "engine": kind, "timeline": ps.describe(segs),
             "camera": cam.name}
 
@@ -755,7 +782,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     c = sub.add_parser("composite", help="redo the cutout of a take at full quality and composite it at 1920×1080")
     c.add_argument("take"); c.add_argument("--visuals"); c.add_argument("--out"); c.add_argument("--project")
     c.add_argument("--quality", choices=("hq", "fast"), default="hq"); c.add_argument("--no-model", action="store_true")
-    c.add_argument("--engine", choices=("auto", "mediapipe", "modnet", "rvm", "key"), default=None,
+    c.add_argument("--engine", choices=("auto", "bmv2", "mediapipe", "modnet", "rvm", "key"), default=None,
                    help="matte engine (default: the take's choice, else auto = RVM when installed, else the live person model)")
     r_ = sub.add_parser("install-rvm", help="install Robust Video Matting locally (GPL-3.0, not bundled) as the Best (RVM) export engine")
     r_.add_argument("--variant", choices=("fp16", "fp32"), default="fp16"); r_.add_argument("--from", dest="src", help="a downloaded .onnx to verify and install")
