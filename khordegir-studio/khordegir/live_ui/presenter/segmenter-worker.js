@@ -247,11 +247,18 @@ self.onmessage = async (ev) => {
     // the detail pass on the raised hand (not on a lifted dark frame: a dim crop with no face in it fools the model)
     // P12: a detail pass that costs more than 8 ms a frame (median of 15) is switched off — Best without it beats
     // Balanced, and a 79 ms Best was dropped to Balanced on the owner's PC
-    if (out && skin && seg2 && d.roi !== false && !lifted && !detailOff && self.KhHandRoi) {
+    // P13: on a lifted (dim) frame too when detailDim is on — the crop gets the FULL frame's levels (lowlight.js apply), not
+    // its own (P10's own-levels crop drew a fat halo round the fingers)
+    const dimOk = lifted && d.detailDim === true && lastLift && lastLift.lut && self.KhLowLight;
+    if (out && skin && seg2 && d.roi !== false && (!lifted || dimOk) && !detailOff && self.KhHandRoi) {
       const box = self.KhHandRoi.find(skin, out, w, h, full.width, full.height, face);
       if (box) {
         try {
-          const cr = im ? rz.read(box.x, box.y, box.s, box.s, 256, 256) : await createImageBitmap(full, box.x, box.y, box.s, box.s, { resizeWidth: 256, resizeHeight: 256, resizeQuality: "medium" });
+          let cr = im ? rz.read(box.x, box.y, box.s, box.s, 256, 256) : await createImageBitmap(full, box.x, box.y, box.s, box.s, { resizeWidth: 256, resizeHeight: 256, resizeQuality: "medium" });
+          if (dimOk) {
+            if (!cr.data) { const oc = new OffscreenCanvas(256, 256), og = oc.getContext("2d", { willReadFrequently: true }); og.drawImage(cr, 0, 0); cr.close(); cr = og.getImageData(0, 0, 256, 256); }
+            self.KhLowLight.apply(cr, lastLift.lut);
+          }
           const r2 = seg2.segment(cr);
           const cm = r2 && r2.confidenceMasks;
           let pk2 = null;

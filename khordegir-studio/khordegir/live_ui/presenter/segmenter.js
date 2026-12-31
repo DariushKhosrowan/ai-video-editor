@@ -67,7 +67,7 @@
       // hands it back with the mask — no second copy, no pixel read-back on this thread
       const tb = now();
       // P13: copyMs = the page's copy of the camera frame; t0abs lets the worker say how long the frame waited in its queue
-      createImageBitmap(src).then((full) => { this.copyMs = now() - tb; this.w.postMessage({ frame: full, ts: t, mw: this.mw, mh: this.mh, lowlight: this.lowlight, roi: this.roiOn, pack: this.packOn !== false, glResize: this.glResize, t0abs: (root.performance && performance.timeOrigin || 0) + now() }, [full]); })
+      createImageBitmap(src).then((full) => { this.copyMs = now() - tb; this.w.postMessage({ frame: full, ts: t, mw: this.mw, mh: this.mh, lowlight: this.lowlight, roi: this.roiOn, pack: this.packOn !== false, glResize: this.glResize, detailDim: this.detailDim !== false, t0abs: (root.performance && performance.timeOrigin || 0) + now() }, [full]); })
         .catch(() => { this.busy = false; });
     }
     // non-blocking: sends this frame when the worker is free (else the newest frame goes out when it frees up) and returns
