@@ -3887,6 +3887,7 @@ function _bytesRate(r) {
     vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
     cameraPanel: () => (window.KhPresenterPanel ? window.KhPresenterPanel.toggle() : setStatus("Camera panel not loaded — reload the Studio", true)),
     brandingDlg: () => (window.KhBranding ? window.KhBranding.open() : setStatus("Channel branding not loaded — reload the Studio", true)),
+    bestTakes: () => (rec ? setStatus("Stop the recording first", true) : window.KhBestTake ? window.KhBestTake.open(session ? session.name + ".session.json" : "") : setStatus("Best takes not loaded — reload the Studio", true)),
     readyCheck: () => (window.KhReadyCheck ? window.KhReadyCheck.toggle() : setStatus("Ready check not loaded — reload the Studio", true)),
     cameraTest: () => (window.KhPresenterPanel ? window.KhPresenterPanel.openTest() : setStatus("Camera panel not loaded — reload the Studio", true)),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,

@@ -264,6 +264,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
     p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
+    p_fin.add_argument("--no-picks", action="store_true", help="Sessions: stitch the parts at their flags even when Best takes are switched on (best_take.py)")
     p_fin.add_argument("--brand", default=None, help="Channel branding on the finished MP4 (branding.py): any of intro,lower,end — a short animated crest intro, a name/title lower-third and an end screen (subscribe + next video); name and handle from channel.yaml / video.yaml branding:, English or Persian (RTL) from the video's language; off = none")
     p_fin.add_argument("--brand-intro-sec", type=float, default=2.5, help="Crest intro length, 1.5-4 s (default 2.5)")
     p_fin.add_argument("--brand-end-sec", type=float, default=10.0, help="End screen length, 5-20 s (default 10)")
@@ -291,6 +292,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_prof.add_argument("--delete", metavar="ID")
     p_prof.add_argument("--export", metavar="ID", help="Print a profile as JSON")
     p_prof.add_argument("--import", dest="import_file", metavar="FILE", help="Add a profile from a JSON file")
+    p_bt = sub.add_parser("best-take", help="Best takes of a flagged session: score every take of every beat (level, clipping, silence, restarts against the script, face, sharpness), save <session>.picks.json; Finish session then stitches the picks")
+    p_bt.add_argument("session", help="recordings/<name>.session.json")
+    p_bt.add_argument("--asr", action="store_true", help="Transcribe the parts with faster-whisper (when installed) to check restarts against the script; cached as <part>.words.json")
+    p_bt.add_argument("--pick", action="append", default=[], metavar="BEAT=TAKE", help="Your pick for a beat (a take id from the list, or its number 1, 2 …); repeatable")
+    p_bt.add_argument("--auto", action="append", default=[], type=int, metavar="BEAT", help="Back to the automatic pick for a beat")
+    p_bt.add_argument("--on", action="store_true", help="Use the picks when finishing the session (default after an analysis)")
+    p_bt.add_argument("--off", action="store_true", help="Do not use the picks (Finish session stitches at the flags again)")
+    p_bt.add_argument("--show", action="store_true", help="Only show the saved picks (no new analysis)")
+    p_bt.add_argument("--json", action="store_true", help="Machine-readable output")
     p_jobs = sub.add_parser("jobs", help="List unfinished / failed jobs that can be resumed (--all: finished ones too)")
     p_jobs.add_argument("--all", action="store_true", help="Also list finished jobs")
     p_jobs.add_argument("--json", action="store_true", help="Machine-readable output")
@@ -738,6 +748,46 @@ def _resume_cmd(args) -> int:
     return main(argv)
 
 
+def _best_take_cmd(args: argparse.Namespace) -> int:
+    from . import best_take as bt
+    sf = Path(args.session).expanduser().resolve()
+    if not sf.is_file():
+        print(f"✗ session not found: {sf}", flush=True)
+        return 2
+    try:
+        picks = bt.load(sf) if (args.show or args.pick or args.auto or args.on or args.off) else None
+        if picks is None and not args.show:
+            picks = bt.analyze(sf, asr=args.asr, log=lambda m: print(m, flush=True))
+        if picks is None:
+            print("no best-take analysis yet — run without --show", flush=True)
+            return 1
+        for spec in args.pick:
+            beat, _, take = spec.partition("=")
+            b = next((x for x in picks["beats"] if str(x["beat"]) == beat.strip()), None)
+            if b and take.strip().isdigit() and 1 <= int(take) <= len(b["takes"]):
+                take = b["takes"][int(take) - 1]["id"]
+            picks = bt.set_pick(sf, int(beat), take.strip())
+        for beat in args.auto:
+            picks = bt.set_pick(sf, beat, None)
+        if args.on or args.off:
+            picks = bt.set_use(sf, bool(args.on and not args.off))
+    except (ValueError, FileNotFoundError, RuntimeError) as e:
+        print(f"✗ {e}", flush=True)
+        return 1
+    if args.json:
+        print(json.dumps(picks, ensure_ascii=False, indent=1))
+        return 0
+    for b in picks["beats"]:
+        for i, t in enumerate(b["takes"], start=1):
+            mark = "▶" if t["id"] == b["pick"] else " "
+            print(f" {mark} beat {b['beat']:>3} take {i} {t['id']:<32} {t['score']:5.1f}  " + "; ".join(t.get("reasons") or ["good"]))
+    st = bt.summary(picks)
+    print(f"best takes: {st['beats']} beats · {st['multi']} with several takes · {st['overrides']} your picks · "
+          + ("used by Finish session" if st["use"] else "off (Finish session stitches at the flags)")
+          + (" · OUT OF DATE: run again" if bt.is_stale(sf, picks) else ""))
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -973,6 +1023,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.command == "jobs":
         return _jobs_cmd(args)
+    if args.command == "best-take":
+        return _best_take_cmd(args)
     if args.command == "resume":
         return _resume_cmd(args)
     if args.command == "finish":
@@ -1019,7 +1071,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=_crf, upload=level_of(_q), watermark=wm,
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
                          voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
-                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv), branding=brand)
+                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv), branding=brand,
+                         picks=None if getattr(args, "no_picks", False) else "auto")
         except ProvenanceError as e:
             print(f"✗ {e}", flush=True)
             return 3
@@ -1042,6 +1095,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
             _print_music(res["music"])
+        if res.get("best_takes"):
+            print(f"  best takes: {res['best_takes']} beats, each from its best take (Export → Best takes… to change)")
         if res.get("branding"):
             _b = res["branding"]
             print(f"  branding: {' + '.join(_b.get('parts') or [])} · {_b.get('name', '')} {_b.get('handle', '')}".rstrip()

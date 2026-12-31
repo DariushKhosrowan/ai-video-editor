@@ -90,6 +90,12 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
 
+## Best takes (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Best takes** — a flagged session often has a beat more than once (the part you flagged, also after the flag when you kept going, and the part that re-recorded it). Every take of every beat is scored 0–100: **sound level** (the voice's RMS in a good range), **clipping**, **silence** and long pauses, **script** (with a transcript `<part>.words.json` — `--asr` writes one with faster-whisper — how much of the line was said, restarts like "the the", fillers; without one, how complete the take is against the line's length and short false starts), a take **you flagged** is marked down, **face in frame** (BlazeFace when the presenter's model runner is installed) and **sharpness** (relative to the beat's other takes). The picks are saved next to the session (`recordings/<name>.picks.json`) with every take's score and reasons; ▶ plays a take; choose another to override a beat (a new analysis keeps it, **Auto** goes back). While "Use the best takes when finishing this session" is on (it is after an analysis) **Export → Finish session** stitches the picks beat by beat instead of cutting the parts at their flags; picks made before the session got new parts are out of date and not used. Nothing changes until you analyse a session | Export → Best takes…; CLI `khordegir best-take recordings/<name>.session.json [--asr] [--pick BEAT=N] [--auto BEAT] [--on/--off] [--show] [--json]`; `khordegir finish <session> --no-picks` |
+
 ## Channel branding (2026-12-31)
 
 | Feature | Where |
