@@ -77,6 +77,13 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Word Play** — learn the saved words: ~10 rounds mixing picture → word, simple definition → word, word → definition, ▶ listen → spell (▶ offline voice, 🌐 online sample on request), fill the gap, synonym / antonym and a matching-pairs board; distractors from the other saved words (similar dictionary words when few; 0–3 saved: offers common words to add); Leitner spaced review per word (1, 2, 4, 8, 16 days) saved server-side in batches, due count, day streak, XP, a light CSS celebration; keys 1–4 / Enter / Esc and touch; offline (pictures only online); never while recording; reads aloud by itself only with "read the word aloud when tapped" | View → ▶ Word Play…, or ★ My words → ▶ Play — see `docs/word-game.md` |
 | **Word Levels** — learn new words world by world: ~15 worlds merged from the WordNet categories (Food & Drink, People, Body & Health, Feelings, Animals, Nature & Weather, Places, Things & Tools, Moving & Travel, Talking & Writing, Mind & Senses, Time & Events, Work, Money & Society, Everyday Actions, Describing Words); levels of ~10 words from the most frequent (most useful) to rarer ones, built offline from the installed dictionary and cached (no offensive, proper-noun or very obscure words); a level = meet the words (IPA, ▶ offline / 🌐 online sample, simple meaning) + one Word Play round per word; 80 %+ right passes (1–3 ★) and opens the next level; map with stars and overall progress, ★ Most valuable next across worlds; words of passed levels join ★ My words and Word Play's spaced review (XP + streak shared); one save per level; pictures only for the current round; never while recording | View → 🗺 Word Levels…, ★ My words → 🗺 Levels, Word Play → 🗺 Levels — see `docs/word-game.md` |
 
+## Ready to record? (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Ready to record?** — a quick look before a take: **Framing** (face found, centred, headroom, not too small), **Focus** (sharp, not soft), **Light** (bright enough, not blown out, no strong light behind you), **Mic** (sound arrives, good level, no clipping, quiet room). Each line green / amber / red with one sentence on what to fix; **● Record now** starts the take (countdown as usual). Nothing is changed — it only looks and listens | Record → Ready to record? · **Alt+R** |
+| **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
+
 ## Lens cue on hook lines (2026-12-31)
 
 | Feature | Where |
@@ -156,6 +163,28 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Performance mode** — **Auto (GPU on AC power, power-saving on battery)** by default: plugged in, exports encode on the NVIDIA card (NVENC, CUDA decode), the onboard GPU (VAAPI / Quick Sync) next, the CPU last; on battery, below 30 % or with a hot battery / GPU: the onboard GPU (or CPU), half the threads, lower priority, one export at a time. Also Prefer GPU · CPU only · Keep my computer responsive. Every export runs below the app's priority (nice + ionice) with cores − 2 ffmpeg threads; when the computer is busy (> 85 % for 5 s, hysteresis) a CPU step moves to an allowed GPU and threads are halved. The encoder is chosen per ffmpeg command / beat segment (never mid-file); a GPU failure is retried on the CPU at once and remembered. Detected GPUs and encoders (real test encode, cached) with Detect again / Try the GPU again. Live job-panel line: "⚡ Using GPU (NVENC · RTX …) — CPU 38% · on AC power" / "🔋 … power-saving: on battery 64% · lower priority so the app stays smooth". Lag fix: the job panel no longer re-reads the 60 kB log twice a second (tail only, 1 s polls, no rebuild when unchanged) | Preferences → Performance; job panel — `khordegir/perf.py`, `docs/performance.md`, `python3 -m khordegir gpu --check` |
 | **App drawing GPU (desktop app)**: Auto (NVIDIA on AC power, onboard on battery / low / hot battery) · NVIDIA always · Onboard always — at the next start; the NVIDIA + Wayland → X11 fix stays; `KHORDEGIR_GPU` still overrides; Help → Diagnostics says which GPU draws and why | Preferences → Performance → App drawing GPU — `desktop/lib/gpu.js` |
+
+## Camera crop & natural camera (2026-12-31)
+
+**Background removal is off by default**: the camera is your real room, as the camera sees it — no model, no matte, no
+cutout work at all. Switch it on in Record → Camera & cutout → **Background removal** for the cutout looks below.
+
+| Feature | Where |
+|---|---|
+| **Crop presets** Tight (head & shoulders) · Medium (chest up) · Wide (the whole picture), a **Zoom** slider (1–4×), and a **draggable crop box** on the camera preview (scroll on it to zoom). Works with or without background removal; in every layout (full screen, side panel, the corner bubble — a rounded window that floats off the frame edge) | Camera & cutout → Camera crop |
+| **Export = preview, sharp**: the raw camera recorded beside each take (`<take>.camera.webm`) is cropped at **full resolution** on Export with the same maths as the live preview (`presenter-core.js cropPlacement` = `presenter_studio.crop_placement`). Camera 1080p (Advanced) keeps a tight crop sharp live too | automatic |
+| **Existing takes**: give earlier takes of the video a crop (and background removal on/off) — their raw `.camera.webm` is cropped on the next Export; the original sidecar is kept as `<take>.presenter.orig.json` | Camera crop → *Apply this crop to earlier takes* · `python3 -m khordegir presenter crop <take or recordings folder> --preset tight\|medium\|wide [--zoom Z] [--center cx,cy] [--natural\|--cutout] [--clear]` |
+
+## Smart camera & Smart look (2026-12-31)
+
+For the natural camera (Background removal off). Both are recorded with the take (`<take>.presenter.json`: `params.look`,
+`params.smartCam` and the moves as `{t, smartZoom, smartEase}` events) and Export replays them with the same maths.
+
+| Feature | Where |
+|---|---|
+| **Smart camera** — a virtual camera operator: punches in on the script's hooks, key lines and dates, cuts wide ↔ close on sentence breaks (heard on the mic), pulls back when your hands move (seen on the camera). **Calm** (rare, eased) · **Dynamic** (default) · **Viral** (tight, hard cuts). Off by default | Record → Camera & cutout → Smart camera |
+| **Alt+Z** — punch in by hand, live (Alt+Z again: back out). Works with Smart camera off too | anywhere in the Studio |
+| **Smart look** (on by default) — exposure and white balance from your face, even lighting (dark side lifted, hot spot tamed), natural skin, automatic low-light denoise, optional **warm grade**, **light stabilization** (3 % tighter), **vignette** and **shadow** sliders | Camera & cutout → Smart look |
 
 ## Camera & cutout — Presenter Studio (2026-12-29)
 

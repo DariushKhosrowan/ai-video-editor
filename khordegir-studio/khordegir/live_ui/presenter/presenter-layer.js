@@ -21,7 +21,13 @@
     engine: null, seg: null, segTried: false, stream: null, video: null, running: false, raf: 0, last: 0, frame: 0,
     rect: null, from: null, to: null, tStart: 0, tDur: 0, reframer: null, params: {}, view: "cutout", plate: "",
     low: false, autoFrame: true, fpsCap: 30, stats: { fps: 0, ms: 0, segMs: 0 }, setCache: {}, setMeta: null, flicker: 0,
+    // the natural camera (Background removal off — the default): its own canvas and loop, no model, no matte
+    nat: null, natRunning: false, natRaf: 0, natLast: 0, natRect: null, natWin: null, natFrom: null, natFadeTo: 0, natReframer: null,
+    // Smart look's meter + stabilizer, and the Smart camera's current move (posted by the Camera panel)
+    meter: null, stab: null, stabCor: [0, 0], smart: { seq: -1, from: 1, to: 1, t0: 0, ease: 0 },
   };
+  // Background removal (Camera panel switch, params.cutout): off unless switched on → the real camera picture, cropped
+  const natural = () => !(L.params && L.params.cutout === true);
   let els = null;
 
   function css() {
@@ -33,7 +39,7 @@
       #plBack { z-index: 0; } #plFront { z-index: 50; }
       .pl-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
       .pl-blur { position: absolute; inset: 0; opacity: 0; backdrop-filter: blur(18px) saturate(1.05) brightness(0.82); -webkit-backdrop-filter: blur(18px) brightness(0.82); }
-      #plPerson { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: 0; }
+      #plPerson, #plNatural { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: 0; }
       .pl-card { box-shadow: 0 30px 80px rgba(0,0,0,.45); border-radius: 18px; overflow: hidden; }
       .pl-guides { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
       .pl-guides.on { opacity: 1; }
@@ -58,7 +64,7 @@
       backBg: mk("img", "pl-fill", back), backColor: mk("div", "pl-fill", back),
       bg: mk("img", "pl-fill", front), bgVideo: mk("video", "pl-fill", front), color: mk("div", "pl-fill", front),
       mid: mk("img", "pl-fill", front), blur: mk("div", "pl-blur", front),
-      person: mk("canvas", "", front, "plPerson"), fg: mk("img", "pl-fill", front), guides: mk("div", "pl-guides", front),
+      person: mk("canvas", "", front, "plPerson"), nat: mk("canvas", "", front, "plNatural"), fg: mk("img", "pl-fill", front), guides: mk("div", "pl-guides", front),
       err: mk("div", "pl-err", front, "plErr"),
     };
     els.bgVideo.muted = true; els.bgVideo.loop = true; els.bgVideo.playsInline = true;
@@ -119,6 +125,17 @@
     ensureSeg();
     return true;
   }
+  function ensureNat() {
+    build();
+    if (!L.nat) {
+      const c = els.nat;
+      c.width = capture ? 1920 : 1280; c.height = capture ? 1080 : 720;
+      // Smart look (exposure / white balance from the face, even light, skin, denoise, grade, vignette, shadow) when loaded
+      try { L.nat = new (root.KhSmartLookCam || root.KhNaturalCam)(c); L.nat.setOpacity(0); }
+      catch (e) { showError(PC().cameraErrorInfo({ name: "Error", message: "camera canvas unavailable: " + e.message })); return false; }
+    }
+    return true;
+  }
   // the person model: Camera panel → Advanced → Person model (default / Balanced = the square 256×256 selfie model —
   // 1.8× the landscape model's rows on a 16:9 frame, so a raised hand's fingers and the gap to the head stay apart;
   // Fast = the landscape 256×144 one (least CPU, Low power always uses it), Best =
@@ -176,7 +193,8 @@
     s.getVideoTracks().forEach((t) => { t.onended = () => { if (L.stream === s) { L.stream = null; showError(PC().cameraErrorInfo({ name: "NotReadableError", message: "the camera stopped (unplugged or taken by another app)" })); L.running && stop(true); retrySoon(); } }; });
     if (!L.video) { L.video = document.createElement("video"); L.video.muted = true; L.video.playsInline = true; }
     if (L.video.srcObject !== s) { L.video.srcObject = s; await L.video.play().catch(() => {}); }
-    L.engine.setSource(L.video);
+    if (L.engine) L.engine.setSource(L.video);
+    if (L.nat) L.nat.setSource(L.video);
     clearError();
     return s;
   }
@@ -291,6 +309,21 @@
       stage.style.transform = side ? `translate(${x}px, ${y}px) scale(${w / 1920})` : "";
       stage.classList.toggle("pl-card", side);
     }
+    // the natural camera: no engine, no model — the camera picture cropped into its window
+    if (on && natural()) {
+      if (L.running) { L.fadeTo = 0; L.fadeDur = 0; stop(true); }
+      els.person.style.opacity = "0"; if (L.engine) L.engine.setOpacity(0);
+      if (!ensureNat()) return;
+      const cam = await ensureCamera();
+      if (!cam) { fade(els.nat, false, 0); retrySoon(); return; }
+      L.nat.setSource(L.video); L.nat.setParams({ mirror: !!(L.params && L.params.mirror) });
+      L.natFrom = L.natRect ? { rect: Object.assign({}, L.natRect), win: L.natWin.slice() } : null; L.tStart = performance.now(); L.tDur = dur * 1000;
+      els.nat.style.opacity = "1"; L.natFadeTo = 1; L.natFadeDur = dur;
+      natStart();
+      return;
+    }
+    L.natFadeTo = 0; L.natFadeDur = dur;   // the cut-out (or nothing): the natural picture fades out and its loop stops
+    if (!on || !natural()) { if (!L.natRunning && els.nat) els.nat.style.opacity = "0"; }
     // engine params for this look + background
     if (on) {
       if (!(await ensureEngine())) return;
@@ -423,7 +456,9 @@
     // composition: target from the person's box, slow follow; during a layout change, an eased glide to it
     const st = e.stats();
     const bbox = L.autoFrame && st && st.bbox ? st.bbox : [0.3, 0.12, 0.7, 1.0];
-    const target = PC().frameTarget(bbox, v.videoWidth || 1280, v.videoHeight || 720, L.state, L.look);
+    // Camera panel → Crop (cutout on too): the crop's rectangle fills the layout's window instead of the person framing
+    const target = L.params && L.params.crop ? PC().cropPlacement(L.params.crop, v.videoWidth || 1280, v.videoHeight || 720, PC().cameraWindow(L.state))
+      : PC().frameTarget(bbox, v.videoWidth || 1280, v.videoHeight || 720, L.state, L.look);
     let rect = L.reframer ? L.reframer.update(target, dt) : target;
     if (L.from && L.tDur > 0) {
       const k = Math.min(1, (now - L.tStart) / L.tDur);
@@ -434,6 +469,74 @@
     e.setRect(rect);
     e.composite();
     if (fresh) noteLatency(t0);
+    L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+    L.stats.fps = L.stats.fps * 0.9 + (1 / dt) * 0.1;
+  }
+
+  // ---------------------------------------------------------------- natural camera loop
+  function natStart() { if (L.natRunning) return; L.natRunning = true; L.natLast = 0; L.natRaf = requestAnimationFrame(natTick); }
+  function natStop() { L.natRunning = false; cancelAnimationFrame(L.natRaf); }
+  // where the picture goes now: the crop (Camera panel → Crop) into the layout's window, eased (a preset / zoom / drag
+  // change glides in a quarter second; a layout change takes the look's transition)
+  // Smart look settings (Camera panel → Smart look; params.look) over the defaults
+  function lookNow() { const SL = root.KhSmartLook; return Object.assign({}, SL ? SL.LOOK_DEFAULTS : { on: false }, (L.params && L.params.look) || {}); }
+  // the Smart camera's zoom now: the last move eases from where it found the zoom (0 s = a cut) — smart-camera.js zoomAt
+  function smartZoom(now) {
+    const m = L.smart; if (!m || m.seq < 0) return 1;
+    const k = m.ease > 0 ? Math.max(0, Math.min(1, (now - m.t0) / 1000 / m.ease)) : 1;
+    return m.from + (m.to - m.from) * (k * k * (3 - 2 * k));
+  }
+  function natTarget(v) {
+    const win = PC().cameraWindow(L.state || {}), vw = v.videoWidth || 1280, vh = v.videoHeight || 720;
+    const crop = PC().normalizeCrop((L.params && L.params.crop) || "wide"), lk = lookNow();
+    return { win, rect: PC().cropPlacement(crop, vw, vh, win), radius: PC().windowRadius(L.state || {}), vw, vh, lk,
+      stab: !!(lk.on && lk.stabilize && root.KhSmartLook) };
+  }
+  function natTick(now) {
+    if (!L.natRunning) return;
+    L.natRaf = requestAnimationFrame(natTick);
+    const minDt = 1000 / (L.low ? 24 : L.fpsCap) - 1;
+    if (L.natLast && now - L.natLast < minDt) return;
+    const dt = L.natLast ? Math.min(0.2, (now - L.natLast) / 1000) : 1 / 30;
+    L.natLast = now;
+    const n = L.nat, v = L.video;
+    if (!n || !v || v.readyState < 2) return;
+    const op = n.opacity, step = L.natFadeDur > 0 ? dt / L.natFadeDur : 1;
+    n.setOpacity(L.natFadeTo > op ? Math.min(L.natFadeTo, op + step) : Math.max(L.natFadeTo, op - step));
+    if (L.natFadeTo === 0 && n.opacity <= 0) { n.render(); natStop(); return; }
+    const t0 = performance.now();
+    const tg = natTarget(v);
+    if (!L.natReframer) L.natReframer = new (PC().Reframer)(0.25, 0);
+    let rect = L.natReframer.update(tg.rect, dt), win = tg.win;
+    if (L.natFrom && L.tDur > 0) {
+      const k = PC().easeInOut(Math.min(1, (now - L.tStart) / L.tDur));
+      rect = PC().lerpRect(L.natFrom.rect, tg.rect, k);
+      win = L.natFrom.win.map((x, i) => x + (tg.win[i] - x) * k);
+      if (k >= 1) { L.natFrom = null; L.natReframer.jump(tg.rect); }
+    }
+    L.natRect = rect; L.natWin = win;
+    // the Smart camera's punch-in (a cut stays a cut: applied after the glide) and the stabilizer's 3 % margin
+    const z = smartZoom(now) * (tg.stab ? root.KhSmartLook.Stabilizer.ZOOM : 1);
+    let sdx = 0, sdy = 0;
+    if (tg.stab) {
+      if (!L.stab) L.stab = new root.KhSmartLook.Stabilizer();
+      const c = L.stab.update(v, dt), S = root.KhSmartLook.Stabilizer, k = rect.w * z / tg.vw;
+      L.stabCor = [c[0] * tg.vw / S.SW, c[1] * tg.vh / S.SH]; sdx = L.stabCor[0] * k; sdy = L.stabCor[1] * k;
+    } else if (L.stab) { L.stab = null; L.stabCor = [0, 0]; }
+    if (z > 1.0001 || sdx || sdy) rect = PC().zoomPlacement(rect, win, z, sdx, sdy);
+    L.natRect = rect;
+    // Smart look: exposure / white balance from the face in the crop's head area (smoothed)
+    if (n.setLook) {
+      n.setLook(tg.lk);
+      if (tg.lk.on) {
+        if (!L.meter) L.meter = new root.KhSmartLook.Meter();
+        const kk = tg.vw / rect.w, src = { x: (win[0] - rect.x) * kk, y: (win[1] - rect.y) * kk, w: win[2] * kk, h: win[3] * kk };
+        if (L.params && L.params.mirror) src.x = tg.vw - src.x - src.w;   // the meter reads the camera unmirrored
+        n.setStats(L.meter.update(v, now, src, tg.vw, tg.vh));
+      }
+    }
+    n.setPlacement(rect, win, tg.radius);
+    n.render();
     L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
     L.stats.fps = L.stats.fps * 0.9 + (1 / dt) * 0.1;
   }
@@ -485,9 +588,11 @@
       L.liveSeq = p.seq;
       let changed = false;
       if (p.enabled !== undefined && !!p.enabled !== L.enabled) { L.enabled = !!p.enabled; changed = true; }
-      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine) ensureSeg(); }
+      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine && !natural()) ensureSeg(); if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror }); }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
+      // a Smart camera move (Camera panel / Alt+Z): ease to its zoom from wherever the zoom is now
+      if (p.smart && p.smart.seq != null && p.smart.seq !== L.smart.seq) { const now = performance.now(); L.smart = { seq: p.smart.seq, from: smartZoom(now), to: +p.smart.zoom || 1, t0: now, ease: +p.smart.ease || 0 }; }
       if (p.plate !== undefined && p.plate !== L.plate) setPlateUrl(p.plate);
       if (p.spec && JSON.stringify(p.spec) !== JSON.stringify(L.override)) {
         L.override = p.spec; L.state = PC().applySpec(L.state || PC().initialState({}), p.spec); changed = true;
@@ -496,8 +601,15 @@
     },
     setEnabled(on) { L.enabled = !!on; return applyState(true); },
     setSpec(spec) { L.override = spec; L.state = PC().applySpec(L.state || PC().initialState({}), spec || {}); return applyState(true); },
-    setParams(p) { L.params = Object.assign({}, L.params, p || {}); if (L.engine && L.state) { L.engine.setParams(lookParams()); ensureSeg(); } },
+    setParams(p) {
+      const was = natural();
+      L.params = Object.assign({}, L.params, p || {});
+      if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror });
+      if (was !== natural()) return applyState(true);   // Background removal switched: the other engine takes over
+      if (L.engine && L.state && !natural()) { L.engine.setParams(lookParams()); ensureSeg(); }
+    },
     setView(v) { L.view = v || "cutout"; if (L.engine) L.engine.setView(L.view); },
+    setSmart(m) { const now = performance.now(); L.smart = { seq: m && m.seq != null ? m.seq : L.smart.seq + 1, from: smartZoom(now), to: +(m && m.zoom) || 1, t0: now, ease: +(m && m.ease) || 0 }; },
     setLow,
     guides(on) { build(); els.guides.classList.toggle("on", !!on && !capture); },
     setPlate: setPlateUrl,
@@ -584,16 +696,23 @@
       return du;
     },
     status() {
-      return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running, view: L.view, low: L.low,
+      return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running || L.natRunning, view: L.view, low: L.low,
         model: L.seg ? "on" : L.segFailed ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate,
         scanStale: !!(L.plate && L.engine && L.engine.plateStale), scanWhy: L.plate && L.engine && L.engine.plateStale ? ((L.engine.roomInfo && L.engine.roomInfo.scan && L.engine.roomInfo.scan.reason) || L.plateWhy || "") : "",
         room: L.engine && L.engine.room ? L.engine.room() : null, lift: L.seg && L.seg.lift ? L.seg.lift : null, calInfo: L.calInfo || null, fps: Math.round(L.stats.fps),
         ms: +L.stats.ms.toFixed(1), segMs: +(L.stats.segMs || 0).toFixed(1), segModel: L.seg ? L.seg.model || "" : "", segGpu: L.seg ? L.seg.delegate || "" : "",
         segDown: L.segDown || "", noGpu: L.seg && L.seg.noGpu ? L.seg.noGpu : "", detail: !!(L.seg && L.seg.detail),
         segSteps: L.seg && L.seg.steps ? Object.assign({}, L.seg.steps, { draw: +(L.stats.drawMs || 0).toFixed(1) }) : null, face: !!(L.seg && L.seg.faceOn), detailOff: !!(L.seg && L.seg.detailOff),
-        latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, rect: L.rect, error: L.error || "", calm: L.calm,
+        latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, error: L.error || "", calm: L.calm,
+        // where the presenter is on the frame: the cut-out's rect, or the natural camera's window
+        rect: natural() ? (L.natWin && L.natRunning ? { x: L.natWin[0], y: L.natWin[1], w: L.natWin[2], h: L.natWin[3] } : null) : L.rect,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
-        visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
+        visible: natural() ? (L.natWin ? +PC().visibleFraction({ x: L.natWin[0], y: L.natWin[1], w: L.natWin[2], h: L.natWin[3] }).toFixed(3) : 0) : (L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0),
+        opacity: natural() ? (L.nat ? +L.nat.opacity.toFixed(2) : 0) : (L.engine ? +L.engine.opacity.toFixed(2) : 0),
+        natural: natural(), natRunning: L.natRunning, natKind: L.nat ? L.nat.kind : "", natRect: L.natRect, natWin: L.natWin,
+        crop: PC().normalizeCrop((L.params && L.params.crop) || "wide"), smartZoom: +smartZoom(performance.now()).toFixed(3),
+        look: L.nat && L.nat.look ? Object.assign({}, L.nat.look) : null, lookStats: L.nat && L.nat.stats ? L.nat.stats : null, stab: L.stabCor.map((x) => +x.toFixed(2)),
+        camSize: L.video ? [L.video.videoWidth || 0, L.video.videoHeight || 0] : null };
     },
     _L: L,
   };

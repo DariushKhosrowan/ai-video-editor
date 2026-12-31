@@ -51,6 +51,7 @@
   <div class="menu" data-menu="record"><button class="mtop">Record</button>
     <div class="drop" role="menu">
       <button data-feature="record.toggle" data-act="record">Start / stop recording<kbd>R</kbd></button>
+      <button data-feature="record.ready_check" data-act="readyCheck" title="A quick look before a take: framing, focus, light and the mic, each green / amber / red with what to fix">Ready to record? — framing, focus, light, mic…<kbd>Alt+R</kbd></button>
       <button data-feature="record.read_aloud" data-act="readAloud">Read aloud — hear the slides presented (practice)<kbd>S</kbd></button>
       <button data-feature="record.read_once" data-act="readOnce">Read this slide again<kbd>Shift+S</kbd></button>
       <button data-feature="record.read_prefs" data-act="prefs" data-tab="prompter">Read-aloud voice &amp; speed…</button>
@@ -128,6 +129,7 @@
       <label class="radio" data-feature="view.layout.stack"><input type="radio" name="mlayout" value="stack"> Stage above prompter</label>
       <label class="radio" data-feature="view.layout.stage"><input type="radio" name="mlayout" value="stage"> Stage only (record view)<kbd>F</kbd></label>
       <label class="radio" data-feature="view.layout.prompter"><input type="radio" name="mlayout" value="prompter"> Prompter only</label>
+      <label class="radio" data-feature="view.layout.top" title="For a webcam that sits on top of the screen: the script fills the top of the window right under the camera (the line you read is at the top edge, so your eyes stay near the lens) and the stage is below it. Height: Preferences → Prompter → Prompter height. F still switches to Stage only and back"><input type="radio" name="mlayout" value="top"> Prompter above stage (camera above screen)</label>
       <hr>
       <label class="check" data-feature="view.mirror"><input type="checkbox" id="mMirror"> Mirror prompter<kbd>M</kbd></label>
       <button data-feature="view.font_up" data-act="font" data-d="6">Prompter text bigger<kbd>+</kbd></button>
@@ -264,8 +266,9 @@
     <label class="check"><input type="checkbox" id="pMirror"> Mirror (beam-splitter glass)</label>
     <label class="check"><input type="checkbox" id="pNextLine"> Show next line</label>
     <label class="check"><input type="checkbox" id="pThumb"> Show next-beat thumbnail</label>
-    <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option></select></label>
+    <label>Layout <select id="pLayout"><option value="side">Side by side</option><option value="stack">Stage above prompter</option><option value="stage">Stage only</option><option value="prompter">Prompter only</option><option value="top">Prompter above stage (camera above screen)</option></select></label>
     <label>Prompter width (side by side, %) <input type="number" id="pSplit" min="25" max="70" step="1"></label>
+    <label data-feature="prompter.top_height" title="Layout “Prompter above stage”: how much of the window height the script takes, right under the webcam (default 38 %)">Prompter height (above stage, %) <input type="number" id="pTopH" min="20" max="60" step="1"></label>
     <label class="check" data-feature="prefs.visuals_off" title="Same as View → Visuals off. Saves battery: the stage stops drawing (and with it the camera cutout), Record takes your voice + slide timings, Export rebuilds every scene at full quality. Applies at once"><input type="checkbox" id="pVisualsOff"> Visuals off (save battery — no stage preview, no camera cutout)</label>
     <label class="check" data-feature="prompter.project_view" title="On: text size, font, speed, layout and the View toggles are remembered for this project only; your defaults stay for the other projects. Off: this project uses your defaults again"><input type="checkbox" id="pProjView"> Remember view &amp; prompter settings (layout, text size, font, read-aloud speed, View toggles) for this project only</label>
     <label class="check" data-feature="prompter.dict_fa" title="Off: the dictionary popup is English only (definitions, synonyms, antonyms). On: it also shows the Persian meaning, a selected phrase is translated, and View → Persian translation under the prompter appears. Needs: python3 -m khordegir dictionary --install --with-persian"><input type="checkbox" id="pDictFa"> Show Persian translations (dictionary popup, selected phrases, line under the prompter)</label>
@@ -806,10 +809,12 @@
 <script src="/live_ui/vibe-echo.js?v=20261226b"></script>
 <script src="/live_ui/vibe-music.js?v=20261226r"></script>
 <script src="/live_ui/sound-output.js?v=20261225p"></script>
-<script src="/live_ui/presenter/presenter-core.js?v=20261229b"></script>
-<script src="/live_ui/presenter/camera-panel.js?v=20261231p9"></script>
+<script src="/live_ui/presenter/presenter-core.js?v=20261231s1"></script>
+<script src="/live_ui/presenter/smart-camera.js?v=20261231s2"></script>
+<script src="/live_ui/presenter/camera-panel.js?v=20261231s2"></script>
+<script src="/live_ui/ready-check.js?v=20261231a"></script>
 <script src="/live_ui/lens-cue.js?v=20261231a"></script>
-<script src="/live_ui/studio.js?v=20261231lc"></script>
+<script src="/live_ui/studio.js?v=20261231lc2"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

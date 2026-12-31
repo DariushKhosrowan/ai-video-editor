@@ -37,7 +37,7 @@
   const recSource = () => (prefs.visualsOff ? "voice" : prefs.source);
   const camOn = () => !!prefs.cam && !prefs.visualsOff;
   const DEFAULTS = {
-    fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38,
+    fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38, topH: 38,
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
     keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X", timeline: "t, T" },
     source: "tab", mic: "", micChannel: "auto", monitor: false, clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
@@ -77,6 +77,8 @@
   let reader = null; // Read aloud (practice): { beat, token, timer, once } while the computer is reading
   window.studio = { ready: false, beat: 0, rec: null, prefs: () => prefs, lastTake: null, errors: [], session: null };
   window.studio.beatAt = (n) => beats[n - 1] || null;
+  // the beats' spoken text, in order (the Camera panel's Smart camera reads the script for hooks, key lines and dates)
+  window.studio.beatTexts = () => beats.map((b) => (b && b.say) || "");
   // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
   const power = { on: false, since: 0 };
   let vibe = null; // the vibe music player (set up with its controls below); applyPrefs() may run before that line
@@ -121,7 +123,7 @@
   let saving = Promise.resolve(), saveTimer = 0;
   // Per-project View + prompter settings (View → "Remember view & prompter for this project only"): while on, these
   // keys are this project's own (~/.khordegir/project-prefs.json) and the global prefs keep your defaults for them.
-  const PROJECT_KEYS = ["layout", "split", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff", "fs", "font", "lh", "readRate", "readGap", "readStop"];
+  const PROJECT_KEYS = ["layout", "split", "topH", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff", "fs", "font", "lh", "readRate", "readGap", "readStop"];
   let projOn = false, globalView = {}, projSent = "";
   const pick = (o, keys) => Object.fromEntries(keys.filter((k) => k in o).map((k) => [k, JSON.parse(JSON.stringify(o[k]))]));
   function globalBody() { return projOn ? Object.assign({}, prefs, globalView) : prefs; } // what the global store gets
@@ -160,12 +162,15 @@
     if (projOn) { try { navigator.sendBeacon("/live/prefs/project", new Blob([JSON.stringify({ view: pick(prefs, PROJECT_KEYS) })], { type: "application/json" })); } catch (_) {} }
   });
   const keyList = (s) => String(s || "").split(",").map((k) => (k.trim() === "Space" || k === " " ? " " : k.trim())).filter((k, i, a) => k || (a.length === 1 && false));
+  // "Prompter above stage": the script's share of the window height (Preferences → Prompter → Prompter height), 20–60 %
+  const topHeight = (v) => (Number.isFinite(+v) && +v > 0 ? Math.max(20, Math.min(60, Math.round(+v))) : 38);
   const keyIs = (ev, name) => keyList(prefs.keys[name]).includes(ev.key);
 
   function applyPrefs() {
     const r = document.documentElement.style;
     r.setProperty("--fs", prefs.fs + "px"); r.setProperty("--lh", prefs.lh); r.setProperty("--font", prefs.font);
     r.setProperty("--split", prefs.split + "%");
+    r.setProperty("--toph", topHeight(prefs.topH) + "%");
     // the prompter's own colours (Fonts & colours): kept as you picked them; the defaults follow the theme (theme.css)
     const ownColours = [["fg", "--p-fg"], ["bg", "--p-bg"], ["acc", "--p-acc"]].some(([k]) => String(prefs[k]).toLowerCase() !== DEFAULTS[k]);
     [["fg", "--p-fg"], ["bg", "--p-bg"], ["acc", "--p-acc"]].forEach(([k, v]) => { if (ownColours) r.setProperty(v, prefs[k]); else r.removeProperty(v); });
@@ -173,7 +178,7 @@
     document.body.classList.toggle("mirror", !!prefs.mirror);
     document.body.classList.toggle("no-nextline", !prefs.nextLine);
     if (window.studio && window.studio.fitPrompter) window.studio.fitPrompter();
-    ["side", "stack", "stage", "prompter"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
+    ["side", "stack", "stage", "prompter", "top"].forEach((l) => document.body.classList.toggle("layout-" + l, prefs.layout === l));
     $("nextThumb").hidden = !prefs.thumb;
     if (prefs.thumb && !prefs.visualsOff && !power.on && !$("thNext").src) $("thNext").src = "/stage?thumb=1&offset=1";
     if ((!prefs.thumb || power.on) && $("thNext").getAttribute("src")) $("thNext").removeAttribute("src"); // not shown: no page, no work
@@ -471,6 +476,10 @@
       lowWin.start = 0;
     }
   }
+  // Ready to record? (ready-check.js) listens through this same meter: started for the check when nothing runs it
+  window.studio.meterRunning = () => !!meterSrc;
+  window.studio.startTestMic = async () => { if (meterSrc) return; testStream = await micStream(); meterOn(testStream); };
+  window.studio.stopTestMic = () => { if (!testStream || rec) return; testStream.getTracks().forEach((t) => t.stop()); testStream = null; meterOff(); };
   function meterOff() {
     clearInterval(meterRaf); if (meterSrc) try { meterSrc.disconnect(); } catch (_) {} meterSrc = null; meterStream = null;
     $("meterFill").style.width = "0"; $("meterRms").style.width = "0"; $("meterHold").classList.remove("on", "clip"); $("meter").classList.remove("clip");
@@ -822,6 +831,7 @@
     if (testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; }
     meterOn(mic);
     meter.clips = 0; meter.maxDb = -120;
+    window.studio.recCam = cam || null;   // the live health light (ready-check.js) watches the take's camera
     // the music leads in by the pre-roll / countdown, so that when the take starts it is exactly where it belongs
     const vibeLead = from ? (prefs.preroll > 0 && from.t >= 0.3 ? Math.min(prefs.preroll, from.t) : Math.round(prefs.retakeCountdown)) : Math.round(prefs.countdown);
     vibeOnRecord("start", { from, lead: vibeLead });
@@ -1074,7 +1084,7 @@
       const hl = sidecar.health;
       if (hl && (hl.audioLostMs > 40 || (hl.videoFrames && hl.videoDropped / hl.videoFrames > 0.05)))
         setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
-      clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null;
+      clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null; window.studio.recCam = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
       renderFlags();
@@ -1530,6 +1540,8 @@
     speakNext();
   }
 
+  window.studio.record = () => toggleRecord();
+  window.studio.isRecording = () => !!rec && rec.mr.state === "recording";
   function toggleRecord() {
     if (window.studio.countingDown) { window.studio.cancelCountdown = true; if (window.studio.stopPreroll) window.studio.stopPreroll(); return; }
     if (rec) stopRecording(); else startRecording();
@@ -1629,7 +1641,7 @@
     fillReadVoices(); $("pReadRate").value = p.readRate; $("pReadRateVal").textContent = `${(+p.readRate).toFixed(2)}×`; $("pReadGap").value = p.readGap; $("pReadStop").checked = !!p.readStop; $("pDictFa").checked = !!p.dictFa;
     $("pDictSpeak").checked = !!p.dictSpeak; $("pDictFirst").value = p.dictFirst === "wordnet" ? "wordnet" : "simple"; $("pDictPics").checked = p.dictPics !== false; $("pDictPron").value = p.dictPronSource === "online" ? "online" : "offline";
     $("pDictAccent").value = ["us", "uk", "any"].indexOf(p.dictPronAccent) >= 0 ? p.dictPronAccent : "us"; soundOutList();
-    $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split;
+    $("pFs").value = p.fs; $("pMirror").checked = p.mirror; $("pNextLine").checked = p.nextLine; $("pThumb").checked = p.thumb; $("pLayout").value = p.layout; $("pSplit").value = p.split; $("pTopH").value = topHeight(p.topH);
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
@@ -1954,7 +1966,7 @@
     Object.assign(prefs, {
       readVoice: $("pReadVoice").value, readRate: Math.max(0.5, Math.min(2, n("pReadRate", 0.9))), readGap: Math.max(0, Math.min(5, n("pReadGap", 0.6))), readStop: $("pReadStop").checked, dictFa: $("pDictFa").checked,
       dictSpeak: $("pDictSpeak").checked, dictFirst: $("pDictFirst").value === "wordnet" ? "wordnet" : "simple", dictPics: $("pDictPics").checked, dictPronSource: $("pDictPron").value === "online" ? "online" : "offline",
-      fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38),
+      fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38), topH: topHeight(n("pTopH", 38)),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
       source: $("pSource").value, mic: $("pMic").value, micChannel: $("pMicChannel").value || "auto", monitor: $("pMonitor").checked, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
@@ -3870,6 +3882,7 @@ function _bytesRate(r) {
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
     vibePanel: () => { if ($("dlgPrefs").open) $("dlgPrefs").close(); vibePanel(true); },
     cameraPanel: () => (window.KhPresenterPanel ? window.KhPresenterPanel.toggle() : setStatus("Camera panel not loaded — reload the Studio", true)),
+    readyCheck: () => (window.KhReadyCheck ? window.KhReadyCheck.toggle() : setStatus("Ready check not loaded — reload the Studio", true)),
     cameraTest: () => (window.KhPresenterPanel ? window.KhPresenterPanel.openTest() : setStatus("Camera panel not loaded — reload the Studio", true)),
     youtubeDlg, welcomeDlg: () => welcomeDlg(false), analyticsDlg: () => analyticsDlg(false), exportsDlg: () => exportsDlg(), updateDlg,
   };
@@ -4248,7 +4261,7 @@ function _bytesRate(r) {
 
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["lensCue", "fs", "mirror", "nextLine", "thumb", "layout", "split", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
+    prompter: ["lensCue", "fs", "mirror", "nextLine", "thumb", "layout", "split", "topH", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     performance: ["perfMode", "perfAppGpu"],

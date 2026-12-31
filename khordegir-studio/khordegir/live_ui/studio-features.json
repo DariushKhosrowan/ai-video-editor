@@ -327,8 +327,14 @@
   {
    "id": "layouts",
    "before": "(fixed)",
-   "after": "View → 4 layouts; F = stage only",
-   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter']"
+   "after": "View → 5 layouts (side by side · stage above prompter · stage only · prompter only · prompter above stage); F = stage only",
+   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter'],[data-feature='view.layout.top']"
+  },
+  {
+   "id": "prompter_above_stage",
+   "before": "(new) — the script was beside or below the stage, far from a webcam on top of the screen",
+   "after": "View → **Prompter above stage (camera above screen)**: the script fills the top 38 % of the window right under the webcam, the line being read at the top edge, the stage below; height in Preferences → Prompter → Prompter height (20–60 %); F still toggles stage only and back",
+   "selector": "[data-feature='view.layout.top'],#pTopH"
   },
   {
    "id": "fullscreen",
@@ -648,6 +654,12 @@
    "before": "(new) — Full / Corner showed an empty stage with no reason when the camera or the stage preview failed; no way to see the raw camera or pick a camera from the Camera panel",
    "after": "Record → Test camera… (Alt+9, also the Test camera button in Camera & cutout): the raw camera feed, a camera picker, resolution and measured fps, and a plain message for permission denied / no camera / camera in use by another app; a red box in the panel and an error card on the stage preview instead of a blank stage",
    "selector": "[data-feature='record.camera_test']"
+  },
+  {
+   "id": "ready_check",
+   "before": "(new) — nothing told you before a take that you were out of frame, soft, too dark or the mic was off",
+   "after": "Record → **Ready to record?** (Alt+R): Framing, Focus, Light and Mic checked live, each green / amber / red with what to fix, then ● Record now; while recording a health light beside the mic meter turns amber / red and names the problem (mic clipping or silent, too dark, out of frame, camera frozen or lost)",
+   "selector": "[data-feature='record.ready_check']"
   },
   {
    "id": "lens_cue",
