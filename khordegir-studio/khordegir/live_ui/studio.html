@@ -74,6 +74,8 @@
       <label class="check" data-feature="record.webcam"><input type="checkbox" id="mWebcam"> Webcam picture-in-picture</label>
       <button data-feature="record.camera_panel" data-act="cameraPanel" title="Put yourself into the video without a green screen: live white-wall cutout, sets, layouts">Camera &amp; cutout — show me in the video…<kbd>Alt+0</kbd></button>
       <button data-feature="record.camera_test" data-act="cameraTest" title="See the raw camera feed, pick the camera, check its resolution and frame rate, and get a plain message if it fails">Test camera — raw feed, pick camera, resolution / fps…<kbd>Alt+9</kbd></button>
+      <label class="check" data-feature="record.cam_lock" title="After the camera settles, exposure and white balance stay where they are: no brightness or colour pumping when you move or the light changes"><input type="checkbox" id="mCamLock"> Lock exposure &amp; white balance (camera)</label>
+      <label data-feature="record.anti_flicker" title="Lamps on mains power flicker at twice the mains frequency: the locked exposure uses whole half-cycles, and on Linux the webcam's own power-line filter is set">Anti-flicker <select id="mAntiFlicker"><option value="off">Off</option><option value="50">50 Hz (Europe, Asia, Iran, Africa, Australia)</option><option value="60">60 Hz (Americas, parts of Japan)</option></select></label>
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
       <button data-feature="record.sound_check" data-act="soundCheck">Sound check — room tone + level, noise, hum, echo advice…</button>
       <label class="check" data-feature="record.monitor"><input type="checkbox" id="mMonitor"> Headphone monitoring (hear your mic — headphones only)</label>
@@ -96,6 +98,7 @@
       <label class="check" data-feature="export.logo_toggle"><input type="checkbox" id="mLogo"> Logo watermark on finished videos</label>
       <label class="check" data-feature="export.voice_toggle"><input type="checkbox" id="mVoice"> Podcast voice on finished videos (AI clean-up, EQ, -16 LUFS)</label>
       <label class="check" data-feature="export.music_toggle"><input type="checkbox" id="mMusic"> Background music on finished videos (ducked under your voice)</label>
+      <label class="check" data-feature="export.room_clean" title="A light, transparent clean-up of the finished audio: rumble, steady room tone and the room's echo tails between words — the picture and the music bed are untouched"><input type="checkbox" id="mRoomClean"> Gentle room &amp; echo reduction on finished videos</label>
       <label class="check" data-feature="export.brand_toggle" title="Crest intro (~2.5 s), a name / title lower-third and an end screen (Subscribe + Next video) added at Finish → MP4. Name and handle from channel.yaml; Persian videos right-to-left"><input type="checkbox" id="mBrand"> Channel branding on finished videos (crest intro, lower-third, end screen)</label>
       <button data-feature="export.branding" data-act="brandingDlg" title="Choose the crest intro, lower-third and end screen one by one, their timing, and preview the cards">Channel branding… (crest intro, lower-third, end screen)</button>
       <hr><div class="mlabel">One step on the last take</div>
@@ -141,6 +144,7 @@
       <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
       <label class="check" data-feature="view.dictionary" title="Offline English dictionary: tap a word for its definitions, examples, synonyms, antonyms, IPA and 🔊. Off while recording. Setup once: python3 -m khordegir dictionary --install"><input type="checkbox" id="mDictTap"> Dictionary: tap a word (definitions, synonyms, antonyms)</label>
       <label class="check" data-feature="prompter.lens_cue" title="On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…) the prompter shows “Look at the lens” at its top edge, nearest a webcam on top of the screen: say that line into the camera. A beat can force it with lens: true / lens: false in video.yaml. Only in the prompter, never in the video"><input type="checkbox" id="mLensCue"> Eye-contact cue on hook lines (“Look at the lens”)</label>
+      <label class="check" data-feature="view.framing_guide" title="Thirds, an eye line and a headroom band over the camera previews (picture-in-picture, Ready to record?, Test camera) — never in the video, hidden while recording"><input type="checkbox" id="mFramingGuide"> Framing guide on camera previews (headroom, eye line)<kbd>Alt+G</kbd></label>
       <label class="check" data-feature="view.dict_speak" title="When you tap or click a word (in the prompter or inside the popup), it is read aloud with Preferences → Prompter → Pronunciation source (the offline voice by default; never an online voice unless you chose it). Never while recording; it never takes the keyboard. Also in Preferences → Prompter"><input type="checkbox" id="mDictSpeak"> Dictionary: read the word aloud when tapped</label>
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
@@ -675,6 +679,8 @@
       <label>Loudness <select id="exVoiceLufs"><option value="-16">-16 LUFS — podcast (recommended)</option><option value="-14">-14 LUFS — YouTube / Spotify</option><option value="-19">-19 LUFS — mono speech</option><option value="-23">-23 LUFS — broadcast</option></select></label>
       <p class="ex-row"><button type="button" class="btn" id="exVoicePreview" title="15 seconds of the take before and after, with players and spectrograms">A/B preview (15 s)</button> <button type="button" class="btn" id="exVoiceMore" title="Preferences → Voice: every stage of the chain">Every stage…</button></p>
       <div class="vnorm" id="exVoiceNorm" hidden></div>
+      <p class="ex-row" data-feature="export.room_clean_section"><label class="check"><input type="checkbox" id="exRoomClean" title="Rumble, steady room tone and echo tails between words, gently — also without Podcast voice"> Gentle room &amp; echo reduction</label>
+        <select id="exRoomCleanAmount" title="How much"><option value="gentle">Gentle</option><option value="more">A little more</option></select></p>
     </fieldset>
     <fieldset class="ex-sec ex-wide" id="exSecExtVoice" data-feature="export.external_voice"><legend>External voice enhance (Adobe Podcast …)</legend>
       <p class="ex-row"><b>1</b> <button type="button" class="btn" id="exVoiceExtract" title="The take's voice as a 48 kHz audio file next to the take, then the folder opens">Export voice for external enhance</button>
@@ -827,6 +833,7 @@
 <script src="/live_ui/lens-cue.js?v=20261231b"></script>
 <script src="/live_ui/branding-ui.js?v=20261231a"></script>
 <script src="/live_ui/best-take-ui.js?v=20261231a"></script>
+<script src="/live_ui/natural-look.js?v=20261231a"></script>
 <script src="/live_ui/studio.js?v=20261231br"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>

@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import branding, finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
+from . import branding, finish as finish_mod, music as music_lib, natural_look, provenance as prov, voice_enhance, voice_file, watermark
 from .prefs_store import PROJECT_KEYS, PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -2371,6 +2371,7 @@ class LiveApp:
             args += ["--project", str(self.pdir)]  # the expectation: finish refuses a take of another project
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
             args += branding.cli_args(branding.from_prefs(self.prefs(), self.pdir))  # → Channel branding: intro / lower-third / end
+            args += natural_look.cli_args(natural_look.from_prefs(self.prefs()))  # Export → Gentle room & echo reduction
             args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
             args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
         if TOOLS[tool][0] == "music":  # the Music settings apply whether or not Finish uses them
@@ -2466,6 +2467,7 @@ class LiveApp:
             args += ["-o", str(out)]
         args += watermark.cli_args(watermark.from_prefs(prefs, tproj))
         args += branding.cli_args(branding.from_prefs(prefs, tproj))  # crest intro / lower-third / end screen (branding.py)
+        args += natural_look.cli_args(natural_look.from_prefs(prefs))  # gentle room & echo reduction (natural_look.py)
         vf = None
         if body.get("voiceFile"):  # your own enhanced voice (Adobe Podcast …) instead of the built-in clean-up
             vf = voice_file.find_enhanced(rec)
@@ -3858,6 +3860,12 @@ class LiveApp:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         return self._json({"ok": True, **app.recorder.recover(str(body.get("name") or ""), str(body.get("mode") or "keep"))})
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/camera/antiflicker":  # Record → Anti-flicker: the webcams' own power-line filter (Linux)
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json(natural_look.set_power_line((body or {}).get("hz", "off")))
+                    except (ValueError, TypeError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/besttake":  # Export → Best takes…: analyze / your pick for a beat / use the picks
                     try:
