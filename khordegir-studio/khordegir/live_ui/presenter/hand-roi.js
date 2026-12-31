@@ -97,8 +97,11 @@
       lab: new Int32Array(n), stack: new Int32Array(n), pix: new Int32Array(n), prb: new Int32Array(4 * n), pm: new Float32Array(n * 3 + 3), okL: new Uint8Array(n + 1) };
     return B0;
   }
-  function pockets(person, rgba, mw, mh, skin, face, lifted, hair) {
+  function pockets(person, rgba, mw, mh, skin, face, lifted, hair, oval) {
     const n = mw * mh;
+    // P12: a dark probe (his beard) counts as a side only near his face — a watch / dark sleeve beside the wrist is no
+    // beard (the black hole at the owner's wrist). oval undefined: no face detector ran (P11 rule: dark counts anywhere)
+    const nearF = oval === undefined ? null : near(oval, mw, mh, 1.9);
     if (!rgba || rgba.length < n * 4) return 0;
     const hist = new Int32Array(256);
     for (let i = 0; i < n; i++) hist[person[i]] += 1;
@@ -175,7 +178,7 @@
           // the sides: with the multiclass classes, only his skin, face or hair (beard) classes — a watch between his hand
           // and a sleeve has clothes on one side; without them, skin-coloured or dark (beard) probes
           if (hair && skin && face ? (skin[t] > 0.5 || face[t] > 0.5 || hair[t] > 0.5)
-            : (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2)) sD[d] += 1;
+            : (isSkin || ((!nearF || nearF[t]) && 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2))) sD[d] += 1;
         }
       }
       if (!nPers || np < (lifted ? 16 : 12) || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > (lifted ? 0.035 : 0.06)) continue;
@@ -225,7 +228,68 @@
     }
     return opened;
   }
-  const API = { find, islands, pockets };
+  // P12: his face. The owner's eyes went dark / see-through in a dim room: his eye whites and the shadowed sockets
+  // matched his grey wall, and the steps that open "room-coloured" patches (the pockets pass here; the colour choke /
+  // colour key in the GL matte where a dim room leaves the model < 0.99 on his face) cut them. A face detector (BlazeFace
+  // short range, vendor/mediapipe) on a square crop round his head gives a box + 6 key points; the oval inside it
+  // (eyes, brows, nose, mouth — not the cheeks' outer edge, where a hand pocket can sit) is always him: the mask is set
+  // to 1 there and the composite keeps alpha 1 (cutout-gl.js u_faceOv). Mirror: presenter_ml.face_oval / face_guard.
+  // det: {score, box: [x, y, w, h], kp: [[x, y] × 6]} in 0..1 of the square crop; crop [x0, y0, s] in frame px.
+  // → {cx, cy, rx, ry} in 0..1 of the frame | null
+  function faceOval(det, crop, W, H) {
+    if (!det || !(det.score >= 0.5) || !det.box) return null;
+    const [bx, by, bw, bh] = det.box, [x0, y0, s] = crop, kp = det.kp || [];
+    // centred between the eyes and the mouth across (a turned head), on the box down
+    const ex = kp.length >= 4 ? 0.25 * (kp[0][0] + kp[1][0]) + 0.5 * kp[3][0] : bx + bw / 2;
+    return { cx: (x0 + ex * s) / W, cy: (y0 + (by + bh / 2) * s) / H, rx: 0.36 * bw * s / W, ry: 0.5 * bh * s / H };
+  }
+  // the cells of a mw×mh grid over the frame inside the oval scaled by k (Uint8Array 0/1)
+  function near(ov, mw, mh, k) {
+    const o = new Uint8Array(mw * mh);
+    if (!ov) return o;
+    const rx = ov.rx * k, ry = ov.ry * k, y0 = Math.max(0, Math.floor((ov.cy - ry) * mh)), y1 = Math.min(mh - 1, Math.ceil((ov.cy + ry) * mh));
+    for (let y = y0; y <= y1; y++) { const v = ((y + 0.5) / mh - ov.cy) / ry; if (v * v > 1) continue; const hw = rx * Math.sqrt(1 - v * v);
+      const xa = Math.max(0, Math.ceil((ov.cx - hw) * mw - 0.5)), xb = Math.min(mw - 1, Math.floor((ov.cx + hw) * mw - 0.5));
+      for (let x = xa; x <= xb; x++) o[y * mw + x] = 1; }
+    return o;
+  }
+  // the mask is 255 inside the face oval where the model said "him" (≥ 0.5 in the cell and its 8 neighbours) before any
+  // pass opened something (pre: the mask then; default the mask itself) — a turned head's oval reaches past his profile
+  // onto the wall, and that wall stays wall. Returns the number of cells raised.
+  function faceGuard(person, mw, mh, ov, pre) {
+    if (!ov) return 0;
+    const m = near(ov, mw, mh, 1), b = pre || person; let k = 0;
+    for (let y = 0; y < mh; y++) for (let x = 0; x < mw; x++) {
+      const i = y * mw + x; if (!m[i] || person[i] === 255) continue;
+      let ok = true;
+      for (let v = Math.max(0, y - 1); v <= Math.min(mh - 1, y + 1) && ok; v++) for (let u = Math.max(0, x - 1); u <= Math.min(mw - 1, x + 1); u++) if (b[v * mw + u] < 128) { ok = false; break; }
+      if (ok) { person[i] = 255; k += 1; }
+    }
+    return k;
+  }
+  // where to look for his face: a square crop (side = the frame's height) round the top of the person mask
+  // (mw×mh, 0..255; the last frame's) — the detector is trained on faces filling a good part of a square picture
+  function faceCrop(person, mw, mh, W, H) {
+    const s = Math.min(W, H); let cx = W / 2;
+    if (person) {
+      let y0 = -1;
+      for (let y = 0; y < mh && y0 < 0; y++) { let c = 0; for (let x = 0; x < mw; x++) if (person[y * mw + x] > 128) c += 1; if (c >= 3) y0 = y; }
+      if (y0 >= 0) { let sx = 0, c = 0; const y1 = Math.min(mh, y0 + Math.max(2, Math.round(0.2 * mh)));
+        for (let y = y0; y < y1; y++) for (let x = 0; x < mw; x++) if (person[y * mw + x] > 128) { sx += x; c += 1; }
+        if (c) cx = (sx / c + 0.5) / mw * W; }
+    }
+    const x0 = Math.round(Math.max(0, Math.min(W - s, cx - s / 2))), y0 = Math.round((H - s) / 2);
+    return [x0, y0, s];
+  }
+  // a MediaPipe FaceDetector result on a crop of size px → the best detection, normalised (faceOval's det)
+  function bestFace(r, px) {
+    const ds = (r && r.detections) || []; let b = null;
+    for (const d of ds) { const sc = d.categories && d.categories[0] ? d.categories[0].score : 0; if (!b || sc > b.score) b = { score: sc, d }; }
+    if (!b) return null;
+    const bb = b.d.boundingBox;
+    return { score: b.score, box: [bb.originX / px, bb.originY / px, bb.width / px, bb.height / px], kp: (b.d.keypoints || []).map((k) => [k.x, k.y]) };
+  }
+  const API = { find, islands, pockets, faceOval, faceGuard, faceCrop, bestFace, near };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   root.KhHandRoi = API;
 })(typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : globalThis);

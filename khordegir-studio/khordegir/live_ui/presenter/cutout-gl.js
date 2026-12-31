@@ -135,7 +135,7 @@
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
-  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face;
+  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face; uniform vec4 u_faceOv; uniform sampler2D u_fmask; uniform float u_fLag;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
   float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
     float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
@@ -151,6 +151,14 @@
     // no person found (the model still loading, a test pattern, he stepped out or turned away): the plain camera
     // picture fades in instead of an empty / broken frame
     a = mix(a, 1.0, u_whole);
+    // P12: inside his face oval (the face detector's, camera uv) where the model's (guarded) mask says him, he is always
+    // there: alpha 1 and no edge colour step
+    // (the owner's eyes went see-through / dark in a dim room) — soft from 0.92 to 1.05 of its radius
+    float fo = 0.0;
+    if (u_faceOv.z > 0.0) { vec2 fe = (q - u_faceOv.xy) / u_faceOv.zw; fo = (1.0 - ss(0.92, 1.05, length(fe))) * ss(0.6, 0.9, texture(u_fmask, q).r);
+      // lag mode (the mask is older than the picture): only where the matte, motion-choked, still has him — else the
+      // floor kept his head where it was a frame ago (fast-move ghost)
+      fo *= mix(1.0, ss(0.2, 0.5, a), u_fLag); a = max(a, fo); }
     vec3 rb = vec3(0.0), rbRaw = vec3(0.0);
     if (u_room > 0) {   // the real room, blurred (Blur background) · + darkened and desaturated (Dim & blur)
       rb = texture(u_roomBg, uv).rgb; rbRaw = rb;
@@ -184,7 +192,7 @@
     vec2 nout = length(g) > 1e-4 ? -normalize(g) : vec2(0.0);
     vec3 ci = vec3(0.0), wo = vec3(0.0), cl = vec3(0.0); float wi = 0.0, ww = 0.0, wl = 0.0;
     vec3 c0 = c;
-    bool nearEdge = a > 0.003 && (a < 0.999 || inner < 0.985) && length(g) > 1e-4;  // the edge + a thin band inside it
+    bool nearEdge = a > 0.003 && (a < 0.999 || inner < 0.985) && length(g) > 1e-4 && fo < 0.99;  // the edge + a thin band inside it
     if (nearEdge) {
       for (int k = 2; k <= 6; k += 2) {
         vec2 d = nout * u_px * float(k);
@@ -213,6 +221,7 @@
       float like = max(exp(-dot(dd, dd) / (2.0 * 0.045 * 0.045)), ww > 0.2 ? exp(-dot(d2, d2) / (2.0 * 0.045 * 0.045)) : 0.0);
       a *= 1.0 - like * (1.0 - clamp((a - 0.5) / 0.4, 0.0, 1.0));
     }
+    a = max(a, fo);
     a = pow(a, u_gamma); // > 1 on dark backdrops: the thin semi-transparent rim (where white-wall residue lives) gets thinner
     if (u_view == 2) { o = vec4(vec3(a), 1.0) * u_opacity; return; }
     // his own room behind him (Blur background / Dim & blur): an edge pixel already holds the real room mixed in, and
@@ -846,6 +855,7 @@
       gl.bindTexture(gl.TEXTURE_2D, this.tMask); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, w, h, 0, gl.RED, gl.UNSIGNED_BYTE, data); this.hasMask = true; this.maskW = w; this.maskH = h;
       const x = extra || {};
+      this.faceOv = x.face && x.face.length === 4 ? x.face.slice(0, 4) : null;   // P12: his face oval (camera uv: cx, cy, rx, ry)
       this.maskModel = x.model || "";   // P11: "multiclass" (Best) is cut at 0.4 (FS_MLFUSE u_mlo / u_mhi)
       if (x.data2 && x.roi) {
         if (!this.tMask2) this.tMask2 = this._tex(true);
@@ -1275,6 +1285,7 @@
       gl.uniform1f(P.u.u_polish, this.view === 0 ? pol : 0);
       const sw = (this.src && (this.src.videoWidth || this.src.naturalWidth || this.src.width)) || 1280, shh = (this.src && (this.src.videoHeight || this.src.naturalHeight || this.src.height)) || 720;
       gl.uniform2fv(P.u.u_cpx, [1 / sw, 1 / shh]);
+      gl.uniform4fv(P.u.u_faceOv, ml && this.faceOv && p.faceGuard !== 0 && this.hasMask ? this.faceOv : [0, 0, 0, 0]); this._bind(P, "u_fmask", this.tMask, 7); gl.uniform1f(P.u.u_fLag, p.maskLag ? 1 : 0);
       const bx = this.box; gl.uniform3fv(P.u.u_face, [bx[0] + bx[2] / 2, bx[1] + Math.min(bx[2] * 1.7778, bx[3]) * 0.3, Math.max(0.08, bx[2] * 0.45)]);
       if (rmode) { gl.uniform1f(P.u.u_despill, 0); gl.uniform1f(P.u.u_extend, 0); gl.uniform1f(P.u.u_shadow, 0); gl.uniform1f(P.u.u_frameGrain, 0); gl.uniform1f(P.u.u_vignette, 0); }
       const room = !rmode && !!(p.drawBg && this.hasBg && this.view === 0);

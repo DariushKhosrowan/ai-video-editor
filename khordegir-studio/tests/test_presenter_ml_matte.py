@@ -32,7 +32,8 @@ VENDOR = PKG_DIR / "vendor" / "mediapipe"
 def test_vendored_person_models_are_pinned():
     table = (VENDOR / "MODELS.md").read_text(encoding="utf-8")
     rows = re.findall(r"\| `([\w.]+\.tflite)` \|.*?\| `([0-9a-f]{64})` \|", table)
-    assert {r[0] for r in rows} == {"selfie_segmenter_landscape.tflite", "selfie_segmenter.tflite", "selfie_multiclass_256x256.tflite"}
+    assert {r[0] for r in rows} == {"selfie_segmenter_landscape.tflite", "selfie_segmenter.tflite", "selfie_multiclass_256x256.tflite",
+                                     "blaze_face_short_range.tflite"}
     for name, sha in rows:
         assert hashlib.sha256((VENDOR / name).read_bytes()).hexdigest() == sha, name
     assert "Apache License" in (VENDOR / "LICENSE").read_text(encoding="utf-8")[:400]

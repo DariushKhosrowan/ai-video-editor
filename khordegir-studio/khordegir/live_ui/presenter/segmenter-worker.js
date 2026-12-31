@@ -8,6 +8,7 @@
    P9 — hand detail pass: with the multiclass model the body-skin class says where his hands are; the raised hand gets a
    second run of the model on a square crop round it (≈1.3 camera px a model texel instead of 5), so fingers, the gaps
    between them and the knuckle line come out of the model itself instead of a 256×256 blob the filters cannot open. */
+let fdet = null, fOval = null, fAge = 99, fN = 0, lastFaceMs = 0, lastOut = null, detailMs = [], detailOff = false;
 let seg = null, seg2 = null, canvas = null, ctx = null, lowMode = "auto", lastLift = null, multi = false, delegate = "CPU", renderer = "";
 const FILES = { landscape: "selfie_segmenter_landscape.tflite", square: "selfie_segmenter.tflite", multiclass: "selfie_multiclass_256x256.tflite" };
 try { importScripts("lowlight.js"); } catch (_) { /* no lift: the model still runs on the plain frame */ }
@@ -41,12 +42,14 @@ self.onmessage = async (ev) => {
       seg = await mod.ImageSegmenter.createFromOptions(files, opts("VIDEO"));
       // the detail pass: a second instance in IMAGE mode (crops jump around: no video smoothing between them)
       if (multi && self.KhHandRoi) { try { seg2 = await mod.ImageSegmenter.createFromOptions(files, opts("IMAGE")); } catch (_) { seg2 = null; } }
-      self.postMessage({ ready: true, delegate, renderer, detail: !!seg2 });
+      // P12: his face (BlazeFace short range, CPU: 128×128, ≈ 1 ms; every 4th frame) — no step may cut into it
+      if (self.KhHandRoi && mod.FaceDetector) { try { fdet = await mod.FaceDetector.createFromOptions(files, { baseOptions: { modelAssetPath: base + "/blaze_face_short_range.tflite", delegate: "CPU" }, runningMode: "IMAGE", minDetectionConfidence: 0.5 }); } catch (_) { fdet = null; } }
+      self.postMessage({ ready: true, delegate, renderer, detail: !!seg2, face: !!fdet });
     } catch (e) { self.postMessage({ error: String((e && e.message) || e) }); }
     return;
   }
   if (d.frame && seg) {
-    const t0 = performance.now();
+    const t0 = performance.now(), st = { prep: 0, model: 0, post: 0, face: 0, detail: 0 };
     const full = d.frame, mw = d.mw || 256, mh = d.mh || 144;
     let out = null, w = mw, h = mh, mask2 = null, roi = null, skin = null, face = null, hair = null;
     let input = null;
@@ -63,13 +66,20 @@ self.onmessage = async (ev) => {
         px = im.data;
       } catch (_) { /* the plain copy */ }
     }
-    // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets)
-    if (input && !px && self.KhHandRoi && self.OffscreenCanvas && d.pockets !== false) {
+    // P11: the model's copy's colours for the enclosed-pocket test (hand-roi.js pockets) — P12: read back only when the
+    // pass runs (Best: only with a hand in the picture), not on every frame
+    const getPx = () => {
+      if (px || !input || !self.KhHandRoi || !self.OffscreenCanvas || d.pockets === false) return px;
       try {
         if (!canvas || canvas.width !== mw || canvas.height !== mh) { canvas = new OffscreenCanvas(mw, mh); ctx = canvas.getContext("2d", { willReadFrequently: true }); }
         ctx.drawImage(input, 0, 0); px = ctx.getImageData(0, 0, mw, mh).data;
       } catch (_) { px = null; }
-    }
+      return px;
+    };
+    // P12: the face oval found on an earlier frame (the detector runs AFTER the result is posted: off the
+    // camera→picture path); ≈ 0.4 s without his face: no guard
+    let t1 = performance.now(); st.prep = t1 - t0;
+    if (fdet) { fAge += 1; if (fAge > 12) fOval = null; }
     try {
       if (input) seg.segmentForVideo(lifted ? canvas : input, d.ts, (r) => {
         const cm = r && r.confidenceMasks, m = cm && (multi ? cm[0] : cm[cm.length - 1]);
@@ -80,13 +90,26 @@ self.onmessage = async (ev) => {
         else for (let i = 0; i < f.length; i++) out[i] = f[i] * 255;
         if (multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();   // class 2 = body skin (hands, arms)
         if (multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();   // class 3 = face skin
-        if (multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();   // class 1 = hair
+        const t2 = performance.now(); st.model = t2 - t1;
         if (multi && self.KhHandRoi) self.KhHandRoi.islands(out, skin, face, w, h);
-        if (px && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face, lifted, hair);
+        const pre = fOval ? out.slice() : null;
+        // P12: with the body-skin class, the pockets pass runs only when a hand / arm is in the picture (a pocket is
+        // closed in by his hand)
+        let handIn = !multi || !skin;
+        if (!handIn) { let c = 0; for (let i = 0; i < skin.length; i++) if (skin[i] > 0.5 && (!face || face[i] < 0.5)) { if (++c >= 24) { handIn = true; break; } } }
+        // class 1 = hair: read back from the GPU only when the pockets pass needs it
+        if (handIn && multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
+        if (handIn && getPx() && self.KhHandRoi && w === mw && h === mh) self.KhHandRoi.pockets(out, px, w, h, skin, face, lifted, hair, fdet ? fOval : undefined);
+        if (self.KhHandRoi && fOval) self.KhHandRoi.faceGuard(out, w, h, fOval, pre);
+        st.post = performance.now() - t2;
       });
     } catch (e) { out = null; }
+    if (out) lastOut = out.slice();
+    const t3 = performance.now();
     // the detail pass on the raised hand (not on a lifted dark frame: a dim crop with no face in it fools the model)
-    if (out && skin && seg2 && d.roi !== false && !lifted && self.KhHandRoi) {
+    // P12: a detail pass that costs more than 8 ms a frame (median of 15) is switched off — Best without it beats
+    // Balanced, and a 79 ms Best was dropped to Balanced on the owner's PC
+    if (out && skin && seg2 && d.roi !== false && !lifted && !detailOff && self.KhHandRoi) {
       const box = self.KhHandRoi.find(skin, out, w, h, full.width, full.height, face);
       if (box) {
         try {
@@ -103,8 +126,25 @@ self.onmessage = async (ev) => {
         } catch (_) { mask2 = null; roi = null; }
       }
     }
+    if (mask2) { st.detail = performance.now() - t3; detailMs.push(st.detail); if (detailMs.length > 15) detailMs.shift();
+      if (detailMs.length >= 15) { const m = detailMs.slice().sort((a, b) => a - b)[7]; if (m > 8) detailOff = true; } }
     try { if (input) input.close(); } catch (_) {}
     const tr = [full]; if (out) tr.push(out.buffer); if (mask2) tr.push(mask2.buffer);
-    self.postMessage({ mask: out, w, h, mask2, roi, frame: full, ms: performance.now() - t0, lift: lastLift, delegate }, tr);
+    // P12: every 4th frame a 128×128 crop round the top of this mask goes to the face detector — after the post below
+    let fb = null, fcr = null;
+    if (fdet && self.KhHandRoi && fN++ % 4 === 0) {
+      try { fcr = self.KhHandRoi.faceCrop(lastOut, mw, mh, full.width, full.height);
+        fb = await createImageBitmap(full, fcr[0], fcr[1], fcr[2], fcr[2], { resizeWidth: 128, resizeHeight: 128, resizeQuality: "medium" }); } catch (_) { fb = null; }
+    }
+    const fw = full.width, fh = full.height;
+    st.face = lastFaceMs;
+    for (const k in st) st[k] = +st[k].toFixed(1);
+    self.postMessage({ mask: out, w, h, mask2, roi, frame: full, ms: performance.now() - t0, lift: lastLift, delegate, steps: st, face: fOval ? [fOval.cx, fOval.cy, fOval.rx, fOval.ry] : null, detailOff }, tr);
+    if (fb) {
+      const tf = performance.now();
+      try { const ov = self.KhHandRoi.faceOval(self.KhHandRoi.bestFace(fdet.detect(fb), 128), fcr, fw, fh); if (ov) { fOval = ov; fAge = 0; } } catch (_) { /* no face this time */ }
+      try { fb.close(); } catch (_) {}
+      lastFaceMs = performance.now() - tf;
+    }
   }
 };

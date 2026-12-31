@@ -29,7 +29,7 @@
         const to = setTimeout(() => { try { w.terminate(); } catch (_) {} resolve(null); }, 15000);
         w.onmessage = (ev) => {
           const d = ev.data || {};
-          if (d.ready) { clearTimeout(to); const k = new KhSegmenterWorker(w); k.delegate = d.delegate || "CPU"; k.renderer = d.renderer || ""; k.detail = !!d.detail; resolve(k); }
+          if (d.ready) { clearTimeout(to); const k = new KhSegmenterWorker(w); k.delegate = d.delegate || "CPU"; k.renderer = d.renderer || ""; k.detail = !!d.detail; k.faceOn = !!d.face; resolve(k); }
           else if (d.error) { clearTimeout(to); try { w.terminate(); } catch (_) {} KhSegmenter.lastError = d.error; KhSegmenter.lastRenderer = d.renderer || ""; resolve(null); }
         };
         w.onerror = () => { clearTimeout(to); resolve(null); };
@@ -39,14 +39,17 @@
     constructor(w) {
       this.w = w; this.busy = false; this.ms = 0; this.last = -1; this.latest = null; this.worker = true; this.mw = MW; this.mh = MH;
       this.lowlight = "auto"; this.lift = null; this.want = null; this.onresult = null; this.lat = 0; this.n = 0; this.roiOn = true;
+      this.hist = []; this.steps = null;   // P12: the last 45 frames' ms (a sustained median, not one spike, decides) · ms by step
       w.onmessage = (ev) => {
         const d = ev.data || {}; this.busy = false;
         const t0 = this.sentAt;
         if (d.mask) {
           if (this.latest && this.latest.frame && this.latest.frame !== d.frame) this.latest.frame.close();
-          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0, model: this.model === "multiclass" ? "multiclass" : "" };
+          this.latest = { data: d.mask, w: d.w, h: d.h, frame: d.frame || null, data2: d.mask2 || null, roi: d.roi || null, cap: this.capAt, sent: t0, model: this.model === "multiclass" ? "multiclass" : "", face: d.face || null };
         } else if (d.frame) d.frame.close();
-        if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; }
+        if (d.ms) { this.ms = this.n ? this.ms * 0.8 + d.ms * 0.2 : d.ms; this.n += 1; this.hist.push(d.ms); if (this.hist.length > 45) this.hist.shift(); }
+        if (d.steps) this.steps = d.steps;
+        if (d.detailOff && this.detail) { this.detail = false; this.detailOff = true; }
         if (t0 != null) this.lat = this.lat ? this.lat * 0.8 + (now() - t0) * 0.2 : now() - t0;   // send → result
         if (d.lift) this.lift = d.lift;
         // a camera frame came while the model was busy: the newest one goes out now, not at the next tick
@@ -73,6 +76,8 @@
       else this.want = { src, ts, cap };
       const m = this.latest; this.latest = null; return m;
     }
+    // the median of the last 45 frames (ms), or 0 before there are 45
+    medianMs() { const h = this.hist; if (h.length < 45) return 0; return h.slice().sort((a, b) => a - b)[22]; }
     close() { try { this.w.terminate(); } catch (_) {} if (this.latest && this.latest.frame) this.latest.frame.close(); this.latest = null; this.want = null; }
   }
   class KhSegmenter {
@@ -112,7 +117,9 @@
         const seg = await mod.ImageSegmenter.createFromOptions(fileset, o("VIDEO"));
         let seg2 = null;
         if (md.multi && root.KhHandRoi && opts.roi !== false) { try { seg2 = await mod.ImageSegmenter.createFromOptions(fileset, o("IMAGE")); } catch (_) { seg2 = null; } }
-        const k = new KhSegmenter(seg, md, seg2); k.model = model || "landscape"; return k;
+        let fd = null;   // P12: his face (BlazeFace short range, CPU)
+        if (root.KhHandRoi && mod.FaceDetector) { try { fd = await mod.FaceDetector.createFromOptions(fileset, { baseOptions: { modelAssetPath: base + "/blaze_face_short_range.tflite", delegate: "CPU" }, runningMode: "IMAGE", minDetectionConfidence: 0.5 }); } catch (_) { fd = null; } }
+        const k = new KhSegmenter(seg, md, seg2); k.model = model || "landscape"; k.fd = fd; k.faceOn = !!fd; return k;
       } catch (e) {
         root.console && console.warn("presenter: person model unavailable — white-wall key only", e);
         KhSegmenter.lastError = String(e && e.message || e);
@@ -127,7 +134,10 @@
       this.crop = document.createElement("canvas"); this.crop.width = 256; this.crop.height = 256; this.cg = this.crop.getContext("2d", { willReadFrequently: true });
       this.lowlight = "auto"; this.lift = null; this.roiOn = true;
       this.out = new Uint8Array(md.w * md.h);
+      this.fd = null; this.fOval = null; this.fAge = 99; this.fN = 0; this.lastOut = null; this.hist = []; this.steps = null;
+      this.fc = document.createElement("canvas"); this.fc.width = 128; this.fc.height = 128; this.fcg = this.fc.getContext("2d");
     }
+    medianMs() { const h = this.hist; if (h.length < 45) return 0; return h.slice().sort((a, b) => a - b)[22]; }
     run(src, ts) {
       const t0 = now();
       try {
@@ -144,6 +154,23 @@
         const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts));
         this.last = t;
         let res = null, skin = null, face = null, hair = null;
+        const st = { prep: 0, model: 0, post: 0, face: 0, detail: 0 }; let t1 = now(); st.prep = t1 - t0;
+        // P12: his face (every 4th frame; a square crop round the top of the last mask)
+        if (this.fd && root.KhHandRoi && this.faceOn !== false) {
+          this.fAge += 1;
+          if (this.fN++ % 4 === 0) {
+            try {
+              const W = src.videoWidth || src.naturalWidth || src.width, H = src.videoHeight || src.naturalHeight || src.height;
+              const cr = root.KhHandRoi.faceCrop(this.lastOut, this.mw, this.mh, W, H);
+              this.fcg.drawImage(src, cr[0], cr[1], cr[2], cr[2], 0, 0, 128, 128);
+              const ov = root.KhHandRoi.faceOval(root.KhHandRoi.bestFace(this.fd.detect(this.fc), 128), cr, W, H);
+              if (ov) { this.fOval = ov; this.fAge = 0; }
+            } catch (_) { /* no face this time */ }
+          }
+          if (this.fAge > 12) this.fOval = null;
+          const t2 = now(); st.face = t2 - t1; t1 = t2;
+        }
+        const fOval = this.fd && this.faceOn !== false ? this.fOval : undefined;
         this.seg.segmentForVideo(this.small, t, (r) => {
           const cm = r && r.confidenceMasks, m = cm && (this.md.multi ? cm[0] : cm[cm.length - 1]);
           if (!m) return;
@@ -155,10 +182,16 @@
           if (this.md.multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();
           if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
           if (this.md.multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
+          const t2 = now(); st.model = t2 - t1;
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
-          if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
-            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted, hair);
-          res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "" };
+          const pre = fOval ? o.slice() : null;
+          let handIn = !this.md.multi || !skin;   // P12: Best — the pockets pass only with a hand / arm in the picture
+          if (!handIn) { let c = 0; for (let i = 0; i < skin.length; i++) if (skin[i] > 0.5 && (!face || face[i] < 0.5)) { if (++c >= 24) { handIn = true; break; } } }
+          if (px && handIn && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
+            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted, hair, fOval);
+          if (root.KhHandRoi && fOval) root.KhHandRoi.faceGuard(o, m.width || this.mw, m.height || this.mh, fOval, pre);
+          st.post = now() - t2;
+          res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "", face: fOval ? [fOval.cx, fOval.cy, fOval.rx, fOval.ry] : null };
         });
         // the hand detail pass (see segmenter-worker.js)
         // (not on a lifted dark frame: a dim crop with no face in it fools the model into grey fog — tried in P9)
@@ -176,11 +209,15 @@
             try { if (r2 && r2.close) r2.close(); } catch (_) {}
           }
         }
-        this.ms = this.ms * 0.9 + (now() - t0) * 0.1;
+        if (res) this.lastOut = res.data.slice();
+        if (res && res.data2) st.detail = now() - t0 - st.prep - st.face - st.model - st.post;
+        for (const k in st) st[k] = +st[k].toFixed(1);
+        this.steps = st;
+        const dt = now() - t0; this.ms = this.ms * 0.9 + dt * 0.1; this.hist.push(dt); if (this.hist.length > 45) this.hist.shift();
         return res;
       } catch (e) { return null; }
     }
-    close() { try { this.seg.close(); } catch (_) {} try { if (this.seg2) this.seg2.close(); } catch (_) {} }
+    close() { try { this.seg.close(); } catch (_) {} try { if (this.seg2) this.seg2.close(); } catch (_) {} try { if (this.fd) this.fd.close(); } catch (_) {} }
   }
   KhSegmenter.W = MW; KhSegmenter.H = MH;
   root.KhSegmenter = KhSegmenter;

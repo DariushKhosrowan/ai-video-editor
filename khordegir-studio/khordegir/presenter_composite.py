@@ -610,6 +610,9 @@ class Renderer:
             else:
                 a = self.ml.alpha(cam, seg, soft_model=self.engine in ("modnet", "rvm"),
                                   model=str(getattr(self.model, "model", "") or "") if self.engine == "mediapipe" else "")
+            # P12: his face oval is always him (the live composite's u_faceOv)
+            if self.engine == "mediapipe" and getattr(self.model, "face_oval", None) is not None:
+                a = pml.face_floor(a, self.model.face_oval, seg)
             # nobody in the picture for ~1 s → the plain camera eases in (the live no-person fallback)
             self.lost = self.lost + 1 if pml.no_person(a) else 0
             self.whole += ((1.0 if self.lost >= self.fps else 0.0) - self.whole) * 0.12
