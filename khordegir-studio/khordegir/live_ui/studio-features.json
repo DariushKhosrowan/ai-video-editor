@@ -660,6 +660,12 @@
    "before": "(new) — nothing told you before a take that you were out of frame, soft, too dark or the mic was off",
    "after": "Record → **Ready to record?** (Alt+R): Framing, Focus, Light and Mic checked live, each green / amber / red with what to fix, then ● Record now; while recording a health light beside the mic meter turns amber / red and names the problem (mic clipping or silent, too dark, out of frame, camera frozen or lost)",
    "selector": "[data-feature='record.ready_check']"
+  },
+  {
+   "id": "lens_cue",
+   "before": "(new) — nothing told you which lines to say into the camera",
+   "after": "On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…, Persian too) the prompter shows **Look at the lens ▲** at its top edge, pulsing at first, and the line gets an accent; `lens: true / false` on a beat in video.yaml forces it; View → **Eye-contact cue on hook lines** (on by default). Only in the prompter, never in the video",
+   "selector": "[data-feature='prompter.lens_cue']"
   }
  ]
 }

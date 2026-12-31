@@ -223,6 +223,7 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
             "num": i,
             "say": str(s.get("say") or "").strip(),
             "act": s.get("act"),
+            **({"lens": s["lens"]} if isinstance(s.get("lens"), bool) else {}),   # force the prompter's lens cue on / off
             "chapter": chapter,
             "note": _writer_note(s),
             "template": s.get("template"),

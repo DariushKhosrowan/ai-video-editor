@@ -84,6 +84,12 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Ready to record?** — a quick look before a take: **Framing** (face found, centred, headroom, not too small), **Focus** (sharp, not soft), **Light** (bright enough, not blown out, no strong light behind you), **Mic** (sound arrives, good level, no clipping, quiet room). Each line green / amber / red with one sentence on what to fix; **● Record now** starts the take (countdown as usual). Nothing is changed — it only looks and listens | Record → Ready to record? · **Alt+R** |
 | **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
 
+## Lens cue on hook lines (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
+
 ## Channel: playlists and YouTube publishing (2026-12-21)
 
 | Feature | Where |

@@ -137,6 +137,7 @@
       <label class="check" data-feature="view.next_thumb"><input type="checkbox" id="mThumb"> Next-beat thumbnail<kbd>T</kbd></label>
       <label class="check" data-feature="view.next_line"><input type="checkbox" id="mNextLine"> Next line preview</label>
       <label class="check" data-feature="view.dictionary" title="Offline English dictionary: tap a word for its definitions, examples, synonyms, antonyms, IPA and 🔊. Off while recording. Setup once: python3 -m khordegir dictionary --install"><input type="checkbox" id="mDictTap"> Dictionary: tap a word (definitions, synonyms, antonyms)</label>
+      <label class="check" data-feature="prompter.lens_cue" title="On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…) the prompter shows “Look at the lens” at its top edge, nearest a webcam on top of the screen: say that line into the camera. A beat can force it with lens: true / lens: false in video.yaml. Only in the prompter, never in the video"><input type="checkbox" id="mLensCue"> Eye-contact cue on hook lines (“Look at the lens”)</label>
       <label class="check" data-feature="view.dict_speak" title="When you tap or click a word (in the prompter or inside the popup), it is read aloud with Preferences → Prompter → Pronunciation source (the offline voice by default; never an online voice unless you chose it). Never while recording; it never takes the keyboard. Also in Preferences → Prompter"><input type="checkbox" id="mDictSpeak"> Dictionary: read the word aloud when tapped</label>
       <label class="check dict-fa-only" data-feature="view.translate_line" title="Needs Preferences → Prompter → Show Persian translations"><input type="checkbox" id="mDictLine"> Persian translation under the prompter text</label>
       <button data-feature="view.my_words" data-act="myWords">★ My words… (saved words, export CSV)</button>
@@ -812,7 +813,8 @@
 <script src="/live_ui/presenter/smart-camera.js?v=20261231s2"></script>
 <script src="/live_ui/presenter/camera-panel.js?v=20261231s2"></script>
 <script src="/live_ui/ready-check.js?v=20261231a"></script>
-<script src="/live_ui/studio.js?v=20261231rc2"></script>
+<script src="/live_ui/lens-cue.js?v=20261231b"></script>
+<script src="/live_ui/studio.js?v=20261231lc2"></script>
 <script src="/live_ui/timeline.js?v=20261224t"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>
