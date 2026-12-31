@@ -162,6 +162,17 @@ cutout work at all. Switch it on in Record → Camera & cutout → **Background 
 | **Export = preview, sharp**: the raw camera recorded beside each take (`<take>.camera.webm`) is cropped at **full resolution** on Export with the same maths as the live preview (`presenter-core.js cropPlacement` = `presenter_studio.crop_placement`). Camera 1080p (Advanced) keeps a tight crop sharp live too | automatic |
 | **Existing takes**: give earlier takes of the video a crop (and background removal on/off) — their raw `.camera.webm` is cropped on the next Export; the original sidecar is kept as `<take>.presenter.orig.json` | Camera crop → *Apply this crop to earlier takes* · `python3 -m khordegir presenter crop <take or recordings folder> --preset tight\|medium\|wide [--zoom Z] [--center cx,cy] [--natural\|--cutout] [--clear]` |
 
+## Smart camera & Smart look (2026-12-31)
+
+For the natural camera (Background removal off). Both are recorded with the take (`<take>.presenter.json`: `params.look`,
+`params.smartCam` and the moves as `{t, smartZoom, smartEase}` events) and Export replays them with the same maths.
+
+| Feature | Where |
+|---|---|
+| **Smart camera** — a virtual camera operator: punches in on the script's hooks, key lines and dates, cuts wide ↔ close on sentence breaks (heard on the mic), pulls back when your hands move (seen on the camera). **Calm** (rare, eased) · **Dynamic** (default) · **Viral** (tight, hard cuts). Off by default | Record → Camera & cutout → Smart camera |
+| **Alt+Z** — punch in by hand, live (Alt+Z again: back out). Works with Smart camera off too | anywhere in the Studio |
+| **Smart look** (on by default) — exposure and white balance from your face, even lighting (dark side lifted, hot spot tamed), natural skin, automatic low-light denoise, optional **warm grade**, **light stabilization** (3 % tighter), **vignette** and **shadow** sliders | Camera & cutout → Smart look |
+
 ## Camera & cutout — Presenter Studio (2026-12-29)
 
 Put yourself into the video without a green screen: a live cutout in front of a plain white wall, on a calm backdrop or a
