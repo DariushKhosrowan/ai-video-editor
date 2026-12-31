@@ -1,4 +1,4 @@
-"""Authentic host + variety (PRINCIPLES.md #26–#30, channel.yaml `authenticity:`, khordegir/authenticity.py).
+"""Authentic host + variety (PRINCIPLES.md #26–#30, #33, channel.yaml `authenticity:`, khordegir/authenticity.py).
 
 Soft WARNs only: a strong hook first (never a greeting, reflection or bland setup), a first-name sign-on right after it,
 sparing host reflections apart from quoted sources, an angle, a hook type / title pattern / thumbnail composition that
@@ -162,6 +162,7 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
         assert key in principles, f"authenticity rule not in PRINCIPLES.md: {key}"
     for n in range(26, 31):
         assert f"#{n} " in principles
+    assert "#33 " in principles
     assert a["host"]["name"] == "Dariush" and a["channel_description_draft"]["status"] == "draft"
     assert "Khosrowan" not in a["channel_description_draft"]["text"] and "I'm Dariush" in a["channel_description_draft"]["text"]
     assert ch["rules"][0].startswith("Strong hook in the first 3 seconds")
@@ -171,5 +172,7 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
     ctx = catalog.channel_context(studio)
     assert "Authentic host rules" in ctx and "AUTHENTICITY CHECKLIST" in ctx and "Host: Dariush" in ctx
     assert "no shock hook" not in ctx and "strong hook" in ctx
+    assert "After the hook and short sign-on, go straight into the first story beat" in ctx
+    assert "Delay any personal reflection until the viewer has received the key context and evidence" in ctx
     doc_ = chn.for_series(ch, "documentary")["authenticity"]
     assert doc_["opening_types"][0] == "contradiction" and doc_["host"]["name"] == "Dariush"
