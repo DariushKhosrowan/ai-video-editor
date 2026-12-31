@@ -425,6 +425,18 @@ def crop_placement(crop: Any, cam_w: float, cam_h: float, win: Optional[Sequence
     return {"x": win[0] - s["x"] * k, "y": win[1] - s["y"] * k, "w": cam_w * k, "h": cam_h * k}
 
 
+def zoom_placement(rect: Dict[str, float], win: Sequence[float], z: float, dx: float = 0.0, dy: float = 0.0) -> Dict[str, float]:
+    """presenter-core.js zoomPlacement: zoomed by z about the window's centre, shifted, kept covering the window."""
+    z = max(1.0, float(z or 1))
+    cx, cy = win[0] + win[2] / 2, win[1] + win[3] / 2
+    ux, uy = (cx - rect["x"]) / rect["w"], (cy - rect["y"]) / rect["h"]
+    w, h = rect["w"] * z, rect["h"] * z
+    x, y = cx - ux * w + dx, cy - uy * h + dy
+    x = min(win[0], max(win[0] + win[2] - w, x))
+    y = min(win[1], max(win[1] + win[3] - h, y))
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
 MIN_PERSON_H, MIN_PERSON_W = 0.15, 0.05
 
 
