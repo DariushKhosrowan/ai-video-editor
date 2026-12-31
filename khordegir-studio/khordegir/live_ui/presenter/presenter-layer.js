@@ -21,7 +21,11 @@
     engine: null, seg: null, segTried: false, stream: null, video: null, running: false, raf: 0, last: 0, frame: 0,
     rect: null, from: null, to: null, tStart: 0, tDur: 0, reframer: null, params: {}, view: "cutout", plate: "",
     low: false, autoFrame: true, fpsCap: 30, stats: { fps: 0, ms: 0, segMs: 0 }, setCache: {}, setMeta: null, flicker: 0,
+    // the natural camera (Background removal off — the default): its own canvas and loop, no model, no matte
+    nat: null, natRunning: false, natRaf: 0, natLast: 0, natRect: null, natWin: null, natFrom: null, natFadeTo: 0, natReframer: null,
   };
+  // Background removal (Camera panel switch, params.cutout): off unless switched on → the real camera picture, cropped
+  const natural = () => !(L.params && L.params.cutout === true);
   let els = null;
 
   function css() {
@@ -33,7 +37,7 @@
       #plBack { z-index: 0; } #plFront { z-index: 50; }
       .pl-fill { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
       .pl-blur { position: absolute; inset: 0; opacity: 0; backdrop-filter: blur(18px) saturate(1.05) brightness(0.82); -webkit-backdrop-filter: blur(18px) brightness(0.82); }
-      #plPerson { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: 0; }
+      #plPerson, #plNatural { position: absolute; inset: 0; width: 1920px; height: 1080px; opacity: 0; }
       .pl-card { box-shadow: 0 30px 80px rgba(0,0,0,.45); border-radius: 18px; overflow: hidden; }
       .pl-guides { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
       .pl-guides.on { opacity: 1; }
@@ -58,7 +62,7 @@
       backBg: mk("img", "pl-fill", back), backColor: mk("div", "pl-fill", back),
       bg: mk("img", "pl-fill", front), bgVideo: mk("video", "pl-fill", front), color: mk("div", "pl-fill", front),
       mid: mk("img", "pl-fill", front), blur: mk("div", "pl-blur", front),
-      person: mk("canvas", "", front, "plPerson"), fg: mk("img", "pl-fill", front), guides: mk("div", "pl-guides", front),
+      person: mk("canvas", "", front, "plPerson"), nat: mk("canvas", "", front, "plNatural"), fg: mk("img", "pl-fill", front), guides: mk("div", "pl-guides", front),
       err: mk("div", "pl-err", front, "plErr"),
     };
     els.bgVideo.muted = true; els.bgVideo.loop = true; els.bgVideo.playsInline = true;
@@ -119,6 +123,16 @@
     ensureSeg();
     return true;
   }
+  function ensureNat() {
+    build();
+    if (!L.nat) {
+      const c = els.nat;
+      c.width = capture ? 1920 : 1280; c.height = capture ? 1080 : 720;
+      try { L.nat = new root.KhNaturalCam(c); L.nat.setOpacity(0); }
+      catch (e) { showError(PC().cameraErrorInfo({ name: "Error", message: "camera canvas unavailable: " + e.message })); return false; }
+    }
+    return true;
+  }
   // the person model: Camera panel → Advanced → Person model (default / Balanced = the square 256×256 selfie model —
   // 1.8× the landscape model's rows on a 16:9 frame, so a raised hand's fingers and the gap to the head stay apart;
   // Fast = the landscape 256×144 one (least CPU, Low power always uses it), Best =
@@ -176,7 +190,8 @@
     s.getVideoTracks().forEach((t) => { t.onended = () => { if (L.stream === s) { L.stream = null; showError(PC().cameraErrorInfo({ name: "NotReadableError", message: "the camera stopped (unplugged or taken by another app)" })); L.running && stop(true); retrySoon(); } }; });
     if (!L.video) { L.video = document.createElement("video"); L.video.muted = true; L.video.playsInline = true; }
     if (L.video.srcObject !== s) { L.video.srcObject = s; await L.video.play().catch(() => {}); }
-    L.engine.setSource(L.video);
+    if (L.engine) L.engine.setSource(L.video);
+    if (L.nat) L.nat.setSource(L.video);
     clearError();
     return s;
   }
@@ -291,6 +306,21 @@
       stage.style.transform = side ? `translate(${x}px, ${y}px) scale(${w / 1920})` : "";
       stage.classList.toggle("pl-card", side);
     }
+    // the natural camera: no engine, no model — the camera picture cropped into its window
+    if (on && natural()) {
+      if (L.running) { L.fadeTo = 0; L.fadeDur = 0; stop(true); }
+      els.person.style.opacity = "0"; if (L.engine) L.engine.setOpacity(0);
+      if (!ensureNat()) return;
+      const cam = await ensureCamera();
+      if (!cam) { fade(els.nat, false, 0); retrySoon(); return; }
+      L.nat.setSource(L.video); L.nat.setParams({ mirror: !!(L.params && L.params.mirror) });
+      L.natFrom = L.natRect ? { rect: Object.assign({}, L.natRect), win: L.natWin.slice() } : null; L.tStart = performance.now(); L.tDur = dur * 1000;
+      els.nat.style.opacity = "1"; L.natFadeTo = 1; L.natFadeDur = dur;
+      natStart();
+      return;
+    }
+    L.natFadeTo = 0; L.natFadeDur = dur;   // the cut-out (or nothing): the natural picture fades out and its loop stops
+    if (!on || !natural()) { if (!L.natRunning && els.nat) els.nat.style.opacity = "0"; }
     // engine params for this look + background
     if (on) {
       if (!(await ensureEngine())) return;
@@ -423,7 +453,9 @@
     // composition: target from the person's box, slow follow; during a layout change, an eased glide to it
     const st = e.stats();
     const bbox = L.autoFrame && st && st.bbox ? st.bbox : [0.3, 0.12, 0.7, 1.0];
-    const target = PC().frameTarget(bbox, v.videoWidth || 1280, v.videoHeight || 720, L.state, L.look);
+    // Camera panel → Crop (cutout on too): the crop's rectangle fills the layout's window instead of the person framing
+    const target = L.params && L.params.crop ? PC().cropPlacement(L.params.crop, v.videoWidth || 1280, v.videoHeight || 720, PC().cameraWindow(L.state))
+      : PC().frameTarget(bbox, v.videoWidth || 1280, v.videoHeight || 720, L.state, L.look);
     let rect = L.reframer ? L.reframer.update(target, dt) : target;
     if (L.from && L.tDur > 0) {
       const k = Math.min(1, (now - L.tStart) / L.tDur);
@@ -434,6 +466,45 @@
     e.setRect(rect);
     e.composite();
     if (fresh) noteLatency(t0);
+    L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+    L.stats.fps = L.stats.fps * 0.9 + (1 / dt) * 0.1;
+  }
+
+  // ---------------------------------------------------------------- natural camera loop
+  function natStart() { if (L.natRunning) return; L.natRunning = true; L.natLast = 0; L.natRaf = requestAnimationFrame(natTick); }
+  function natStop() { L.natRunning = false; cancelAnimationFrame(L.natRaf); }
+  // where the picture goes now: the crop (Camera panel → Crop) into the layout's window, eased (a preset / zoom / drag
+  // change glides in a quarter second; a layout change takes the look's transition)
+  function natTarget(v) {
+    const win = PC().cameraWindow(L.state || {});
+    const crop = (L.params && L.params.crop) || "wide";
+    return { win, rect: PC().cropPlacement(crop, v.videoWidth || 1280, v.videoHeight || 720, win), radius: PC().windowRadius(L.state || {}) };
+  }
+  function natTick(now) {
+    if (!L.natRunning) return;
+    L.natRaf = requestAnimationFrame(natTick);
+    const minDt = 1000 / (L.low ? 24 : L.fpsCap) - 1;
+    if (L.natLast && now - L.natLast < minDt) return;
+    const dt = L.natLast ? Math.min(0.2, (now - L.natLast) / 1000) : 1 / 30;
+    L.natLast = now;
+    const n = L.nat, v = L.video;
+    if (!n || !v || v.readyState < 2) return;
+    const op = n.opacity, step = L.natFadeDur > 0 ? dt / L.natFadeDur : 1;
+    n.setOpacity(L.natFadeTo > op ? Math.min(L.natFadeTo, op + step) : Math.max(L.natFadeTo, op - step));
+    if (L.natFadeTo === 0 && n.opacity <= 0) { n.render(); natStop(); return; }
+    const t0 = performance.now();
+    const tg = natTarget(v);
+    if (!L.natReframer) L.natReframer = new (PC().Reframer)(0.25, 0);
+    let rect = L.natReframer.update(tg.rect, dt), win = tg.win;
+    if (L.natFrom && L.tDur > 0) {
+      const k = PC().easeInOut(Math.min(1, (now - L.tStart) / L.tDur));
+      rect = PC().lerpRect(L.natFrom.rect, tg.rect, k);
+      win = L.natFrom.win.map((x, i) => x + (tg.win[i] - x) * k);
+      if (k >= 1) { L.natFrom = null; L.natReframer.jump(tg.rect); }
+    }
+    L.natRect = rect; L.natWin = win;
+    n.setPlacement(rect, win, tg.radius);
+    n.render();
     L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
     L.stats.fps = L.stats.fps * 0.9 + (1 / dt) * 0.1;
   }
@@ -485,7 +556,7 @@
       L.liveSeq = p.seq;
       let changed = false;
       if (p.enabled !== undefined && !!p.enabled !== L.enabled) { L.enabled = !!p.enabled; changed = true; }
-      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine) ensureSeg(); }
+      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine && !natural()) ensureSeg(); if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror }); }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
       if (p.plate !== undefined && p.plate !== L.plate) setPlateUrl(p.plate);
@@ -496,7 +567,13 @@
     },
     setEnabled(on) { L.enabled = !!on; return applyState(true); },
     setSpec(spec) { L.override = spec; L.state = PC().applySpec(L.state || PC().initialState({}), spec || {}); return applyState(true); },
-    setParams(p) { L.params = Object.assign({}, L.params, p || {}); if (L.engine && L.state) { L.engine.setParams(lookParams()); ensureSeg(); } },
+    setParams(p) {
+      const was = natural();
+      L.params = Object.assign({}, L.params, p || {});
+      if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror });
+      if (was !== natural()) return applyState(true);   // Background removal switched: the other engine takes over
+      if (L.engine && L.state && !natural()) { L.engine.setParams(lookParams()); ensureSeg(); }
+    },
     setView(v) { L.view = v || "cutout"; if (L.engine) L.engine.setView(L.view); },
     setLow,
     guides(on) { build(); els.guides.classList.toggle("on", !!on && !capture); },
@@ -593,7 +670,11 @@
         segSteps: L.seg && L.seg.steps ? Object.assign({}, L.seg.steps, { draw: +(L.stats.drawMs || 0).toFixed(1) }) : null, face: !!(L.seg && L.seg.faceOn), detailOff: !!(L.seg && L.seg.detailOff),
         latency: +(L.stats.e2e || 0).toFixed(0), lagMode: !!L.lagMode, rect: L.rect, error: L.error || "", calm: L.calm,
         bbox: L.engine && L.engine.stats() ? L.engine.stats().bbox : null, noPerson: !!(L.engine && L.engine.noPerson), cameraError: L.camError || null,
-        visible: L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0, opacity: L.engine ? +L.engine.opacity.toFixed(2) : 0 };
+        visible: natural() ? (L.natWin ? +PC().visibleFraction({ x: L.natWin[0], y: L.natWin[1], w: L.natWin[2], h: L.natWin[3] }).toFixed(3) : 0) : (L.rect ? +PC().visibleFraction(L.rect).toFixed(3) : 0),
+        opacity: natural() ? (L.nat ? +L.nat.opacity.toFixed(2) : 0) : (L.engine ? +L.engine.opacity.toFixed(2) : 0),
+        natural: natural(), natRunning: L.natRunning, natKind: L.nat ? L.nat.kind : "", natRect: L.natRect, natWin: L.natWin,
+        crop: PC().normalizeCrop((L.params && L.params.crop) || "wide"),
+        camSize: L.video ? [L.video.videoWidth || 0, L.video.videoHeight || 0] : null };
     },
     _L: L,
   };

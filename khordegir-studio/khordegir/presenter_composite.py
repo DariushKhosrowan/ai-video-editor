@@ -63,6 +63,70 @@ def load_sidecar(take: Path) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------------------------------- the model
+def is_natural(side: Optional[Dict[str, Any]]) -> bool:
+    """The take was recorded with Background removal OFF (Camera panel; the default since the natural camera): the real
+    camera picture, cropped — no matte at all. Older takes carry no ``cutout`` key: they were cutout takes."""
+    return ((side or {}).get("params") or {}).get("cutout") is False
+
+
+def take_crop(side: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The take's camera crop (Camera panel → Crop, or ``khordegir presenter crop``), or None when it has none (a cutout
+    take without one keeps the automatic person framing)."""
+    c = ((side or {}).get("params") or {}).get("crop")
+    return ps.normalize_crop(c) if c is not None else None
+
+
+def window_mask(win: Tuple[float, float, float, float], radius: float, ow: int = OUT_W, oh: int = OUT_H) -> np.ndarray:
+    """Coverage of the camera window (rounded rectangle, 1 px anti-aliased edge) — natural-cam.js's winCover."""
+    x, y, w, h = win
+    yy, xx = np.mgrid[0:oh, 0:ow].astype(F32)
+    xx += 0.5
+    yy += 0.5
+    cx, cy = x + w / 2, y + h / 2
+    hx, hy = w / 2 - radius, h / 2 - radius
+    dx, dy = np.abs(xx - cx) - hx, np.abs(yy - cy) - hy
+    out = np.sqrt(np.maximum(dx, 0) ** 2 + np.maximum(dy, 0) ** 2) + np.minimum(np.maximum(dx, dy), 0) - radius
+    return np.clip(0.5 - out, 0, 1).astype(F32)
+
+
+def apply_crop(take: Path, crop: Any, cutout: Optional[bool] = None) -> Dict[str, Any]:
+    """Set the camera crop (and optionally Background removal on/off) of an EXISTING take: written into its
+    ``<take>.presenter.json`` (the original is kept once as ``<take>.presenter.orig.json``); the next Export crops the
+    take's raw ``.camera.webm`` at full resolution with it. ``crop`` None removes the crop."""
+    from .steps import atomic_write_text
+    sp = sidecar_path(take)
+    if not sp.is_file():
+        raise FileNotFoundError(f"{take.name} has no presenter sidecar ({sp.name}) — it was recorded without the camera")
+    side = load_sidecar(take)
+    orig = take.with_name(take.stem + ".presenter.orig.json")
+    if not orig.exists():
+        shutil.copy2(sp, orig)
+    params = dict(side.get("params") or {})
+    if crop is None:
+        params.pop("crop", None)
+    else:
+        params["crop"] = ps.normalize_crop(crop)
+    if cutout is not None:
+        params["cutout"] = bool(cutout)
+    side["params"] = params
+    atomic_write_text(sp, json.dumps(side, ensure_ascii=False, indent=1))
+    return {"take": take.name, "camera": (camera_path(take, side) or Path("")).name or None, "crop": params.get("crop"),
+            "cutout": params.get("cutout", True), "sidecar": str(sp)}
+
+
+def takes_with_camera(paths: List[Path]) -> List[Path]:
+    """Takes (files or folders of them) that have a presenter sidecar and a raw camera file beside them."""
+    out: List[Path] = []
+    for p in paths:
+        cands = sorted(p.glob("*.presenter.json")) if p.is_dir() else [sidecar_path(p)]
+        for sp in cands:
+            stem = sp.name[: -len(".presenter.json")]
+            take = next((sp.with_name(stem + e) for e in (".webm", ".mp4", ".mkv") if sp.with_name(stem + e).is_file()), sp.with_name(stem + ".webm"))
+            if sp.is_file() and camera_path(take) and take not in out:
+                out.append(take)
+    return out
+
+
 def models_dir() -> Path:
     base = os.environ.get("KHORDEGIR_MODELS_DIR") or str(Path.home() / ".khordegir" / "models")
     return Path(base)
@@ -573,6 +637,12 @@ class Renderer:
         self.room = pml.RoomBlur()
         self.whole = 0.0
         self.lost = 0
+        # Background removal off → the natural camera (no matte); the crop applies in both modes
+        self.natural = is_natural(side)
+        self.crop = take_crop(side)
+        if self.natural and self.crop is None:
+            self.crop = ps.normalize_crop("wide")
+        self.mirror = bool(self.params.get("mirror")) if self.params.get("mirror") is not None else None
 
     def look(self, look_id: str, meta: Optional[Dict[str, Any]]) -> Look:
         k = f"{look_id}|{(meta or {}).get('id', '')}"
@@ -580,7 +650,56 @@ class Renderer:
             self.looks[k] = Look(look_id, meta, self.params)
         return self.looks[k]
 
+    def _ease(self, state: Dict[str, Any], target: Dict[str, float], t: float) -> Tuple[Dict[str, float], float]:
+        """The rect eased across a layout change + the presenter's opacity (fade on / off) — the live layer's glide."""
+        lay = state.get("layout", "off")
+        sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
+        if self.prev_state is not None and sk != self.prev_state:
+            self.trans = {"t0": t, "from": dict(self.reframer.cur or target), "off": lay == "off", "on": self.prev_state.get("layout") == "off"}
+        self.prev_state = sk
+        rect = self.reframer.update(target, 1.0 / self.fps)
+        opacity = 1.0
+        if self.trans:
+            k = min(1.0, (t - self.trans["t0"]) / max(1e-3, self.trans_s))
+            e = k * k * (3 - 2 * k)
+            rect = {kk: self.trans["from"][kk] + (target[kk] - self.trans["from"][kk]) * e for kk in ("x", "y", "w", "h")}
+            if self.trans["off"]:
+                opacity = 1 - e
+            elif self.trans["on"]:
+                opacity = e
+            if k >= 1:
+                self.trans = None
+                self.reframer.cur = dict(target); self.reframer.goal = dict(target)
+        elif lay == "off":
+            opacity = 0.0
+        return rect, opacity
+
+    def natural_frame(self, cam: np.ndarray, state: Dict[str, Any], stage: Optional[np.ndarray], t: float) -> np.ndarray:
+        """Background removal off: the camera picture itself, cropped from the full-resolution frame into its window
+        (full screen, side panel or the rounded corner bubble) over the beat's background — natural-cam.js live."""
+        lay = state.get("layout", "off")
+        bg, _fg, _blur, meta = self.bgs.compose(state, stage)
+        eff = dict(state, layout=lay if lay != "off" else (self.prev_state or {}).get("layout", "corner"))
+        win = ps.camera_window(eff)
+        target = ps.crop_placement(self.crop, self.cw, self.ch, win)
+        rect, opacity = self._ease(state, target, t)
+        self.n += 1
+        if opacity <= 0.001:
+            return stage if stage is not None else bg
+        mirror = self.mirror if self.mirror is not None else bool(self.look(state.get("look") or "corner-bubble", meta).mirror)
+        P, A = place(cam, np.ones(cam.shape[:2], F32), rect, mirror=mirror)
+        if self.trans is None:   # the window clips the picture (during a glide the picture glides whole, as live)
+            key = (tuple(round(v, 3) for v in win), ps.window_radius(eff))
+            wm = getattr(self, "_wm", {})
+            if key not in wm:
+                wm = self._wm = {key: window_mask(win, key[1])}   # one window at a time is cached
+            A = A * wm[key]
+        A = A * opacity
+        return np.clip(bg * (1 - A[..., None]) + P * A[..., None], 0, 1).astype(F32)
+
     def frame(self, cam: np.ndarray, state: Dict[str, Any], stage: Optional[np.ndarray], t: float) -> np.ndarray:
+        if self.natural:
+            return self.natural_frame(cam, state, stage, t)
         lay = state.get("layout", "off")
         bg, fg, blur, meta = self.bgs.compose(state, stage)
         lk = self.look(state.get("look") or "corner-bubble", meta)
@@ -641,7 +760,8 @@ class Renderer:
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}
         bbox = ps.bbox_from_alpha(mt.resize(a, 64, 36)) if self.auto_frame else (0.3, 0.12, 0.7, 1.0)
         eff = dict(state, layout=lay if lay != "off" else (self.prev_state or {}).get("layout", "corner"))
-        target = ps.frame_target(bbox, self.cw, self.ch, eff, lk.raw)
+        target = ps.frame_target(bbox, self.cw, self.ch, eff, lk.raw) if self.crop is None else \
+            ps.crop_placement(self.crop, self.cw, self.ch, ps.camera_window(eff))
         if self.prev_state is not None and sk != self.prev_state:
             self.trans = {"t0": t, "from": dict(self.reframer.cur or target), "off": lay == "off", "on": self.prev_state.get("layout") == "off"}
         self.prev_state = sk
@@ -724,8 +844,11 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
                 log("presenter: the background scan was made with another camera size — not used for BMV2")
         except (OSError, ValueError, TypeError):
             pass
-    kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "auto"),
-                                  plate=plate, fresh_scan=fresh)
+    if is_natural(side):   # Background removal off: no matte, no model — the camera picture cropped at full resolution
+        kind, model = "natural", None
+    else:
+        kind, model = pml.load_engine(want if use_model else "key", log, str((side.get("params") or {}).get("segModel") or "auto"),
+                                      plate=plate, fresh_scan=fresh)
     offset = float(side.get("offset") or 0)
     ck = Path(checkpoint) if checkpoint else out.with_name(out.stem + ".presenter-parts")
     ck.mkdir(parents=True, exist_ok=True)
@@ -773,9 +896,9 @@ def render_take(take: Path, out: Path, *, data: Dict[str, Any], visuals: Optiona
     tmp = out.with_name(out.stem + ".tmp" + out.suffix)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-c", "copy", str(tmp)], check=True)
     os.replace(tmp, out)
-    names = {"bmv2": "BMV2 with the background scan", "rvm": "Best (RVM)", "mediapipe": "person model (live engine, full resolution)", "modnet": "modnet", "key": "key (live quality)"}
+    names = {"natural": "none (background removal off — natural camera, cropped)", "bmv2": "BMV2 with the background scan", "rvm": "Best (RVM)", "mediapipe": "person model (live engine, full resolution)", "modnet": "modnet", "key": "key (live quality)"}
     return {"out": str(out), "frames": total_frames, "matte": names.get(kind, kind), "engine": kind, "timeline": ps.describe(segs),
-            "camera": cam.name}
+            "camera": cam.name, "crop": take_crop(side) if not is_natural(side) else (take_crop(side) or ps.normalize_crop("wide"))}
 
 
 def main(argv: Optional[List[str]] = None) -> int:
@@ -790,6 +913,15 @@ def main(argv: Optional[List[str]] = None) -> int:
                    help="matte engine (default: the take's choice, else auto = RVM when installed, else the live person model)")
     r_ = sub.add_parser("install-rvm", help="install Robust Video Matting locally (GPL-3.0, not bundled) as the Best (RVM) export engine")
     r_.add_argument("--variant", choices=("fp16", "fp32"), default="fp16"); r_.add_argument("--from", dest="src", help="a downloaded .onnx to verify and install")
+    cr = sub.add_parser("crop", help="set the camera crop of existing takes (their raw .camera.webm is cropped at full resolution on Export)")
+    cr.add_argument("takes", nargs="+", help="take files (.webm / .mp4) or folders of takes")
+    cr.add_argument("--preset", choices=("tight", "medium", "wide"), default=None)
+    cr.add_argument("--zoom", type=float, default=None, help="1 (wide) … 4")
+    cr.add_argument("--center", default=None, help="cx,cy — the crop's centre, 0…1 of the picture (default: the preset's)")
+    g = cr.add_mutually_exclusive_group()
+    g.add_argument("--natural", action="store_true", help="background removal off for these takes (the real camera picture)")
+    g.add_argument("--cutout", action="store_true", help="background removal on for these takes")
+    cr.add_argument("--clear", action="store_true", help="remove the crop (cutout takes go back to automatic framing)")
     sub.add_parser("sets", help="re-paint the virtual sets (assets/presenter/sets)")
     sub.add_parser("plates", help="re-bake the photographic Dark studio sets from their CC0 HDRI (downloads ~100 MB once)")
     sub.add_parser("model", help="download the MODNet matting model now (26 MB)")
@@ -811,6 +943,22 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"install-rvm failed: {e}")
             return 1
         return 0
+    if a.cmd == "crop":
+        crop: Any = None
+        if not a.clear:
+            crop = {"preset": a.preset or ("custom" if a.zoom or a.center else "medium")}
+            if a.zoom is not None:
+                crop["zoom"] = a.zoom
+            if a.center:
+                cx, cy = (float(v) for v in a.center.split(","))
+                crop.update(cx=cx, cy=cy)
+        n = 0
+        for t in takes_with_camera([Path(x) for x in a.takes]):
+            print(json.dumps(apply_crop(t, crop, True if a.cutout else (False if a.natural else None)), ensure_ascii=False))
+            n += 1
+        if not n:
+            print("no takes with a raw camera (<take>.camera.webm + <take>.presenter.json) found")
+        return 0 if n else 1
     if a.cmd == "model":
         p = fetch_model(print)
         print(p or "model unavailable")
