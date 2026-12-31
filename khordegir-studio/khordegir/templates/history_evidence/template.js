@@ -161,6 +161,36 @@
   };
   const fit = (text, size, weight, maxW) => { const t = E.fitText(text, size, weight, maxW); return [t, t !== text]; };
   const pad = (b, p) => [b[0] - p, b[1] - p, b[2] + 2 * p, b[3] + 2 * p];
+  /* content maps (annotate.content_map / busy): coarse image busyness grids, only for exactly the asset file they were
+     made from (sha256) */
+  A.contentMap = function (asset) {
+    if (!isObj(asset) || !isObj(AC.content)) return null;
+    const cm = Object.prototype.hasOwnProperty.call(AC.content, String(asset.id)) ? AC.content[String(asset.id)] : null;
+    if (!isObj(cm) || !asset.sha256 || cm.sha256 !== asset.sha256) return null;
+    return { cols: cm.cols | 0, rows: cm.rows | 0, cells: cm.cells.map((row) => Array.from(row, (ch) => +ch)) };
+  };
+  A.busy = function (cm, img, b) {
+    if (cm === null || b[2] <= 0 || b[3] <= 0) return 0.0;
+    const cols = cm.cols, rows = cm.rows, cells = cm.cells;
+    const cw = img[2] / cols;
+    const ch = img[3] / rows;
+    let tot = 0.0;
+    for (let r = 0; r < rows; r++) {
+      const y0 = img[1] + r * ch;
+      const oy = Math.min(b[1] + b[3], y0 + ch) - Math.max(b[1], y0);
+      if (oy <= 0) continue;
+      const row = cells[r];
+      for (let c = 0; c < cols; c++) {
+        const v = row[c];
+        if (v === 0) continue;
+        const x0 = img[0] + c * cw;
+        const ox = Math.min(b[0] + b[2], x0 + cw) - Math.max(b[0], x0);
+        if (ox <= 0) continue;
+        tot += v * ox * oy;
+      }
+    }
+    return tot / (9 * b[2] * b[3]);
+  };
   A.mark = function (an, img, k) {
     const [ix, iy, iw, ih] = img;
     const sh = an.shape;
@@ -290,6 +320,7 @@
     const m = L.margin * k;
     const shown = ep.id;
     const win = A.schedule(slide);
+    const cm = A.contentMap(asset);
     const ALL = [0.0, Infinity];
     const obst = [], texts = [], leads = [];   // [geometry, on-screen span]
     if (ep.tag_box) { obst.push([ep.tag_box.slice(), ALL]); texts.push([ep.tag_box.slice(), ALL]); }
@@ -341,33 +372,52 @@
       const band = ts * 1.25 * (q ? 2 : 1) + 2 * tp;
       const g = L.inset_gap * k, ins = L.inset_in * k;
       let box = null;
+      let bz = 0.0;
+      let busiest = null;   // [box, zoom, cost]: the quietest inside-corner place over QUIET, the last resort
       let z = z0;
       if (rw * z > capW) z = capW / rw;
       if (rh * z > capH) z = capH / rh;
       let w = rw * z, h = rh * z + band;
+      const freeInset = (b) => {
+        if (!inside(b, width, height, m)) return false;
+        if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) return false;
+        const seg = A.leader(mk, b);
+        return !(texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b)));
+      };
       for (let step = 0; step < L.zoom_steps; step++) {
         if (step > 0) { z = z * L.zoom_shrink; if (z < L.min_zoom) break; }
         w = rw * z; h = rh * z + band;
-        const cands = [[ix + iw + g, iy], [ix - g - w, iy], [ix + iw + g, iy + ih - h], [ix - g - w, iy + ih - h],
+        const outside = [[ix + iw + g, iy], [ix - g - w, iy], [ix + iw + g, iy + ih - h], [ix - g - w, iy + ih - h],
           [ix + iw - w, iy - g - h], [ix + iw / 2 - w / 2, iy - g - h], [ix, iy - g - h],
-          [ix + iw - w, iy + ih + g],
-          [ix + iw - ins - w, iy + ins], [ix + iw - ins - w, iy + ih - ins - h], [ix + ins, iy + ih - ins - h]];
-        for (const [cx, cy] of cands) {
+          [ix + iw - w, iy + ih + g]];
+        const corners = [[ix + iw - ins - w, iy + ins], [ix + iw - ins - w, iy + ih - ins - h], [ix + ins, iy + ih - ins - h]];
+        for (const [cx, cy] of outside) {
           const b = [cx, cy, w, h];
-          if (!inside(b, width, height, m)) continue;
-          if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) continue;
-          const seg = A.leader(mk, b);
-          if (texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b))) continue;
-          box = b; break;
+          if (freeInset(b)) { box = b; break; }
+        }
+        if (box === null) {
+          let best = null;
+          for (const [cx, cy] of corners) {
+            const b = [cx, cy, w, h];
+            if (freeInset(b)) {
+              const c2 = A.busy(cm, img, b);
+              if (best === null || c2 < best[1]) best = [b, c2];
+            }
+          }
+          if (best !== null) {
+            if (best[1] <= AC.quiet) { box = best[0]; bz = best[1]; }
+            else if (busiest === null || best[1] < busiest[2]) busiest = [best[0], z, best[1]];
+          }
         }
         if (box !== null) break;
       }
+      if (box === null && busiest !== null) { box = busiest[0]; z = busiest[1]; bz = busiest[2]; w = rw * z; h = rh * z + band; }
       const tail = " · " + A.zoomText(z);
       const [lab, cut1] = fit(String(a.label || ""), ts, 400, w - 2 * tp - tw(tail, ts, 400));
       const [note, cut2] = q ? fit(q, ts, 400, w - 2 * tp) : ["", false];
       const cut = cut1 || cut2;
       o.inset = { placed: box !== null, box, zoom: z, zoom_text: A.zoomText(z), src: [mk.x, mk.y, rw, rh], band,
-        text: lab + tail, note, cut, text_size: ts };
+        text: lab + tail, note, cut, text_size: ts, busy: bz };
       if (box !== null) { obst.push([box, sp]); texts.push([box, sp]); o.leader = A.leader(mk, box); o.leader_len = segLen(o.leader); if (o.leader !== null) leads.push([o.leader, sp]); }
     });
     ans.forEach((a, i) => {
@@ -397,19 +447,58 @@
         paper.push(["PN" + String(j), [px0, iy - g - h - j * (h + g / 2), w, h]]);
         paper.push(["PS" + String(j), [px0, iy + ih + g + j * (h + g / 2), w, h]]);
       }
-      const cands = ring.filter((c) => !hit(c[1], img)).concat(paper, ring.filter((c) => hit(c[1], img)));
-      let found = null;
-      for (const [name, b] of cands) {
-        if (!inside(b, width, height, m)) continue;
-        if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) continue;
+      const off = ring.filter((c) => !hit(c[1], img)), on = ring.filter((c) => hit(c[1], img));
+      const freeLabel = (name, b, longOk) => {
+        if (!inside(b, width, height, m)) return false;
+        if (obst.some(([t, s2]) => meet(sp, s2) && hit(b, t))) return false;
         const seg = A.leader(mk, b);
-        if (name[0] === "P" && a.callout !== "paper" && segLen(seg) > L.paper_max_leader * k) continue;
-        if (texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b))) continue;
-        found = [name, b];
-        break;
+        if (name[0] === "P" && !longOk && segLen(seg) > L.paper_max_leader * k) return false;
+        return !(texts.some(([t, s2]) => meet(sp, s2) && segHits(seg, t)) || leads.some(([l2, s2]) => meet(sp, s2) && segHits(l2, b)));
+      };
+      // off the image first; then the quietest free slot on it (if quiet); then the paper with a long leader; then
+      // the least busy slot on the image (annotate.plan)
+      let found = null, lb = 0.0;
+      for (const [name, b] of off.concat(paper)) {
+        if (freeLabel(name, b, a.callout === "paper")) { found = [name, b]; break; }
       }
+      let best = null;
+      if (found === null) {
+        for (const [name, b] of on) {
+          if (freeLabel(name, b, false)) {
+            const c2 = A.busy(cm, img, b);
+            if (best === null || c2 < best[2]) best = [name, b, c2];
+          }
+        }
+        if (best !== null && best[2] <= AC.quiet) { found = [best[0], best[1]]; lb = best[2]; }
+      }
+      if (found === null && cm !== null) {   // annotate._scan: the content-aware grid search around the mark
+        const st = L.scan_step * h;
+        const rmax = L.paper_max_leader * k;
+        const n = Math.floor(rmax / st);
+        const qx = base[0] + base[2] / 2, qy = base[1] + base[3] / 2;
+        let q = null;
+        for (let iy = -n; iy < n + 1; iy++) {
+          for (let ix2 = -n; ix2 < n + 1; ix2++) {
+            const b = [qx + ix2 * st - w / 2, qy + iy * st - h / 2, w, h];
+            if (hit(b, base)) continue;
+            const ln = segLen(A.leader(mk, b));
+            if (ln > rmax || !freeLabel("Q", b, false)) continue;
+            const bz = A.busy(cm, img, b);
+            const cost = bz + L.scan_lead_w * ln / rmax;
+            if (q === null || cost < q[3]) q = ["Q", b, bz, cost];
+          }
+        }
+        if (q !== null && q[2] <= AC.quiet) { found = [q[0], q[1]]; lb = q[2]; }
+        if (q !== null && (best === null || q[2] < best[2])) best = [q[0], q[1], q[2]];
+      }
+      if (found === null && a.callout !== "paper") {
+        for (const [name, b] of paper) {
+          if (freeLabel(name, b, true)) { found = [name, b]; break; }
+        }
+      }
+      if (found === null && best !== null) { found = [best[0], best[1]]; lb = best[2]; }
       o.label = { text, label: lab, tail, cut, size, pad: p, placed: found !== null, slot: found ? found[0] : null,
-        box: found ? found[1] : null };
+        box: found ? found[1] : null, busy: lb };
       if (found !== null) {
         obst.push([found[1], sp]);
         texts.push([found[1], sp]);
@@ -587,11 +676,7 @@ Stage.template({
         parts.push({ o, g, shape, fillEl, lead, labEl, insEl, stripEl });
       });
       annApply = (time) => {
-        // re-insert the layer every frame so it (and the image under it) is re-rasterised whole: a partial raster of
-        // a fading label over the image differed between runs (same cure as history_map's data-frame-wrap, 2.2)
-        const parent = layer.parentNode, next = layer.nextSibling;
-        parent.removeChild(layer);
-        parent.insertBefore(layer, next);
+        // (the whole slide box, this layer included, is re-inserted every frame by apply() below)
         const st = {};
         parts.forEach((q) => {
           const pr = AN.progress(q.o.window, time);
@@ -632,6 +717,16 @@ Stage.template({
     const fade = p.fade_s;
     const ease = (q) => H.ease("soft_out", q);
     const apply = (time) => {
+      // re-insert the paper, the image group (with its annotation layer and tag) and the caption every frame: each
+      // frame then gets new layout objects / paint clients and is rasterised like a first, cold frame, so its PNG is a
+      // pure function of the seek time (a 5.2 frame at 16:9 gave a different PNG after seeking the 20 frames before
+      // it; the same cure as history_map's map box, fix/history-network-determinism)
+      for (const n of [frame, group, cap]) {
+        if (!n || !n.parentNode) continue;
+        const par = n.parentNode, nx = n.nextSibling;
+        par.removeChild(n);
+        par.insertBefore(n, nx);
+      }
       const a = ease(Math.min(1, Math.max(0, (time - 0.1) / fade)));
       const c = ease(Math.min(1, Math.max(0, (time - 0.1 - fade * 0.5) / fade)));
       group.style.opacity = a.toFixed(4);

@@ -37,6 +37,10 @@ inside its corners); each callout label takes the first free slot of two rings o
 the label placer's rules (``labels.text_width`` measuring, the safe frame ``labels.MARGIN``, ``labels._hit``
 collisions, list order as rank, a label with no free slot is dropped and reported, never drawn over another).
 Obstacles: the provenance tag, the caption card, every mark's box, strips, insets and the labels already placed.
+Content-aware: when a callout or inset has to sit ON the image, it takes the free place covering the least image
+content, measured on the asset's content map (``data/content-maps.json``, a 0..9 busyness grid made by
+docs/historical-visual-system/tools/build_content_maps.py and pinned to the asset's sha256): ring slots, then a grid
+search around the mark, then the paper with a long leader, and only then busy content (linted). No map → list order.
 Only + − × ÷, sqrt and comparisons, so Python and the template's JS twin (``Stage.history.annotations``) agree bit
 for bit (tests/test_history_annotations.py).
 
@@ -46,7 +50,9 @@ Event start = ``at_s``, else a cue's ``fallback_s``, else ``at`` × the slide du
 """
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from . import evidence as EV
@@ -66,6 +72,8 @@ QUALIFIER = {("interpretation", "low"): "interpretation, uncertain",
              ("observation", "unknown"): "unverified"}
 SLOTS = ("E", "W", "NE", "SE", "NW", "SW", "N", "S")
 RASTER_MAX_MAG = 2.0  # a raster scan magnified more than this (screen px per source px) shows nothing new
+QUIET = 0.25          # content cost (0 = flat paper … 1 = dense detail everywhere) a callout may cover on the image
+CONTENT_FILE = Path(__file__).resolve().parent / "data" / "content-maps.json"
 
 # px at 1080 p (× k = min(W, H) / 1080)
 LAYOUT = {
@@ -76,11 +84,63 @@ LAYOUT = {
     "zoom": 2.0, "min_zoom": 1.25, "max_zoom": 4.0,
     "strip_in": 18.0, "strip_pad": 12.0, "strip_tr": 26.0, "strip_tl": 22.0, "strip_credit": 16.0, "strip_line": 1.3,
     "strip_border": 2.0, "reveal_mark": 0.6, "reveal_label0": 0.4,
+    "scan_step": 0.5, "scan_lead_w": 0.2,   # content-aware search: grid step (× label height), leader-length weight
 }
 
 
 def _num(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+# ------------------------------------------------------------------------------------------------ content maps
+def _load_content() -> Dict[str, Dict[str, Any]]:
+    try:
+        doc = json.loads(CONTENT_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    maps = doc.get("maps") if isinstance(doc, Mapping) else None
+    return dict(maps) if isinstance(maps, Mapping) else {}
+
+
+CONTENT: Dict[str, Dict[str, Any]] = _load_content()   # asset id -> {sha256, cols, rows, cells: ["0123…", …]}
+
+
+def content_map(asset: Optional[Mapping[str, Any]]) -> Optional[Dict[str, Any]]:
+    """The content map of an image asset — only when it was made from exactly this file (sha256), else None (the
+    placer then falls back to list order, and lint says placement was not content-aware)."""
+    if not isinstance(asset, Mapping):
+        return None
+    cm = CONTENT.get(str(asset.get("id")))
+    if not isinstance(cm, Mapping) or not asset.get("sha256") or cm.get("sha256") != asset.get("sha256"):
+        return None
+    return {"cols": int(cm["cols"]), "rows": int(cm["rows"]), "cells": [[int(ch) for ch in row] for row in cm["cells"]]}
+
+
+def busy(cm: Optional[Mapping[str, Any]], img: Sequence[float], b: Sequence[float]) -> float:
+    """How much image content box b covers: Σ cell busyness × overlap area / (9 × box area) — 0 on flat paper or off
+    the image, 1 over dense detail. Same loops and operations as the JS twin (bit-identical)."""
+    if cm is None or b[2] <= 0 or b[3] <= 0:
+        return 0.0
+    cols, rows, cells = cm["cols"], cm["rows"], cm["cells"]
+    cw = img[2] / cols
+    ch = img[3] / rows
+    tot = 0.0
+    for r in range(rows):
+        y0 = img[1] + r * ch
+        oy = min(b[1] + b[3], y0 + ch) - max(b[1], y0)
+        if oy <= 0:
+            continue
+        row = cells[r]
+        for c in range(cols):
+            v = row[c]
+            if v == 0:
+                continue
+            x0 = img[0] + c * cw
+            ox = min(b[0] + b[2], x0 + cw) - max(b[0], x0)
+            if ox <= 0:
+                continue
+            tot += v * ox * oy
+    return tot / (9 * b[2] * b[3])
 
 
 def items(slide: Mapping[str, Any]) -> List[Dict[str, Any]]:
@@ -290,6 +350,32 @@ def window_span(win: Mapping[str, Any]) -> Tuple[float, float]:
     return s, e
 
 
+def _scan(mk: Mapping[str, Any], base: Sequence[float], w: float, h: float, cm: Mapping[str, Any],
+          img: Sequence[float], k: float, free: Any) -> Optional[Tuple[str, List[float], float]]:
+    """The content-aware search: label boxes centred on a grid around the mark (step scan_step × h, out to
+    paper_max_leader), each free one costed busy + scan_lead_w × leader / paper_max_leader; the cheapest wins, ties
+    to the earlier grid place. → ("Q", box, busy) or None."""
+    L = LAYOUT
+    st = L["scan_step"] * h
+    rmax = L["paper_max_leader"] * k
+    n = int(math.floor(rmax / st))
+    cx, cy = base[0] + base[2] / 2, base[1] + base[3] / 2
+    best = None
+    for iy in range(-n, n + 1):
+        for ix in range(-n, n + 1):
+            b = [cx + ix * st - w / 2, cy + iy * st - h / 2, w, h]
+            if _hit(b, base):
+                continue
+            ln = _len(_leader(mk, b))
+            if ln > rmax or not free("Q", b, False):
+                continue
+            bz = busy(cm, img, b)
+            cost = bz + L["scan_lead_w"] * ln / rmax
+            if best is None or cost < best[3]:
+                best = ("Q", b, bz, cost)
+    return None if best is None else (best[0], best[1], best[2])
+
+
 # ------------------------------------------------------------------------------------------------ plan
 def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: float, height: float) -> Dict[str, Any]:
     """Every annotation of the shown evidence record placed in frame px (see the module docstring)."""
@@ -301,6 +387,7 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
     m = L["margin"] * k
     shown = ep["id"]
     win = schedule(slide)
+    cm = content_map(asset)
     # every obstacle carries the time span it is on screen: annotations shown at different times never block each
     # other (the provenance tag and the caption are there all the time)
     ALL = (0.0, float("inf"))
@@ -367,43 +454,64 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
         band = ts * 1.25 * (2 if q else 1) + 2 * tp   # label · ×zoom, then the qualifier on its own line
         g, ins = L["inset_gap"] * k, L["inset_in"] * k
         box = None
+        bz = 0.0
+        busiest = None   # (box, zoom, cost): the quietest inside-corner place over QUIET, the last resort
         z = z0
         if rw * z > cap_w:
             z = cap_w / rw
         if rh * z > cap_h:
             z = cap_h / rh
         w, h = rw * z, rh * z + band
+
+        def free_inset(b: List[float]) -> bool:
+            if not _inside(b, width, height, m):
+                return False
+            if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
+                return False
+            seg = _leader(mk, b)
+            return not (any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or
+                        any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)))
+
         for step in range(L["zoom_steps"]):   # the zoom shrinks (× zoom_shrink) until the inset fits somewhere
             if step > 0:
                 z = z * L["zoom_shrink"]
                 if z < L["min_zoom"]:
                     break
             w, h = rw * z, rh * z + band
-            cands = [(ix + iw + g, iy), (ix - g - w, iy), (ix + iw + g, iy + ih - h), (ix - g - w, iy + ih - h),
-                     (ix + iw - w, iy - g - h), (ix + iw / 2 - w / 2, iy - g - h), (ix, iy - g - h),
-                     (ix + iw - w, iy + ih + g),
-                     (ix + iw - ins - w, iy + ins), (ix + iw - ins - w, iy + ih - ins - h), (ix + ins, iy + ih - ins - h)]
-            for cx, cy in cands:
+            outside = [(ix + iw + g, iy), (ix - g - w, iy), (ix + iw + g, iy + ih - h), (ix - g - w, iy + ih - h),
+                       (ix + iw - w, iy - g - h), (ix + iw / 2 - w / 2, iy - g - h), (ix, iy - g - h),
+                       (ix + iw - w, iy + ih + g)]
+            corners = [(ix + iw - ins - w, iy + ins), (ix + iw - ins - w, iy + ih - ins - h), (ix + ins, iy + ih - ins - h)]
+            for cx, cy in outside:   # the paper around the image, in list order
                 b = [cx, cy, w, h]
-                if not _inside(b, width, height, m):
-                    continue
-                if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
-                    continue
-                seg = _leader(mk, b)
-                if any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or \
-                        any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)):
-                    continue
-                box = b
-                break
+                if free_inset(b):
+                    box = b
+                    break
+            if box is None:          # inside a corner of the image: the one covering the least content
+                best = None
+                for cx, cy in corners:
+                    b = [cx, cy, w, h]
+                    if free_inset(b):
+                        c2 = busy(cm, img, b)
+                        if best is None or c2 < best[1]:
+                            best = (b, c2)
+                if best is not None:
+                    if best[1] <= QUIET:
+                        box, bz = best
+                    elif busiest is None or best[1] < busiest[2]:
+                        busiest = (best[0], z, best[1])
             if box is not None:
                 break
+        if box is None and busiest is not None:   # no quiet place at any zoom: the least busy corner seen
+            box, z, bz = busiest
+            w, h = rw * z, rh * z + band
         tail = " · " + zoom_text(z)
         lab, cut = _fit(str(a.get("label") or ""), ts, 400, w - 2 * tp - text_width(tail, ts, 400))
         note, cut2 = _fit(q, ts, 400, w - 2 * tp) if q else ("", False)
         cut = cut or cut2
         o["inset"] = {"placed": box is not None, "box": box, "zoom": z, "zoom_text": zoom_text(z),
                       "src": [mk["x"], mk["y"], rw, rh], "band": band, "text": lab + tail, "note": note, "cut": cut,
-                      "text_size": ts}
+                      "text_size": ts, "busy": bz}
         if box is not None:
             obst.append((box, sp))
             texts.append((box, sp))
@@ -439,23 +547,56 @@ def plan(slide: Mapping[str, Any], asset: Optional[Mapping[str, Any]], width: fl
             paper.append(("PS" + str(j), [px, iy + ih + g + j * (h + g / 2), w, h]))
         # on the paper first (a slot of the two rings off the image, then the paper beside / above / below the
         # image), on the image last — a callout covers the evidence only when nothing else is free
-        cands = [c for c in ring if not _hit(c[1], img)] + paper + [c for c in ring if _hit(c[1], img)]
-        hit = None
-        for name, b in cands:
+        off = [c for c in ring if not _hit(c[1], img)]
+        on = [c for c in ring if _hit(c[1], img)]
+
+        def free_label(name: str, b: List[float], long_ok: bool) -> bool:
             if not _inside(b, width, height, m):
-                continue
+                return False
             if any(_hit(b, t) for t, ts2 in obst if _meet(sp, ts2)):
-                continue
+                return False
             seg = _leader(mk, b)
-            if name[0] == "P" and a.get("callout") != "paper" and _len(seg) > L["paper_max_leader"] * k:
-                continue   # the paper beside the image only when the leader stays short
-            if any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or \
-                    any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)):
-                continue
-            hit = (name, b)
-            break
+            if name[0] == "P" and not long_ok and _len(seg) > L["paper_max_leader"] * k:
+                return False   # the paper beside the image only when the leader stays short
+            return not (any(_seg_hits(seg, t) for t, ts2 in texts if _meet(sp, ts2)) or
+                        any(_seg_hits(s2, b) for s2, ts2 in leads if _meet(sp, ts2)))
+
+        # 1. off the image: the ring slots, then the paper beside / above / below it (short leaders unless
+        #    callout: paper); 2. on the image, the free slot covering the least content (content map) if that is
+        #    quiet; 3. the paper with a long leader rather than over busy content; 4. the least busy slot on the image
+        hit = None
+        lb = 0.0
+        for name, b in off + paper:
+            if free_label(name, b, a.get("callout") == "paper"):
+                hit = (name, b)
+                break
+        best = None
+        if hit is None:
+            for name, b in on:
+                if free_label(name, b, False):
+                    c2 = busy(cm, img, b)
+                    if best is None or c2 < best[2]:
+                        best = (name, b, c2)
+            if best is not None and best[2] <= QUIET:
+                hit, lb = (best[0], best[1]), best[2]
+        if hit is None and cm is not None:
+            # 2b. with a content map: search a grid of places around the mark (leaders up to paper_max_leader) for
+            #     the one covering the least content, short leaders preferred: cost = busy + scan_lead_w × len / max
+            q = _scan(mk, base, w, h, cm, img, k, free_label)
+            if q is not None and q[2] <= QUIET:
+                hit, lb = (q[0], q[1]), q[2]
+            if q is not None and (best is None or q[2] < best[2]):
+                best = q
+        if hit is None and a.get("callout") != "paper":
+            for name, b in paper:
+                if free_label(name, b, True):
+                    hit = (name, b)
+                    break
+        if hit is None and best is not None:
+            hit, lb = (best[0], best[1]), best[2]
         o["label"] = {"text": text, "label": lab, "tail": tail, "cut": cut, "size": size, "pad": pad,
-                      "placed": hit is not None, "slot": hit[0] if hit else None, "box": hit[1] if hit else None}
+                      "placed": hit is not None, "slot": hit[0] if hit else None, "box": hit[1] if hit else None,
+                      "busy": lb}
         if hit is not None:
             obst.append((hit[1], sp))
             texts.append((hit[1], sp))
@@ -553,6 +694,17 @@ def annotation_issues(scene: Mapping[str, Any], registry: Any = None) -> List[Tu
                 out.append(("WARN", f"{p}.credit", "a translation on screen should say whose it is (credit)"))
             if a.get("credit") and not (a.get("transcription") or a.get("translation")):
                 out.append(("WARN", f"{p}.credit", "credit is shown in the transcription / translation strip only"))
+        if registry is not None:   # content-aware placement needs a current content map of each annotated image
+            for rid in sorted({a.get("record") for a in anns if isinstance(a, Mapping) and a.get("record") in ev_ids}):
+                aid = ev_ids[rid].get("asset_ref")
+                view = asset_view(registry, aid)
+                if view is None or view.get("format") not in ("svg", "png", "jpg", "jpeg", "webp"):
+                    continue
+                if content_map(view) is None:
+                    why = "is stale (the asset changed)" if str(aid) in CONTENT else "is missing"
+                    out.append(("WARN", f"evidence[{rid}]", f"the content map of '{aid}' {why}: callouts on it are placed "
+                                                          "in list order, not where the image is quiet — run "
+                                                          "docs/historical-visual-system/tools/build_content_maps.py"))
     evs = scene.get("events") if isinstance(scene.get("events"), list) else []
     seen: Dict[Tuple[str, str], int] = {}
     for i, ev in enumerate(evs):
@@ -609,7 +761,7 @@ def slide_issues(slide: Mapping[str, Any], fmt: str, width: float, height: float
     shown = ev.get("id")
     for a in anns:
         if a.get("record") != shown and a.get("record") is not None:
-            out.append(("WARN", f"annotation '{a.get('id')}' is on '{a.get('on')}', which this slide does not show — "
+            out.append(("WARN", f"annotation '{a.get('id')}' is on '{a.get('record')}', which this slide does not show — "
                                 "not drawn"))
     asset = asset_view(registry, ev.get("asset_ref"))
     try:
@@ -627,12 +779,19 @@ def slide_issues(slide: Mapping[str, Any], fmt: str, width: float, height: float
                                     "dropped with its mark; shorten the label or move the mark"))
             elif o["label"]["cut"]:
                 out.append(("WARN", f"{fmt}: callout '{aid}' is cut on screen ('{o['label']['text']}')"))
+            if o["label"]["placed"] and o["label"]["busy"] > QUIET:
+                out.append(("WARN", f"{fmt}: callout '{aid}' covers busy image content ({o['label']['busy']:.0%} of its "
+                                    "box) — no quiet place was free; shorten the label, set callout: paper or reveal "
+                                    "fewer annotations at once"))
         if o["inset"] is not None:
             if not o["inset"]["placed"]:
                 out.append(("WARN", f"{fmt}: detail inset '{aid}' has no free place — dropped with its mark; lower its "
                                     "zoom or shrink its box"))
             elif o["inset"]["cut"]:
                 out.append(("WARN", f"{fmt}: detail inset '{aid}' label is cut ('{o['inset']['text']}')"))
+            if o["inset"]["placed"] and o["inset"]["busy"] > QUIET:
+                out.append(("WARN", f"{fmt}: detail inset '{aid}' sits over busy image content "
+                                    f"({o['inset']['busy']:.0%}) — lower its zoom or shrink its box"))
             if asset and asset.get("format") not in ("svg",) and asset.get("dimensions"):
                 src_w = o["mark"]["w"] / p["image"][2] * float(asset["dimensions"][0])
                 if src_w > 0 and o["inset"]["box"] is not None and o["inset"]["box"][2] / src_w > RASTER_MAX_MAG:
@@ -672,8 +831,11 @@ def stage_payload() -> Dict[str, Any]:
     """Constants the template's JS twin reads from HISTORY_CONTRACT.annotations."""
     return {"shapes": list(SHAPES), "readings": list(READINGS), "actions": list(ACTIONS), "color": dict(COLOR),
             "qualifier": {f"{r}|{c}": q for (r, c), q in QUALIFIER.items()}, "slots": list(SLOTS),
-            "layout": dict(LAYOUT)}
+            "layout": dict(LAYOUT), "quiet": QUIET,
+            "content": {aid: {"sha256": cm.get("sha256"), "cols": cm.get("cols"), "rows": cm.get("rows"),
+                              "cells": list(cm.get("cells", []))} for aid, cm in sorted(CONTENT.items())}}
 
 
-__all__: Sequence[str] = ("SHAPES", "READINGS", "ACTIONS", "plan", "schedule", "progress", "qualifier",
+__all__: Sequence[str] = ("SHAPES", "READINGS", "ACTIONS", "QUIET", "plan", "schedule", "progress", "qualifier",
+                          "content_map", "busy",
                           "annotation_issues", "slide_issues", "stage_payload")
