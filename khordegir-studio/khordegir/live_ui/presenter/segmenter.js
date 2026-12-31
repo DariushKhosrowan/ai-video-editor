@@ -143,7 +143,7 @@
         if (!px && root.KhHandRoi && this.pocketsOn !== false) { try { px = this.g.getImageData(0, 0, this.mw, this.mh).data; } catch (_) { px = null; } }
         const t = Math.max(this.last + 1, Math.round(ts == null ? now() : ts));
         this.last = t;
-        let res = null, skin = null, face = null;
+        let res = null, skin = null, face = null, hair = null;
         this.seg.segmentForVideo(this.small, t, (r) => {
           const cm = r && r.confidenceMasks, m = cm && (this.md.multi ? cm[0] : cm[cm.length - 1]);
           if (!m) return;
@@ -154,9 +154,10 @@
           else for (let i = 0; i < o.length && i < f.length; i++) o[i] = f[i] * 255;
           if (this.md.multi && cm.length > 2 && cm[2]) skin = cm[2].getAsFloat32Array().slice();
           if (this.md.multi && cm.length > 3 && cm[3]) face = cm[3].getAsFloat32Array().slice();
+          if (this.md.multi && cm.length > 1 && cm[1]) hair = cm[1].getAsFloat32Array().slice();
           if (this.md.multi && root.KhHandRoi) root.KhHandRoi.islands(o, skin, face, m.width || this.mw, m.height || this.mh);
           if (px && root.KhHandRoi && this.pocketsOn !== false && (m.width || this.mw) === this.mw && (m.height || this.mh) === this.mh)
-            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted);
+            this.pockets = root.KhHandRoi.pockets(o, px, this.mw, this.mh, skin, face, lifted, hair);
           res = { data: o, w: m.width || this.mw, h: m.height || this.mh, model: this.md.multi ? "multiclass" : "" };
         });
         // the hand detail pass (see segmenter-worker.js)

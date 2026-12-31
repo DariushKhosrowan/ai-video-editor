@@ -209,7 +209,7 @@ def _skin_like(c: np.ndarray) -> np.ndarray:
 
 
 def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = None, face: Optional[np.ndarray] = None,
-            lifted: bool = False) -> np.ndarray:
+            lifted: bool = False, hair: Optional[np.ndarray] = None) -> np.ndarray:
     """P11 (mirror of KhHandRoi.pockets): enclosed room pockets — a small patch of wall his hand and his face close in
     on, which the person model fills at ≈ 1.0 (no edge test reaches it; no valid scan). A patch of "person" whose
     colour (3×3 mean) matches the sure room's colour nearby (blocks of ≈ 40 camera px, ±4 blocks), mostly bordered by
@@ -271,7 +271,7 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
         sk = sk | (skin > 0.5)
     if face is not None:
         sk = sk | (face > 0.5)
-    nRoom = np.zeros(nl + 1); nPers = np.zeros(nl + 1); nSkin = np.zeros(nl + 1); nUn = np.zeros(nl + 1); sD = np.zeros((4, nl + 1))
+    nRoom = np.zeros(nl + 1); nPers = np.zeros(nl + 1); nSkin = np.zeros(nl + 1); nHair = np.zeros(nl + 1); nUn = np.zeros(nl + 1); sD = np.zeros((4, nl + 1))
     cmean = cs / np.maximum(area, 1)[:, None]
     pers = (q >= 128) & ~cand
     dark = (col * np.array([0.299, 0.587, 0.114], F32)).sum(-1) < 0.2   # his beard / hair (for the both-sides test)
@@ -293,14 +293,22 @@ def pockets(person: np.ndarray, rgb: np.ndarray, skin: Optional[np.ndarray] = No
         nRoom += np.bincount(la[r_], minlength=nl + 1)
         nPers += np.bincount(la[p_], minlength=nl + 1)
         nSkin += np.bincount(la[p_ & sk[ty, tx]], minlength=nl + 1)
-        sD[di] = np.bincount(la[p_ & (sk[ty, tx] | dark[ty, tx])], minlength=nl + 1)
+        if hair is not None:
+            nHair += np.bincount(la[p_ & (hair[ty, tx] > 0.5)], minlength=nl + 1)
+        # the sides: with the multiclass classes, only his skin, face or hair (beard) classes — a watch between his hand
+        # and a sleeve has clothes on one side; without them, skin-coloured or dark (beard) probes
+        side = ((skin[ty, tx] > 0.5) | (face[ty, tx] > 0.5) | (hair[ty, tx] > 0.5)) if (hair is not None and skin is not None and face is not None) else (sk[ty, tx] | dark[ty, tx])
+        sD[di] = np.bincount(la[p_ & side], minlength=nl + 1)
         un = np.sqrt(((col[ty, tx] - cmean[la]) ** 2).sum(-1)) > 0.1
         nUn += np.bincount(la[p_ & un], minlength=nl + 1)
     a_ = area[idx]; nP = nPers[idx]; nR = nRoom[idx]; nS = nSkin[idx]
     # clearly unlike him round it: most of the border's probes differ from the patch's mean colour
-    sm = np.maximum(2, 0.2 * nP)
+    # with the multiclass model's hair class: a patch mostly in his hair is a gap in it (not opened), and the sides need
+    # only 2 probes each; without it (Balanced) each side needs a fifth of the border (hair highlights look like skin)
+    sm = np.full(nP.shape, 2.0) if hair is not None else np.maximum(2, 0.2 * nP)
+    noHair = nHair[idx] < 0.4 * np.maximum(nP, 1)
     acc = ((a_ >= (16 if lifted else 12)) & (a_ <= 0.04 * n) & (nR <= 0.25 * (nP + nR)) & (nS >= 0.3 * nP) & (sd[idx] / np.maximum(a_, 1) <= (0.035 if lifted else 0.06))
-           & (nUn[idx] >= 0.6 * nP) & (nP > 0)
+           & (nUn[idx] >= 0.6 * nP) & (nP > 0) & noHair
            # not a dark patch: in a dark room his hair, an eyebrow or a wristband between skin matches the dark wall
            & ((cmean[idx] * np.array([0.299, 0.587, 0.114], F32)).sum(-1) >= 0.2)
            # closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and
@@ -485,7 +493,7 @@ class MediaPipeModel:
         if self.model != "multiclass":
             return pockets(c[..., -1], rgb, lifted=self.skip_detail)
         person = islands(np.clip(1.0 - c[..., 0], 0, 1), c[..., 2], c[..., 3])   # 0 = background
-        person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail)
+        person = pockets(person, rgb, c[..., 2], c[..., 3], lifted=self.skip_detail, hair=c[..., 1])
         if not self.detail or self.skip_detail:
             return person
         H, W = frame.shape[:2]

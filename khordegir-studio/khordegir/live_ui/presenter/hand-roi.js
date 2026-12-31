@@ -97,7 +97,7 @@
       lab: new Int32Array(n), stack: new Int32Array(n), pix: new Int32Array(n), prb: new Int32Array(4 * n), pm: new Float32Array(n * 3 + 3), okL: new Uint8Array(n + 1) };
     return B0;
   }
-  function pockets(person, rgba, mw, mh, skin, face, lifted) {
+  function pockets(person, rgba, mw, mh, skin, face, lifted, hair) {
     const n = mw * mh;
     if (!rgba || rgba.length < n * 4) return 0;
     const hist = new Int32Array(256);
@@ -153,7 +153,7 @@
     for (let i0 = 0; i0 < n; i0++) {
       if (!cand[i0] || lab[i0]) continue;
       nl += 1; let sp = 0, np = 0, nq = 0; stack[sp++] = i0; lab[i0] = nl;
-      let cr = 0, cg = 0, cb = 0, sd = 0, nRoom = 0, nPers = 0, nSkin = 0; const sD = [0, 0, 0, 0];
+      let cr = 0, cg = 0, cb = 0, sd = 0, nRoom = 0, nPers = 0, nSkin = 0, nHair = 0; const sD = [0, 0, 0, 0];
       while (sp) {
         const k = stack[--sp], x = k % mw; pix[np++] = k;
         cr += col[k * 3]; cg += col[k * 3 + 1]; cb += col[k * 3 + 2]; sd += dB[k];
@@ -171,13 +171,20 @@
           prb[nq++] = t;
           const isSkin = (skin && skin[t] > 0.5) || (face && face[t] > 0.5) || skinLike(col[t * 3], col[t * 3 + 1], col[t * 3 + 2]);
           if (isSkin) nSkin += 1;
-          if (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2) sD[d] += 1;   // or his dark beard / hair
+          if (hair && hair[t] > 0.5) nHair += 1;
+          // the sides: with the multiclass classes, only his skin, face or hair (beard) classes — a watch between his hand
+          // and a sleeve has clothes on one side; without them, skin-coloured or dark (beard) probes
+          if (hair && skin && face ? (skin[t] > 0.5 || face[t] > 0.5 || hair[t] > 0.5)
+            : (isSkin || 0.299 * col[t * 3] + 0.587 * col[t * 3 + 1] + 0.114 * col[t * 3 + 2] < 0.2)) sD[d] += 1;
         }
       }
       if (!nPers || np < (lifted ? 16 : 12) || np > 0.04 * n || nRoom > 0.25 * (nPers + nRoom) || nSkin < 0.3 * nPers || sd / np > (lifted ? 0.035 : 0.06)) continue;
       // closed in BETWEEN him: skin (or his dark beard) on both sides, each ≥ a fifth of the border — left and right, or
       // above and below — not the edge of a sleeve or a gap in his hair (mostly hair round it)
-      const sm = Math.max(2, 0.2 * nPers);
+      // with the multiclass model's hair class: a patch mostly in his hair is a gap in it (not opened), and the sides
+      // need only 2 probes each; without it (Balanced) each side needs a fifth of the border (hair highlights look like skin)
+      if (hair && nHair >= 0.4 * nPers) continue;
+      const sm = hair ? 2 : Math.max(2, 0.2 * nPers);
       if (!((sD[0] >= sm && sD[1] >= sm) || (sD[2] >= sm && sD[3] >= sm))) continue;
       // clearly unlike him round it: most of the border's probes differ from the patch's mean colour
       let nu = 0; const mr = cr / np, mg = cg / np, mb = cb / np;
