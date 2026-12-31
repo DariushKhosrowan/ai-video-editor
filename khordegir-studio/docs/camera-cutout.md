@@ -6,31 +6,45 @@ background scan; Presenter polish; auto-framing; one Reset button.
 
 ## Resume here
 
-* **Status (2026-12-31):** P0–P12 merged to `master` (commits table). P12 = the owner's dim-room frames: his **eyes**
-  went see-through / dark (eye whites the wall's colour were opened as "pockets" / keyed out) → a **face guard**: a
-  vendored face detector (BlazeFace short range) gives his face oval, the mask is 1 there and the composite keeps
-  alpha 1; the **wrist hole** (a watch by a dark sleeve taken for a pocket) is gone; **speed**: Best steps down to
-  Balanced only on a sustained median > 30 ms (not one spike), the hand detail pass switches itself off when slow,
-  and the status line shows the model's ms by step. All gates held (see "P12").
-* **Next step:** a screenshot of the status line from his PC (Best, dim room): `prep · model · post · face · detail`
-  says where the 79 ms went. Then the edge goals left from P12's first brief: finger slivers / grey between fingers,
-  dark bites along finger edges (colour decontamination), Best's blocky hair edge (guided upsampling).
-* **For the owner:** Person model **Auto** (Best on the RTX 3050). **Re-scan the background** under the light you
-  record with (Camera panel → Re-scan background). `docs/on-camera-guide.md`.
+* **Status (2026-12-31):** P0–P13 merged to `master` (commits table). P13 = speed without GPU stalls (worker GL copies
+  measured against the CPU resize on the PC itself, one packed read-back for Best's classes, async stats read-backs,
+  `copy · wait · … · draw` in the status line), the **colour guided filter** (no grey slivers between / along fingers or
+  at the shoulder, Best's hair edge follows the picture), **colour decontamination** (no dark specks / bitten finger
+  edges), brightness-adaptive eps and the hand detail pass on dim frames (dim-room hands). See "P13".
+* **Next step:** a screenshot of the status line from his PC (Auto/Best, dim room): `person model Best (GPU) N ms
+  (copy · wait · prep · model · post · face · detail · draw)` — the on-PC speed check still needs it (the sandbox has no
+  GPU). If he still sees dark eyes: one frame of the raw camera (● recording raw camera) beside the composite. Then
+  item 8, the **Personal model** (plan below, not started).
+* **For the owner:** Person model **Auto** (Best on the RTX 3050) — nothing else to set; P13's new steps are on by
+  default. **Re-scan the background** under the light you record with (Camera panel → Re-scan background).
+  `docs/on-camera-guide.md`.
 * **Verify:**
   ```bash
   cd khordegir-studio
-  PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium)
-  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py tests/test_presenter_p11_pocket.py tests/test_presenter_p12_face.py
+  PY=/workspace/work/venv-cutout/bin/python   # any Python with numpy, scipy, pytest, Pillow, playwright (+ chromium), ai-edge-litert, onnxruntime
+  export PLAYWRIGHT_BROWSERS_PATH=/workspace/work/pw-browsers
+  $PY -m pytest -q tests/test_presenter_ml_matte.py tests/test_presenter_export_ml.py tests/test_presenter_export.py tests/test_presenter_camera_reset.py tests/test_presenter_p9_hands_lag.py tests/test_presenter_p10_dim_lag.py tests/test_presenter_p11_pocket.py tests/test_presenter_p12_face.py tests/test_presenter_p13_speed_edges.py
   npm run lint                                    # from the repo root
   ```
-  P12 harness: `/workspace/work/perf/p12/` — `final12.sh` (all gates), `post.sh`, `smoke_worker.py` (worker path),
-  `owner12.sh` + `montage.py` (→ `/workspace/work/perf/cutout-p12.png`).
-  P11 harness: `/workspace/work/perf/p11/` — `final11.sh` (all gates), `gbest.sh` (Best gates), `runset11.sh`,
-  `owner.sh` + `montage.py` (owner frame → `/workspace/work/perf/cutout-p11.png`), `latency.sh` (pockets on / off).
-  P10 harness: `/workspace/work/perf/p10/final.sh` (all gates → `out/final.txt`, `out/fin-*.txt`). Older harness: `/workspace/work/perf/cutout-harness` — `prepare5.py` / `prepare5move.py` (the hand-gap
-  and fast-move clips), `run_live.py --lag N --model M`, `metrics5.py` (gap / halo), `montage5.py`
-  (→ `/workspace/work/perf/cutout-handgap.png`).
+  (one file at a time if the 120-s command limit bites: `/workspace/work/perf/p13/tests.sh TAG REPO`, detached.)
+  P13 harness: `/workspace/work/perf/p13/` — `gt.py` (ground truth + grey / dim / dark sets in `sets/`), `run_live.py`
+  (real worker + engine, metrics → `out/live-*.json`), `gates.sh REPO TAG` (all gate runs → `out/gates-TAG.txt`),
+  `colerr.sh` (edge colour on black), `band.py` (Dim & blur light band), `worker_bench.py` (worker ms by step, `--gpu
+  force` = GPU delegate on SwiftShader), `engine_bench.py` (stage GPU cost), `montage.py`, `bg.sh` (detached runs).
+  The P8–P12 harness folders (`p12`, `p11`, `p10`, `cutout-harness`) are gone from this sandbox.
+* **Personal model (item 8) — plan, not started:**
+  1. `python3 -m khordegir.cutout_teach` — records 2–3 min of the raw camera (Iriun 1280×720) while he talks, waves,
+     raises both hands, turns his head, plus a fresh 5-s background scan; also under each light he records with.
+  2. `cutout_train`: labels offline with the heavy teacher (BMV2 + the scan; frames whose scan check fails → MODNet +
+     multiclass ensemble, the hand detail pass, the P11–P13 refinements), keeps frames whose teachers agree (IoU ≥ 0.97)
+     as labels; fine-tunes a small student (MobileNetV3-LRASPP, 256×256, from the multiclass model's person head or
+     ImageNet weights) on his RTX 3050 (PyTorch CUDA; ≈ 20–40 min) with augmentation (brightness 0.2–1.2×, warm/cool
+     white balance, sensor noise, blur, flips, small crops); exports ONNX (opset 17, fp16) for the live worker
+     (onnxruntime-web WebGL/WebGPU, vendored under `vendor/onnxruntime-web/`, no runtime network) and the export.
+  3. `cutout_eval`: held-out frames (last 20 %) — IoU, hand-gap wall, edge error, face holes vs the current model; promote
+     only if it beats it on all four; versions `Personal model vN` in `presenter/personal/`, `current` symlink, one-click
+     roll-back.
+  4. Docs with exact owner steps; then Studio buttons under Advanced → Person model ("Teach it my room").
 * **Open decisions:** none blocking (see "Decisions").
 
 ## Diagnosis of the old pipeline (before this branch)
@@ -94,6 +108,9 @@ The old room key stays, selectable as Matte → "Room key (old)".
 - [x] P6 — tests, comparison image, docs (STUDIO-FEATURES, `docs/on-camera-guide.md`), merge to master
 - [x] P7 — edge polish: hair-aware band, edge colour guard on the person-model matte, dark-pixel motion in the temporal hold
 - [x] P8 — hand gap and moving halo: matte/picture sync, stale-scan guard, square model by default, colour choke, shrink-only in motion
+- [x] P9–P12 — hands / lag mode / pockets / face guard (sections below)
+- [x] P13 — speed without GPU stalls, colour guided filter, colour decontamination, dim-room hands
+- [ ] P14 — Personal model (plan in "Resume here")
 
 ### P7 — edge polish (what changed and why)
 
@@ -438,6 +455,83 @@ measured here — the new status-line split says which step is slow; Balanced di
 earlier P12 edge goals (finger slivers, colour decontamination of finger edges, Best's blocky hair edge) were set
 aside for this urgent pass.
 
+### P13 — speed without GPU stalls, clean finger / shoulder edges, dim-room hands (what was wrong, what changed)
+
+**Harness rebuilt.** The P8–P12 harness folders and venv were gone from the sandbox, so P13 has its own (outside the
+repo, `/workspace/work/perf/p13/`): Pexels 4586958 (a man waving on a seamless backdrop) → ground truth from BMV2 with an
+estimated clean plate (`gt.py`), composited over a synthetic **grey room** (`grey`), a **dim warm room** (`dim`, ×0.3 +
+sensor noise) and a **dark room lit on his face** (`dark`); `run_live.py` runs the REAL segmenter worker (MediaPipe,
+CPU in the sandbox) + `KhCutout` (640×360) per frame and scores the full-resolution matte view. Numbers are not
+comparable with the P8–P12 tables (other clip, other metric code): every row below is P12 master (`daeeb91`) vs P13 on
+the same harness. Metrics: *gap kept* = room inside the 28-px closing of his outline kept > 0.3; *halo px* = room
+kept > 0.5 within 40 px of him per outline pixel; *ghost* = alpha left where he was a frame ago, ≥ 6 px from him now.
+
+**1 · Speed (Best 79 ms / camera→picture 67 ms on his PC).** Not measurable here (no GPU: SwiftShader), so the cost was
+taken apart in the code and with the worker harness (`worker_bench.py`, CPU delegate; `--gpu force` runs the GPU
+delegate's code path on SwiftShader):
+* **The model's copy was a lazy CPU resize.** `createImageBitmap(frame, {resizeWidth, resizeQuality: "high"})` returns
+  at once (0.1 ms) and the real work — a read-back of the whole 1280×720 frame plus a high-quality CPU scale — is paid
+  later, inside "prep" (the low-light read-back) or, with the lift off, inside "model": 15 of Balanced's 27 ms in the
+  sandbox (`resizeQuality` low 9 ms). The worker now has its own WebGL2 copier (`makeResizer`): the frame is uploaded
+  once, every copy (model 256², hand crop 256², face crop 128²) is a box-filtered draw + one small RGBA8 read-back, and
+  the low-light lift works on that copy in place (no canvas, no second read-back). Which way is faster is **measured on
+  the PC itself** (first 24 frames alternate, the faster median of prep + model is kept: the status line's `gl 1/0`);
+  on SwiftShader the CPU resize wins (software GL), so the sandbox keeps the old path.
+* **Best's class masks: 4 synchronous float read-backs → 1.** On the GPU delegate every `getAsFloat32Array()`
+  (person, body skin, face skin, hair) was its own `readPixels` stall (1 MB a frame). `packRead` draws them into one
+  RGBA8 picture in MediaPipe's own context (its GL state saved and restored) and reads 256 kB once; the detail pass's
+  mask the same way. Checked on the GPU delegate (SwiftShader): identical to the float path (max difference 1/255).
+* **No sync read-back on the stage thread.** The 32×18 stats (every 10th frame) and scan check (every 8th) now go
+  through a pixel-pack buffer + fence and are picked up a frame or two later (`asyncRead: false` = old way); same numbers
+  (test).
+* **The status line says where the time goes** (for his screenshot): `copy` (page's frame copy) · `wait` (frame queued in
+  the worker, e.g. behind the face detector) · `prep` · `model` · `post` · `face` · `detail` · `draw` (stage process +
+  composite).
+* Not done (no evidence without his screenshot): moving the face detector off the worker's queue; it shows as `wait`.
+
+**3 · 4 · 5 · Grey slivers between / along fingers and at the shoulder, dark bites, blocky Best edge.** Cause: the guided
+filter followed the camera **luma** — his orange shirt and his skin have about the wall's brightness, so there the
+filter had no edge to follow and the blocky 256-texel mask showed through (jagged grey wall along the shoulder, grey in
+finger gaps); the edge pixels were then un-mixed with a wall guess and divided by a small alpha (dark specks / bitten
+finger edges, grey fringe). Changes:
+* **Colour guided filter** (He et al. §3.5; `FS_GFPACK3` / `FS_BOX4` / `FS_GFCOEF3` / `FS_GFAPPLY3`, 4 half-float MRT
+  targets, a 3×3 solve per pixel, coefficients applied per output pixel to the full-resolution colour; export
+  `presenter_ml.color_gf_coef`, param `gfColor`, default 1). This is also the edge-aware upsampling of Best's mask
+  (item 5): the hair top / ear follow the picture, not the 256 texels.
+* **Colour decontamination** (`u_decon`, default 1): an edge pixel's colour = its un-mixed colour blended, the softer
+  it is, toward his sure colours round it (8 directions × 3 radii, alpha ≥ 0.93, weighted by likeness) — never a
+  mix with the wall; also in Blur / Dim & blur (room un-mix).
+* Ablation: the matte gain is all the colour guided filter (Balanced grey with `gfColor: 0` = P12 exactly); the colour
+  gain is decontamination.
+
+**6 · Dim / dark-room hands.** * **eps follows the scene's brightness** (`gfAdapt`, eps × clamp((luma/0.42)², 0.35, 1);
+an edge's contrast scales with the exposure, a fixed eps sent dim edges back to the mask). Floor 0.15 was tried first:
+dark-room halo 0.26 → 0.29 px (sensor noise) → 0.35 (dark halo 0.17). * **The hand detail pass runs on lifted (dim)
+frames** with the full frame's levels applied to the crop (`detailDim`, default on; P10's own-levels crop had failed):
+dim gap kept 26.3 → 22.4 %, dark 37.8 → 31.8 %.
+
+**2 · Dark eyes in a dim room.** Not reproduced in any pipeline step: on the dim and dark sets the composite's eye
+regions are 4–6 % *brighter* than the camera's (the polish exposure lift), on the grey set 2–3 % darker (the gentle
+contrast curve) — no step darkens the eyes more than the face, and the P12 face guard keeps alpha 1 there. So dark
+eyes on his PC come from the camera picture (Iriun's exposure / noise reduction, or a ceiling lamp's shadow in the eye
+sockets). Next step if he still sees it: a frame of the **raw** camera (● recording raw camera) next to the composite.
+
+**7 · Dim & blur light band.** Light band (ring 1–10 px outside his true edge vs the room 14–30 px out, Best, dim set):
++6.8 % → +4.4 %. What is left is the wall still kept between his fingers in the dim room (gap kept 22 %), shown
+undimmed against the dimmed room — not reached ~0.
+
+| Clip | P12 (daeeb91) IoU / edge / gap kept / halo px / ghost | P13 IoU / edge / gap kept / halo px / ghost |
+|---|---|---|
+| Grey room, Balanced | 0.9889 / 0.115 / 28% / 0.073 / 0.039 | 0.9935 / 0.063 / 12% / 0.038 / 0.017 |
+| Grey room, Best | 0.9912 / 0.105 / 11% / 0.013 / – | 0.9954 / 0.051 / 0.2% / 0.0001 / 0.0001 |
+| Dim room, Best | 0.983 / – / 52% / 0.17 / – | 0.9892 / 0.098 / 24% / 0.069 / 0.032 |
+| Dark face-lit room, Best | 0.975 / – / 56% / 0.26 / – | 0.9801 / 0.157 / 36% / 0.147 / 0.061 |
+| Dim room, Balanced | 0.961 / – / 30% / – / – | 0.9647 / 0.149 / 18% / 0.060 / 0.009 |
+| Lag mode (person lost) | – | Balanced 0.06%, Best 0.16% |
+| Edge colour on black, grey room (specks / grey leak) | Balanced 21% / 8.7%, Best 22% / 6.7% | Balanced 1.7% / 3.1%, Best 1.2% / 1.0% |
+
+New harness (/workspace/work/perf/p13, Pexels 4586958 over synthetic rooms, SwiftShader CPU): not comparable with P8–P12 tables. Live/export parity IoU 0.993 on a real frame. Presenter tests 67 passed; npm run lint clean.
+
 ## Commits
 
 | Phase | Commit | What |
@@ -463,6 +557,7 @@ aside for this urgent pass.
 | P10 | b43af71 | motion-compensated lag mode (FS_FLOW), hand detail floor, mask floor + colour key (JS + Python), Auto = Balanced, tests, this file; merged to master |
 | P11 | f89e5ee…(merge) | pockets pass (JS + Python + export), rim, guards, Best 0.4 cut, Auto = Best on GPU, P11 test, this file; merged to master |
 | P12 | a564aba, (merge) | face guard (BlazeFace oval, mask + composite floor, JS + Python + export), beard side near the face only (wrist), sustained-median Best step-down, detail pass self-off, step timing in the status line, P12 test; merged to master |
+| P13 | 356f4fa, (merge) | GPU copy for the model input (auto-picked), one read-back for Best class masks, non-blocking stats, colour-aware guided filter (live + export), colour decontamination at soft edges, brightness-adaptive eps, hand detail pass in dim rooms, step timing copy/wait/draw, P13 test; merged to master |
 
 ## Left / ideas
 
