@@ -360,7 +360,7 @@ def test_ui_wiring_features_and_build_lists():
         assert "khordegir-studio/khordegir/live_ui/branding-ui.js" in pkg["scripts"][s], s
     node = shutil.which("node")
     if node:
-        js = ("const B=require(%s);const p={brandIntro:true,brandEnd:true,brandEndSec:12};"
+        js = ("const vm=require('vm'),fs=require('fs');const m={exports:{}};vm.runInNewContext(fs.readFileSync(%s,'utf8'),{module:m,globalThis:{}});const B=m.exports;const p={brandIntro:true,brandEnd:true,brandEndSec:12};"
               "console.log(JSON.stringify([B.anyOn({}),B.anyOn(p),B.onParts(p),B.summary({}),B.summary(p,{name:'N',handle:'@h',rtl:true})]))"
               % json.dumps(str(LIVE_UI / "branding-ui.js")))
         out = subprocess.run([node, "-e", js], capture_output=True, text=True, timeout=30, cwd="/")
