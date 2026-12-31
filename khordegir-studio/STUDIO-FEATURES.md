@@ -82,6 +82,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Ready to record?** — a quick look before a take: **Framing** (face found, centred, headroom, not too small), **Focus** (sharp, not soft), **Light** (bright enough, not blown out, no strong light behind you), **Mic** (sound arrives, good level, no clipping, quiet room). Each line green / amber / red with one sentence on what to fix; **● Record now** starts the take (countdown as usual). Nothing is changed — it only looks and listens | Record → Ready to record? · **Alt+R** |
+| **Run Ready check before every take** — Record opens Ready to record? first instead of starting; its ● Record now (or Record again while it is open) starts the take with the countdown as usual. X's automatic retake starts at once. Off by default | Record → Run Ready check before every take |
 | **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
 
 ## Lens cue on hook lines (2026-12-31)
@@ -89,6 +90,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
+| **Lens cue on the phone prompter** — the phone / second-screen prompter (/prompter) shows the same cue on hook lines at its top edge; **👁 Lens (L)** switches it on that screen (remembered there), otherwise it follows the Studio's View switch | /prompter → 👁 Lens · **L** |
 
 ## Natural look (2026-12-31)
 

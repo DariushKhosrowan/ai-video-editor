@@ -696,6 +696,21 @@
    "before": "(new) — only Podcast voice cleaned the room",
    "after": "Export → **Gentle room & echo reduction on finished videos** (also Export… → Podcast voice section, Gentle / A little more; off by default): a light chain on the finished audio — soft high-pass, tracked FFT noise reduction (6 / 10 dB), a slow downward expander on the echo tails between words (4 / 7 dB); picture copied, music bed untouched (the step runs before music and branding). CLI `khordegir finish <take> --room-clean gentle|more`",
    "selector": "#mRoomClean,#exRoomClean,#exRoomCleanAmount"
+  },
+  {
+   "id": "lens_cue_phone",
+   "before": "the lens cue was only in the Studio's own prompter",
+   "after": "The phone / second-screen prompter (/prompter) shows the same **Look at the lens ▲** cue on hook lines; **👁 Lens (L)** switches it on that screen (remembered there), else it follows View → Eye-contact cue on hook lines",
+   "selector": "[data-feature='prompter.lens_cue']",
+   "prompter_ids": [
+    "bLens"
+   ]
+  },
+  {
+   "id": "ready_before_take",
+   "before": "Ready to record? only on demand (Alt+R)",
+   "after": "Record → **Run Ready check before every take** (off by default): Record opens Ready to record? instead of starting; its ● Record now — or Record again while it is open — starts the take. X's automatic retake starts at once",
+   "selector": "#mReadyBeforeTake"
   }
  ]
 }

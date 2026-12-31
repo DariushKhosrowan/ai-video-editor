@@ -213,7 +213,7 @@
       <footer><span class="sum" id="rcSum">Checking…</span><button type="button" id="rcClose">Close</button><button type="button" class="go" id="rcGo" title="Start the take (the countdown as usual)">● Record now</button></footer>`;
     document.body.appendChild(el);
     el.querySelector("[data-close]").onclick = close; $("rcClose").onclick = close;
-    $("rcGo").onclick = () => { close(); if (S().record) S().record(); };
+    $("rcGo").onclick = () => { close(); S().readyGo = true; if (S().record) S().record(); };
     R.el = el;
     return el;
   }
@@ -313,5 +313,5 @@
     if (ev.code === "KeyR" || (!ev.code && /^r$/i.test(ev.key))) { ev.preventDefault(); toggle(); }
   }, true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
-  root.KhReadyCheck = Object.assign({}, API, { open, close, toggle, healthTick, health: () => R.health.last, rows: () => R.rows, _R: R });
+  root.KhReadyCheck = Object.assign({}, API, { open, close, toggle, isOpen: () => !!(R.el && !R.el.hidden), healthTick, health: () => R.health.last, rows: () => R.rows, _R: R });
 })(typeof window !== "undefined" ? window : globalThis);
