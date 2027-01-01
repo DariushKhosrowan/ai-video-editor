@@ -86,6 +86,15 @@ body.cc-rev #ccText { visibility: hidden; }
 #ccInfo span { background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; }
 #ccInfo .paused { color: #ff8a8a; opacity: 1; }
 body.camclose.lens-hook #ccStrip { box-shadow: inset 0 3px 0 var(--p-acc, #ffcc4d), 0 4px 18px rgba(0,0,0,.35); }
+/* v2: while a take records, the slide/screen preview shrinks to a small bottom-left thumbnail (click: bigger for 4 s).
+   Never when the take crops this tab to #stageBox (then its on-screen size is the recording). */
+body.camclose.cc-rec #stageBox { position: fixed !important; left: 12px !important; bottom: 12px !important; top: auto !important; width: 160px !important; height: 90px !important;
+  z-index: 64; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,.5); cursor: zoom-in; transition: width .25s, height .25s; }
+body.camclose.cc-rec #stageFrame { transform: scale(0.083333) !important; transform-origin: 0 0 !important; }
+body.camclose.cc-rec.cc-big #stageBox { width: 480px !important; height: 270px !important; cursor: zoom-out; }
+body.camclose.cc-rec.cc-big #stageFrame { transform: scale(0.25) !important; }
+body.camclose.cc-rec #stageBox::after { content: ""; position: absolute; inset: 0; }
+body.camclose.cc-rec #camPreview { display: none !important; }
 #ccHot { position: fixed; top: 0; left: 0; right: 0; height: 5px; z-index: 65; display: none; }
 body.camclose #ccHot { display: block; }
 body.camclose #controls { position: fixed; right: 12px; bottom: 12px; left: auto; top: auto; width: auto; padding: 6px 8px; gap: 6px; border-radius: 12px;
@@ -165,6 +174,12 @@ body.camclose #ccBtns { display: inline-flex; }
     const mb = $("menubar");
     if (mb) mb.addEventListener("mouseleave", () => { clearTimeout(cc.revealTimer); cc.revealTimer = setTimeout(() => document.body.classList.remove("cc-reveal"), 700); });
     document.addEventListener("mousemove", wake, { passive: true });
+    const sb = $("stageBox");
+    if (sb) sb.addEventListener("click", () => {
+      if (!document.body.classList.contains("cc-rec")) return;
+      const big = document.body.classList.toggle("cc-big"); clearTimeout(cc.bigTimer);
+      if (big) cc.bigTimer = setTimeout(() => document.body.classList.remove("cc-big"), 4000);
+    });
     if (window.ResizeObserver) new ResizeObserver(() => { if (cc.on) measure(); }).observe($("ccView"));
   }
   function syncPanel() {
@@ -566,16 +581,22 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.running = !S().countingDown;   // rehearsal (C) or mid-take: scroll now; from a countdown: at "rolling"
     document.body.classList.add("camclose");
     migrateV2(); voiceBtn(); layout(); loadBeat(); screen(true); startEngine(); wake(); kick();
+    if (S().rec && !S().countingDown) thumb(true);   // entered mid-take
   }
   function exit() {
     if (!cc.on) return;
     cc.on = false; cc.auto = false; cc.running = false;
-    document.body.classList.remove("camclose", "cc-reveal");
+    document.body.classList.remove("camclose", "cc-reveal"); thumb(false);
     if ($("ccPanel")) $("ccPanel").hidden = true;
     stopEngine(); screen(false);
     if (S().fitPrompter) S().fitPrompter();
   }
   const toggle = () => (cc.on ? exit() : enter(false));
+  function thumb(on) {
+    const ok = on && cc.on && !(S().stageCaptured && S().stageCaptured());
+    document.body.classList.toggle("cc-rec", !!ok);
+    if (!ok) { document.body.classList.remove("cc-big"); clearTimeout(cc.bigTimer); }
+  }
   // the Studio's take: countdown → rolling → pause / resume → stop
   function onTake(phase, o) {
     if (phase === "countdown") {
@@ -583,12 +604,12 @@ body.camclose #ccBtns { display: inline-flex; }
       if (cc.on) { cc.running = false; if (cc.pacer) { cc.pacer.floor = null; cc.pacer.calib = []; cc.pacer.calibT = 0; } loadBeat(); info(); }
     } else if (phase === "rolling") {
       if (!cc.on) return;
-      cc.running = true; togglePause(false); kick(); info();
+      cc.running = true; togglePause(false); kick(); info(); thumb(true);
     } else if (phase === "pause" || phase === "resume") {
       if (cc.on) togglePause(phase === "pause");
     } else if (phase === "stop") {
       if (!cc.on) return;
-      cc.running = false; info();
+      cc.running = false; info(); thumb(false);
       if (cc.auto && !(o && o.retake)) exit();
     }
   }
@@ -632,7 +653,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };
