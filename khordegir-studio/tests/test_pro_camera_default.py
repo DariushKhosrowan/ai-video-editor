@@ -11,7 +11,7 @@ import pytest
 
 from khordegir import pro_camera as pro
 from khordegir import smart_look as sl
-from khordegir.paths import PKG_DIR
+from khordegir.project import PKG_DIR
 
 PRES = PKG_DIR / "live_ui" / "presenter"
 CASES = [
