@@ -2,20 +2,20 @@ b009-airedacted.jpg: Cinematic still, 16:9. Stacks of old typewritten government
 
 b010-aicourtroom.jpg: Cinematic still, 16:9. An empty wood-panelled courtroom in shadow, a single spotlight on an evidence table holding manila case folders and an old reel-to-reel tape. No people, no faces, no text, no weapons. Symbolic.
 
-b040-aipackage.jpg: Cinematic still, 16:9. A long brown-paper package lying on the back seat of a 1950s American car, early morning light through the window, no people, no text. Symbolic reconstruction.
+b041-aipackage.jpg: Cinematic still, 16:9. A long brown-paper package lying on the back seat of a 1950s American car, early morning light through the window, no people, no text. Symbolic reconstruction.
 
-b068-aiembassy.jpg: Cinematic still, 16:9. A closed iron gate of a 1960s diplomatic compound on a quiet city street at dusk, street lamp glowing, no people, no flags, no signs, no text. Symbolic.
+b069-aiembassy.jpg: Cinematic still, 16:9. A closed iron gate of a 1960s diplomatic compound on a quiet city street at dusk, street lamp glowing, no people, no flags, no signs, no text. Symbolic.
 
-b069-aisurveillance.jpg: Cinematic still, 16:9. A 1960s reel-to-reel tape recorder with headphones and a telephoto camera on a tripod by a window with half-closed blinds, dim room, no people, no text. Symbolic of surveillance.
+b070-aisurveillance.jpg: Cinematic still, 16:9. A 1960s reel-to-reel tape recorder with headphones and a telephoto camera on a tripod by a window with half-closed blinds, dim room, no people, no text. Symbolic of surveillance.
 
-b070-aitornnote.jpg: Cinematic still, 16:9. Pieces of a torn handwritten note scattered on a 1960s office desk beside an ashtray, the handwriting blurred and unreadable, no people. Symbolic.
+b071-aitornnote.jpg: Cinematic still, 16:9. Pieces of a torn handwritten note scattered on a 1960s office desk beside an ashtray, the handwriting blurred and unreadable, no people. Symbolic.
 
-b077-airadio.jpg: Cinematic still, 16:9. Close-up of a 1960s police motorcycle radio handset hanging from its clip, chrome and black, shallow depth of field, street blurred behind, no people, no text. Symbolic.
+b078-airadio.jpg: Cinematic still, 16:9. Close-up of a 1960s police motorcycle radio handset hanging from its clip, chrome and black, shallow depth of field, street blurred behind, no people, no text. Symbolic.
 
-b078-aidictabelt.jpg: Cinematic still, 16:9. A thin blue vinyl dictation belt and a 1960s Dictaphone machine on a metal desk in a police radio room, cold light, no people, no legible text. Symbolic reconstruction.
+b079-aidictabelt.jpg: Cinematic still, 16:9. A thin blue vinyl dictation belt and a 1960s Dictaphone machine on a metal desk in a police radio room, cold light, no people, no legible text. Symbolic reconstruction.
 
-b085-aivinyl.jpg: Cinematic still, 16:9. A thin flexible plastic sound sheet spinning on a 1970s turntable in a dim bedroom, headphones beside it, no people, no legible text. Symbolic.
+b086-aivinyl.jpg: Cinematic still, 16:9. A thin flexible plastic sound sheet spinning on a 1970s turntable in a dim bedroom, headphones beside it, no people, no legible text. Symbolic.
 
-b088-aiscope.jpg: Cinematic still, 16:9. A vintage green oscilloscope screen showing sharp audio spikes in a dark acoustics laboratory, no people, no text. Symbolic.
+b089-aiscope.jpg: Cinematic still, 16:9. A vintage green oscilloscope screen showing sharp audio spikes in a dark acoustics laboratory, no people, no text. Symbolic.
 
-b097-aicuba.jpg: Cinematic still, 16:9. A cigar box, a folded vintage map of the Caribbean and a closed manila folder on a dark wooden desk under a green banker lamp, no people, no text. Symbolic.
+b098-aicuba.jpg: Cinematic still, 16:9. A cigar box, a folded vintage map of the Caribbean and a closed manila folder on a dark wooden desk under a green banker lamp, no people, no text. Symbolic.

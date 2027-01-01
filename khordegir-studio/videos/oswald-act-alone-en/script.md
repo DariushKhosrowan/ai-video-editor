@@ -1,6 +1,6 @@
 # Did Oswald Really Act Alone? The JFK Evidence on Trial
 
-_1970 words · about 13:08 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1969 words · about 13:08 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE PATSY
 
@@ -10,7 +10,7 @@ The other: a police tape, a silenced suspect, a spy agency. Lone gunman or consp
 
 ## PART 1 · DALLAS, 12:30
 
-Part one. What actually happened in Dealey Plaza? Friday, November 22, 1963. President Kennedy is in Texas. His open-top car rolls through downtown Dallas, past cheering crowds. At 12:30, the motorcade enters Dealey Plaza, under a schoolbook warehouse. The Texas School Book Depository. One of its newest workers was a 24-year-old named Lee Harvey Oswald. Shots ring out. Kennedy is hit in the neck, then fatally in the head. Texas Governor John Connally is badly wounded.
+Part one. What actually happened in Dealey Plaza? Friday, November 22, 1963. President Kennedy is in Texas. His open-top car rolls through downtown Dallas, past cheering crowds. At 12:30, the motorcade enters Dealey Plaza, under a schoolbook warehouse. The Texas School Book Depository. One of its newest workers: a 24-year-old named Lee Harvey Oswald. Shots ring out. Kennedy is hit in the neck, then fatally in the head. Texas Governor John Connally is badly wounded.
 
 At one o'clock, the president is pronounced dead at Parkland Hospital. Across the street, a bystander named Howard Brennan tells police he saw a man with a rifle in a sixth-floor corner window. By that window, police find a nest of boxes, and three empty cartridge cases on the floor. Hidden near the stairs, they find a bolt-action rifle with a telescopic sight.
 
