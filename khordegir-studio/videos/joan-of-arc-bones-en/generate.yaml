@@ -326,7 +326,7 @@ images:
 - file: b107-endcardshroud.jpg
   beat: 107
   subject: endcard_shroud
-  local: /workspace/work/kh-joan/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
   licence:
     name: Asho History's own thumbnail
     author: Asho History
@@ -334,7 +334,7 @@ images:
 - file: b107-endcardmonk.jpg
   beat: 107
   subject: endcard_monk
-  local: /workspace/work/kh-joan/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
   licence:
     name: Asho History's own thumbnail
     author: Asho History
