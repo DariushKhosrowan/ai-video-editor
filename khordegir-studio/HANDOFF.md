@@ -29,7 +29,15 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
 * **Export cost:** 1080p full-screen natural camera ≈0.68 s/frame with the preset vs 0.35 s plain Smart look (≈1.9×) on
   the sandbox CPU; live preview is GPU.
 * **Frames:** `/workspace/work/procam-*.png` (grade / cleanup / operator / room before–after, full preset).
-* **Left:** general + history suites on the branch, merge to master `--no-ff`.
+* **Tests on the branch (final):** general suite (browser skipped) **1198 passed / 0 failed / 195 skipped**;
+  `test_pro_camera.py` 26/26 and `test_smart_camera.py` 19/19 with Chromium; camera/presenter browser tests run in
+  chunks **94 passed / 2 failed**, both failing identically on master (pre-existing, not from this branch):
+  `test_presenter_browser.py::test_live_cutout_still_subject_does_not_flicker` (background-removal engine only, flicker
+  0.019 > 0.01) and `test_presenter_crop.py::test_stage_layer_runs_the_natural_camera_with_no_model` (headless Chromium
+  page closes mid-glide — `TargetClosedError` — on the sandbox's software GPU; same on origin/master).
+  `test_presenter_visuals_off.py::test_uncalibrated_dim_wall_with_lamp_is_cut_cleanly` needs >2 min (3 params, 106 s
+  alone) — give it a longer limit. History suite not rerun for this branch (no history code touched).
+* **Merged** to master `--no-ff` (after merging latest origin/master in; only KNOWN-BUGS.md had moved).
 
 ## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
 * **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
