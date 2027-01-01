@@ -164,7 +164,7 @@ def test_upload_only_mode_pauses_everything_but_the_jobs_and_resume_restores_it(
             assert pg.inner_text("#timer") == t1
             # Jobs & queue… opens over the screen
             pg.click("#pwQueue")
-            pg.wait_for_selector(f'#qBody tr[data-id="{jid}"]', timeout=10000)
+            pg.wait_for_selector(f'#qBody .q-row[data-id="{jid}"]', timeout=10000)
             pg.keyboard.press("Escape")
             pg.evaluate("document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
 
