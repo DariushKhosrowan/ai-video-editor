@@ -124,7 +124,7 @@ def test_paused_take_aligns_both_segments(tmp_path):
         f, side, _ = s.record(7, pause_at=3)
     rv = side["raw_voice"]
     assert len(side["pauses"]) == 1 and len(rv["pauses"]) == 1 and rv["segments"] == 2
-    assert rv["merged"], rv
+    assert rv["merged"], json.dumps(rv)
 
 
 @needs_browser
@@ -142,7 +142,7 @@ def test_one_sided_input_is_detected_remembered_and_recorded_mono(tmp_path):
         f, side, _ = s.record(6)
         assert s.errors == [], s.errors
     assert side["mic"]["side"] == "left" and side["raw_voice"]["channel"] == "left"
-    assert side["raw_voice"]["merged"] and _audio(f)["channels"] == 1
+    assert side["raw_voice"]["merged"] and _audio(f)["channels"] == 1, json.dumps(side["raw_voice"])
     assert _peak_db(f) > -4, "full level — no -6 dB mono mix of a one-sided input"
 
 
@@ -193,7 +193,7 @@ def test_mic_settings_panel_meter_coach_test_and_memory(tmp_path):
         pg.wait_for_function("/peak -?\\d+ · RMS/.test(document.getElementById('mmVal').textContent)", timeout=10000)
         pg.wait_for_function("/Perfect|Good|Hot|low|quiet|Clipping/i.test(document.getElementById('micCoach').textContent)", timeout=10000)
         pg.screenshot(path=str(tmp_path / "mic-settings.png"))
-        pg.evaluate("studio.micTestSeconds = 2")
+        pg.evaluate("studio.micTestSeconds = 6")  # a fresh fake capture starts at 0 s of the file: room tone until 4 s, then the voice
         pg.click("#micTest5")
         pg.wait_for_function("window.studio.micTestResult", timeout=20000)
         r = pg.evaluate("studio.micTestResult")
