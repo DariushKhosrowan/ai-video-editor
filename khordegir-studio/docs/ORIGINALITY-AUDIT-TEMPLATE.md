@@ -1,4 +1,4 @@
-# Mazda Podcast — Originality Audit
+# Asho History — Originality Audit
 
 Complete one copy for every new episode. This is an editorial review record, not a legal opinion or a guarantee of YouTube Partner Program approval.
 
@@ -14,7 +14,7 @@ Complete one copy for every new episode. This is an editorial review record, not
 ## 1. Independent concept
 
 - Our specific historical question:
-- Why this topic belongs on Mazda Podcast:
+- Why this topic belongs on Asho History:
 - Our original angle / interpretation:
 - What a viewer will learn here that a generic summary would not provide:
 
@@ -47,7 +47,7 @@ If no competitor was consulted, write: No competitor source used.
 ## 4. Original storytelling and creator contribution
 
 - What is the episode's central story, beyond a list of facts?
-- Which original synthesis, comparison or interpretation is contributed by Mazda Podcast?
+- Which original synthesis, comparison or interpretation is contributed by Asho History?
 - What editorial choices did the host make?
 - Where does the host distinguish evidence from inference or personal judgement?
 - Is the script independently written in the channel's own words?
@@ -66,7 +66,7 @@ If no competitor was consulted, write: No competitor source used.
 
 ## 6. Series-level repetition check
 
-Compare against the previous 3–5 Mazda Podcast episodes.
+Compare against the previous 3–5 Asho History episodes.
 
 - What is materially new about this episode's question, evidence and conclusion?
 - Which recurring channel elements remain (intro, outro, logo, calm visual grammar)?

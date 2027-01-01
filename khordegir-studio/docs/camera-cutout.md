@@ -1,6 +1,6 @@
 # Camera cutout — quality upgrade (branch `feature/camera-cutout-quality`)
 
-Owner's ask (2026-12-30): appear on camera (above all in the Mazda Podcast) and look natural — no wall band round the
+Owner's ask (2026-12-30): appear on camera (above all in the Asho History) and look natural — no wall band round the
 head, no stair-stepped edges, no ghosting hand; a "Blur background" and a "Dim & blur" look of his real room; a
 background scan; Presenter polish; auto-framing; one Reset button.
 

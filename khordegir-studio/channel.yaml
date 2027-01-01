@@ -1,8 +1,9 @@
 # Channel profile — read by `khordegir publish`, `khordegir playlist compile`, `khordegir new` and the master prompt
 # (`khordegir prompt --context`, Studio → Create → Copy master prompt). Edit freely; missing keys fall back to
-# khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Mazda Podcast channel theme" (a test checks it).
-name: Mazda Podcast
-handle: '@MazdaPodcast'              # confirmed 2026-12-26
+# khordegir/channel.py DEFAULTS. Keep `rules` in sync with PRINCIPLES.md → "Asho History channel theme" (a test checks it).
+name: Asho History
+handle: '@MazdaPodcast'              # the CURRENT YouTube handle (confirmed 2026-12-26); unchanged by the 2027-01-01 rename to Asho History
+former_names: [Mazda Media, Mazda Podcast, English Convey]   # renamed 2027-01-01 (Mazda from 2026-12-17; English Convey before)
 language: en
 goal: >-
   Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics
@@ -30,7 +31,7 @@ calm:                              # calm cinema defaults for every new episode 
   chapter_cards: true              # a gentle animated title card on the first beat of every chapter
   ambient: dust                    # fallback scene layer when the package gives none (choose per scene: snow, hearth, candle…)
 description:
-  welcome: Welcome to Mazda Podcast. Settle in, get comfortable, and join me for a calm story from history.
+  welcome: Welcome to Asho History. Settle in, get comfortable, and join me for a calm story from history.
   subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
   hashtags: ['#history', '#calmhistory', '#historystories']
   # order of the description; summary / chapters / sources / music / images come from the episode
@@ -46,13 +47,13 @@ schedule:
 authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33–#34, khordegir/authenticity.py, docs/authenticity.md)
   host:
     name: Dariush                  # first name only on air; never a surname, city or other personal details
-    show: Mazda Podcast
-    sign_on: I'm Dariush, and this is Mazda Podcast.   # right after the hook, within ~30 s; variations allowed
+    show: Asho History
+    sign_on: I'm Dariush, and this is Asho History.   # right after the hook, within ~30 s; variations allowed
     sign_on_examples:
-    - I'm Dariush, and this is Mazda Podcast.
-    - This is Mazda Podcast, and I'm Dariush.
-    - I'm Dariush. Welcome to Mazda Podcast.
-    - I'm Dariush, and tonight, on Mazda Podcast, we follow her into the city.
+    - I'm Dariush, and this is Asho History.
+    - This is Asho History, and I'm Dariush.
+    - I'm Dariush. Welcome to Asho History.
+    - I'm Dariush, and tonight, on Asho History, we follow her into the city.
   opening_types: [startling-fact, source-quote, mystery-question, vivid-moment]   # the hook's TYPE rotates, never its strength
   thumbnail_compositions: [portrait, object, document, landscape, architecture, scene, detail]
   checks:                          # soft WARNs in `khordegir lint` (calm-engine episodes)
@@ -66,7 +67,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   rules:                           # mirrored in PRINCIPLES.md #26–#30 and #33 (a test checks it)
   - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
   - Hook first; the first sentence (the first 3 seconds) is a strong hook — a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment — powerful content, calm delivery; never a greeting, a reflection or a bland setup.
-  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Podcast.", variations allowed); never a surname, city or other personal details, never before the hook.
+  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Asho History.", variations allowed); never a surname, city or other personal details, never before the hook.
   - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
   - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, authenticity.angle) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
   - Variety in form, never in calm or hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
@@ -83,7 +84,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   - A warm invitation such as “Come in from the cold” may be part of the hook only when it immediately creates a specific scene; never use a generic greeting that delays the hook.
   - For an explicitly selected Mystery / Current Events format, open on a concrete, verifiable human scene and state the stakes or conflict immediately; do not let atmosphere obscure what is at risk.
   - Do not stack multiple names, dates, specialist terms or abstract policy concepts in the first 30 seconds; introduce only what the viewer needs to understand the opening scene and question.
-  - Treat Mystery / Current Events as an explicit format exception, not the default Mazda Podcast subject promise; transfer useful opening mechanics without steering the channel away from calm history.
+  - Treat Mystery / Current Events as an explicit format exception, not the default Asho History subject promise; transfer useful opening mechanics without steering the channel away from calm history.
   checklist:                       # pre-publish, every episode (PRINCIPLES.md #30)
   - The first sentence is a strong hook (startling fact, source quote, mystery question or vivid moment), delivered calmly.
   - The host signs on with his first name right after the hook, within ~30 s; no surname or personal details.
@@ -114,7 +115,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
     status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
     text: |-
-      I'm Dariush, and Mazda Podcast is where I tell true stories from history, slowly, at the end of the day.
+      I'm Dariush, and Asho History is where I tell true stories from history, slowly, at the end of the day.
 
       I have always loved the moments the sources let slip: a worker's excuse for missing a shift, carved into a stone register; a doctor asked to dance for the ruler of Japan; a pay slip that gave a new mother extra bread. Those small, human details are what I go looking for.
 
@@ -151,7 +152,7 @@ rules:                             # the calm format, mirrored from PRINCIPLES.m
 - Avoid low-effort slideshows, repetitive stock sequences, generic narration of web pages and readings of material the channel did not create. Narration, visuals and editing must explain the specific story.
 - Complete ORIGINALITY-AUDIT.md for every episode, documenting its unique question, independent sources, original angle, distinct structure, creator contribution and asset provenance.
 - Monetization eligibility is a channel-level policy review, not a checklist guarantee. Copyright clearance, permission and reused-content eligibility are separate questions.
-- Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Mazda Podcast episode; it is the detailed editorial and growth guide.
+- Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Asho History episode; it is the detailed editorial and growth guide.
 - "Keep every default-channel upload aligned with the same promise: calm, source-led, human-scale history about how people lived and understood their world; use declared playlist exceptions deliberately."
 - Prioritise everyday life, ancient civilisations through human details, and customs or forgotten traditions; do not mix unrelated AI/mathematics explainers or contemporary political commentary into the channel by default.
 - Plan coherent topic clusters for the same viewer; judge a strategic direction across at least five related long-form episodes rather than pivoting after one upload.
@@ -174,12 +175,12 @@ series_types:                      # per-playlist format exceptions: a playlist 
       chapters: [6, 8]
     title_pattern: '{story}'       # no "| Calm History for Bedtime" suffix
     title_suffix: ''
-    default_tags: [history documentary, history explained, mazda podcast]
+    default_tags: [history documentary, history explained, asho history]
     music_profile: documentary     # music.py PRESETS["documentary"]: low atmospheric bed, ducks under the voice
     description:
       welcome: ''
-      subscribe: Subscribe to Mazda Podcast for the next episode of the series.
-      hashtags: ['#history', '#historydocumentary', '#mazdapodcast']
+      subscribe: Subscribe to Asho History for the next episode of the series.
+      hashtags: ['#history', '#historydocumentary', '#ashohistory']
       sections: [summary, chapters, sources, music, images, subscribe, hashtags]
     authenticity:                  # the hook types of this series (the contradiction cold open is its signature)
       opening_types: [contradiction, startling-fact, source-quote, mystery-question, vivid-moment]

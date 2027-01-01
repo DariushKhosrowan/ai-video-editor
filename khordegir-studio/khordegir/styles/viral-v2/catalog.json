@@ -3144,7 +3144,7 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
+     "help": "channel name under the subscribe slot (default: the brand — Asho History)"
     },
     "avatar": {
      "type": "string",
@@ -4198,7 +4198,7 @@
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Podcast",
+    "author": "Asho History",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -4725,12 +4725,12 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name (default: the brand — Mazda Podcast)"
+     "help": "channel name (default: the brand — Asho History)"
     },
     "handle": {
      "type": "string",
      "required": false,
-     "help": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)"
+     "help": "@handle (optional; default: the brand's, @MazdaPodcast for Asho History)"
     },
     "button": {
      "type": "string",
@@ -4772,7 +4772,7 @@
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "Mazda Podcast",
+    "channel": "Asho History",
     "at": "subscribe"
    }
   },

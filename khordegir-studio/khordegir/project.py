@@ -296,6 +296,9 @@ def load_project(
         raise FileNotFoundError(f"video.yaml not found in {pdir}")
 
     data = load_yaml(yaml_path.read_text(encoding="utf-8"))
+    if isinstance(data.get("theme"), str):  # theme alias (asho-history → mazda-media, history/themes.py THEME_ALIASES)
+        from .history.themes import resolve_theme
+        data["theme"] = resolve_theme(data["theme"])
     alias_map = build_alias_map()
     style = None
     if data.get("style"):

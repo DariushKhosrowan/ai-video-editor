@@ -1151,7 +1151,7 @@
         },
         "subscribe": {},
         "channel": {
-         "description": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
+         "description": "channel name under the subscribe slot (default: the brand — Asho History)"
         },
         "avatar": {
          "description": "subscribe-slot avatar (default: the brand logo)"
@@ -2753,10 +2753,10 @@
          "description": "the line on the card"
         },
         "channel": {
-         "description": "channel name (default: the brand — Mazda Podcast)"
+         "description": "channel name (default: the brand — Asho History)"
         },
         "handle": {
-         "description": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)"
+         "description": "@handle (optional; default: the brand's, @MazdaPodcast for Asho History)"
         },
         "button": {
          "description": "button text (default SUBSCRIBE)"

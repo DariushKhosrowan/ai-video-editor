@@ -1,4 +1,4 @@
-# On camera — how to look natural in the Studio (Mazda Podcast and every episode)
+# On camera — how to look natural in the Studio (Asho History and every episode)
 
 The cutout (Record → **Camera & cutout — show me in the video…**, `Alt+0`) is a person model first: it finds *you*,
 not "everything that is not the wall". It is good on its own, but the room and the light still decide most of the

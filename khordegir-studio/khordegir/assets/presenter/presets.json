@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room — photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops. · 2026-12-30: person-model matte (defaults.matte), Blur background / Dim & blur looks (real room, defaults.room), Presenter polish (defaults.polish); calm (Mazda Podcast) default = blur-room, full layout default background = room-blur (docs/camera-cutout.md).",
+  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room — photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops. · 2026-12-30: person-model matte (defaults.matte), Blur background / Dim & blur looks (real room, defaults.room), Presenter polish (defaults.polish); calm (Asho History) default = blur-room, full layout default background = room-blur (docs/camera-cutout.md).",
   "defaults": {
     "key": {
       "chroma": 0.05,
@@ -85,7 +85,7 @@
     {
       "id": "blur-room",
       "name": "Blur background",
-      "for": "talking to camera, the Mazda Podcast — your real room, softly blurred (like Google Meet)",
+      "for": "talking to camera, the Asho History — your real room, softly blurred (like Google Meet)",
       "layout": "full",
       "pos": "center",
       "bg": "room-blur",
@@ -419,7 +419,7 @@
     {
       "id": "calm-study",
       "name": "Calm study",
-      "for": "Mazda Media · calm history",
+      "for": "Asho History · calm history",
       "layout": "full",
       "pos": "right",
       "bg": "set:calm-study",

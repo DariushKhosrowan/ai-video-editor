@@ -962,7 +962,7 @@
   "templates/zoom_to_detail/template.js": "24b3d70bd80875ff"
  },
  "publish": {
-  "title": "Publish-ready rules (learned building Mazda Podcast videos, formerly English Convey; the lint checks the measurable parts)",
+  "title": "Publish-ready rules (learned building Asho History videos, formerly English Convey; the lint checks the measurable parts)",
   "rules": [
    "Pictures: real public-domain / Creative Commons photos FIRST (Wikimedia Commons, Library of Congress, National Archives, DVIDS, official government portraits, museum open-access). Log every file in img/LICENSES.md (file · subject · author · licence · source URL). AI illustrations only for symbolic beats (a vote board, a clock, a vault, a scale), never a real person's likeness, never a logo; their prompts go in image-prompts.txt. Reject blurry, watermarked or low-resolution files (crop width under ~1100 px); crop to 16:9 at 1600×900, portraits for split panels at 3:4.",
    "Hook formula (first ~40 s): a NUMBER or a shock in the first 3 s (beat 1 says it or shows it: vote_tally, big_number, stat_counter or a cine_slam) → the open question (a `?`) → the stakes → a truthful promise of the best later moment (tag it `retention: payoff-promise`).",
@@ -976,7 +976,7 @@
    "Every slide shows a visible image: no empty text cards — every beat has a real or AI picture (its photo field, or `image:` as a backdrop); a backdrop behind text is dimmed at most 0.55 (`dim` ≤ 0.55); chapter_map tiles always have photos (each chapter's first picture).",
    "Circles only on real evidence: a circle / spotlight / zoom callout (zoom_to_detail with a ring) only on a REAL, sourced document or photo of the thing discussed (the actual law, the actual scan, the actual official portrait), logged in img/LICENSES.md as real with a `source:` URL. Never on AI, fake, symbolic or unrelated imagery — on those use `ring: false` (a plain push-in).",
    "Counters and animations never wait on the timeline: counts start at once and the final number is visible within ~0.6 s; never put a bare large number in an `*_at` field (e.g. `count_at: \"213\"`) — use a word from `say` or leave it out.",
-   "Brand: channel Mazda Podcast — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Mazda Podcast`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically."
+   "Brand: channel Asho History — `theme: mazda-media` (or `mazda-media-fa`), subscribe_nudge `channel: Asho History`, leave `handle` empty until the channel handle is chosen; the gold crest logo is added automatically."
   ],
   "lint": {
    "min_runtime_s": 180,
