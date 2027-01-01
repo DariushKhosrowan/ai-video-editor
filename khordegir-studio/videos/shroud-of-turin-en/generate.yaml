@@ -9,41 +9,41 @@ images:
   beat: 1
   subject: face_neg
   commons: File:Grabtuch Enrie HiRes.jpg
-- file: b003-aicandles.jpg
+- file: b002-ainegative.jpg
+  beat: 2
+  subject: ai_negative
+  ai: 'Cinematic still, 16:9. A 19th-century photographer darkroom lit red: a large glass plate negative in a developing tray, the image on it not visible,
+    brass camera in the background. No people, no faces, no text. Symbolic.'
+- file: b003-posneg.jpg
   beat: 3
-  subject: ai_candles
-  ai: Cinematic still, 16:9. Hundreds of small votive candles burning in a dark cathedral, warm bokeh, no people, no faces, no text. Symbolic.
-- file: b003-aiswatch.jpg
-  beat: 3
+  subject: posneg
+  commons: File:Antlitz im Turiner Grabtuch vor der Restaurierung 2002, in niedriger und hoher Auflösung.jpg
+- file: b005-aiswatch.jpg
+  beat: 5
   subject: ai_swatch
   ai: Cinematic still, 16:9. Macro close-up of a small strip of ancient yellowed linen on a laboratory steel tray beside tweezers and a scalpel, cold clinical
     light, shallow depth of field. No text. Symbolic.
-- file: b005-posneg.jpg
-  beat: 5
-  subject: posneg
-  commons: File:Antlitz im Turiner Grabtuch vor der Restaurierung 2002, in niedriger und hoher Auflösung.jpg
+- file: b006-aicandles.jpg
+  beat: 6
+  subject: ai_candles
+  ai: Cinematic still, 16:9. Hundreds of small votive candles burning in a dark cathedral, warm bokeh, no people, no faces, no text. Symbolic.
 - file: b006-oresme.jpg
   beat: 6
   subject: oresme
   commons: File:Nicolas d'Oresme – De latitudinibus formarum, 1486 – BEIC 164981.jpg
-- file: b007-aitomb.jpg
-  beat: 7
-  subject: ai_tomb
-  ai: Cinematic still, 16:9. An empty rock-cut tomb in first-century Judea lit by a single oil lamp; a folded linen cloth lies on a stone bench; dust in
-    the light beam. No people, no faces, no text. Symbolic.
-- file: b008-angels.jpg
+- file: b008-face2002.jpg
   beat: 8
-  subject: angels
-  commons: File:The Holy Shroud of Turin; above, mourning angels beside the Wellcome V0035720.jpg
-- file: b009-aicourtroom.jpg
+  subject: face2002
+  commons: File:Antlitz im Turiner Grabtuch, Foto 2002, in hoher Auflösung.jpg
+- file: b009-chambold.jpg
   beat: 9
+  subject: chambold
+  commons: File:Una foto d'epoca della Sindone all'interno della Cappella del castello. - panoramio.jpg
+- file: b010-aicourtroom.jpg
+  beat: 10
   subject: ai_courtroom
   ai: Cinematic still, 16:9. An empty wood-panelled courtroom in shadow, a single spotlight on an empty evidence table with a folded linen cloth on it.
     No people, no text. Symbolic.
-- file: b010-c14.jpg
-  beat: 10
-  subject: c14
-  commons: File:C14 to N14.png
 - file: b011-shroudwide.jpg
   beat: 11
   subject: shroudwide
@@ -60,10 +60,14 @@ images:
   beat: 14
   subject: enriefull
   commons: File:Turiner Grabtuch in voller Länge, kolorierte Aufnahme von Giuseppe Enrie 1931.jpg
-- file: b015-face2002.jpg
+- file: b015-shroud4783.jpg
   beat: 15
-  subject: face2002
-  commons: File:Antlitz im Turiner Grabtuch, Foto 2002, in hoher Auflösung.jpg
+  subject: shroud4783
+  commons: File:Shroud of Turin (4783906352) (2).jpg
+- file: b015-svepduk.jpg
+  beat: 15
+  subject: svepduk
+  commons: File:Jesus svepduk Santa Croce in Gerusalemme.JPG
 - file: b016-lirey2.jpg
   beat: 16
   subject: lirey2
@@ -80,10 +84,6 @@ images:
   beat: 20
   subject: chambvault
   commons: File:Chambéry voûte Sainte Chapelle.JPG
-- file: b022-chambold.jpg
-  beat: 22
-  subject: chambold
-  commons: File:Una foto d'epoca della Sindone all'interno della Cappella del castello. - panoramio.jpg
 - file: b023-aiworkshop.jpg
   beat: 23
   subject: ai_workshop
@@ -133,11 +133,6 @@ images:
   beat: 34
   subject: poster1898
   commons: File:Shroud of Turin 1898 poster.jpg
-- file: b035-ainegative.jpg
-  beat: 35
-  subject: ai_negative
-  ai: 'Cinematic still, 16:9. A 19th-century photographer darkroom lit red: a large glass plate negative in a developing tray, the image on it not visible,
-    brass camera in the background. No people, no faces, no text. Symbolic.'
 - file: b036-fullneg.jpg
   beat: 36
   subject: fullneg
@@ -201,138 +196,146 @@ images:
   beat: 57
   subject: masada
   commons: File:2010-06-18 12-03-06 Israel Masada JH (52766279372).jpg
-- file: b058-cupola.jpg
+- file: b058-cathint.jpg
   beat: 58
+  subject: cathint
+  commons: File:Torino Cattedrale metropolitana di San Giovanni Battista Interno Sacra Sindone.jpg
+- file: b059-cupola.jpg
+  beat: 59
   subject: cupola
   commons: File:Torino Cattedrale metropolitana di San Giovanni Battista Esterno Cupola 2.jpg
-- file: b059-oxford.jpg
-  beat: 59
+- file: b060-oxford.jpg
+  beat: 60
   subject: oxford
   commons: File:Radcliffe Camera, Oxford - Oct 2006.jpg
-- file: b062-eth.jpg
-  beat: 62
+- file: b063-eth.jpg
+  beat: 63
   subject: eth
   commons: File:ETH Zürich im Abendlicht.jpg
-- file: b062-arizona.jpg
-  beat: 62
+- file: b063-arizona.jpg
+  beat: 63
   subject: arizona
   commons: File:The University of Arizona (52689192409).jpg
-- file: b064-lab.jpg
+- file: b064-c14.jpg
   beat: 64
+  subject: c14
+  commons: File:C14 to N14.png
+- file: b065-lab.jpg
+  beat: 65
   subject: lab
   commons: File:Lab for Ecological Radiology of the Institute of Geodinamics and Geology.jpg
-- file: b065-chambcopy.jpg
-  beat: 65
+- file: b066-chambcopy.jpg
+  beat: 66
   subject: chambcopy
   commons: File:Kathedraal van Chambéry - kopie lijkwade van Turijn 13-09-2017 16-42-47.JPG
-- file: b066-vacuum.jpg
-  beat: 66
+- file: b067-vacuum.jpg
+  beat: 67
   subject: vacuum
   commons: File:CSIRO ScienceImage 10468 High vacuum apparatus carbon 14.jpg
-- file: b068-cathfacade.jpg
-  beat: 68
+- file: b069-cathfacade.jpg
+  beat: 69
   subject: cathfacade
   commons: File:Turin Cathedral facade, bell tower, and Chapel of the Holy Shroud dome.jpg
-- file: b069-rotatedpd.jpg
-  beat: 69
+- file: b070-rotatedpd.jpg
+  beat: 70
   subject: rotatedpd
   commons: File:Shroudofturin rotated.jpg
-- file: b070-pisano.jpg
-  beat: 70
+- file: b071-pisano.jpg
+  beat: 71
   subject: pisano
   commons: File:Andrea Pisano, Weaving, 1348-50, Museo dell'Opera del Duomo, Florence.jpg
-- file: b071-weavers.jpg
-  beat: 71
+- file: b072-weavers.jpg
+  beat: 72
   subject: weavers
   commons: File:Women spinning, weaving and sewing MET DP824208.jpg
-- file: b073-isenheim.jpg
-  beat: 73
+- file: b074-isenheim.jpg
+  beat: 74
   subject: isenheim
   commons: File:Isenheim Altarpiece - In situ.jpg
-- file: b076-replica.jpg
-  beat: 76
+- file: b077-replica.jpg
+  beat: 77
   subject: replica
   commons: File:Replica Sábana Santa.jpg
-- file: b078-aimicroscope.jpg
-  beat: 78
+- file: b079-aimicroscope.jpg
+  beat: 79
   subject: ai_microscope
   ai: Cinematic still, 16:9. A vintage 1970s polarized light microscope on a lab bench with a strip of sticky tape on a glass slide, warm desk lamp, no
     people, no legible text. Symbolic.
-- file: b079-acheiro.jpg
-  beat: 79
+- file: b080-acheiro.jpg
+  beat: 80
   subject: acheiro
   commons: File:Christos Acheiropoietos.jpg
-- file: b080-swanenburg.jpg
-  beat: 80
+- file: b081-swanenburg.jpg
+  beat: 81
   subject: swanenburg
   commons: File:Isaac Claesz. van Swanenburg - Het spinnen, het scheren van de ketting, en het weven.JPG
-- file: b081-john.jpg
-  beat: 81
+- file: b082-john.jpg
+  beat: 82
   subject: john
   commons: File:Ende Johannesevangelium.jpg
-- file: b082-calvin.jpg
-  beat: 82
+- file: b083-calvin.jpg
+  beat: 83
   subject: calvin
   commons: File:-Advertissement tres utile du grand profit - A Treatise on Relics - Upper cover (c134e18).jpg
-- file: b083-aiscales.jpg
-  beat: 83
+- file: b084-aiscales.jpg
+  beat: 84
   subject: ai_scales
   ai: 'Cinematic still, 16:9. A brass balance scale on a dark wooden table: on one pan a folded piece of old linen, on the other a laboratory glass vial;
     warm candlelight on the left, cold blue lab light on the right. No people, no text. Symbolic.'
-- file: b084-aidata.jpg
-  beat: 84
+- file: b085-aidata.jpg
+  beat: 85
   subject: ai_data
   ai: Cinematic still, 16:9. Old dot-matrix printouts of columns of numbers spread on a desk under a lamp, a pencil circling one row, 1980s laboratory,
     no people, no legible text. Symbolic.
-- file: b086-flax.jpg
-  beat: 86
+- file: b088-flax.jpg
+  beat: 88
   subject: flax
   commons: File:Flax flowers.jpg
-- file: b088-aifire.jpg
-  beat: 88
+- file: b090-aifire.jpg
+  beat: 90
   subject: ai_fire
   ai: Cinematic still, 16:9. Flames and molten silver dripping through the gaps of an ornate silver chest in a dark chapel at night, embers in the air.
     No people, no text. Symbolic reconstruction of the 1532 fire.
-- file: b094-aipaper.jpg
-  beat: 94
+- file: b096-aipaper.jpg
+  beat: 96
   subject: ai_paper
   ai: Cinematic still, 16:9. A printed scientific journal article lying on a wooden desk under a lamp, a yellow highlighter across one paragraph, the text
     blurred and unreadable, no people. Symbolic.
-- file: b096-aiclimate.jpg
-  beat: 96
+- file: b098-aiclimate.jpg
+  beat: 98
   subject: ai_climate
   ai: Cinematic still, 16:9. An antique brass thermometer and hygrometer on the stone wall of a dim old chapel, candlelight, dust in the air, no people,
     no text. Symbolic of unknown storage conditions.
-- file: b097-oviedocath.jpg
-  beat: 97
+- file: b099-oviedocath.jpg
+  beat: 99
   subject: oviedocath
   commons: File:Oviedo Cathedral.jpg
-- file: b098-camarasanta.jpg
-  beat: 98
+- file: b100-camarasanta.jpg
+  beat: 100
   subject: camarasanta
   commons: File:Cámara Santa d'Oviedo - J-A Brutails - Université Bordeaux Montaigne - 1504.jpg
-- file: b104-pdface.jpg
-  beat: 104
+- file: b102-pdface.jpg
+  beat: 102
   subject: pdface
   commons: File:Shroudofturin1.jpg
-- file: b111-cathint.jpg
-  beat: 111
-  subject: cathint
-  commons: File:Torino Cattedrale metropolitana di San Giovanni Battista Interno Sacra Sindone.jpg
-- file: b114-piazza.jpg
-  beat: 114
+- file: b112-angels.jpg
+  beat: 112
+  subject: angels
+  commons: File:The Holy Shroud of Turin; above, mourning angels beside the Wellcome V0035720.jpg
+- file: b117-piazza.jpg
+  beat: 117
   subject: piazza
   commons: File:Sindone in piazza San Carlo.jpg
-- file: b114-endcardalex.jpg
-  beat: 114
+- file: b117-endcardalex.jpg
+  beat: 117
   subject: endcard_alex
   local: /workspace/work/ai-video-editor/khordegir-studio/videos/alexander-two-memories-en/thumbnail.jpg
   licence:
     name: Asho History's own thumbnail
     author: Asho History
     source: videos/alexander-two-memories-en/thumbnail.jpg
-- file: b114-endcardmonk.jpg
-  beat: 114
+- file: b117-endcardmonk.jpg
+  beat: 117
   subject: endcard_monk
   local: /workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
   licence:
