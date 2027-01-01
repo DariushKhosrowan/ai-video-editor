@@ -3177,6 +3177,13 @@ class LiveApp:
                 if p in ("/dict", "/live/dict", "/translate", "/live/translate"):
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     return self._dict("dict" if p.endswith("/dict") else "translate", q)
+                if p == "/live/asr/status":  # camera-close prompter: which offline recogniser voice follow would use
+                    from . import prompter_asr
+                    q = parse_qs(url.query)
+                    lang = (q.get("lang") or [""])[0]
+                    if lang not in ("en", "fa"):
+                        lang = prompter_asr.lang_of(" ".join(str(b.get("say") or "") for b in app.beats))
+                    return self._json(prompter_asr.status(lang))
                 if p == "/live/ping":
                     return self._json({"ok": True, "app": "khordegir", "title": app.meta.get("title"), "pid": os.getpid()})
                 if p == "/live/setup/status":
@@ -3802,6 +3809,25 @@ class LiveApp:
                         return self._json({"ok": True, **rep})
                     except (ValueError, RuntimeError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/asr/feed":  # camera-close prompter: 16 kHz mono PCM16 → the words heard (offline)
+                    from . import prompter_asr
+                    try:
+                        return self._json(prompter_asr.feed(qs.get("id", ""), self.rfile.read(n) if n else b""))
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e), "gone": True}, 404)
+                    except Exception as e:  # noqa: BLE001 — the recogniser broke: the page falls back to the pacer
+                        return self._json({"ok": False, "error": str(e)}, 500)
+                if url.path in ("/live/asr/start", "/live/asr/stop"):
+                    from . import prompter_asr
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                    except ValueError:
+                        body = {}
+                    body = body if isinstance(body, dict) else {}
+                    if url.path.endswith("/stop"):
+                        return self._json(prompter_asr.stop(str(body.get("id") or qs.get("id", ""))))
+                    texts = [str(b.get("say") or "") for b in app.beats]
+                    return self._json(prompter_asr.start(texts, body.get("lang"), body.get("grammar", True) is not False))
                 if url.path == "/live/rec/append":
                     try:
                         off = qs.get("offset")

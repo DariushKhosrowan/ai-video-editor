@@ -18,6 +18,8 @@ const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
+const { CamClose } = require("./lib/camclose");
+const camClose = new CamClose(); // camera-close prompter: native menu bar hidden + full screen while the strip shows
 const themeLib = require("./lib/theme");
 const { Inhibitor, cleanupStale, windowsShutdownBlock } = require("./lib/inhibit");
 const { makeSessionEnd, attachWindow: attachSessionEnd } = require("./lib/sessionend");
@@ -404,6 +406,8 @@ function createMainWindow() {
   mainWin.on("closed", () => { mainWin = null; if (!quitting && !keepAlive({ jobsWinOpen: !!jobsWin, busy: jobsWatch.busy })) app.quit(); });
   // Upload-only mode lives in the page: a reload / another project / the splash ends it, so the app undoes its part too
   mainWin.webContents.on("did-start-navigation", (d) => { if (d && d.isMainFrame && !d.isSameDocument && powerMode.on) powerMode.exit("page reloaded").catch(() => {}); });
+  // the camera-close strip lives in the page too: a reload gives the window its menu bar / size back
+  mainWin.webContents.on("did-start-navigation", (d) => { if (d && d.isMainFrame && !d.isSameDocument && camClose.on) camClose.apply(mainWin, false); });
   mainWin.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith(servers.studioUrl) || url.startsWith(servers.editorUrl || "\0")) {
       return { action: "allow", overrideBrowserWindowOptions: { autoHideMenuBar: true, backgroundColor: winBg(), icon: windowIcon(), webPreferences: { backgroundThrottling: false } } };
@@ -614,6 +618,8 @@ ipcMain.handle("kd:mics", guard(() => require("./lib/devices").listMics()));
 // Preferences → Appearance → Theme (the page, theme.js): native menus / dialogs / title bar follow it; kept for the next launch
 ipcMain.handle("kd:theme", guard((choice) => (theme ? theme.apply(choice) : { ok: false })));
 // View → Upload-only mode in the page (true) / Resume app (false)
+// Camera-close prompter (live_ui/camera-close.js): { on, fullscreen } → hide the native menu bar, go full screen; off restores
+ipcMain.handle("kd:camclose", guard((o) => camClose.apply(mainWin, !!(o && o.on), { fullscreen: !(o && o.fullscreen === false) })));
 ipcMain.handle("kd:power-mode", guard((on) => (on ? powerMode.enter() : powerMode.exit("resume"))));
 // Help → Update… finished: restart the whole app on the new code (refused while a take is recording)
 ipcMain.handle("kd:restart", guard(async () => {
