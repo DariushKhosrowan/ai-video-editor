@@ -334,8 +334,8 @@ images:
 - file: b114-endcardmonk.jpg
   beat: 114
   subject: endcard_monk
-  local: /workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en/thumbnail.jpg
+  local: /workspace/work/ai-video-editor/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
   licence:
     name: Asho History's own thumbnail
     author: Asho History
-    source: videos/medieval-monastery-day-en/thumbnail.jpg
+    source: videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
