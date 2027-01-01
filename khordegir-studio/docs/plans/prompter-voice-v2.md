@@ -75,9 +75,9 @@ first unchecked item, commit + push after every small change, tick the box here 
 - [x] P1 Worktree: fast partial clone in `/tmp/pv2-wt` (`git clone --filter=blob:none --sparse`, sparse dirs live_ui, docs/plans, tests). pytest not in the sandbox python: `pip install --target /tmp/pv2-pylib pytest`, run with `PYTHONPATH=/tmp/pv2-pylib`
 - [x] P2 Pure functions in `live_ui/prompter-flow.js`: `reverseFlowLines(lines, cur, keep)`, `shouldAutoAdvance(state)`,
       `centredStripStyle(widthPct)`; node tests — done: `tests/test_prompter_flow_v2.py` 10 passed (loads the module via node vm, repo is ESM `"type":"module"`)
-- [ ] P3 Centring in camera-close.js (CSS + width setting clamps, drop offsets)
+- [x] P3 Centring in camera-close.js: `#ccStrip` left 50% + translateX(-50%) forced `!important`, default width 50vw (clamp 30–100), `#ccText` text-align centre. Other surfaces get it in P10 via the shared module.
 - [ ] P4 Reverse-flow layout + Classic option in camera-close.js
-- [ ] P5 Voice follow toggle (default on, saved) + auto-advance wiring (default on) + manual Next intact
+- [~] P5 Voice follow toggle + auto-advance. DONE: prefs `ccAutoNext: true`, `ccVoice: true`, `ccLayout: "reverse"`, `ccPast: 4` defaults; one-time `migrateV2()` (called in `enter()`) resets ccWidth/ccAutoNext/ccVoice/ccLayout to v2 defaults over v1-saved values; autoNext grace 450→600 ms; ⚙ label "Auto next slide after the last word". LEFT: a visible "🎙 Voice follow" toggle in the strip/pill bound to `ccVoice` (off → pace/manual), replace `autoNext()` timer with `KhPrompterFlow.advanceStep` (needs `speaking` from the pacer) so a pause shortens grace, load `prompter-flow.js` in studio.html before camera-close.js.
 - [ ] P6 Status chip + mic meter + recognised-word highlight
 - [ ] P7 Mic picker (same device as recording)
 - [ ] P8 Model auto-install endpoints + progress (prompter_asr.py / server) + desktop start trigger
@@ -126,3 +126,4 @@ first unchecked item, commit + push after every small change, tick the box here 
 - 2027-01-01: plan written (P0). Git on /workspace JuiceFS is very slow (ls-tree / status take > 1 min); use plumbing
   (temp index + commit-tree) or a sparse worktree.
 - 2027-01-01: P2 done — `live_ui/prompter-flow.js` (clampWidth/centredStripStyle, reverseFlowLines keep 3–5 with age opacity 1→0.4, classicLines, createAdvance/advanceStep grace 0.6 s clamped 0.4–0.8, pause shortcut 0.35 s, fires once, reset on re-read). Next: P3 wire centring + reverse flow into camera-close.js.
+- 2027-01-01: P3 done + P5 defaults (commit on branch). Next: P4 reverse-flow render in camera-close.js `render()`/scroll (use `KhPrompterFlow.reverseFlowLines` over `cc.lines`; with reverse flow the strip shows current line at top and past lines below, so scroll target is replaced by reordering line blocks), then finish P5, P6.
