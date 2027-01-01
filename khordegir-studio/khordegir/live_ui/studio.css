@@ -253,7 +253,7 @@ dialog.export form { display: flex; flex-direction: column; max-height: calc(92v
 .ex-x:hover, .ex-x:focus-visible { color: var(--k-text-max); }
 .ex-summary { margin: 8px 20px 0; padding: 9px 12px; background: var(--k-bg-101015); border: 1px solid var(--k-line-2b2b33); border-radius: 9px; color: var(--k-fg-d9d5cc); font-size: 13px; line-height: 1.5; user-select: text; }
 .ex-summary b { color: var(--k-acc); }
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; padding: 12px 20px; overflow: auto; flex: 1; min-height: 0; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; padding: 12px 20px; overflow: auto; overscroll-behavior: contain; flex: 1 1000 auto; min-height: min(240px, 34vh); }
 .ex-sec { border: 1px solid var(--k-line-2e2e37); border-radius: 10px; padding: 8px 12px 10px; margin: 0; min-width: 0; background: var(--k-bg-141419); }
 .ex-sec.ex-wide { grid-column: 1 / -1; }
 .ex-sec legend { padding: 0 6px; font-weight: 700; color: var(--k-fg-f0ece3); }
@@ -273,12 +273,40 @@ dialog.export form { display: flex; flex-direction: column; max-height: calc(92v
 .ex-pick i { font-style: normal; color: var(--k-text-dim); }
 .ex-row { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #exSecLogo .logo-pick img { width: 84px; height: 84px; }
-.ex-progress { margin: 0 20px; padding: 10px 12px; border: 1px solid var(--k-line-2e2e37); border-radius: 9px; background: var(--k-bg-101015); }
+.ex-progress { margin: 0 20px 8px; padding: 8px 12px; border: 1px solid var(--k-line-2e2e37); border-radius: 9px; background: var(--k-bg-101015); flex: 0 1 auto; overflow: hidden;
+  display: flex; flex-direction: column; gap: 4px; max-height: min(52vh, 460px); min-height: 52px; }
+/* the job strip: one line, never more; Details opens .ex-pbody (steps + log) in its own capped scroll area */
+.ex-strip { display: flex; align-items: center; gap: 10px; min-width: 0; flex: none; }
+.ex-s-ico { flex: none; width: 18px; text-align: center; font-weight: 700; }
+.ex-progress[data-state=done] .ex-s-ico { color: var(--k-fg-4cc38a); }
+.ex-progress[data-state=failed] .ex-s-ico { color: var(--k-fg-ff8a8a); }
+.ex-s-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ex-s-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ex-s-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.ex-s-pct { font-weight: 700; color: var(--k-acc); font-variant-numeric: tabular-nums; }
+.ex-s-eta { color: var(--k-fg-9aa3b2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ex-s-bar { display: block; height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; }
+.ex-s-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
+.ex-progress[data-state=failed] .ex-s-bar i { background: #e5534b; }
+.ex-s-line { font-size: 12px; color: var(--k-fg-d9d5cc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-s-btns { display: flex; gap: 4px; flex: none; }
+.ex-s-btns .btn { padding: 4px 10px; font-size: 12px; }
+.ex-nextnote { margin: 0; font-size: 12px; flex: none; }
+.ex-pbody { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 0 1 auto; border-top: 1px solid var(--k-line-2c2c34); padding-top: 6px; }
+.ex-progress.collapsed .ex-pbody { display: none; }
+.ex-progress #exError { max-height: 24vh; overflow: auto; flex: none; }
+.ex-progress #exResult:empty { display: none; }
+.ex-progress .jp-card { margin: 0; }
+.ex-progress .jp-head { display: none; }  /* the strip already says it */
+.ex-progress .jp-steps { columns: 2 200px; column-gap: 18px; margin: 6px 0; padding-left: 0; list-style: none; }
+.ex-progress .jp-step { break-inside: avoid; }
+.ex-progress .jp-actions { display: none; }
+.ex-progress[data-state=failed] .jp-actions, .ex-progress[data-state=paused] .jp-actions { display: flex; }
 .ex-progress progress { width: 100%; height: 10px; accent-color: var(--k-acc); }
 .ex-progress #exStep { font-size: 13px; color: var(--k-fg-d9d5cc); }
 .ex-progress #exResult { margin-top: 6px; user-select: text; }
 .ex-progress #exResult a { color: var(--k-acc); }
-.ex-progress pre { max-height: 22vh; overflow: auto; background: var(--k-bg-0b0b0e); padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
+.ex-progress pre { max-height: 160px; overflow: auto; overscroll-behavior: contain; background: var(--k-bg-0b0b0e); padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 .ex-progress.ok { border-color: var(--k-line-2f6b4a); }
 .ex-progress.bad { border-color: var(--k-line-7a2a2e); }
 .ex-progress #exStep.ex-err { display: block; color: var(--k-fg-ff9a9a); font-weight: 600; white-space: pre-wrap; user-select: text; }
@@ -431,7 +459,7 @@ dialog table.words td.fa { font-family: Vazirmatn, Tahoma, sans-serif; text-alig
 dialog a.btn { display: inline-block; padding: 6px 12px; border: 1px solid var(--k-line-3a3a44); border-radius: 8px; color: inherit; text-decoration: none; margin-right: auto; }
 
 /* ---- job panel (job-panel.js): one component for every background job ---- */
-.jp-dock { position: fixed; right: 16px; bottom: 16px; z-index: 900; width: min(460px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
+.jp-dock { position: fixed; right: 16px; bottom: 16px; z-index: 13; width: min(460px, calc(100vw - 32px)); max-height: 70vh; overflow: auto;
   background: var(--k-bg-10141c); color: var(--k-fg-f4f6fb); border: 1px solid var(--k-line-3a4558); border-radius: 12px; box-shadow: 0 10px 40px var(--k-shadow); font-size: 14px; }
 .jp-dock[hidden] { display: none; }
 .jp-dock-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; position: sticky; top: 0; background: var(--k-bg-10141c); border-bottom: 1px solid var(--k-line-2a3344); }
@@ -658,7 +686,7 @@ button.big { font-size: 17px; padding: 10px 22px; }
 
 /* Export… as a floating panel (float-window.js): no backdrop, dragged by its title bar, resized from its corner,
    above the page but under the menus' drop-downs (menu bar z-index 20) and the job dock */
-dialog.floating { position: fixed; margin: 0; inset: auto; z-index: 15; resize: both; overflow: hidden; min-width: min(380px, 96vw); min-height: 200px;
+dialog.floating { position: fixed; margin: 0; inset: auto; z-index: calc(15 + var(--fl-z, 0)); resize: both; overflow: hidden; min-width: min(380px, 96vw); min-height: 200px;
   box-shadow: 0 24px 70px var(--k-shadow-0-0-0-065), 0 0 0 1px var(--k-shadow-255-255-255-004); }
 dialog.floating:focus { outline: none; }
 dialog.floating.minimized { display: none !important; }
@@ -669,7 +697,7 @@ dialog.floating .ex-head.dragging { cursor: grabbing; }
 .ex-wbtns { display: inline-flex; gap: 2px; align-items: center; }
 .ex-min { font-size: 24px; }
 /* the dock of minimised panels + running exports (bottom left; the job dock is bottom right) */
-.fl-dock { position: fixed; left: 16px; bottom: 16px; z-index: 30; display: flex; align-items: flex-end; gap: 4px; max-width: min(560px, calc(100vw - 32px)); }
+.fl-dock { position: fixed; left: 16px; bottom: 16px; z-index: 14; display: flex; align-items: flex-end; gap: 4px; max-width: min(560px, calc(100vw - 32px)); }
 .fl-dock .fl-items { display: flex; flex-direction: column-reverse; gap: 6px; min-width: 0; }
 .fl-dock .fl-grip { cursor: grab; user-select: none; touch-action: none; color: var(--k-fg-9aa3b2); font-size: 16px; line-height: 1; padding: 9px 4px; border-radius: 8px; background: var(--k-bg-10141c); border: 1px solid var(--k-line-2a3344); }
 .fl-dock.dragging .fl-grip { cursor: grabbing; }
@@ -711,18 +739,54 @@ dialog.jobwin .jw-sub { margin: 0 0 6px; color: var(--k-fg-b9b5ad); font-size: 1
 dialog.jobwin .jw-queue { margin: 4px 0; padding: 7px 10px; border: 1px dashed var(--k-line-5a5340); border-radius: 8px; color: var(--k-acc); font-weight: 600; }
 dialog.jobwin .jw-result { margin-top: 8px; user-select: text; word-break: break-all; }
 dialog.jobwin .jw-result a { color: var(--k-acc); }
-dialog.queue { width: 760px; }
-.q-switches { gap: 18px; }
-.q-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.q-table th, .q-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--k-line-2c2c34); vertical-align: middle; }
-.q-table th { color: var(--k-fg-9a968d); font-weight: 600; }
-.q-table .q-step { max-width: 220px; color: var(--k-fg-d9d5cc); }
-.q-table .q-acts { white-space: nowrap; }
-.q-table .q-acts .btn { padding: 3px 8px; margin: 0 2px; font-size: 12px; }
-.q-table tr.q-queued td { color: var(--k-fg-e7d39a); }
-.q-table tr.q-done td { color: var(--k-fg-8fd6ac); }
-.q-table tr.q-failed td, .q-table tr.q-cancelled td { color: var(--k-fg-ff9a9a); }
-.q-table tr.q-paused td { color: var(--k-fg-c9cfdb); }
+/* the Jobs panel (Jobs & queue): a compact column of job cards; header · filter tabs · list (its own scroll) · footer */
+dialog.queue { width: 440px; min-height: 240px; }
+dialog.queue.floating[open] { display: flex; flex-direction: column; }
+dialog.queue .jw-head { gap: 10px; padding: 12px 14px 8px; }
+dialog.queue .jw-head h2 { font-size: 17px; white-space: nowrap; }
+dialog.queue .q-count { flex: 1; min-width: 0; color: var(--k-fg-9a968d); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-tabs { display: flex; gap: 4px; padding: 0 14px 8px; border-bottom: 1px solid var(--k-line-2c2c34); flex: none; }
+.q-tab { background: none; border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: var(--k-fg-c9cfdb); }
+.q-tab b { font-weight: 700; color: var(--k-fg-9a968d); margin-left: 2px; }
+.q-tab b:empty { display: none; }
+.q-tab:hover { background: var(--k-hover); }
+.q-tab.on { background: var(--k-hover); border-color: var(--k-line-3a3a44); color: var(--k-text-max); }
+dialog.queue .q-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; }
+dialog.queue .q-empty { margin: 14px; text-align: center; }
+.q-row { border: 1px solid var(--k-line-2e2e37); border-radius: 10px; padding: 8px 10px; background: var(--k-bg-141419); flex: none; }
+.q-row.q-running { border-color: var(--k-line-3a4558); }
+.q-row.q-done { border-color: var(--k-line-2f6b4a); }
+.q-row.q-failed, .q-row.q-stopped, .q-row.q-cancelled { border-color: var(--k-line-7a2a2e); }
+.q-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.q-ico { flex: none; width: 18px; text-align: center; font-weight: 700; }
+.q-done .q-ico { color: var(--k-fg-4cc38a); }
+.q-failed .q-ico, .q-stopped .q-ico, .q-cancelled .q-ico { color: var(--k-fg-ff8a8a); }
+.q-queued .q-ico { color: var(--k-fg-e7d39a); }
+.q-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.q-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.q-name small { color: var(--k-fg-9a968d); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-pct { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k-acc); }
+.q-bar { height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; margin: 6px 0 4px; }
+.q-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
+.q-bar.pulse i { background: linear-gradient(90deg, transparent 0%, #5aa9ff 50%, transparent 100%); background-size: 50% 100%; background-repeat: no-repeat; animation: jp-pulse 1.4s linear infinite; }
+.q-failed .q-bar i, .q-stopped .q-bar i, .q-cancelled .q-bar i { background: #e5534b; }
+.q-paused .q-bar i { background: var(--k-fg-9aa3b2); }
+.q-line { display: flex; gap: 8px; font-size: 12px; color: var(--k-fg-d9d5cc); min-width: 0; }
+.q-step { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-eta { flex: none; color: var(--k-fg-9aa3b2); font-variant-numeric: tabular-nums; }
+.q-acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
+.q-acts .btn { padding: 3px 9px; font-size: 12px; margin: 0; text-decoration: none; }
+.q-acts .q-sub { background: none; border-color: transparent; color: var(--k-fg-9aa3b2); }
+.q-acts .q-sub:hover { color: var(--k-text-max); background: var(--k-hover); }
+.q-acts .grow { flex: 1; }
+.q-log { margin-top: 6px; }
+.q-log pre { margin: 0; max-height: 180px; overflow: auto; overscroll-behavior: contain; background: var(--k-bg-0b0b0e); padding: 6px 8px; border-radius: 6px;
+  font: 11.5px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; user-select: text; resize: vertical; }
+.q-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 14px 10px; border-top: 1px solid var(--k-line-2c2c34); flex: none; font-size: 12px; }
+.q-foot label.check { margin: 0; }
+.q-foot .grow { flex: 1; }
+.q-foot .btn { padding: 3px 10px; font-size: 12px; }
+dialog.queue.docked .q-list { padding-bottom: 16px; }
 .fl-chip.fl-queue { background: var(--k-bg-161b26); }
 
 /* Upload-only mode: everything but the jobs is paused (studio.js); a minimal screen over the Studio, the job chips,
@@ -733,7 +797,9 @@ dialog.queue { width: 760px; }
 .pw-box h2 { margin: 0 0 10px; color: var(--k-acc); }
 .pw-jobs { white-space: pre-wrap; text-align: left; font: 14px/1.5 Inter, "Segoe UI", sans-serif; color: var(--k-text); margin: 0 0 10px; }
 body.power-save #main, body.power-save #nextThumb { visibility: hidden; }
-body.power-save dialog.floating { z-index: 26; }
+body.power-save dialog.floating { z-index: calc(28 + var(--fl-z, 0)); }
+body.power-save .fl-dock { z-index: 27; }
+body.power-save .jp-dock { z-index: 26; }
 body.power-save *, body.power-save *::before, body.power-save *::after { animation-play-state: paused !important; }
 body.power-save .fl-dock *, body.power-save .jp-dock * { animation-play-state: running !important; }
 
@@ -924,3 +990,34 @@ fieldset.sound-out { margin: 8px 0; }
 .read-speed { display: inline-flex; align-items: center; gap: 2px; }
 .read-speed .ctl { min-width: 28px; padding-left: 6px; padding-right: 6px; }
 .read-speed output { min-width: 44px; text-align: center; font-variant-numeric: tabular-nums; cursor: pointer; color: var(--dim); font-size: 13px; }
+
+/* ---- panels never cover each other's content (float-window.js): stacking, docking to a side, docks that step aside ---- */
+.fl-dockbtn { font-size: 18px; padding: 0 6px; }
+dialog.floating.docked { resize: none; border-radius: 0; box-shadow: 0 0 40px var(--k-shadow-0-0-0-065); }
+dialog.floating.docked-right { border-width: 0 0 0 1px; }
+dialog.floating.docked-left { border-width: 0 1px 0 0; }
+dialog.floating .fl-edge { display: none; }
+dialog.floating.docked .fl-edge { display: block; position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 3; touch-action: none; }
+dialog.floating.docked-right .fl-edge { left: -2px; }
+dialog.floating.docked-left .fl-edge { right: -2px; }
+dialog.floating.docked .fl-edge:hover { background: var(--k-acc-line); opacity: .5; }
+body.kh-dock-r #main, body.kh-dock-r #controls { margin-right: var(--kh-dock-r, 0); }
+body.kh-dock-l #main, body.kh-dock-l #controls { margin-left: var(--kh-dock-l, 0); }
+.jp-dock.kh-yield { display: none !important; }
+.jp-dock.kh-auto-mini { width: min(340px, calc(100vw - 32px)); }
+.jp-dock.kh-auto-mini .jp-mini { display: flex; }
+.jp-dock.kh-auto-mini .jp-body, .jp-dock.kh-auto-mini .jp-unfinished { display: none; }
+/* inside Export the strip already shows the bar and the step line: the details show the steps, times and log only */
+.ex-progress .jp-bar, .ex-progress .jp-line, .ex-progress .jp-working { display: none; }
+/* narrow (docked to a side, a small window): the strip's buttons go under its line; the menu wraps, its note on top */
+.ex-strip { flex-wrap: wrap; row-gap: 6px; }
+.ex-s-main { flex: 1 1 240px; }
+.ex-menu { flex-wrap: wrap; row-gap: 8px; }
+.ex-menu button { white-space: nowrap; }
+dialog.export.docked .ex-menu .why { order: -1; flex: 1 1 100%; }
+dialog.export.docked .ex-menu .grow { display: none; }
+dialog.export.docked .ex-menu #exGo { margin-left: auto; }
+/* a panel docked to a side: the controls get compact and wrap instead of running under the panel */
+body.kh-dock-r #controls, body.kh-dock-l #controls { gap: 8px; padding: 8px 10px; flex-wrap: wrap; row-gap: 6px; }
+body.kh-dock-r #controls .ctl, body.kh-dock-l #controls .ctl { padding: 9px 13px; font-size: 16px; }
+.ex-sec legend label { flex-wrap: wrap; }

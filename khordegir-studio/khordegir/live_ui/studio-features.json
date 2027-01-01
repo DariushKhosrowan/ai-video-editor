@@ -554,6 +554,12 @@
    "selector": "[data-feature='export.upload_fields'],#exUpFields,#pubUseGen,#pubSaved"
   },
   {
+   "id": "export.jobs_panel",
+   "before": "Jobs & queue was a wide 7-column table that opened under the Jobs dock; a running export's job card (10 steps + open log) crushed the Export form into a strip, and the Jobs dock / the pill sat on top of the panels",
+   "after": "Jobs & queue (J, the ☰ pill, Export → Jobs & queue…, Jobs ↗ in Export) is a compact non-modal panel of job cards — state, name, project, progress bar, step · % · ETA, Pause / Resume / Cancel / Retry / Open file / Details / Remove, a Log folded into its own scroll area — filtered All / Active / Done / Failed; Export shows its running job as a one-line strip (Details opens steps + log, capped) and its form keeps its room and stays editable (edits apply to the next export); panels come to the front when clicked, dock to the right / left (⇥, the stage makes room), docks step out of their way; Esc closes the panel, never the job",
+   "selector": "[data-feature='export.queue'],[data-feature='export.job_strip'],#exStrip,#exSDetails,#exSJobs,#exSPause,#exPBody"
+  },
+  {
    "id": "export.jobsWindow",
    "before": "exports ran inside the Studio and ended with it; progress only in the Studio's job panel",
    "after": "Export → Exports & Uploads window… (desktop: its own window, Ctrl+J, tray): every export / upload, compact or detailed, expandable, keeps working when the Studio is closed; When all jobs finish: sleep / shut down",
