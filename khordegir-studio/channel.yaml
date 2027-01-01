@@ -112,7 +112,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   - Keep the main body easy to follow with short spoken sentences and smooth transitions; structure it around the two sides and the evidence, not a forced chronology.
   - 'End on the verdict and the either/or question: give a concise, memorable verdict, preserve any important uncertainty, and use only a brief, relevant call to action. Avoid a prolonged wind-down or repeated summary.'
   - 'Iran-related episodes only: the host openly defends Iran''s history from a proud pro-Iran perspective (channel.yaml editorial_stance), states the strongest opposing argument fairly and answers it with sourced evidence, never exaggerates, never insults another nation, ethnicity or faith, and keeps the stance on history, not current politics. Other episodes get no Iran angle by default.'
-  checklist:                       # pre-publish / pre-merge, every episode (PRINCIPLES.md #30, #35, #36)
+  checklist:                       # pre-publish / pre-merge, every episode (PRINCIPLES.md #30, #35, #36, #37)
   - The first sentence is the contested claim (or another strong hook) and lands in the first 3 seconds.
   - The host signs on with his first name right after the hook, within ~20–30 s; no surname or personal details.
   - Both sides of the dispute are stated fairly by ~30–45 s; the verdict is held to the end.
@@ -141,6 +141,7 @@ authenticity:                      # authentic host + variety, every format (PRI
   - 'Viral packaging gate 4 — hooks: 3 variants for the first 3–5 seconds, the strongest picked; the first 30 seconds pay off the title''s promise (package.md → HOOK VARIANTS).'
   - 'Viral packaging gate 5 — retention pass: a re-hook before every chapter, an open loop to the verdict, no slow stretch over ~20 seconds.'
   - 'Viral packaging gate 6 — visual pass: a fresh image every few seconds, the first 60 seconds densest, the contact sheet reviewed.'
+  - 'Viral packaging gate 7 — perfect hook checklist (PRINCIPLES.md #37): the hook triggers a named emotion (outrage/injustice, disbelief, awe, fear, pride, curiosity); 3 variants scored /12 against the checklist and the best picked; the pick passes all 12 items (emotion · concrete image, number, name or source quote in the first 1–3 s, no greeting · challenges a belief the viewer holds · stakes · open loop to the verdict · pays off the title and thumbnail within ~30 s · specific and vivid · first line ≤ ~20 words, hook ≤ ~30 s before the sign-on · tension/contrast · visual sync with the host on camera, eye contact · true and sourced · delivery note), each marked ✔ with a one-line justification (package.md → PERFECT HOOK CHECKLIST).'
   channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
     status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
     text: |-
