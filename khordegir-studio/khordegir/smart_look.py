@@ -15,10 +15,17 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from . import pro_camera as pro
+
 F32 = np.float32
 LW = np.array([0.2126, 0.7152, 0.0722], F32)
 LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.4, "shadow": 0.6,
-                                 "stabilize": True}
+                                 "stabilize": True,
+                                 # Pro camera look (pro_camera.py) — every step off by default; the Pro camera preset turns them on
+                                 "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0,
+                                 "follow": False, "followZoom": 1.08, "zoomCap": False,
+                                 "subject": 0.0, "edge": 0.0, "roll": 0.0, "split": 0.0, "wash": "off", "washAmt": 0.35,
+                                 "washSide": "right", "grain": 0.0, "pro": 0.0}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
@@ -83,13 +90,18 @@ class Meter:
 
     def update(self, cam: np.ndarray, src: Optional[Dict[str, float]]) -> Dict[str, Any]:
         h, w = cam.shape[:2]
-        s = face_stats(_small((np.clip(cam, 0, 1) * 255 + 0.5).astype(np.uint8), 96, 54), face_region(src, w, h))
+        small = _small((np.clip(cam, 0, 1) * 255 + 0.5).astype(np.uint8), 96, 54)
+        s = face_stats(small, face_region(src, w, h))
+        fb = pro.face_box(small.astype(np.uint8))                                  # Pro camera 3: where the face is
         if self.stats is None:
-            self.stats = s
+            self.stats = dict(s, face=fb or list(pro.FACE_DEFAULT))
         else:
             a = 1 - math.exp(-(1.0 / self.fps) / 1.0)
+            af = 1 - math.exp(-(1.0 / self.fps) / 0.35)
             o = self.stats
-            self.stats = dict(s, gain=[v + (s["gain"][i] - v) * a for i, v in enumerate(o["gain"])], denoise=o["denoise"] + (s["denoise"] - o["denoise"]) * a)
+            face = [v + (fb[i] - v) * af for i, v in enumerate(o["face"])] if fb else o["face"]
+            self.stats = dict(s, gain=[v + (s["gain"][i] - v) * a for i, v in enumerate(o["gain"])], denoise=o["denoise"] + (s["denoise"] - o["denoise"]) * a,
+                              face=face)
         return self.stats
 
 
@@ -124,12 +136,18 @@ def denoise(c: np.ndarray, amount: float) -> np.ndarray:
     return (c + (acc / ws - c) * amount).astype(F32)
 
 
-def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any]) -> np.ndarray:
-    """The look on the camera picture (camera resolution) — smart-look.js look()."""
+def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any], prev: Optional[np.ndarray] = None,
+               geom: Optional[Dict[str, Any]] = None) -> np.ndarray:
+    """The look on the camera picture (camera resolution) — smart-look.js look(). ``prev``: the same area of the last
+    frame (Pro camera temporal denoise). ``geom``: where the picture lands — {ox, oy, k, win, face} (the output position
+    of pixel (0, 0)'s corner, output px per camera px, the window, the face in window fractions) for the room polish."""
     if not lk.get("on"):
         return cam
     dn = float(lk["denoise"]) if float(lk.get("denoise", -1)) >= 0 else float(stats.get("denoise", 0))
-    c = denoise(cam.astype(F32), dn)
+    raw = cam.astype(F32)
+    c = pro.temporal(raw, prev, float(lk.get("tdn") or 0))                       # Pro camera 2: phone-camera cleanup
+    c = denoise(c, dn)
+    c = pro.sharpen_deband(c, raw, float(lk.get("sharpen") or 0), float(lk.get("deband") or 0))
     gain = np.array(stats.get("gain") or [1, 1, 1], F32)
     k = max(2, int(round(max(cam.shape[:2]) / 24)))
     lm = (_blur_small(cam.astype(F32), k) * gain) @ LW
@@ -153,6 +171,19 @@ def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any]) -> np
         wy = (wv @ LW)[..., None]
         wv = wy + (wv - wy) * 0.9 + (1 - Y)[..., None] * np.array([0.02, 0.012, 0.0], F32)
         c = c + (wv - c) * warm
+    sk = None
+    if geom is not None and pro.polish_on(lk):                                    # Pro camera 4: room polish
+        sk = pro.skin_mask(c)
+        h, w = c.shape[:2]
+        win = geom["win"]
+        wx = ((geom["ox"] + (np.arange(w, dtype=F32) + 0.5) * geom["k"] - win[0]) / win[2])[None, :]
+        wy = ((geom["oy"] + (np.arange(h, dtype=F32) + 0.5) * geom["k"] - win[1]) / win[3])[:, None]
+        c = pro.polish(c, sk, wx, wy, geom.get("face") or [0.5, 0.42, 0.2, 0.36], lk)
+    gp = pro.grade_params(lk.get("grade"), lk.get("gradeAmt"))
+    if gp != (0.0, 0.0, 0.0, 1.0) or float(lk.get("split") or 0) > 0:             # Pro camera 1: the cinematic grade
+        sk = pro.skin_mask(c) if sk is None else sk
+        c = pro.grade(np.clip(c, 0, 1), gp, sk)
+        c = pro.split_tone(c, float(lk.get("split") or 0), sk)
     return np.clip(c, 0, 1).astype(F32)
 
 

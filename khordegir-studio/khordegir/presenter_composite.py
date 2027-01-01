@@ -30,6 +30,7 @@ from . import matting as mt
 from . import presenter_integrate as pi
 from . import presenter_ml as pml
 from . import presenter_studio as ps
+from . import pro_camera as pro
 from . import smart_look as sl
 from .ffstream import FfmpegStream
 
@@ -702,6 +703,18 @@ class Renderer:
             cx, cy = self.stab.step(sl.luma_small(view), 1.0 / self.fps)
             k = rect["w"] * z / self.cw
             dx, dy = cx * self.cw / sl.SW * k, cy * self.ch / sl.SH * k
+        # Pro camera 3: the virtual operator — a little zoom for room, the face followed (spring + dead-zone, headroom),
+        # the zoom kept in the source's resolution budget; the face from the meter's last reading (live does the same)
+        if self.lk.get("on") and self.lk.get("follow"):
+            z *= max(1.0, float(self.lk.get("followZoom") or 1.08))
+        if self.lk.get("zoomCap"):
+            z = min(z, pro.zoom_budget(self.cw, rect["w"]))
+        if self.lk.get("on") and self.lk.get("follow") and self.meter.stats is not None and self.trans is None:
+            if not hasattr(self, "follow"):
+                self.follow = pro.FaceFollow()
+            rz = ps.zoom_placement(rect, win, z)
+            fdx, fdy = self.follow.update(self.meter.stats["face"], rz, win, 1.0 / self.fps)
+            dx, dy = dx + fdx, dy + fdy
         if z > 1.0001 or dx or dy:
             rect = ps.zoom_placement(rect, win, z, dx, dy)
         # only the part of the camera that shows is processed (plus a margin for the look's neighbourhood)
@@ -714,7 +727,12 @@ class Renderer:
         if self.lk.get("on"):
             src = {"x": (win[0] - rect["x"]) / k, "y": (win[1] - rect["y"]) / k, "w": win[2] / k, "h": win[3] / k}
             st = self.meter.update(view, src)
-            sub = sl.apply_look(sub, st, self.lk)
+            pv = getattr(self, "_prev_view", None)
+            prev = pv[y0:y1, x0:x1] if pv is not None and pv.shape == view.shape else None
+            geom = {"ox": rect["x"] + x0 * k, "oy": rect["y"] + y0 * k, "k": k, "win": win,
+                    "face": pro.face_in_window(st.get("face") or pro.FACE_DEFAULT, rect, win)}
+            sub = sl.apply_look(sub, st, self.lk, prev, geom)
+            self._prev_view = view if float(self.lk.get("tdn") or 0) > 0 else None
         srect = {"x": rect["x"] + x0 * k, "y": rect["y"] + y0 * k, "w": (x1 - x0) * k, "h": (y1 - y0) * k}
         P, A = place(sub, np.ones(sub.shape[:2], F32), srect)
         radius = ps.window_radius(eff)
@@ -730,6 +748,12 @@ class Renderer:
             P = P * vig[..., None]
             if shd is not None:
                 bg = bg * (1 - shd * opacity)[..., None]
+        gr = float(self.lk.get("grain") or 0) if self.lk.get("on") else 0.0
+        if gr > 0:   # Pro camera 4: light film grain over the window (the shader's hash, bit-identical)
+            gx0, gy0 = max(0, int(math.floor(win[0]))), max(0, int(math.floor(win[1])))
+            gx1, gy1 = min(OUT_W, int(math.ceil(win[0] + win[2]))), min(OUT_H, int(math.ceil(win[1] + win[3])))
+            if gx1 > gx0 and gy1 > gy0:
+                P[gy0:gy1, gx0:gx1] += (gr * 2) * pro.grain_noise(gx0, gy0, gx1, gy1, self.n)[..., None]
         A = A * opacity
         return np.clip(bg * (1 - A[..., None]) + P * A[..., None], 0, 1).astype(F32)
 

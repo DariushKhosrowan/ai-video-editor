@@ -291,6 +291,16 @@
         <label class="toggle" style="font-weight:400" title="Takes a little shake out (the picture is 3 % tighter so no edge shows)"><input type="checkbox" data-look-t="stabilize"> Light stabilization</label>
         <label class="sl" title="Corner shadow: darker corners with a smooth falloff and a soft inner shadow along the edges — the centre (your face) never darkens (0 = none, 0.4 default, 1 = strong)"><span>Corner shadow</span><input type="range" data-look-s="vignette" min="0" max="1" step="0.01"><output data-look-o="vignette"></output></label>
         <label class="sl" title="A subtle drop shadow under a corner bubble or side window (0 = none)"><span>Shadow</span><input type="range" data-look-s="shadow" min="0" max="1" step="0.05"><output data-look-o="shadow"></output></label>
+        <h4 style="margin-top:8px">Pro camera</h4>
+        <div class="row"><button type="button" class="chip" id="cpPro" title="One click: corner shadow + cinematic grade + phone-camera cleanup + room polish + a virtual camera operator (face follow, gentle punch-ins on sentence breaks). No background removal — your real room, polished">🎬 Pro camera</button></div>
+        <label class="sl" title="One slider for the whole Pro camera look"><span>Strength</span><input type="range" id="cpProS" min="0" max="1" step="0.05"><output id="cpProV"></output></label>
+        <label class="sl" style="font-weight:400" title="Cinematic colour grade — skin tones protected"><span>Grade</span><select data-look-sel="grade"><option value="off">Off</option><option value="natural">Natural</option><option value="cinematic-warm">Cinematic warm</option><option value="moody">Moody</option></select></label>
+        <label class="toggle" style="font-weight:400" title="Light temporal denoise, mild luma-only sharpening, banding / compression softening for a phone or webcam feed (Iriun)"><input type="checkbox" data-pro-t="clean"> Phone-camera cleanup</label>
+        <label class="toggle" style="font-weight:400" title="A soft light around your face, darker and calmer edges, a white wall that isn't blown out, a subtle warm/cool split tone — no mask"><input type="checkbox" data-pro-t="polish"> Room polish</label>
+        <label class="toggle" style="font-weight:400" title="Follows your face smoothly (no jitter), keeps headroom, zoom kept sharp for your camera's resolution"><input type="checkbox" data-pro-t="follow"> Camera operator — follow my face</label>
+        <label class="toggle" style="font-weight:400" title="A light film grain that hides phone compression"><input type="checkbox" data-pro-t="grain"> Film grain</label>
+        <label class="sl" style="font-weight:400" title="A soft coloured glow on the wall off to one side, like a practical lamp or LED"><span>Wall wash</span><select data-look-sel="wash"><option value="off">Off</option><option value="amber">Warm amber</option><option value="teal">Teal</option><option value="purple">Purple</option></select><select data-look-sel="washSide"><option value="left">Left</option><option value="right">Right</option></select></label>
+        <div class="stat" id="cpProStat"></div>
         </div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
       <section><h4>Layout</h4><div class="row" id="cpLayouts">${LAYOUTS.map(([v, n, k]) => `<button type="button" class="chip" data-layout="${v}">${n}<kbd>${k}</kbd></button>`).join("")}</div>
@@ -350,6 +360,11 @@
     $("cpLookOn").onchange = () => setLook({ on: $("cpLookOn").checked });
     el.querySelectorAll("[data-look-t]").forEach((c) => (c.onchange = () => setLook({ [c.dataset.lookT]: LOOK_TOGGLE[c.dataset.lookT][c.checked ? 0 : 1] })));
     el.querySelectorAll("[data-look-s]").forEach((r) => (r.oninput = () => setLook({ [r.dataset.lookS]: +r.value }, true)));
+    // Pro camera: the one-click preset, its strength, a switch per part, the grade / wall-wash pickers
+    $("cpPro").onclick = () => applyPro(proStrength(), true);
+    $("cpProS").oninput = () => { $("cpProV").textContent = (+$("cpProS").value).toFixed(2); applyPro(+$("cpProS").value, false, true); };
+    el.querySelectorAll("[data-pro-t]").forEach((c) => (c.onchange = () => setLook(proPart(c.dataset.proT, c.checked))));
+    el.querySelectorAll("[data-look-sel]").forEach((x) => (x.onchange = () => setLook({ [x.dataset.lookSel]: x.value })));
     cropDrag();
     el.querySelectorAll("[data-look]").forEach((b) => (b.onclick = () => { P.state.lookIdx = +b.dataset.i; if (!P.state.enabled) setEnabled(true); switchTo({ look: b.dataset.look }, "Look: " + b.textContent.trim()); }));
     el.querySelectorAll("[data-layout]").forEach((b) => (b.onclick = () => { if (!P.state.enabled && b.dataset.layout !== "off") setEnabled(true); switchTo(Object.assign({}, P.spec, { layout: b.dataset.layout })); }));
@@ -510,6 +525,25 @@
     if (soon) sendSoon({ params: P.state.params }, 80); else post({ params: P.state.params });
     renderSmart();
   }
+  // ---------------------------------------------------------------- Pro camera (smart-look.js proLook = pro_camera.pro_look)
+  const proStrength = () => { const v = +lookCfg().pro; return v > 0 ? v : (root.KhSmartLook ? root.KhSmartLook.PRO_STRENGTH : 0.7); };
+  function proPreset(s) { const lk = lookCfg(); return root.KhSmartLook ? root.KhSmartLook.proLook(s, lk.wash, +lk.grain > 0, lk.washSide) : null; }
+  function applyPro(s, announce, soon) {
+    const pr = proPreset(s); if (!pr) return;
+    P.state.params.look = Object.assign({}, P.state.params.look || {}, pr.look); persist();
+    if (announce) setSmartCam(pr.smartCam);
+    if (soon) sendSoon({ params: P.state.params }, 80); else post({ params: P.state.params });
+    if (announce) say("Pro camera on — strength " + s.toFixed(2));
+    renderSmart();
+  }
+  // one part on (at the preset's value for the current strength) or off
+  function proPart(part, on) {
+    const pl = (proPreset(proStrength()) || { look: {} }).look;
+    const keys = { clean: ["tdn", "sharpen", "deband"], polish: ["subject", "edge", "roll", "split"], follow: ["follow", "zoomCap"], grain: ["grain"] }[part] || [];
+    const ch = {};
+    for (const k of keys) ch[k] = on ? (k === "grain" ? Math.round(0.015 * proStrength() * 1000) / 1000 || 0.01 : pl[k]) : (typeof pl[k] === "boolean" ? false : 0);
+    return ch;
+  }
   function smartCfg() { const s = P.state.params.smartCam || {}; return { on: s.on === true, intensity: ["calm", "dynamic", "viral"].includes(s.intensity) ? s.intensity : "dynamic" }; }
   function setSmartCam(change) {
     P.state.params.smartCam = Object.assign(smartCfg(), change); persist(); post({ params: P.state.params });
@@ -577,6 +611,15 @@
     P.el.querySelectorAll("[data-look-t]").forEach((x) => { x.disabled = !lk.on; });   // they refine Smart look
     P.el.querySelectorAll("[data-look-t]").forEach((x) => { const k = x.dataset.lookT; x.checked = k === "stabilize" ? !!lk.stabilize : k === "denoise" ? +lk.denoise !== 0 : +lk[k] > 0; });
     P.el.querySelectorAll("[data-look-s]").forEach((r) => { const k = r.dataset.lookS; r.value = +lk[k] || 0; P.el.querySelector(`[data-look-o="${k}"]`).textContent = (+lk[k] || 0).toFixed(2); });
+    if ($("cpPro")) {
+      const s = proStrength();
+      $("cpPro").classList.toggle("on", +lk.pro > 0); $("cpProS").value = s; $("cpProV").textContent = s.toFixed(2);
+      P.el.querySelectorAll("[data-look-sel]").forEach((x) => { x.value = String(lk[x.dataset.lookSel]); x.disabled = !lk.on; });
+      const part = { clean: +lk.tdn > 0 || +lk.sharpen > 0 || +lk.deband > 0, polish: +lk.subject > 0 || +lk.edge > 0 || +lk.roll > 0 || +lk.split > 0, follow: !!lk.follow, grain: +lk.grain > 0 };
+      P.el.querySelectorAll("[data-pro-t]").forEach((x) => { x.checked = !!part[x.dataset.proT]; x.disabled = !lk.on; });
+      const vh = P.camInfo && P.camInfo.h, SL = root.KhSmartLook;
+      $("cpProStat").textContent = vh && SL && SL.lowResWarning(vh) ? `Camera sends ${vh}p: zoom is capped to stay sharp (Iriun: set 1080p or higher, rear camera, USB).` : "No background removal — your real room, polished. Each part is its own switch.";
+    }
   }
 
   // ---------------------------------------------------------------- camera crop (natural camera and cutout alike)
@@ -599,6 +642,7 @@
     box.classList.toggle("mirror", !!P.state.params.mirror);
     if (P.stream && v.srcObject !== P.stream) { v.srcObject = P.stream; v.play().catch(() => {}); }
     const vw = v.videoWidth || 1280, vh = v.videoHeight || 720, win = cropWin();
+    if (v.videoHeight) P.camInfo = { w: v.videoWidth, h: v.videoHeight };   // Pro camera: the low-resolution hint
     box.style.aspectRatio = vw + " / " + vh;
     const s = PCo().cropSource(c, vw, vh, win[2] / win[3]), r = $("cpCropRect");
     Object.assign(r.style, { left: (s.x / vw) * 100 + "%", top: (s.y / vh) * 100 + "%", width: (s.w / vw) * 100 + "%", height: (s.h / vh) * 100 + "%" });
