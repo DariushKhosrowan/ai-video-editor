@@ -711,3 +711,45 @@ channels:
     list (see Every Timeline).
   sources:
   - https://falconvid.ai/blog/history-youtube-channels-that-make-money
+- name: Arthur Revives the Past (collab with Arthur Revives Legends)
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: What IRAN Looked Like 2,500 Years Ago Before It Burned
+    url: https://www.youtube.com/watch?v=-tvrr0dbBeA
+    views: 1.09M
+  status: watchlist
+  reason: 'Found in the new-idea competition check (notes/raw/competition_ideas.json). Subscriber count could not be read (a two-channel collaboration),
+    so it is not a verified small-channel case yet. Strong DEMAND signal for ''what Persia/Persepolis actually looked like''. Next agent: read
+    both channels'' subs and add it if < 50K.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: null
+- name: Cultures Decoded
+  url: https://www.youtube.com/@CulturesDecoded
+  subs_now: 241
+  niche: null
+  breakout_videos:
+  - title: 'Arabs vs Persians: What''s Actually the Difference?'
+    url: https://www.youtube.com/watch?v=Z1HW6Y37_iY
+    views: 48,297 (4 days)
+  status: watchlist
+  reason: '241 subs, 200x subs after 4 days, but only 3 uploads (median 44K) and too new to judge. Identity ''X vs Y: what''s actually the difference''
+    shape. Re-check after 30 days.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 44000
+- name: The Ancients (History Hit podcast)
+  url: https://www.youtube.com/@TheAncientsPodcast
+  subs_now: 62800
+  niche: null
+  breakout_videos:
+  - title: Who Was Xerxes the Great?
+    url: https://www.youtube.com/watch?v=awPMXsjAfoE
+    views: 258K
+  status: rejected
+  reason: 62.8K subs and a History Hit brand; 4.4x median. Shows Xerxes demand, not a small-channel case.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 59000

@@ -14,7 +14,7 @@ PULLED = "2027-01-01"
 
 def load_verified():
     m = {}
-    for f in ("verified.json", "verified_retry.json"):
+    for f in ("verified.json", "verified_retry.json", "verified_new.json"):
         for x in json.load(open(RAW / f, encoding="utf-8")):
             if x.get("title"):
                 m[x["id"]] = x
@@ -257,6 +257,19 @@ REJECTED = [
 ]
 
 
+REJECTED += [
+ dict(name="Arthur Revives the Past (collab with Arthur Revives Legends)", url="", vid="-tvrr0dbBeA", status="watchlist",
+      title="What IRAN Looked Like 2,500 Years Ago Before It Burned", views="1.09M",
+      reason="Found in the new-idea competition check (notes/raw/competition_ideas.json). Subscriber count could not be read (a two-channel collaboration), so it is not a verified small-channel case yet. Strong DEMAND signal for 'what Persia/Persepolis actually looked like'. Next agent: read both channels' subs and add it if < 50K."),
+ dict(name="Cultures Decoded", url="https://www.youtube.com/@CulturesDecoded", vid="Z1HW6Y37_iY", status="watchlist",
+      title="Arabs vs Persians: What's Actually the Difference?", views="48,297 (4 days)",
+      reason="241 subs, 200x subs after 4 days, but only 3 uploads (median 44K) and too new to judge. Identity 'X vs Y: what's actually the difference' shape. Re-check after 30 days."),
+ dict(name="The Ancients (History Hit podcast)", url="https://www.youtube.com/@TheAncientsPodcast", vid="awPMXsjAfoE",
+      title="Who Was Xerxes the Great?", views="258K",
+      reason="62.8K subs and a History Hit brand; 4.4x median. Shows Xerxes demand, not a small-channel case."),
+]
+
+
 def main():
     ver = load_verified()
     out_cases, chans = [], {}
@@ -292,7 +305,7 @@ def main():
         key = r["url"] or r["name"]
         chans[key] = {"name": r["name"], "url": r["url"], "subs_now": None, "niche": None,
                       "breakout_videos": ([{"title": r["title"], "url": f"https://www.youtube.com/watch?v={r['vid']}" if r["vid"] else "", "views": r["views"]}]),
-                      "status": "rejected", "reason": r["reason"], "sources": r.get("sources", [])}
+                      "status": r.get("status", "rejected"), "reason": r["reason"], "sources": r.get("sources", [])}
         v = ver.get(r["vid"]) if r["vid"] else None
         if v:
             chans[key]["subs_now"] = num(v.get("channel_subs_now")); chans[key]["subs_as_of"] = PULLED
