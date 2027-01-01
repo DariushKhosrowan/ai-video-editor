@@ -12,7 +12,9 @@ Owner decisions 2027-01-01 (PRINCIPLES.md → "Asho History channel theme", #26,
   a FACT-AUDIT.md with source URLs. Episodes that are not about Iran / Persia are never asked for a stance. Episodes
   already recorded / exported / published are not checked (their scripts are never rewritten);
 * viral packaging gate: package.md carries the trend proof, ≥ 10 scored title candidates + the top 3, 3 thumbnail
-  concepts + a pick and 3 hook variants + a pick.
+  concepts + a pick and 3 hook variants + a pick;
+* perfect hook checklist (#37): package.md → PERFECT HOOK CHECKLIST with 12 ✔ items and a named target emotion; the
+  first spoken line ≤ ~20 words and no greeting.
 
 Everything here is a WARN (never an ERROR), so older episodes keep linting with 0 errors. Tests: tests/test_debate.py.
 """
@@ -149,6 +151,44 @@ def packaging_issues(vdir: Optional[Path]) -> List[Issue]:
     return out
 
 
+EMOTIONS = re.compile(r"\b(outrage|injustice|disbelief|awe|fear|pride|curiosity|anger|shock|wonder|dread|indignation)\b", re.I)
+CHECK = re.compile(r"✔|✓|\[x\]", re.I)
+HOOK_MAX_WORDS = 20
+
+
+def hook_issues(vdir: Optional[Path], slides: List[Dict[str, Any]]) -> List[Issue]:
+    """PRINCIPLES.md #37 perfect hook checklist: package.md → PERFECT HOOK CHECKLIST (12 ✔ items, the target emotion named)
+    and a tight, greeting-free first spoken line (≤ ~20 words)."""
+    tag = "hook"
+    out: List[Issue] = []
+    if vdir is not None and (Path(vdir) / "package.md").is_file():
+        text = (Path(vdir) / "package.md").read_text(encoding="utf-8", errors="replace")
+        blk = _section(text, "PERFECT HOOK CHECKLIST")
+        if blk is None:
+            out.append((0, "WARN", f"{tag}: package.md has no PERFECT HOOK CHECKLIST — the picked hook against all 12 items, each ✔ "
+                                   "with a one-line justification, the target emotion named (PRINCIPLES.md #37)"))
+        else:
+            ticked = [ln for ln in _numbered(blk) if CHECK.search(ln)]
+            if len(ticked) < 12:
+                out.append((0, "WARN", f"{tag}: {len(ticked)} of 12 perfect-hook items marked ✔ in package.md — every item is "
+                                       "required, each with a one-line justification (#37)"))
+            if not EMOTIONS.search(blk):
+                out.append((0, "WARN", f"{tag}: the PERFECT HOOK CHECKLIST names no target emotion (outrage/injustice, disbelief, awe, "
+                                       "fear, pride, curiosity) — a perfect hook triggers one (#37.1)"))
+    if slides:
+        from .authenticity import GREETING
+        say = _say(slides[0])
+        first = SENT.split(say)[0] if say else ""
+        if first:
+            n = len(first.split())
+            if n > HOOK_MAX_WORDS + 2:
+                out.append((1, "WARN", f"{tag}: the first spoken line has {n} words — keep it ≤ ~{HOOK_MAX_WORDS} words / ~5 s (#37.8)"))
+            if GREETING.search(first):
+                out.append((1, "WARN", f"{tag}: the first spoken line starts with a greeting — open on a concrete image, number, name "
+                                       "or source quote (#37.2)"))
+    return out
+
+
 # ---------------------------------------------------------------- the lint
 def debate_issues(vdir: Optional[Path], doc: Dict[str, Any], slides: List[Dict[str, Any]],
                   ch: Optional[Dict[str, Any]] = None) -> List[Issue]:
@@ -273,5 +313,6 @@ def lint_issues(vdir: Optional[Path], doc: Dict[str, Any], slides: List[Dict[str
         out += debate_issues(vdir, doc, sl, ch)
     if is_debate(doc) or doc.get("viral_gate") is True:
         out += packaging_issues(vdir)
+        out += hook_issues(vdir, sl)
     out += stance_issues(vdir, doc, sl, ch)
     return out

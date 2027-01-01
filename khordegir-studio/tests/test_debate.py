@@ -37,7 +37,9 @@ PICK: 2 — concrete image first
 ok
 ### VISUAL PASS
 ok
-"""
+### PERFECT HOOK CHECKLIST
+Target emotion: pride and curiosity.
+""" + "\n".join(f"{i}. ✔ Item {i} — justified" for i in range(1, 13)) + "\n"
 
 
 def _slides():
@@ -172,3 +174,24 @@ def test_rules_mirrored_in_principles():
     for frag in ("#35 Host perspective", "#36 Viral packaging gate", "Iran-related episodes only", "### TITLE CANDIDATES",
                  "commit and push small increments immediately", "never an AI-generated likeness of him"):
         assert frag in p, frag
+
+
+def test_perfect_hook_checklist(vdir):
+    doc = _doc()
+    assert D.hook_issues(vdir, doc["slides"]) == []
+    (vdir / "package.md").write_text(GOOD_PACKAGE.split("### PERFECT HOOK CHECKLIST")[0], encoding="utf-8")
+    assert "no PERFECT HOOK CHECKLIST" in _msgs(D.hook_issues(vdir, doc["slides"]))
+    (vdir / "package.md").write_text(GOOD_PACKAGE.replace("Target emotion: pride and curiosity.", "Target: viewers.")
+                                     .replace("12. ✔", "12."), encoding="utf-8")
+    msgs = _msgs(D.hook_issues(vdir, doc["slides"]))
+    assert "11 of 12" in msgs and "no target emotion" in msgs
+    long_first = [{"template": "host_cam", "act": 1, "say": "Hello everyone and welcome back, " + "word " * 25 + "done."}]
+    msgs = _msgs(D.hook_issues(vdir, long_first))
+    assert "words" in msgs and "greeting" in msgs
+
+
+def test_hook_rule_in_principles_and_channel():
+    p = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
+    assert "#37 Perfect hook checklist" in p and "### PERFECT HOOK CHECKLIST" in p
+    ch = chn.load(ROOT)
+    assert any(i.startswith("Viral packaging gate 7") for i in ch["authenticity"]["checklist"])
