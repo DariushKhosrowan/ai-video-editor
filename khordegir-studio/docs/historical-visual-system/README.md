@@ -1,4 +1,4 @@
-# Historical Visual System — Mazda Podcast / Khordegir Studio
+# Historical Visual System — Asho History / Khordegir Studio
 
 **Working name:** The Annotated Living Atlas.  
 **Status:** Optional theme shipped (PR #76). Phase 1 (foundation: contract, registry, validation, dates, Stage core) is complete; Phase 2.1 adds the cartographic data model, projections, map layers, labels and legend to `history_map` (map mode, Natural Earth basemap; `examples/history-map-layers`). Camera choreography, territory transitions, battle and timeline renderers are not implemented yet — see [roadmap status](IMPLEMENTATION-ROADMAP.md) and [handoff](HANDOFF.md).
@@ -52,7 +52,7 @@ Do not create a folder per visual mode. Only after a reuse audit and MVP gate, c
 
 ## Select the theme
 
-Choose **Mazda Podcast · Annotated Living Atlas** in the Studio theme picker, or set the project's existing theme field:
+Choose **Asho History · Annotated Living Atlas** in the Studio theme picker, or set the project's existing theme field:
 
 ```yaml
 theme: mazda-living-atlas

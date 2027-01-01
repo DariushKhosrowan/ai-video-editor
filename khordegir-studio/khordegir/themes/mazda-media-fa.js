@@ -1,4 +1,4 @@
-/* Mazda Podcast — Persian variant (RTL, Persian digits): same antique-gold brand for Persian videos. */
+/* Asho History — Persian variant (RTL, Persian digits): same antique-gold brand for Persian videos. */
 (function () {
   const colors = {
     bg: "#0A0E15", bg2: "#131923",
@@ -16,9 +16,9 @@
   };
   Stage.defineTheme({
     name: "mazda-media-fa",
-    label: "Mazda Podcast · فارسی (RTL، پیش‌فرض فارسی)",
+    label: "Asho History · فارسی (RTL، پیش‌فرض فارسی)",
     /* the channel brand: every channel card, end screen, watermark and avatar reads it (Stage.brand()) */
-    brand: { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
+    brand: { channel: "Asho History", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
 
     motionPersonality: "editorial",
     tokens: colors,

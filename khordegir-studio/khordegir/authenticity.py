@@ -1,11 +1,11 @@
 """Authentic host + variety checks in `khordegir lint` (PRINCIPLES.md #26–#30; channel.yaml `authenticity:`).
 
 YouTube demonetizes "reused" / "inauthentic" content: AI-recited encyclopedia scripts, the same template every episode,
-stock voices and the same pictures as everyone else. Mazda Podcast answers that with a real host (the owner's own voice
+stock voices and the same pictures as everyone else. Asho History answers that with a real host (the owner's own voice
 and his reasoned reflections), original angles and variety in FORM (never in calm, never in hook strength). This module
 WARNs (never ERRORs, so older episodes still lint with 0 errors) on the parts a machine can check:
 
-* sign-on (#26): no short host sign-on with his first name ("I'm Dariush, and this is Mazda Podcast.") right after the
+* sign-on (#26): no short host sign-on with his first name ("I'm Dariush, and this is Asho History.") right after the
   hook in the first ~30 s, a sign-on before the hook, or a private detail (surname) in the narration;
 * hook (#27): the first sentence of beat 1 is a greeting, a channel intro, a host reflection or a bland setup instead of
   a strong hook (startling fact, primary-source quote, mystery question, vivid moment);
@@ -274,10 +274,10 @@ def authenticity_issues(vdir: Optional[Path], doc: Dict[str, Any], slides: List[
         opening = " ".join(head)
         rest = opening[len(s1):] if s1 and opening.strip().startswith(s1) else opening
         if s1 and sign.search(s1):
-            out.append((1, "WARN", f"{tag}: the host signs on before the hook — hook first, then \"I'm {name}, and this is Mazda Podcast.\""))
+            out.append((1, "WARN", f"{tag}: the host signs on before the hook — hook first, then \"I'm {name}, and this is Asho History.\""))
         elif not sign.search(rest):
             out.append((1, "WARN", f"{tag}: no host sign-on in the opening — right after the hook, within ~30 s, a short calm line "
-                                   f"such as \"I'm {name}, and this is Mazda Podcast.\" (first name only)"))
+                                   f"such as \"I'm {name}, and this is Asho History.\" (first name only)"))
         for priv in cfg.get("host_private") or []:
             if any(re.search(rf"\b{re.escape(str(priv))}\b", str((x or {}).get("say") or ""), re.I) for x in slides):
                 out.append((0, "WARN", f"{tag}: the narration says '{priv}' — the host gives his first name only (no surname, city or personal details)"))

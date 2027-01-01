@@ -6,6 +6,29 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/record-prompter-top`: camera-close prompter with offline voice-following scroll
+* **Owner's ask:** "in the record hide the top menu bar to make the prompter much more closer to the camera to top" — he
+  reads from the Studio with a phone webcam (Iriun) on top of the laptop screen; then: auto-scroll with his voice, fully
+  offline.
+* **Done:** `live_ui/camera-close.js` (strip docked at the top edge, top chrome hidden, controls as a bottom-right pill,
+  keys, ⚙ settings persisted as `cc*` prefs), `live_ui/prompter-align.js` (pure matcher / VAD pacer / smoothing /
+  fallback), `live_ui/prompter-mic-worklet.js` (level + 16 kHz PCM), `prompter_asr.py` + `/live/asr/*` routes + CLI
+  `prompter-model` (Vosk small model with the script as grammar; faster-whisper fallback), `desktop/lib/camclose.js`
+  (native menu bar hidden + full screen, IPC `kd:camclose`). Hooks in studio.js: countdown / rolling / pause / stop /
+  beat. Docs: [docs/camera-close-prompter.md](docs/camera-close-prompter.md), START-HERE-GUIDE §6, STUDIO-FEATURES, Help
+  → Keyboard shortcuts.
+* **Shortcuts:** C toggle · Space pause scroll · + / − WPM · ↑ / ↓ and D / U lines · wheel · V mode · Esc leave.
+* **CPU:** Vosk + grammar ≈ 1.5–2 % of one core; page cost within noise (the strip only animates while moving).
+* **Tests:** `lib/prompterAlign.test.js` (18, node --test), `desktop/test/camclose.test.js` (5),
+  `tests/test_camera_close_prompter.py` (16 + 1 real-Vosk test when `KHORDEGIR_VOSK_MODEL` is set).
+* **Suite run before merge (2027-01-01):** root `npm test` 101/101, desktop 121/121, lint ok; 30 related pytest files
+  (studio record, settings, theme, export, lens cue, vibe, timeline, presenter, branding, …) green except pre-existing /
+  load-dependent ones that fail the same on origin/master: `test_export_errors_visible::test_dialog_shows_the_reason…`
+  (jobDock intercepts the click), `test_upload_only_mode::…pauses_everything…` (poll timing), `test_branding::
+  test_finish_through_the_job_system` (ffmpeg in the sandbox); `test_studio_record::test_every_beat_served_stage_prompter_studio…`
+  needs > 2 min on the shared box (crash / timeout, not related: /stage and /prompter do not load the new scripts).
+* **Left / ideas:** voice follow on the phone /prompter page; per-beat grammar for very long scripts.
+
 ## Status (2027-01-01) — branch `feat/pro-camera`: the Pro camera look (natural camera, no segmentation)
 * **Owner's ask:** "make the camera look much more expert, like a real, well-experienced camera man is behind my camera"
   (a phone through Iriun Webcam), then "his room isn't a good YouTube set". **Changed by the owner:** no background

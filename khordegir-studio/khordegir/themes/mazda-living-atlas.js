@@ -38,10 +38,10 @@
 
   Stage.defineTheme({
     name: "mazda-living-atlas",
-    label: "Mazda Podcast · Annotated Living Atlas",
+    label: "Asho History · Annotated Living Atlas",
     version: "1.0.0", // theme version: bump on any token/type/motion change (part of the history fingerprint)
     brand: {
-      channel: "Mazda Podcast",
+      channel: "Asho History",
       handle: "@MazdaPodcast",
       logo: "../assets/logos/mazda-media-512.png",
       mark: "../assets/logos/mazda-media-256.png"

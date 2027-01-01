@@ -233,6 +233,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
     p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
     p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
+    p_pm = sub.add_parser("prompter-model", help="Offline speech model for the camera-close prompter's voice follow (Vosk small model): show status; --install downloads it once (English 41 MB, Persian 53 MB)")
+    p_pm.add_argument("--install", action="store_true", help="Download + unpack the small Vosk model into ~/.khordegir/models/vosk (md5 checked); runs offline afterwards")
+    p_pm.add_argument("--lang", choices=["en", "fa"], default="en", help="Script language (default en)")
+    p_pm.add_argument("--remove", action="store_true", help="Delete the downloaded model")
     p_dic = sub.add_parser("dictionary", help="Offline English dictionary for the Studio prompter (simple + WordNet definitions, pictures, synonyms, antonyms, IPA): show status; --install downloads the data once and verifies it")
     p_dic.add_argument("--install", action="store_true", help="Download WordNet + CMUdict + simple definitions + the picture index (English only) into ~/.cache/khordegir/dictionary, then verify")
     g_dic = p_dic.add_mutually_exclusive_group()
@@ -259,7 +263,7 @@ def build_parser() -> argparse.ArgumentParser:
                             "best (CRF 15, biggest), small (CRF 23). See docs/export-quality.md")
     p_fin.add_argument("--crf", type=int, default=None, help="x264 CRF by hand (plain constant quality, no Upload tuning); "
                                                             "with --quality upload: the Upload level's CRF")
-    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled Mazda Podcast logo) or an image file (PNG with transparency works best)")
+    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled Asho History logo) or an image file (PNG with transparency works best)")
     p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
@@ -281,7 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--voice-file", default=None, help="Your own enhanced voice (Adobe Podcast Enhance …, WAV/MP3): replaces the take's sound — aligned, trimmed to the take — instead of the built-in clean-up; picture copied")
     p_fin.add_argument("--voice-file-lufs", default="-16", help="Loudness for --voice-file: LUFS (default -16) or off to keep it as delivered")
     _job_flags(p_fin)
-    p_fin.add_argument("--profile", default="auto", help="Export profile (brand preset): auto (from the video's language: Persian → Khordegir, English → Mazda Podcast), a profile id, or none. Its logo is used when --logo is not given")
+    p_fin.add_argument("--profile", default="auto", help="Export profile (brand preset): auto (from the video's language: Persian → Khordegir, English → Asho History), a profile id, or none. Its logo is used when --logo is not given")
     p_prof = sub.add_parser("profiles", help="Export profiles (brand presets): list; --detect PROJECT; --use ID --project P; --map fa=khordegir; --set-logo ID FILE; --export ID; --import FILE")
     p_prof.add_argument("--detect", metavar="PROJECT", help="Which profile a project gets (and why)")
     p_prof.add_argument("--use", metavar="ID", help="Remember this profile for --project (auto = detect)")
@@ -580,6 +584,34 @@ def _dictionary_cmd(args) -> int:
         print("Restart `khordegir live` and reload the Studio: tap a word in the prompter"
               + (" (Persian: Preferences → Prompter → Show Persian translations)" if persian else ""))
     return 0
+
+
+def _prompter_model_cmd(args) -> int:
+    """Camera-close prompter → voice follow: the offline Vosk model (prompter_asr.py)."""
+    from . import prompter_asr as pa
+    if args.remove:
+        print("removed" if pa.remove(args.lang) else "nothing to remove")
+        return 0
+    if args.install:
+        if not pa._have("vosk"):
+            print("Installing the recogniser first: pip install vosk")
+            import subprocess
+            import sys as _sys
+            r = subprocess.run([_sys.executable, "-m", "pip", "install", "--user", "vosk"])
+            if r.returncode != 0:
+                print("pip install vosk failed — install it yourself, then run this again")
+                return 1
+        try:
+            pa.install(args.lang)
+        except Exception as e:  # noqa: BLE001
+            print(f"install failed: {e}")
+            return 1
+    st = pa.status(args.lang)
+    if st["engine"]:
+        print(f"voice follow: {st['engine']} · {st['model']}")
+        return 0
+    print(f"voice follow: not available — {st['reason']}. The prompter follows your voice level instead. Install: {st['install']}")
+    return 0 if not args.install else 1
 
 
 def _voices_cmd(args) -> int:
@@ -1147,6 +1179,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _sound_check(args)
     if args.command == "music":
         return _music_cmd(args)
+    if args.command == "prompter-model":
+        return _prompter_model_cmd(args)
     if args.command == "voices":
         return _voices_cmd(args)
     if args.command == "dictionary":

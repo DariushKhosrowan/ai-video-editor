@@ -86,6 +86,15 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Run Ready check before every take** — Record opens Ready to record? first instead of starting; its ● Record now (or Record again while it is open) starts the take with the countdown as usual. X's automatic retake starts at once. Off by default | Record → Run Ready check before every take |
 | **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
 
+## Camera-close prompter (2027-01-01)
+
+| Feature | Where |
+|---|---|
+| **Script docked under the webcam** — while recording (on by default) or with **C**: the menu bar and all top chrome hidden (desktop: native menu bar hidden + full screen), the script a narrow strip on the very top edge (full or centred width, 2–3 lines), the line being read pinned at the top; the record controls a fading pill bottom-right; **Esc** leaves (the take keeps recording), mouse to the top edge shows the menu bar | View → Camera-close prompter **C**; ⚙ in the pill |
+| **Voice follow (offline)** — Vosk small model (script grammar) or cached faster-whisper; the matcher follows exactly what you say, tolerates ad-libs / skipped words, goes back when you re-read a line | `python3 -m khordegir prompter-model --install` (EN 41 MB / FA 53 MB) |
+| **Voice pace** — no model: mic level vs a calibrated noise floor, scrolls at your measured WPM while you speak, stops in silence; **Manual** without a mic | automatic fallback; **V** cycles |
+| **Keys in the strip** — Space pause scroll · + / − speed · ↑ / ↓ and D / U lines · wheel · V mode | [docs/camera-close-prompter.md](docs/camera-close-prompter.md) |
+
 ## Lens cue on hook lines (2026-12-31)
 
 | Feature | Where |
@@ -128,7 +137,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | Feature | Where |
 |---|---|
 | **Playlists & YouTube publishing**: playlists/*.yaml (order, status planned → scripted → recorded → published, moved forward automatically), Copy export text, compile; Publish with every field filled (title, description, tags, thumbnail, playlist, next free slot Mon/Wed/Fri/Sun 20:00 UTC), dry run, upload kit, upload | Channel → Playlists… / Publish to YouTube…; CLI `khordegir playlist …`, `khordegir publish`, `khordegir youtube login` — see `docs/youtube-publish.md` |
-| **Authentic host & variety lint** (2026-12-25, PRINCIPLES #26–#30): soft WARNs on calm-engine episodes — strong hook in the first sentence (no greeting / reflection / bland setup), first-name sign-on right after it ("I'm Dariush, and this is Mazda Podcast."), host reflections present but sparing, an `authenticity.angle`, hook type / title pattern / thumbnail composition different from the previous episode, own voice (TTS only with `draft: true`), source pictures reused in ≤ 2 episodes (clips ≤ 3); the master prompt carries the rules, the checklist and the previous episode's record | `khordegir lint videos/<slug>` · channel.yaml → `authenticity:` — see `docs/authenticity.md` |
+| **Authentic host & variety lint** (2026-12-25, PRINCIPLES #26–#30): soft WARNs on calm-engine episodes — strong hook in the first sentence (no greeting / reflection / bland setup), first-name sign-on right after it ("I'm Dariush, and this is Asho History."), host reflections present but sparing, an `authenticity.angle`, hook type / title pattern / thumbnail composition different from the previous episode, own voice (TTS only with `draft: true`), source pictures reused in ≤ 2 episodes (clips ≤ 3); the master prompt carries the rules, the checklist and the previous episode's record | `khordegir lint videos/<slug>` · channel.yaml → `authenticity:` — see `docs/authenticity.md` |
 
 ## YouTube Pro + one-click update (2026-12-21)
 

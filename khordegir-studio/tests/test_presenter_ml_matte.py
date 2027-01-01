@@ -53,7 +53,7 @@ def test_new_looks_and_defaults():
     assert ps.find_preset("meet")["id"] == "blur-room"
     assert ps.find_preset("dim & blur")["id"] == "dim-room"
     assert ps.find_preset("dim-and-blur")["id"] == "dim-room"
-    # the podcast (calm edit style, Mazda Podcast) opens on his real room, softly blurred
+    # the podcast (calm edit style, Asho History) opens on his real room, softly blurred
     assert ps.default_look({"edit_style": "calm"}) == "blur-room"
     st = ps.initial_state({"edit_style": "calm"})
     assert st["layout"] == "full" and ps.parse_bg(st["bg"])["kind"] == "room"

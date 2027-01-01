@@ -27,6 +27,8 @@ contextBridge.exposeInMainWorld("khordegirDesktop", {
   // View → Upload-only mode (true) / Resume app (false): the app throttles the window, parks its hidden recording stage
   // and keeps the computer awake only while jobs run (desktop/lib/powermode.js); resolves { ok, on, blocking, parked }
   powerMode: (on) => ipcRenderer.invoke("kd:power-mode", !!on).catch((e) => ({ ok: false, error: String(e && e.message) })),
+  // Camera-close prompter: hide the native menu bar + go full screen while the script is docked under the webcam
+  camClose: (on, opts) => ipcRenderer.invoke("kd:camclose", { on: !!on, fullscreen: !(opts && opts.fullscreen === false) }).catch(() => ({ ok: false })),
   // Export → Exports & Uploads window…: the app's own Jobs window (lib/jobswindow.js)
   openJobsWindow: () => ipcRenderer.invoke("kd:jobs:open").catch(() => {}),
   recorder: {

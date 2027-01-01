@@ -486,6 +486,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             seen_imgs.add(ref)
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
+        # host_cam (docs/host-cam.md): the host's own camera clip must exist next to the video
+        if isinstance(slide, dict) and isinstance(slide.get("clip"), str) and slide["clip"].strip():
+            from .project import resolve_asset_path
+            if resolve_asset_path(vdir, slide["clip"], kind="file") is None:
+                issues.append((idx, "ERROR", f"missing camera clip '{slide['clip']}' — put the host's recorded clip in the video "
+                                             "folder (e.g. cam/hook.mp4; docs/host-cam.md)"))
 
     issues.extend(focus_issues(vdir, slides))
     if doc.get("style"):
@@ -494,6 +500,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         issues.extend(license_issues(vdir, doc, slides))
     from .series import series_issues
     issues.extend(series_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))  # series bible (documentary)
+    # debate format, host on camera, Iran-only editorial stance, viral packaging gate (2027-01-01; PRINCIPLES #26, #35, #36)
+    from .debate import lint_issues as debate_lint
+    issues.extend(debate_lint(vdir, doc, slides))
     if is_calm(doc):
         # calm cinema (PRINCIPLES.md → Calm cinema) replaces the fast-format density rules (#20)
         issues.extend(calm_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))

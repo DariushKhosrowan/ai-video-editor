@@ -1,14 +1,14 @@
-# Mazda Podcast — Editorial, Packaging & Growth Playbook
+# Asho History — Editorial, Packaging & Growth Playbook
 
-> Channel-specific operating standard for new Mazda Podcast episodes. Written from the channel review on 2026-12-26 and the existing calm-history series decisions. This is a practical decision guide, not a promise about YouTube's recommendation system.
+> Channel-specific operating standard for new Asho History episodes. Written from the channel review on 2026-12-26 and the existing calm-history series decisions. This is a practical decision guide, not a promise about YouTube's recommendation system.
 >
 > **Read with:** [PRINCIPLES.md](../PRINCIPLES.md), [channel.yaml](../channel.yaml), and the relevant series bible in `playlists/`.
 >
-> **Scope:** the default Mazda Podcast promise is calm, carefully researched historical storytelling. A playlist may declare a deliberate format exception (for example, *One Past, Two Memories*); that exception must be explicit in its series file and must not silently change the channel's default.
+> **Scope:** the default Asho History promise is calm, carefully researched historical storytelling. A playlist may declare a deliberate format exception (for example, *One Past, Two Memories*); that exception must be explicit in its series file and must not silently change the channel's default.
 
 ## 1. The channel promise comes first
 
-Mazda Podcast should be immediately understandable as a channel:
+Asho History should be immediately understandable as a channel:
 
 **Quiet, compelling stories about how people lived, worked, ate, believed, travelled and remembered the past — told in a warm, careful human voice.**
 
@@ -44,7 +44,7 @@ Do not switch the whole channel direction after one upload. Give a coherent run 
 
 Score a proposed topic against these questions before scripting:
 
-- **Audience fit:** would a person who enjoyed the last few Mazda Podcast episodes plausibly click this?
+- **Audience fit:** would a person who enjoyed the last few Asho History episodes plausibly click this?
 - **Human curiosity:** is there a specific person, decision, object, custom, conflict or ordinary problem to follow?
 - **Evidence:** can we find reliable sources, preferably a primary source or a well-documented material record?
 - **Distinctiveness:** what will this episode reveal that a generic encyclopedia summary would not?
@@ -75,7 +75,7 @@ Accuracy is a hard requirement, not a style preference.
 
 ## 4. Originality, competitor research and monetization safety
 
-**The Original Story Rule: Mazda Podcast may learn from the success of other creators, but must never reproduce their creative work.**
+**The Original Story Rule: Asho History may learn from the success of other creators, but must never reproduce their creative work.**
 
 Competitor research is used to understand audience demand, identify subjects viewers respond to, notice unanswered historical questions and learn broad packaging lessons. It is not a production template. A successful video is evidence that an audience may care about a subject; it is not permission to copy the creator's script, hook, chapter sequence, thumbnail, scene order, visual motifs or distinctive delivery.
 
@@ -96,7 +96,7 @@ Every episode must be able to answer these questions clearly:
 
 1. **What is our own question?** State the question in a way that is specific to this episode, not copied from the competitor's title or hook.
 2. **What evidence makes our telling different?** Identify the primary source, archaeological record, object, local archive or scholarly finding that anchors the story.
-3. **What is our own angle?** Explain the interpretation or synthesis that the viewer receives from Mazda Podcast, beyond a list of facts available in a generic summary.
+3. **What is our own angle?** Explain the interpretation or synthesis that the viewer receives from Asho History, beyond a list of facts available in a generic summary.
 4. **Why is this structure right for this evidence?** Choose chapter progression based on the story. Do not reuse the same dawn-to-night sequence or five generic life categories automatically.
 5. **What did the creator contribute?** The script, historical judgement, narration direction, source selection, visual choices and final edit must reflect a real human editorial process.
 6. **What is original about the visuals?** Select visuals for this story, document their source and licence, and do not imitate another creator's distinctive artwork or thumbnail.
@@ -122,7 +122,7 @@ This playbook is an internal editorial safeguard, **not a guarantee of monetizat
 
 ### Required per-episode deliverable: ORIGINALITY-AUDIT.md
 
-Every new episode package must include `ORIGINALITY-AUDIT.md`, completed before the script is approved. Use [ORIGINALITY-AUDIT-TEMPLATE.md](ORIGINALITY-AUDIT-TEMPLATE.md). If a competitor inspired the topic, name the video only as a research lead and explain precisely how Mazda Podcast's question, evidence, structure, script and visuals differ. If the team cannot articulate a meaningful independent contribution, rework the concept before production.
+Every new episode package must include `ORIGINALITY-AUDIT.md`, completed before the script is approved. Use [ORIGINALITY-AUDIT-TEMPLATE.md](ORIGINALITY-AUDIT-TEMPLATE.md). If a competitor inspired the topic, name the video only as a research lead and explain precisely how Asho History's question, evidence, structure, script and visuals differ. If the team cannot articulate a meaningful independent contribution, rework the concept before production.
 
 ## 4. Packaging before the full script
 
@@ -153,7 +153,7 @@ Choose the package that is accurate, immediately understandable and intriguing t
 
 ### Thumbnail rules
 
-The Mazda Podcast thumbnail should look like a thoughtful human-made history thumbnail, not a busy AI poster.
+The Asho History thumbnail should look like a thoughtful human-made history thumbnail, not a busy AI poster.
 
 - Use **one primary visual idea**: one person, object, document, meal, room, building or clearly readable scene.
 - Give the eye one obvious focal point. Remove decorative objects that do not help explain the story.

@@ -71,6 +71,8 @@
     vibeOut: "", vibeOutLabel: "", vibeOutPicked: false, // its Output device ("" = System default, "speakers" = laptop speakers, "@studio" = Same as Studio sound); only the vibe music moves
     // Sound output device (Preferences → Recording, sound-output.js): every Studio playback sound; "" = System default
     soundOut: "", soundOutLabel: "",
+    // Camera-close prompter (camera-close.js): the script docked at the top edge, under a webcam on top of the screen
+    ccAuto: true, ccWidth: 100, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: false,
   };
   // the keys Export… shows; "Reset to recommended" / "Save as my default" act on exactly these
   const EXPORT_KEYS = Object.keys(DEFAULTS).filter((k) => /^(logo(?!Bust)|voice|music|export)/.test(k));
@@ -82,6 +84,7 @@
   window.studio.beatAt = (n) => beats[n - 1] || null;
   // the beats' spoken text, in order (the Camera panel's Smart camera reads the script for hooks, key lines and dates)
   window.studio.beatTexts = () => beats.map((b) => (b && b.say) || "");
+  window.studio.savePrefs = (apply) => save(apply); // camera-close.js keeps its strip settings with the rest
   // Upload-only mode (View menu, or offered while only uploads run): the Studio pauses itself — see "upload-only mode"
   const power = { on: false, since: 0 };
   let vibe = null; // the vibe music player (set up with its controls below); applyPrefs() may run before that line
@@ -358,6 +361,7 @@
     $("chapter").textContent = [b.chapter, b.note ? `📝 ${b.note}` : ""].filter(Boolean).join("  ·  "); // note = writer-only, never on video
     if (!(reader && reader.beat === s.beat)) $("now").innerHTML = fmtSay(b.say);
     if (window.KhLensCue) window.KhLensCue.onBeat(b, s.beat);   // eye contact on the hook lines
+    if (window.KhCamClose && s.beat !== prevBeat) window.KhCamClose.onBeat(b, s.beat); // the camera-close strip follows the beat
     $("next").textContent = nb ? firstLine(nb.say) || "(visual beat)" : "— end —";
     document.body.classList.toggle("is-blank", !!s.blank);
     $("read").scrollTop = 0;
@@ -394,6 +398,7 @@
   let meterCtx = null, meterSrc = null, meterRaf = 0, testStream = null, meterStream = null;
   const meter = { peakDb: -120, holdDb: -120, holdAt: 0, clipAt: 0, last: 0, maxDb: -120, clips: 0 };
   window.studio.meter = meter;
+  window.studio.micStream = () => meterStream; // the live mic (camera-close.js reads its level / words from it, never writes)
   function meterOn(stream) {
     meterOff();
     if (!stream || !stream.getAudioTracks().length) return;
@@ -855,6 +860,7 @@
     if (cam) { const v = $("camPreview"); if (v.srcObject !== cam) v.srcObject = cam; v.hidden = false; v.play().catch(() => {}); fit(); }
     // pre-roll (retakes only): hear the last seconds before the flag, then recording starts as it ends
     window.studio.countingDown = true;
+    if (window.KhCamClose) window.KhCamClose.onTake("countdown"); // the script docks under the camera before the first word
     const prerolled = from && prefs.preroll > 0 ? await playPreroll(from) : false;
     // countdown (the capture is already live so the first frame is the stage, not the share picker)
     const cdSecs = prerolled ? 0 : from ? Math.round(prefs.retakeCountdown) : Math.round(prefs.countdown);
@@ -872,6 +878,7 @@
       window.studio.cancelCountdown = false;
       if (!prefs.keepLive) releaseDevices(true);
       vibeOnRecord("stop");
+      if (window.KhCamClose) window.KhCamClose.onTake("stop");
       setStatus("Recording cancelled"); return;
     }
     window.studio.phase = "compose";
@@ -1098,6 +1105,7 @@
         setStatus(`Saved — but this take lost ${hl.audioLostMs > 40 ? Math.round(hl.audioLostMs) + " ms of audio" : Math.round(100 * hl.videoDropped / hl.videoFrames) + "% of video frames"}. Preferences → Recording → Quality 720p 30 is much lighter`, "warn");
       clearInterval(rec.vibeTimer); rec.stopAll(); rec = null; window.studio.rec = null; window.studio.recCam = null;
       document.body.classList.remove("recording"); $("recBadge").hidden = true; $("bPause").hidden = true; $("recLabel").textContent = "Record";
+      if (window.KhCamClose) window.KhCamClose.onTake("stop", { retake: !!window.studio.retakeChain });
       if (!devs) { $("camPreview").hidden = true; meterOff(); }
       renderFlags();
       window.studio.saved = (window.studio.saved || 0) + 1;
@@ -1108,11 +1116,13 @@
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     vibeOnRecord("rolling", { from });
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
+    if (window.KhCamClose) window.KhCamClose.onTake("rolling");
     setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
       if (window.KhPresenterPanel && window.KhPresenterPanel.rawPause) window.KhPresenterPanel.rawPause(mr.state === "recording");
       if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); vibeOnRecord("pause"); }
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
+      if (window.KhCamClose) window.KhCamClose.onTake(mr.state === "paused" ? "pause" : "resume"); // the strip's scroll pauses with the take
     };
   }
   // MediaRecorder-shaped wrapper around the desktop app's native recorder, so the take / flags / sidecar code is shared.
@@ -1700,7 +1710,7 @@
     $("pLogoOpacityVal").textContent = Math.round(d.logoOpacity * 100) + "%";
     $("pLogoSizeVal").textContent = d.logoSize + "%";
     $("pLogoMarginVal").textContent = d.logoMargin + "%";
-    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: Mazda Podcast (built in)";
+    $("pLogoName").textContent = d.logoFile ? "Logo: " + d.logoFile + " (in the project folder)" : "Logo: Asho History (built in)";
     $("pLogoImg").src = logoSrc(d.logoFile, d.logoBust);
     $("pLogoImg").style.opacity = d.logo ? "" : ".35";
     placeLogo();
@@ -2071,11 +2081,14 @@
       ["[ / ]", "Pick an earlier / later flag for the next Record (or click a flag chip)"],
       ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
+      ["C", "Camera-close prompter: menu bar hidden, the script docked at the top edge under the webcam (on by itself while recording)"],
+      ["Space (strip shown)", "Pause / resume its scroll"], ["+ / − (strip shown)", "Scroll speed (words per minute)"], ["↑ / ↓ or U / D (strip shown)", "One line back / on (wheel over the strip too; a foot pedal can send D / U)"],
+      ["V (strip shown)", "Voice follow → voice pace → manual"], ["Esc (strip shown)", "Leave the strip — the take keeps recording; mouse to the top edge shows the menu bar"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
       ["L", "Beat list / jump"], ["J", "Jobs & queue: every export / upload — a panel beside the stage (J again closes it)"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + Shift + O", "Open project (search, filter, pin, archive)"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
       ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
     ];
-    $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
+    $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\)|\(strip|shown\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
       '<p class="hint">Custom keys: File → Preferences → Keys. The /prompter page (phone) and /stage window use the same keys.</p>';
     $("dlgHelp").showModal();
   }
@@ -3947,6 +3960,7 @@ function _bytesRate(r) {
   });
   document.addEventListener("click", (ev) => { if (!ev.target.closest(".drop")) closeMenus(); });
   const ACT = {
+    camclose: () => { if (window.KhCamClose) window.KhCamClose.toggle(); },
     openProject, newFromPackage: () => $("dlgNew").showModal(), prefs: (b) => openPrefs(b && b.dataset.tab), copyPrompt, checkImages,
     myWords: () => (window.KhordegirDict ? window.KhordegirDict.openWords() : setStatus("Dictionary not loaded — reload the Studio", true)),
     readAloud: () => (reader ? readStop("Stopped reading") : readStart(false)), readOnce: () => readStart(true),
@@ -4340,7 +4354,7 @@ function _bytesRate(r) {
 
   // ---- "Reset to defaults" per section: every Preferences tab, every Export section, the language → profile map
   const SECTION_KEYS = {
-    prompter: ["lensCue", "fs", "mirror", "nextLine", "thumb", "layout", "split", "topH", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
+    prompter: ["ccAuto", "ccWidth", "ccFs", "ccLines", "ccMode", "ccWpm", "ccFullscreen", "ccAutoNext", "lensCue", "fs", "mirror", "nextLine", "thumb", "layout", "split", "topH", "dictFa", "dictSpeak", "dictFirst", "dictPics", "dictPronSource", "dictPronAccent", "dictPronOut", "dictPronOutLabel", "readVoice", "readRate", "readPitch", "readGap", "readStop"],
     look: ["font", "lh", "fg", "bg", "acc"],
     appearance: ["theme", "prompterAlwaysDark"],
     performance: ["perfMode", "perfAppGpu"],
@@ -4367,7 +4381,7 @@ function _bytesRate(r) {
     p.innerHTML = `<button type="button" class="btn" data-reset="${name}" title="Only this tab goes back to its defaults; the other tabs are not touched">↺ Reset ${name === "profiles" ? "language → profile" : "this section"} to defaults</button>`;
     sec.appendChild(p);
     p.querySelector("button").onclick = async () => {
-      if (name === "profiles") { await profPost({ action: "map_reset" }, true); prefsProfilesFill(); setStatus("Language → profile back to the defaults (Persian, Arabic → Khordegir · English → Mazda Podcast)"); return; }
+      if (name === "profiles") { await profPost({ action: "map_reset" }, true); prefsProfilesFill(); setStatus("Language → profile back to the defaults (Persian, Arabic → Khordegir · English → Asho History)"); return; }
       resetKeys(SECTION_KEYS[name]);
       $("dlgPrefs").close(); openPrefs(name);
       setStatus(`${sec.dataset.title || name[0].toUpperCase() + name.slice(1)} settings reset to defaults`);

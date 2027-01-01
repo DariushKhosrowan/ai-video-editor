@@ -15,14 +15,14 @@ Names never live in this file: the channel name and handle come from ``channel.y
 ``channel.load``), so renaming the channel is a one-line change there. A video can override them in its video.yaml::
 
     branding:
-      name: Mazda Podcast            # channel name (default: channel.yaml name)
+      name: Asho History            # channel name (default: channel.yaml name)
       handle: '@MazdaPodcast'        # (default: channel.yaml handle)
-      lower_third: {name: Dariush, title: Host · Mazda Podcast}   # default: channel host name + channel name
+      lower_third: {name: Dariush, title: Host · Asho History}   # default: channel host name + channel name
       next: The Frost Fair of 1683   # a title for the Next video frame (optional)
 
 English or Persian follows the video's language (``language:`` in video.yaml, else detected from the narration, as
 the export profiles do): Persian cards are right-to-left in Vazirmatn (bundled), English cards in Montserrat / Inter.
-The crest is the bundled Mazda Podcast crest (``assets/logos/mazda-media-512.png``, as the logo watermark), or the
+The crest is the bundled Asho History crest (``assets/logos/mazda-media-512.png``, as the logo watermark), or the
 logo file chosen in Preferences → Logo.
 
 The text cards are drawn by headless Chromium (proper Persian shaping and bidi); without a browser the intro and the end

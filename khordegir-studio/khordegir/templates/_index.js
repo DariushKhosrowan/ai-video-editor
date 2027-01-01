@@ -694,7 +694,7 @@ window.TEMPLATE_INDEX = [
     "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
     "image": "/assets/couple-dinner.jpg",
     "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
-    "show": "Mazda Podcast",
+    "show": "Asho History",
     "host": "Dariush Khosrowan",
     "layout": "SCAM",
     "duration": 20
@@ -3929,14 +3929,14 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name (default: the brand — Mazda Podcast)",
+     "label": "channel name (default: the brand — Asho History)",
      "type": "text",
      "editable": true,
      "max_len": 30
     },
     {
      "key": "handle",
-     "label": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)",
+     "label": "@handle (optional; default: the brand's, @MazdaPodcast for Asho History)",
      "type": "text",
      "editable": true
     },
@@ -3983,7 +3983,7 @@ window.TEMPLATE_INDEX = [
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "Mazda Podcast",
+    "channel": "Asho History",
     "at": "subscribe"
    }
   }
@@ -13025,7 +13025,7 @@ window.TEMPLATE_INDEX = [
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Podcast",
+    "author": "Asho History",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -14589,6 +14589,157 @@ window.TEMPLATE_INDEX = [
     "layout": "CAM"
    },
    "order": 160,
+   "version": 1
+  }
+ },
+ {
+  "name": "host_cam",
+  "js": "../templates/host_cam/template.js",
+  "schema": {
+   "name": "host_cam",
+   "label": "میزبان روی دوربین (Host cam)",
+   "description": "کلیپ دوربینِ ضبط‌شدهٔ خودت (وب‌کم یا گوشی) روی این قدم: تمام‌صفحه (fullframe)، تصویر در تصویر گوشه (pip) یا دوتکه «میزبان در برابر سند» (split). صدا همان صدای میکروفون می‌ماند؛ کلیپ بی‌صداست و با شروع قدم هم‌زمان می‌شود. The host on camera: your own recorded camera clip, full-frame talking head, picture-in-picture corner or split-screen host vs evidence. Muted; the mic narration stays the audio. Never an AI likeness of the host. docs/host-cam.md",
+   "aliases": [
+    "host-cam",
+    "facecam",
+    "face-cam",
+    "talking_head",
+    "webcam",
+    "میزبان"
+   ],
+   "category": "ویژه",
+   "fields": [
+    {
+     "key": "clip",
+     "label": "Camera clip (mp4 / webm / mov, relative to the video folder, e.g. cam/hook.mp4)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "mode",
+     "label": "Mode",
+     "type": "select",
+     "options": [
+      [
+       "fullframe",
+       "Full-frame talking head"
+      ],
+      [
+       "pip",
+       "Picture-in-picture corner"
+      ],
+      [
+       "split",
+       "Split screen: host vs evidence"
+      ]
+     ],
+     "default": "fullframe",
+     "editable": true
+    },
+    {
+     "key": "position",
+     "label": "Position (pip: bottom-right, bottom-left, top-right, top-left · split: left, right = the host's side)",
+     "type": "select",
+     "options": [
+      [
+       "auto",
+       "Auto (pip bottom-right · split left)"
+      ],
+      [
+       "bottom-right",
+       "Bottom right"
+      ],
+      [
+       "bottom-left",
+       "Bottom left"
+      ],
+      [
+       "top-right",
+       "Top right"
+      ],
+      [
+       "top-left",
+       "Top left"
+      ],
+      [
+       "left",
+       "Left (split)"
+      ],
+      [
+       "right",
+       "Right (split)"
+      ]
+     ],
+     "default": "auto",
+     "editable": false
+    },
+    {
+     "key": "size",
+     "label": "Size (pip: width as a fraction of the frame, 0.15–0.5 · split: the host's share, 0.3–0.7)",
+     "type": "number",
+     "min": 0.15,
+     "max": 0.7,
+     "editable": false
+    },
+    {
+     "key": "start",
+     "label": "Clip start (seconds into the clip where this beat begins)",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "editable": false
+    },
+    {
+     "key": "end",
+     "label": "Clip end (seconds; the clip holds its frame after this, 0 = play to the end)",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "editable": false
+    },
+    {
+     "key": "crop",
+     "label": "Crop: x, y (focus in %, where the face is) and zoom (1 = none, 1.4 = tighter), e.g. {x: 50, y: 40, zoom: 1.2}",
+     "type": "text",
+     "editable": false
+    },
+    {
+     "key": "mirror",
+     "label": "Mirror the clip horizontally",
+     "type": "boolean",
+     "default": false,
+     "editable": false
+    },
+    {
+     "key": "photo",
+     "label": "Evidence picture (pip: behind the host · split: the other half)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "Evidence caption (split / pip, short)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "name_tag",
+     "label": "Name tag on the host box (first name only, e.g. Dariush; empty = none)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "layout": "SLIDE",
+    "clip": "",
+    "mode": "split",
+    "photo": "",
+    "caption": "The Cyrus Cylinder, 539 BC",
+    "name_tag": "Dariush",
+    "say": "Liberator or conqueror? Here is the clay that started the argument."
+   },
+   "order": 161,
    "version": 1
   }
  },
@@ -16893,7 +17044,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name under the subscribe slot (default: the brand — Mazda Podcast)",
+     "label": "channel name under the subscribe slot (default: the brand — Asho History)",
      "type": "text",
      "editable": true,
      "max_len": 30

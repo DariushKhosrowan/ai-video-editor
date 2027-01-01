@@ -35,7 +35,7 @@ the export compositor: `khordegir/assets/presenter/presets.json`.
 
 | Preset id | Name | Layout | Background | Light / grade | For |
 |---|---|---|---|---|---|
-| `calm-study` | Calm study | full, presenter right third | procedural candlelit study (dark wood, shelves, candle bokeh, warm haze; desk-edge foreground) | warm key from the candle side (left), 3200 K tint, soft contrast, film grain 0.035, set DoF strong | Mazda Media / calm history |
+| `calm-study` | Calm study | full, presenter right third | procedural candlelit study (dark wood, shelves, candle bokeh, warm haze; desk-edge foreground) | warm key from the candle side (left), 3200 K tint, soft contrast, film grain 0.035, set DoF strong | Asho History / calm history |
 | `library-window` | Library by window | full, presenter left third | procedural library: tall window light on the right, shelves, dust motes; foreground shelf edge | cool-daylight key from the window (right), warm fill, grain 0.03 | calm history (daytime chapters) |
 | `modern-studio` | Modern studio | full or side | procedural clean studio: soft gradient wall, light panels, LED strip, plant silhouette | neutral 5000 K, crisp, grain 0.015 | English Convey |
 | `slide` | In front of the slide | full, presenter right | the current slide/stage, depth-blurred (`stage-blur`) or sharp (`stage`) | match to the slide's mean colour, rim light, grain 0.02 | any explainer part |

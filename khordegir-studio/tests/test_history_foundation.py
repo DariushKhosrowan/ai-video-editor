@@ -89,7 +89,10 @@ def test_every_registered_theme_has_a_unique_name_and_existing_themes_are_untouc
     for must in ("khordegir-dark", "mazda-media", "mazda-media-fa", "english-convey"):
         assert must in themes
         assert themes[must].atlas_tokens == {}  # Phase 1.1 adds nothing to existing themes
-    assert len({t.file for t in themes.values()}) == len(themes)
+    from khordegir.history.themes import THEME_ALIASES
+    real = {k: t for k, t in themes.items() if k not in THEME_ALIASES}   # asho-history(-fa) alias mazda-media(-fa)
+    assert len({t.file for t in real.values()}) == len(real)
+    assert themes["asho-history"] is themes["mazda-media"] and themes["asho-history-fa"] is themes["mazda-media-fa"]
 
 
 def test_every_checked_in_project_names_a_registered_theme():

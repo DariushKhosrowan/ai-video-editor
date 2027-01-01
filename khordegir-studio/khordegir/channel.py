@@ -24,32 +24,40 @@ CHANNEL_FILE = "channel.yaml"
 DAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 DEFAULTS: Dict[str, Any] = {
-    "name": "Mazda Podcast",
+    "name": "Asho History",
     "language": "en",
-    "goal": "Calm, peaceful night-time history stories on searched topics.",
-    "format": {"max_minutes": 15, "upload_max_minutes": 720, "words": [1300, 1650], "wpm": 110, "chapters": [3, 5]},
-    "title_pattern": "{story} | Calm History for Bedtime",
-    "title_suffix": " | Calm History for Bedtime",
-    "default_tags": ["calm history", "history for bedtime", "history stories", "relaxing history"],
+    "goal": "Controversial, debate-driven history: a contested claim on trial, both sides, the verdict at the end.",
+    "format": {"type": "debate", "min_minutes": 12, "max_minutes": 20, "upload_max_minutes": 720, "words": [1800, 3000],
+               "wpm": 150, "chapters": [4, 7]},
+    "title_pattern": "{story}",
+    "title_suffix": "",
+    "default_tags": ["history debate", "controversial history", "history explained", "asho history"],
     "category_id": "27",
     "made_for_kids": False,
     "synthetic_media_default": False,
     "privacy": "private",
     "notify_subscribers": True,
-    "music_profile": "sleep",
+    "music_profile": "documentary",
+    # the default episode format since 2027-01-01 (khordegir/debate.py); calm stays an engine option (series_types.calm)
+    "debate": {"episode_format": "debate", "style": "viral-v2", "hook_within_s": 3, "sign_on_within_s": 20,
+               "both_sides_by_s": 45, "rehook_every_chapter": True, "verdict_at_end": True,
+               "closing_question": "either-or", "shorts_min": 3,
+               "on_camera": ["hook", "sign_on", "verdict", "closing_question"]},
     "calm": {"edit_style": "calm", "transition": "auto", "film_grain": True, "shot_seconds": [8, 14],
-             "chapter_cards": True, "ambient": "dust"},  # calm cinema defaults for new episodes (khordegir/calm.py)
+             "chapter_cards": True, "ambient": "dust"},  # calm cinema engine defaults, only for episodes that opt in (khordegir/calm.py)
     "description": {
-        "welcome": "Welcome to Mazda Podcast. Settle in for a calm story from history.",
-        "subscribe": "If you enjoyed this quiet hour of history, you are welcome to subscribe for the next story.",
-        "hashtags": ["#history", "#calmhistory", "#historystories"],
+        "welcome": "I'm Dariush, and this is Asho History, where we put history's biggest arguments on trial.",
+        "subscribe": "Subscribe to Asho History for the next debate, and tell me in the comments which side you are on.",
+        "hashtags": ["#history", "#historydebate", "#ashohistory"],
         "sections": ["welcome", "summary", "chapters", "sources", "music", "images", "subscribe", "hashtags"],
     },
     "schedule": {"timezone": "UTC", "slots": [{"day": d, "time": "20:00"} for d in ("mon", "wed", "fri", "sun")],
                  "min_lead_hours": 2},
     "rules": [],
     # authentic host + variety (PRINCIPLES.md #26–#30, khordegir/authenticity.py): host, hook types, checks, checklist
-    "authenticity": {"host": {"name": "Dariush", "show": "Mazda Podcast"}, "rules": [], "checklist": []},
+    "authenticity": {"host": {"name": "Dariush", "show": "Asho History", "on_camera": True}, "rules": [], "checklist": []},
+    # the host's declared viewpoint — Iran-related episodes ONLY (PRINCIPLES.md #35, khordegir/debate.py)
+    "editorial_stance": {"applies_to": "iran-related", "perspective": "", "guardrails": [], "keywords": []},
 }
 
 
@@ -204,8 +212,9 @@ def render_description(ch: Dict[str, Any], parts: Dict[str, str]) -> str:
 # ------------------------------------------------------------------ series types (per-playlist format exceptions)
 # channel.yaml `series_types:` holds named overrides of this profile (e.g. `documentary` for "One Past, Two Memories": no
 # "| Calm History for Bedtime" suffix, documentary tags, ~145 wpm, its own music bed and rules). A playlist opts in with
-# `series_type: <name>`; every episode of that playlist is then checked and published with the merged profile. Playlists
-# without a series type (every calm playlist) keep the channel profile exactly as before.
+# `series_type: <name>`; every episode of that playlist is then checked and published with the merged profile. Since
+# 2027-01-01 the channel default is the debate format; the calm playlists declare `series_type: calm` (series_types.calm
+# holds the retired calm night-time profile), playlists without a series type get the debate profile.
 def series_type_names(ch: Dict[str, Any]) -> List[str]:
     return sorted((ch.get("series_types") or {}).keys())
 

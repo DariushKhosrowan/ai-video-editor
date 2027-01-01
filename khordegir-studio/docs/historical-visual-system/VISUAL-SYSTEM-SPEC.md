@@ -2,7 +2,7 @@
 
 ## 1. Creative brief
 
-Build an original visual language for Mazda Podcast: calm, human-centred historical documentaries with a recognisable illustrated-atlas / evidence-archive identity.
+Build an original visual language for Asho History: calm, human-centred historical documentaries with a recognisable illustrated-atlas / evidence-archive identity.
 
 A scene should feel like a page from a carefully researched historical atlas gently animated by a documentary editor. It should be informative without feeling like a strategy game, news dashboard or generic AI infographic.
 

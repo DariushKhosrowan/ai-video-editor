@@ -18,7 +18,7 @@ from khordegir import channel as chn
 
 ROOT = Path(__file__).resolve().parents[1]
 HOOK = "In 1691, the ruler of Japan asked a German doctor to dance for him. [pause 1s] So he did."
-SIGN = "I'm Dariush, and this is Mazda Podcast. Pour yourself something warm, and settle in."
+SIGN = "I'm Dariush, and this is Asho History. Pour yourself something warm, and settle in."
 REFLECT = "The register says only 'absent, brewing beer.' [pause] I find it oddly comforting that someone needed a day off."
 FILL = "The road ran along the coast, past rice fields and post towns, for nearly a month. " * 3
 
@@ -71,10 +71,10 @@ def test_a_good_episode_has_no_authenticity_warnings(studio):
 
 def test_hook_must_be_strong_and_first(studio):
     ch = chn.load(studio)
-    for first, needle in [("Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo.", "greets or sets up"),
+    for first, needle in [("Welcome back to Asho History. Tonight, settle in for a calm story about Edo.", "greets or sets up"),
                           ("Long ago, Japan was a very different place.", "bland opening"),
                           ("I've always found Japanese history fascinating.", "host reflection"),
-                          ("I'm Dariush, and this is Mazda Podcast.", "signs on before the hook")]:
+                          ("I'm Dariush, and this is Asho History.", "signs on before the hook")]:
         sl = _slides(first=first, second=HOOK)
         text = _msgs(au.authenticity_issues(None, _doc(sl), sl, ch))
         assert f"1:WARN:authenticity: " in text and needle in text, (first, text)
@@ -87,9 +87,9 @@ def test_sign_on_first_name_only_and_in_the_opening(studio):
     late = _slides(second=FILL * 2)
     late.insert(3, {"template": "viral_podcast", "say": SIGN})            # after ~45 s: too late
     assert "no host sign-on in the opening" in _msgs(au.authenticity_issues(None, _doc(late), late, ch))
-    sl = _slides(second="I'm Dariush Khosrowan, and this is Mazda Podcast.")
+    sl = _slides(second="I'm Dariush Khosrowan, and this is Asho History.")
     assert "first name only" in _msgs(au.authenticity_issues(None, _doc(sl), sl, ch))
-    for variant in ("This is Mazda Podcast, and I'm Dariush.", "I'm Dariush. Welcome to Mazda Podcast."):
+    for variant in ("This is Asho History, and I'm Dariush.", "I'm Dariush. Welcome to Asho History."):
         sl = _slides(second=variant)
         assert "sign-on" not in _msgs(au.authenticity_issues(None, _doc(sl), sl, ch))
 
@@ -143,7 +143,7 @@ def test_own_voice_and_picture_reuse(studio):
 
 def test_lint_runs_it_only_on_calm_episodes_and_only_as_warnings(studio):
     from khordegir.lint import lint_video
-    sl = _slides(first="Welcome to Mazda Podcast.", reflect=False)
+    sl = _slides(first="Welcome to Asho History.", reflect=False)
     v = _write(studio, "calm-en", _doc(sl, opening=""))
     issues = [i for i in lint_video(v) if "authenticity" in i[2]]
     assert issues and all(lvl == "WARN" for _, lvl, _ in issues)
@@ -164,24 +164,29 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
         assert f"#{n} " in principles
     assert "#33 " in principles
     assert "#34 " in principles
+    assert "#35 " in principles and "#36 " in principles                 # editorial stance, viral gate (2027-01-01)
     assert a["host"]["name"] == "Dariush" and a["channel_description_draft"]["status"] == "draft"
     assert "Khosrowan" not in a["channel_description_draft"]["text"] and "I'm Dariush" in a["channel_description_draft"]["text"]
-    assert ch["rules"][0].startswith("Strong hook in the first 3 seconds")
+    assert ch["rules"][0].startswith("Contested claim as the hook in the first 3 seconds")      # debate default (2027-01-01)
+    calm = chn.for_series(ch, "calm")
+    assert calm["rules"][0].startswith("Strong hook in the first 3 seconds")                       # calm kept as an option
+    assert calm["music_profile"] == "sleep" and calm["title_pattern"] == "{story} | Calm History for Bedtime"
     prompt = (ROOT / "MASTER-PROMPT.md").read_text(encoding="utf-8")
     assert prompt == catalog.master_prompt(catalog.PROMPT_STYLE)                     # regenerated, not hand-edited
-    assert "AUTHENTIC HOST" in prompt and "I'm Dariush, and this is Mazda Podcast." in prompt and "BAD" in prompt
+    assert "AUTHENTIC HOST" in prompt and "I'm Dariush, and this is Asho History." in prompt and "BAD" in prompt
+    assert "host_cam" in prompt and "NEVER an AI-generated likeness" in prompt and "VIRAL PACKAGING GATE" in prompt
+    assert "Iran-related episodes ONLY" in prompt and "### TITLE CANDIDATES" in prompt and "### HOOK VARIANTS" in prompt
     ctx = catalog.channel_context(studio)
     assert "Authentic host rules" in ctx and "AUTHENTICITY CHECKLIST" in ctx and "Host: Dariush" in ctx
+    assert "Episode format: DEBATE" in ctx and "episode_format: debate" in ctx and "12–20 minutes" in ctx
+    assert "EDITORIAL STANCE — applies ONLY when the episode's content is related to Iran" in ctx
+    assert "Face on camera" in ctx and "never an AI-generated likeness" in ctx
+    assert "Viral packaging gate 2" in ctx and "Both sides of the dispute" in ctx
     assert "no shock hook" not in ctx and "strong hook" in ctx
-    assert "After the hook and short sign-on, go straight into the first story beat" in ctx
-    assert "Delay any personal reflection until the viewer has received the key context and evidence" in ctx
-    assert "first roughly 15–25 seconds one compact movement" in ctx
+    assert "After the hook and short sign-on, go straight to both sides" in ctx
     assert "During the first 60 seconds, do not narrate a table of contents" in ctx
-    assert "Use chronological and cause-and-effect order when it clarifies the story" in ctx
-    assert "End once the central question has been answered" in ctx
-    assert "first 15–20 seconds" in ctx
-    assert "Come in from the cold" in ctx
-    assert "Mystery / Current Events" in ctx
+    assert "End on the verdict and the either/or question" in ctx
     assert "first 30 seconds" in ctx
+    assert a["host"]["on_camera"] is True and "Asho History" in a["channel_description_draft"]["text"]
     doc_ = chn.for_series(ch, "documentary")["authenticity"]
     assert doc_["opening_types"][0] == "contradiction" and doc_["host"]["name"] == "Dariush"

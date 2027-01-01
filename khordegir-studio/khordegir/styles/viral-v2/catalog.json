@@ -3144,7 +3144,7 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name under the subscribe slot (default: the brand — Mazda Podcast)"
+     "help": "channel name under the subscribe slot (default: the brand — Asho History)"
     },
     "avatar": {
      "type": "string",
@@ -4198,7 +4198,7 @@
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Podcast",
+    "author": "Asho History",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -4725,12 +4725,12 @@
      "type": "string",
      "required": false,
      "max_len": 30,
-     "help": "channel name (default: the brand — Mazda Podcast)"
+     "help": "channel name (default: the brand — Asho History)"
     },
     "handle": {
      "type": "string",
      "required": false,
-     "help": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)"
+     "help": "@handle (optional; default: the brand's, @MazdaPodcast for Asho History)"
     },
     "button": {
      "type": "string",
@@ -4772,7 +4772,7 @@
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "Mazda Podcast",
+    "channel": "Asho History",
     "at": "subscribe"
    }
   },
@@ -5039,6 +5039,117 @@
     "caption": "Only 1 and itself divide a *prime*",
     "caption_at": "groups",
     "source": "Euclid, Elements IX.20; any table of primes"
+   }
+  },
+  "host_cam": {
+   "role": "host",
+   "use": "The host ON CAMERA from his own recorded camera clip (Asho History, since 2027-01-01): mode fullframe (talking head), pip (corner over the evidence picture) or split (host vs evidence). Use it for the hook + sign-on, each key verdict and the closing either/or question. `clip` = the camera file (cam/hook.mp4), muted; the mic narration stays the audio. Never an AI likeness of the host.",
+   "devices": [
+    "face on camera",
+    "host vs evidence",
+    "verdict to camera",
+    "sign-on"
+   ],
+   "defaults": {
+    "cine_camera": "lock"
+   },
+   "tier": "extra",
+   "aliases": [
+    "host-cam",
+    "facecam",
+    "face-cam",
+    "talking_head",
+    "webcam"
+   ],
+   "description": "کلیپ دوربینِ ضبط‌شدهٔ خودت (وب‌کم یا گوشی) روی این قدم: تمام‌صفحه (fullframe)، تصویر در تصویر گوشه (pip) یا دوتکه «میزبان در برابر سند» (split). صدا همان صدای میکروفون می‌ماند؛ کلیپ بی‌صداست و با شروع قدم هم‌زمان می‌شود. The host on camera: your own recorded camera clip, full-frame talking head, picture-in-picture corner or split-screen host vs evidence. Muted; the mic narration stays the audio. Never an AI likeness of the host. docs/host-cam.md",
+   "params": {
+    "clip": {
+     "type": "string",
+     "required": true,
+     "help": "Camera clip (mp4 / webm / mov, relative to the video folder, e.g. cam/hook.mp4)"
+    },
+    "mode": {
+     "type": "string",
+     "required": false,
+     "default": "fullframe",
+     "options": [
+      "fullframe",
+      "pip",
+      "split"
+     ],
+     "help": "Mode"
+    },
+    "position": {
+     "type": "string",
+     "required": false,
+     "default": "auto",
+     "options": [
+      "auto",
+      "bottom-right",
+      "bottom-left",
+      "top-right",
+      "top-left",
+      "left",
+      "right"
+     ],
+     "help": "Position (pip: bottom-right, bottom-left, top-right, top-left · split: left, right = the host's side)"
+    },
+    "size": {
+     "type": "number",
+     "required": false,
+     "min": 0.15,
+     "max": 0.7,
+     "help": "Size (pip: width as a fraction of the frame, 0.15–0.5 · split: the host's share, 0.3–0.7)"
+    },
+    "start": {
+     "type": "number",
+     "required": false,
+     "default": 0,
+     "min": 0,
+     "help": "Clip start (seconds into the clip where this beat begins)"
+    },
+    "end": {
+     "type": "number",
+     "required": false,
+     "default": 0,
+     "min": 0,
+     "help": "Clip end (seconds; the clip holds its frame after this, 0 = play to the end)"
+    },
+    "crop": {
+     "type": "string",
+     "required": false,
+     "help": "Crop: x, y (focus in %, where the face is) and zoom (1 = none, 1.4 = tighter), e.g. {x: 50, y: 40, zoom: 1.2}"
+    },
+    "mirror": {
+     "type": "boolean",
+     "required": false,
+     "default": false,
+     "help": "Mirror the clip horizontally"
+    },
+    "photo": {
+     "type": "string",
+     "required": false,
+     "help": "Evidence picture (pip: behind the host · split: the other half)"
+    },
+    "caption": {
+     "type": "string",
+     "required": false,
+     "help": "Evidence caption (split / pip, short)"
+    },
+    "name_tag": {
+     "type": "string",
+     "required": false,
+     "help": "Name tag on the host box (first name only, e.g. Dariush; empty = none)"
+    }
+   },
+   "example": {
+    "layout": "SLIDE",
+    "clip": "",
+    "mode": "split",
+    "photo": "",
+    "caption": "The Cyrus Cylinder, 539 BC",
+    "name_tag": "Dariush",
+    "say": "Liberator or conqueror? Here is the clay that started the argument."
    }
   }
  },

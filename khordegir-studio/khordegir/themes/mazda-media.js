@@ -1,4 +1,4 @@
-/* Mazda Podcast (default brand, 2026-12-17) — Deep Charcoal + Antique Gold (LTR, Latin digits). Successor of
+/* Asho History (default brand, 2026-12-17) — Deep Charcoal + Antique Gold (LTR, Latin digits). Successor of
    english-convey (kept for published videos). Handle: @MazdaPodcast (confirmed 2026-12-26). */
 (function () {
   const colors = {
@@ -17,9 +17,9 @@
   };
   Stage.defineTheme({
     name: "mazda-media",
-    label: "Mazda Podcast · طلایی کهن روی زغالی (LTR, پیش‌فرض انگلیسی)",
+    label: "Asho History · طلایی کهن روی زغالی (LTR, پیش‌فرض انگلیسی)",
     /* the channel brand: every channel card, end screen, watermark and avatar reads it (Stage.brand()) */
-    brand: { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
+    brand: { channel: "Asho History", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" },
 
     dir: "ltr",
     digits: "latin",

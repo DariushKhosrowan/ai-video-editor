@@ -39,7 +39,7 @@
   },
   {
    "key": "channel",
-   "label": "channel name under the subscribe slot (default: the brand — Mazda Podcast)",
+   "label": "channel name under the subscribe slot (default: the brand — Asho History)",
    "type": "text",
    "editable": true,
    "max_len": 30
