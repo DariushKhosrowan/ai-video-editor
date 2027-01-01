@@ -1,0 +1,23 @@
+b002-ainegative.jpg: Cinematic still, 16:9. A 19th-century photographer darkroom lit red: a large glass plate negative in a developing tray, the image on it not visible, brass camera in the background. No people, no faces, no text. Symbolic.
+
+b005-aiswatch.jpg: Cinematic still, 16:9. Macro close-up of a small strip of ancient yellowed linen on a laboratory steel tray beside tweezers and a scalpel, cold clinical light, shallow depth of field. No text. Symbolic.
+
+b006-aicandles.jpg: Cinematic still, 16:9. Hundreds of small votive candles burning in a dark cathedral, warm bokeh, no people, no faces, no text. Symbolic.
+
+b010-aicourtroom.jpg: Cinematic still, 16:9. An empty wood-panelled courtroom in shadow, a single spotlight on an empty evidence table with a folded linen cloth on it. No people, no text. Symbolic.
+
+b023-aiworkshop.jpg: Cinematic still, 16:9. A 14th-century artist workshop bench at night: pots of ochre pigment, brushes, a stretched length of linen, a candle. Only empty workshop, no people, no faces, no text. Symbolic reconstruction.
+
+b056-aixray.jpg: Cinematic still, 16:9. A modern X-ray diffraction instrument in a dark laboratory, a thin beam of light striking a single linen thread mounted in a holder, blue glow, no people, no text. Symbolic.
+
+b079-aimicroscope.jpg: Cinematic still, 16:9. A vintage 1970s polarized light microscope on a lab bench with a strip of sticky tape on a glass slide, warm desk lamp, no people, no legible text. Symbolic.
+
+b084-aiscales.jpg: Cinematic still, 16:9. A brass balance scale on a dark wooden table: on one pan a folded piece of old linen, on the other a laboratory glass vial; warm candlelight on the left, cold blue lab light on the right. No people, no text. Symbolic.
+
+b085-aidata.jpg: Cinematic still, 16:9. Old dot-matrix printouts of columns of numbers spread on a desk under a lamp, a pencil circling one row, 1980s laboratory, no people, no legible text. Symbolic.
+
+b090-aifire.jpg: Cinematic still, 16:9. Flames and molten silver dripping through the gaps of an ornate silver chest in a dark chapel at night, embers in the air. No people, no text. Symbolic reconstruction of the 1532 fire.
+
+b096-aipaper.jpg: Cinematic still, 16:9. A printed scientific journal article lying on a wooden desk under a lamp, a yellow highlighter across one paragraph, the text blurred and unreadable, no people. Symbolic.
+
+b098-aiclimate.jpg: Cinematic still, 16:9. An antique brass thermometer and hygrometer on the stone wall of a dim old chapel, candlelight, dust in the air, no people, no text. Symbolic of unknown storage conditions.

@@ -1,0 +1,1804 @@
+# Asho History · Shroud of Turin: Jesus's Burial Cloth or a Medieval Fake? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
+# Debate format (PRINCIPLES.md #26, #36, #37). 117 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
+title: 'Shroud of Turin: Jesus''s Burial Cloth or a Medieval Fake?'
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+episode_format: debate
+authenticity:
+  opening: vivid-moment
+  angle: Put both sides' strongest evidence side by side, then show that even the defenders' own statistics move the date by decades, not centuries — while
+    the image itself stays unexplained.
+debate:
+  claim: The Shroud of Turin is the cloth that wrapped Jesus's body.
+  sides:
+  - 'Believers and many sindonologists (STURP veterans, De Caro et al. 2022): a negative image no one has fully reproduced, blood before the image, a possible
+    trail to Constantinople before 1204'
+  - 'Most scientists and historians (Oxford, Zurich and Arizona labs 1988; Nicolotti; Borrini & Garlaschelli): radiocarbon 1260–1390, first record c. 1355,
+    a bishop''s 1389 memo, a medieval loom, unrealistic blood flows'
+  verdict: Almost certainly a 14th-century devotional image — a brilliant medieval work whose exact technique is still not fully explained; the question
+    is the cloth's age, not anyone's faith.
+  closing_question: 'The Shroud of Turin: Jesus''s burial cloth, or a medieval masterpiece? Pick a side in the comments.'
+  shorts:
+  - 'beats 1–4: The photo that started the Shroud of Turin debate'
+  - 'beats 22–24: The bishop who called the Shroud a fake in 1389'
+  - 'beats 93–95: 88 years: the Shroud''s data problem, explained'
+  - 'beats 105–108: Shroud of Turin: my verdict in 30 seconds'
+stance:
+  iran_related: false
+chapters:
+- title: THE FACE
+  short: The hook
+  image: b001-faceneg.jpg
+- title: PART 1 · A BISHOP CRIES FAKE
+  short: 1355–1578
+  image: b012-lirey.jpg
+- title: PART 2 · THE CASE FOR A MIRACLE
+  short: The believers' evidence
+  image: b033-enrie1931.jpg
+- title: PART 3 · THE CASE FOR A FORGERY
+  short: The skeptics' evidence
+  image: b060-oxford.jpg
+- title: PART 4 · THE COUNTERATTACK
+  short: Was the test wrong?
+  image: b085-aidata.jpg
+- title: PART 5 · THE VERDICT
+  short: What the evidence says
+  image: b010-aicourtroom.jpg
+youtube:
+  title: 'Shroud of Turin: Jesus''s Burial Cloth or a Medieval Fake?'
+  alternate_titles:
+  - Is This Jesus's Face? The Shroud of Turin on Trial
+  - A Bishop Called the Shroud of Turin a Fake in 1389
+  - Science Dated the Shroud of Turin. Was It Wrong?
+  - 'Shroud of Turin: Miracle or Medieval Masterpiece?'
+  thumbnail:
+    file: thumbnail.jpg
+    text: WHOSE FACE?
+    concept: 'Left: Dariush''s own real photo, looking at the cloth, sceptical. Right: Secondo Pia''s 1898 negative of the face, high contrast. Big gold
+      text WHOSE FACE? Title and thumbnail complement (the title names the two answers, the thumbnail asks the question).'
+    composition: host-vs-evidence
+    face: host-photo
+  description: 'Is the Shroud of Turin the cloth that wrapped Jesus — or a brilliant medieval creation? In 1898 a photographer''s negative revealed a face
+    no one had seen. In 1988 three labs dated the linen to 1260–1390. Both sides still have evidence. I put it on trial, side by side, and give my verdict
+    at the end.
+
+
+    In this episode: the first record at Lirey (c. 1355) and the bishop who called it "cunningly painted" in 1389; the believers'' case — the negative image,
+    blood before the image, a crusader''s shroud in Constantinople, the Pray Codex and a 2022 X-ray date; the skeptics'' case — the carbon date, a medieval
+    loom, impossible blood flows and the Gospel of John; and the counterattack over the 1988 raw data.
+
+
+    The verdict is my judgment, clearly marked; every fact is sourced. Faith is not on trial here — only the age of one piece of linen.
+
+
+    Chapters
+
+    0:00 The face in the negative
+
+    0:36 A bishop cries fake
+
+    2:57 The case for a miracle
+
+    6:11 The case for a forgery
+
+    9:05 The counterattack
+
+    11:13 The verdict
+
+
+    Sources
+
+    https://www.nature.com/articles/337611a0 (Damon et al., Nature 337:611–615 (1989) — radiocarbon AD 1260–1390)
+
+    https://doi.org/10.1111/arcm.12467 (Casabianca et al., Archaeometry 61(5) (2019) — raw-data heterogeneity)
+
+    https://doi.org/10.3390/heritage5020047 (De Caro et al., Heritage 5(2) (2022) — X-ray (WAXS) dating)
+
+    https://doi.org/10.1111/1556-4029.13867 (Borrini & Garlaschelli, J Forensic Sci 64(1) (2018) — bloodstain patterns)
+
+    https://doi.org/10.1111/arcm.70030 (Moraes, Archaeometry 68(1) — low-relief image formation)
+
+    https://doi.org/10.1080/03044181.2025.2546884 (Sarzeaud, J Medieval History 51(5) (2025) — Nicole Oresme)
+
+    https://doi.org/10.1038/srep14484 (Barcaccia et al., Scientific Reports 5 (2015) — DNA on the Shroud)
+
+    https://doi.org/10.1016/j.aca.2026.346649 (Analytica Chimica Acta (2026) — Sudarium of Oviedo, radiocarbon 642–890)
+
+    https://deremilitari.org/2014/01/robert-of-claris-account-of-the-fourth-crusade (Robert de Clari, Conquest of Constantinople, ch. 92)
+
+    https://en.wikipedia.org/wiki/Shroud_of_Turin (History, papal positions, scientific analysis (with references))
+
+    https://en.wikipedia.org/wiki/Radiocarbon_dating_of_the_Shroud_of_Turin (1986 protocol, sampling, criticisms, Flury-Lemberg, Ball 2019)
+
+    https://www.livescience.com/63078-shroud-of-turin-fake.html (Live Science, 18 July 2018 — Borrini quote)
+
+    Full claim-by-claim list: FACT-AUDIT.md in the project folder.
+
+
+    Pictures: public-domain and Creative Commons images from Wikimedia Commons (credits in the video''s licence file). A few symbolic scenes (an empty tomb,
+    a workshop bench, a darkroom, lab details, a courtroom) are AI illustrations, not historical evidence.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    Which side are you on? Tell me in the comments.
+
+
+    #shroudofturin #history #asho'
+  chapters:
+  - 0:00 The face in the negative
+  - 0:36 A bishop cries fake
+  - 2:57 The case for a miracle
+  - 6:11 The case for a forgery
+  - 9:05 The counterattack
+  - 11:13 The verdict
+  tags:
+  - shroud of turin
+  - turin shroud
+  - shroud of turin real or fake
+  - shroud of turin carbon dating
+  - shroud of turin explained
+  - jesus burial cloth
+  - holy shroud
+  - secondo pia
+  - radiocarbon dating
+  - sudarium of oviedo
+  - history debate
+  - faith vs science
+  - history explained
+  - asho history
+  category: 27
+  made_for_kids: false
+  playlist: history-on-trial
+  playlist_position: 1
+  publish_at: '2027-01-04T20:00:00Z'
+  synthetic_media: false
+  pinned_comment: 'The Shroud of Turin: Jesus''s burial cloth, or a medieval masterpiece? Pick a side in the comments.'
+  shorts:
+  - beats:
+    - 1
+    - 4
+    seconds: 20
+    hook_caption: A DEAD MAN'S FACE IN A NEGATIVE
+    title: The photo that started the Shroud of Turin debate
+  - beats:
+    - 22
+    - 24
+    seconds: 30
+    hook_caption: '1389: A BISHOP SAID ''PAINTED'''
+    title: The bishop who called the Shroud a fake in 1389
+  - beats:
+    - 93
+    - 95
+    seconds: 30
+    hook_caption: THE NUMBER DEFENDERS SKIP
+    title: '88 years: the Shroud''s data problem, explained'
+  - beats:
+    - 105
+    - 108
+    seconds: 35
+    hook_caption: MY VERDICT ON THE SHROUD
+    title: 'Shroud of Turin: my verdict in 30 seconds'
+slides:
+- template: viral_podcast
+  act: 1
+  say: Turin, 1898.
+  photo: b001-faceneg.jpg
+  motion: zoom-in
+  text: Turin, *1898*
+  retention: hook-consequence
+  writer_note: 'DELIVERY: slow, low. Let the date land.'
+  source: 'Secondo Pia photographed the Shroud on 28 May 1898 (Wikipedia: Shroud of Turin)'
+  chapter_title: THE FACE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: A photographer develops a glass negative,
+  clip: cam/hook.webm
+  mode: pip
+  name_tag: Dariush
+  photo: b002-ainegative.jpg
+  writer_note: ON CAMERA (corner) over a darkroom reconstruction (AI, symbolic). Lean in, low voice.
+  chapter_title: THE FACE
+- template: viral_podcast
+  act: 1
+  say: and a dead man's face stares back at him.
+  photo: b003-posneg.jpg
+  motion: zoom-in
+  text: A dead man's *face*
+  writer_note: 'DELIVERY: tiny pause before *face*; lean on it.'
+  chapter_title: THE FACE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: Millions believe that face is Jesus.
+  clip: cam/hook.webm
+  mode: fullframe
+  name_tag: Dariush
+  start: 3
+  writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *Jesus*.'
+  source: 'Catholic and other Christian devotion (Wikipedia: Religious views)'
+  chapter_title: THE FACE
+- template: viral_podcast
+  act: 1
+  say: '[pause] Science says the cloth was made twelve centuries too late.'
+  photo: b005-aiswatch.jpg
+  motion: zoom-out
+  text: '*Twelve centuries* too late?'
+  writer_note: 'DELIVERY: pause first, then hit *twelve centuries*.'
+  source: 'Radiocarbon 1988: AD 1260–1390 (Damon et al., Nature 1989)'
+  chapter_title: THE FACE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: split_crack
+  act: 1
+  say: One side says miracle. The other says medieval fake.
+  a_image: b006-aicandles.jpg
+  b_image: b006-oresme.jpg
+  a_label: A MIRACLE
+  b_label: A FAKE
+  a_sub: The believers
+  b_sub: The skeptics
+  crack_at: other
+  retention: open-loop
+  chapter_title: THE FACE
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: I'm Dariush, and this is Asho History.
+  clip: cam/hook.webm
+  mode: fullframe
+  name_tag: Dariush
+  start: 6
+  chapter_title: THE FACE
+- template: viral_podcast
+  act: 1
+  say: Believers point to an image no one has fully copied.
+  photo: b008-face2002.jpg
+  motion: pan-left
+  text: Never fully *copied*
+  source: 'Wikipedia: no method replicates all properties of the image'
+  chapter_title: THE FACE
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 1
+  say: Skeptics point to a carbon date and a bishop's 1389 memo.
+  photo: b009-chambold.jpg
+  motion: zoom-out
+  text: A bishop's memo, *1389*
+  source: Damon et al. 1989; d'Arcis memorandum 1389
+  chapter_title: THE FACE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: question_hook
+  act: 1
+  say: Which is it? Stay for my verdict, and a number defenders skip.
+  question: Miracle or *masterpiece*?
+  cta: Verdict at the end
+  guess_seconds: 0
+  image: b010-aicourtroom.jpg
+  retention: payoff-promise
+  chapter_title: THE FACE
+- template: chapter_map
+  act: 1
+  say: Five parts. Both sides. One verdict.
+  mode: overview
+  title: The Shroud of Turin *on trial*
+  reveal_words:
+  - Five
+  - Both
+  - verdict
+  chapters:
+  - title: A bishop cries fake
+  - title: The case for
+  - title: The case against
+  - title: The counterattack
+  - title: The verdict
+  image: b011-shroudwide.jpg
+  chapter_title: THE FACE
+- template: chapter_title
+  act: 2
+  say: Part one. Where did the cloth come from?
+  number: 1
+  total: 5
+  title: A bishop cries *fake*
+  subtitle: France, 1355
+  image: b012-lirey.jpg
+  retention: re-hook
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: First, what is it? A strip of linen, fourteen feet long.
+  photo: b013-rotated.jpg
+  motion: pan-right
+  text: 4.4 m of *linen*
+  source: 'Wikipedia: 4.4 × 1.1 m'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 2
+  say: Faint as a scorch, the front and back of a naked man.
+  photo: b014-enriefull.jpg
+  motion: drift-up
+  text: Front and *back*
+  source: 'Wikipedia: Description'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: montage
+  act: 2
+  say: 'He seems wounded: a pierced scalp, a side wound, marks at wrists and feet.'
+  panels:
+  - photo: b015-shroud4783.jpg
+    text: A pierced *scalp*
+    at: scalp
+  - photo: b015-svepduk.jpg
+    text: Wrists and *feet*
+    at: wrists
+  source: 'Wikipedia: Description (stains correlating with crucifixion wounds)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: Now the history. The first solid record is not from Jerusalem. It's from a tiny village in France.
+  photo: b016-lirey2.jpg
+  motion: zoom-out
+  text: Not *Jerusalem*. France.
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: map_pin
+  act: 2
+  say: Lirey, about 1355. A knight named Geoffroi de Charny had just built a small church there.
+  place: Lirey
+  region: Champagne, France
+  fact: First documented display, *c. 1355*
+  lat: 48.2
+  lon: 4.04
+  zoom: 2.2
+  pin_at: Lirey
+  image: b012-lirey.jpg
+  source: 'Wikipedia: History (Charny endowed Lirey church 1353; display c. 1355)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: Charny was a famous soldier. He died a year later at the Battle of Poitiers, defending the French king.
+  photo: b018-charny.jpg
+  motion: pan-left
+  text: Geoffroi de *Charny*
+  source: 'Wikipedia: Charny died 1356 at Poitiers'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: viral_podcast
+  act: 2
+  say: The canons of his church began showing the cloth to pilgrims. They even sold souvenir badges of it.
+  photo: b019-badge.jpg
+  motion: zoom-in
+  text: A pilgrim *badge*, c. 1355–1410
+  source: 'Lirey pilgrim badge, Musée de Cluny (Wikipedia: History)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: kinetic_words
+  act: 2
+  say: And almost at once, someone called it a fraud.
+  image: b020-chambvault.jpg
+  text: Someone called it a *fraud*
+  cine_transition: cut
+  retention: re-hook
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: Nicole Oresme, a brilliant scholar and later a bishop, listed it as an obvious case of clergy faking relics for money.
+  photo: b006-oresme.jpg
+  motion: pan-right
+  text: Nicole *Oresme*, 1355–1382
+  source: Sarzeaud, Journal of Medieval History 51(5), 2025, doi:10.1080/03044181.2025.2546884
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: quote_cinematic
+  act: 2
+  say: Then, in 1389, the local bishop, Pierre d'Arcis, wrote to the pope. The cloth, he said, had been cunningly painted.
+  quote: The cloth had been *cunningly painted*, the truth being attested by the artist who had painted it.
+  author: Pierre d'Arcis, Bishop of Troyes
+  role: Memorandum to Clement VII
+  year: '1389'
+  image: b009-chambold.jpg
+  source: 'D''Arcis memorandum, trans. H. Thurston, 1903; Wikipedia: Papal positions'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: He claimed an earlier bishop had investigated, and found the very artist who made it.
+  photo: b023-aiworkshop.jpg
+  motion: drift-up
+  text: He claimed the *artist* was found
+  writer_note: AI reconstruction — say 'he claimed'.
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: artist
+    text: ARTIST.
+- template: stamp_sequence
+  act: 2
+  say: The pope's answer was a compromise. Show it, he ruled, but say aloud it is a painting, not the true shroud.
+  stamps:
+  - text: SHOW IT
+    at: Show
+  - text: A PAINTING
+    at: painting
+  title: Clement VII's ruling, 1390
+  image: b024-cathnave.jpg
+  source: 'Clement VII bulls, 1390 (Wikipedia: Papal positions)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: 'Remember that word: painting. For over a century, that was the official line.'
+  photo: b025-print1608.jpg
+  motion: zoom-in
+  text: Officially, a *painting*
+  retention: re-hook
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: timeline_track
+  act: 2
+  say: Then the cloth moves. 1453, to the Dukes of Savoy. 1532, a fire. 1578, Turin, where it still is.
+  title: The cloth's *journey*
+  events:
+  - date: '1453'
+    title: Dukes of Savoy
+    text: Given by Marguerite de Charny
+    at: '1453'
+  - date: '1532'
+    title: Fire in Chambéry
+    text: Molten silver burns through
+    at: '1532'
+  - date: '1578'
+    title: Turin
+    text: Its home ever since
+    at: '1578'
+  image: b026-chambext.jpg
+  source: 'Wikipedia: History'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: viral_podcast
+  act: 2
+  say: In that fire, molten silver from its chest burned through the folded cloth. Nuns later sewed patches over the holes.
+  photo: b027-fire1532.jpg
+  motion: zoom-in
+  text: The fire of *1532*
+  source: 'Wikipedia: History (1532 fire; Poor Clare patches 1534)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 2
+  say: And in 1506, a different pope reversed course, and allowed it to be venerated as the real shroud.
+  photo: b028-poitiers.jpg
+  motion: pan-left
+  text: '1506: *venerate* it'
+  source: 'Julius II, 1506 (Wikipedia: History)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: venerated
+    text: VENERATED.
+- template: parallax_photo
+  act: 2
+  say: Marguerite de Charny, the knight's granddaughter, refused to return it to the Lirey canons. In 1457 she was excommunicated for selling it.
+  source: 'Wikipedia: History (Marguerite de Charny, 1453/1457)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  image: b029-chambcastle.jpg
+  title: Excommunicated, *1457*
+  move: pull
+- template: viral_podcast
+  act: 2
+  say: For the Dukes of Savoy, it became a family treasure. In Turin they built it a breathtaking domed chapel.
+  photo: b030-chapelsq.jpg
+  motion: drift-up
+  text: Guarini's chapel, *Turin*
+  source: 'Wikipedia: History (Guarini chapel, 1694)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: viral_podcast
+  act: 2
+  say: Only in 1983 did it pass to the pope, in the will of Italy's last king. And in 1997, fire threatened it again.
+  photo: b031-chapelturin.jpg
+  motion: zoom-out
+  text: '1983: to the *pope*'
+  source: 'Wikipedia: History (Umberto II 1983; fire 11 April 1997)'
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: fire
+    text: FIRE.
+- template: rehook_card
+  act: 2
+  say: So a bishop called it a fake within a generation. Case closed? Not even close.
+  question: Was the bishop *right*?
+  next: 'Next · Part 2: The case for a miracle'
+  image: b032-guarini.jpg
+  at: bishop
+  retention: re-hook
+  chapter_title: PART 1 · A BISHOP CRIES FAKE
+- template: chapter_title
+  act: 3
+  say: Part two. What if the bishop was wrong?
+  number: 2
+  total: 5
+  title: The case for a *miracle*
+  subtitle: The believers' evidence
+  image: b033-enrie1931.jpg
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: 'Start where I started: 1898. Secondo Pia photographs the cloth during a public showing in Turin.'
+  photo: b034-poster1898.jpg
+  motion: zoom-out
+  text: The 1898 *exhibition*
+  source: 'Wikipedia: Secondo Pia, 28 May 1898'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: viral_podcast
+  act: 3
+  say: On his glass plate, light and dark should flip. Instead, the negative looks like a normal portrait.
+  photo: b002-ainegative.jpg
+  motion: drift-up
+  text: The negative looks *positive*
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: zoom_to_detail
+  act: 3
+  say: That means the image on the cloth behaves like a negative itself. Who, in the 1300s, would paint one?
+  image: b036-fullneg.jpg
+  focus: auto
+  zoom: 1.8
+  label: A photographic negative
+  at: negative
+  caption: Who would paint a *negative*?
+  source: Pia 1898 negatives (PD)
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: In 1978, a team of about thirty American scientists, known as STURP, got some 120 hours with the cloth.
+  photo: b037-ost2010.jpg
+  motion: pan-right
+  text: 'STURP, 1978: *120 hours*'
+  source: 'Wikipedia: Early studies; Christian Newswire (STERA): ''120 Hours with the Shroud of Turin'''
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: checklist_reveal
+  act: 3
+  say: Their findings still anchor the believers' case. No brush strokes. No pigment forming the image. Real blood.
+  title: STURP's findings (1981)
+  items:
+  - text: No *brush strokes*
+    at: brush
+  - text: No pigment forming the image
+    at: pigment
+  - text: Blood, not paint
+    at: blood
+  image: b033-enrie1931.jpg
+  source: 'STURP final report 1981; Heller & Adler (Wikipedia: Tests for pigments)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: stat_counter
+  act: 3
+  say: The colour sits only on the very top fibres, about two hundred nanometres deep. Far thinner than any paint layer.
+  value: '200'
+  suffix: ' nm'
+  label: Depth of the image colour in each fibre
+  context: Only the top 2–3 fibres of a thread
+  image: b039-stereo.jpg
+  source: 'Wikipedia: Image analysis (Fanti et al.)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: And under the bloodstains, there is no image. The blood seems to have touched the cloth first.
+  photo: b003-posneg.jpg
+  motion: zoom-in
+  text: Blood *first*, image second
+  source: 'Wikipedia: Image analysis (UV fluorescence; protease tests)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: kinetic_words
+  act: 3
+  say: A forger paints the body, then adds the blood. This is backwards.
+  image: b023-aiworkshop.jpg
+  text: A forger would do it *backwards*
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: And the body image appears even where the cloth could not have touched a body. Simple contact can't explain it.
+  photo: b013-rotated.jpg
+  motion: pan-left
+  text: Not a simple *contact* print
+  source: 'Wikipedia: Image analysis (body-only image densities vs cloth-body distance)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: viral_podcast
+  act: 3
+  say: Then there's the 3D effect. In 1976, an analyzer built for space images turned its shading into a relief of a body.
+  photo: b039-stereo.jpg
+  motion: drift-up
+  text: '1976: a *3D* body'
+  source: 'Jackson, Jumper & Mottern, VP-8 (Wikipedia: Image analysis)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: parallax_photo
+  act: 3
+  say: Defenders also point to the wounds. Nails through the wrists, where medieval art usually put them in the palms.
+  source: 'Wikipedia: Anatomical forensics; Barbet'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  image: b044-grunewald.jpg
+  title: Wrists, not *palms*
+  move: push
+  cine_slam:
+  - word: wrists
+    text: WRISTS.
+- template: viral_podcast
+  act: 3
+  say: Believers also note the face matches Byzantine icons of Christ, painted long before anyone saw the cloth in France.
+  photo: b045-mandylion.jpg
+  motion: zoom-in
+  text: Like a Byzantine *icon*
+  source: 'Wikipedia: Image analysis (Byzantine iconography)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 3
+  say: In 2015, DNA vacuumed from the cloth traced plants and people from Europe, the Middle East, Africa and even India.
+  photo: b046-arquata.jpg
+  motion: zoom-in
+  text: DNA from *three continents*
+  source: Barcaccia et al., Scientific Reports 5:14484 (2015)
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: parallax_photo
+  act: 3
+  say: The authors were careful. That mix fits a journey from the Near East, they said, but it doesn't exclude a medieval origin in Europe.
+  source: Barcaccia et al. 2015
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  image: b047-aosta.jpg
+  title: Fits both *stories*
+  move: pull
+  cine_slam:
+  - word: medieval
+    text: MEDIEVAL.
+- template: but_wait
+  act: 3
+  say: But the strongest card in the believers' hand is older than Lirey.
+  sub: Was the cloth in Constantinople before 1204?
+  image: b048-delacroix.jpg
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: In 1203, a French crusader named Robert de Clari toured Constantinople, the richest city in Christendom.
+  photo: b049-delacroix2.jpg
+  motion: pan-right
+  text: Constantinople, *1203*
+  source: Robert de Clari, Conquest of Constantinople, ch. 92
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: quote_highlight
+  act: 3
+  say: He wrote of a church holding the shroud of our Lord, which every Friday stood up, so the figure of our Lord could be seen.
+  quote: The shroud in which Our Lord had been wrapped… every Friday raised itself upright, so that one could see the *figure* of Our Lord on it.
+  highlights:
+  - figure
+  speaker: Robert de Clari
+  role: Knight of the Fourth Crusade, c. 1205
+  image: b050-clari.jpg
+  source: Robert de Clari, La Conquête de Constantinople, XCII (trans. via BAR 25:02, 1999)
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: Then the city was sacked in 1204, and no one, he says, ever knew what became of it.
+  photo: b048-delacroix.jpg
+  motion: zoom-out
+  text: Sacked, *1204*. Lost.
+  source: Robert de Clari XCII
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: sacked
+    text: SACKED.
+- template: viral_podcast
+  act: 3
+  say: Believers say it surfaced in France 150 years later, in the hands of a knight. That's Lirey.
+  photo: b018-charny.jpg
+  motion: pan-left
+  text: Lost in *1204*… found in Lirey?
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: parallax_photo
+  act: 3
+  say: 'Many link it to an older legend too: the Image of Edessa, a cloth bearing Christ''s face, revered in the East for centuries.'
+  source: 'Wikipedia: Miraculous images (Image of Edessa / Mandylion)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  image: b053-abgar.jpg
+  title: The Image of *Edessa*
+  move: pull
+- template: viral_podcast
+  act: 3
+  say: And a Hungarian manuscript from the 1190s shows a burial cloth with a strange pattern of little holes.
+  photo: b054-pray.jpg
+  motion: drift-up
+  text: The Pray Codex, *1192–95*
+  source: 'Pray Codex (Wikipedia: Fringe theories)'
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+  cine_slam:
+  - word: holes
+    text: HOLES.
+- template: zoom_to_detail
+  act: 3
+  say: Defenders say those holes match burn holes on the shroud, holes that are older than the fire of 1532.
+  image: b055-praydetail.jpg
+  focus: auto
+  zoom: 1.6
+  label: The L-shaped holes
+  at: holes
+  caption: A match, or a *decoration*?
+  source: Casabianca, Heythrop Journal 62(5), 2021
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: big_number
+  act: 3
+  say: 'Finally, in 2022, Italian researchers dated a thread with X-rays. Their answer: about two thousand years old.'
+  number: 2,000
+  suffix: ' yrs'
+  eyebrow: X-ray dating, 2022
+  caption: De Caro et al., Heritage 5(2)
+  image: b056-aixray.jpg
+  source: De Caro et al., Heritage 2022, 5(2):860–870, doi:10.3390/heritage5020047
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: viral_podcast
+  act: 3
+  say: Its profile matched linen from Masada, the desert fortress besieged by Rome in the first century.
+  photo: b057-masada.jpg
+  motion: pan-right
+  text: A match with *Masada*
+  source: De Caro et al. 2022 (Masada sample, AD 55–74)
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 3
+  say: Put together, it's a serious case. And it has convinced many serious people.
+  photo: b058-cathint.jpg
+  motion: zoom-out
+  text: A *serious* case
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: rehook_card
+  act: 3
+  say: A negative image. Blood before the picture. A trail to Constantinople. An X-ray date. So why do most experts still say fake?
+  question: Why do most experts still say *fake*?
+  next: 'Next · Part 3: The case for a forgery'
+  image: b059-cupola.jpg
+  at: fake
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR A MIRACLE
+- template: chapter_title
+  act: 4
+  say: Part three. What does the other side have?
+  number: 3
+  total: 5
+  title: The case for a *forgery*
+  subtitle: The skeptics' evidence
+  image: b060-oxford.jpg
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: chapter_progress
+  act: 4
+  say: We're halfway. So far the believers have the better mystery. Now the skeptics get their turn.
+  current: 3
+  progress: 45
+  title: Halfway through the trial
+  image: b024-cathnave.jpg
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: In 1988, the Church finally allowed a radiocarbon test. A strip was cut from one corner.
+  photo: b005-aiswatch.jpg
+  motion: zoom-in
+  text: '1988: the *cut*'
+  writer_note: AI reconstruction.
+  source: 'Wikipedia: Radiocarbon dating'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: split_screen
+  act: 4
+  say: Three labs tested pieces of it, separately. Oxford, Zurich, and Arizona.
+  title: Three independent labs
+  panels:
+  - image: b060-oxford.jpg
+    label: Oxford
+    at: Oxford
+  - image: b063-eth.jpg
+    label: Zurich
+    at: Zurich
+  - image: b063-arizona.jpg
+    label: Arizona
+    at: Arizona
+  source: Damon et al., Nature 337 (1989)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: Radiocarbon works like a clock. Living plants take in carbon-14, and after death it decays at a known rate.
+  photo: b064-c14.jpg
+  motion: drift-up
+  text: The carbon *clock*
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: timeline_track
+  act: 4
+  say: 'The result, published in Nature in 1989: between 1260 and 1390 after Christ, at ninety-five percent confidence.'
+  title: Radiocarbon result
+  events:
+  - date: c. AD 30
+    title: Crucifixion
+    text: Where it would need to be
+    at: Christ
+  - date: 1260–1390
+    title: Radiocarbon range
+    text: 95% confidence
+    at: '1260'
+  - date: c. 1355
+    title: First shown at Lirey
+    text: The first record
+    at: Nature
+  image: b065-lab.jpg
+  source: Damon et al., Nature 337:611–615 (1989)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  cine_slam:
+  - word: '1260'
+    text: '1260.'
+- template: viral_podcast
+  act: 4
+  say: The official report says the strip came from a single site on the main cloth, away from patches and scorch marks.
+  photo: b066-chambcopy.jpg
+  motion: pan-left
+  text: Away from *patches*
+  source: Damon et al. 1989 (official sampling report)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: quote_highlight
+  act: 4
+  say: The labs called it conclusive evidence that the linen is medieval.
+  quote: These results provide *conclusive evidence* that the linen of the Shroud of Turin is mediaeval.
+  highlights:
+  - conclusive evidence
+  speaker: Damon et al.
+  role: Nature, 16 February 1989
+  image: b067-vacuum.jpg
+  source: Damon et al., Nature 337:611 (1989)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: kinetic_text
+  act: 4
+  say: Notice the fit. The date lands right where the history begins, in the decades before Lirey.
+  image: b016-lirey2.jpg
+  text: The date fits the *first record*
+  align: start
+  subtext: 1260–1390 vs c. 1355
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: subscribe_nudge
+  act: 4
+  say: If you like seeing both sides before the verdict, subscribe. It really helps a small channel.
+  text: Both sides, then the *verdict*. Subscribe.
+  channel: Asho History
+  at: subscribe
+  image: b069-cathfacade.jpg
+  dim: 0.4
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: Then there's the weave. It's a three-to-one herringbone twill, a pattern that needs a treadle loom.
+  photo: b070-rotatedpd.jpg
+  motion: pan-right
+  text: A 3:1 *herringbone* twill
+  source: 'Wikipedia: Weaving pattern examination'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: viral_podcast
+  act: 4
+  say: That kind of loom reached Europe around the thirteenth century. Here's one, carved in Florence in the 1340s.
+  photo: b071-pisano.jpg
+  motion: zoom-in
+  text: A treadle loom, Florence, *1348–50*
+  source: Nicolotti; Foulkes (Wikipedia); Andrea Pisano relief, Museo dell'Opera del Duomo
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: parallax_photo
+  act: 4
+  say: No linen woven like this has ever been found at an ancient site. And its thread is spun the medieval European way.
+  source: 'History Today; Freeman (Wikipedia: Weaving; Z-twist)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  image: b072-weavers.jpg
+  title: No *ancient* parallel
+  move: push
+  cine_slam:
+  - word: medieval
+    text: MEDIEVAL.
+- template: bad_vs_good
+  act: 4
+  say: Next, the blood. In 2018, forensic scientists poured blood along a volunteer's arm and compared the flows.
+  bad: Real blood flows *match* the cloth
+  good: Flows on arm and hand *don't connect*
+  bad_label: Expected
+  good_label: Found (2018)
+  title: Bloodstain pattern test
+  image: b044-grunewald.jpg
+  source: Borrini & Garlaschelli, J Forensic Sci 64(1):137–143 (2018)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: quote_cinematic
+  act: 4
+  say: Their conclusion was blunt. These are not bloodstains from a crucified body. They were made by an artist.
+  quote: These cannot be real bloodstains from a person who was crucified… but actually *handmade* by the artist.
+  author: Matteo Borrini
+  role: Forensic anthropologist, Live Science
+  year: '2018'
+  image: b074-isenheim.jpg
+  source: Live Science, 18 July 2018
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: Critics add that the body is oddly built. The arms are too long, the forehead too small, like a Gothic figure.
+  photo: b014-enriefull.jpg
+  motion: drift-up
+  text: Proportions of a *Gothic* figure
+  source: 'Nickell 1983; Paul 2010 (Wikipedia: Anatomical forensics)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: Gothic
+    text: GOTHIC.
+- template: viral_podcast
+  act: 4
+  say: And decades of testing have never shown that the blood is human, or even from a primate.
+  photo: b074-isenheim.jpg
+  motion: zoom-in
+  text: Human blood? *Unproven*
+  source: 'Wikipedia: Blood stains (Kearse; as of 2025)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: quote_cinematic
+  act: 4
+  say: Historian Andrea Nicolotti puts it bluntly. The image is flat, like a projection. It could not come from a body.
+  quote: The image on the Shroud is flat, like a rectangular projection, and could not have been created by contact with a three-dimensional body.
+  author: Andrea Nicolotti
+  role: Historian, University of Turin
+  year: '2019'
+  image: b077-replica.jpg
+  source: 'Nicolotti, The Shroud of Turin (Baylor UP, 2019), quoted in Wikipedia: Painting'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: A 2025 study found the image fits a cloth laid over a shallow carved relief far better than one wrapped around a real body.
+  photo: b066-chambcopy.jpg
+  motion: zoom-out
+  text: A *relief*, not a body
+  source: Moraes, Archaeometry 68(1):84–93, doi:10.1111/arcm.70030
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: relief
+    text: RELIEF.
+- template: viral_podcast
+  act: 4
+  say: And one scientist, Walter McCrone, reported red ochre and vermilion paint in the fibres. His colleagues disputed it.
+  photo: b079-aimicroscope.jpg
+  motion: pan-right
+  text: Paint in the *fibres*?
+  retention: re-hook
+  source: 'McCrone 1980; STURP rebuttal (Wikipedia: Tests for pigments)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 4
+  say: 'In 2009, chemist Luigi Garlaschelli made a full-size copy with medieval materials: a volunteer, red ochre, acid, and an oven.'
+  source: 'Wikipedia: Acid pigmentation (Garlaschelli 2009)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  image: b080-acheiro.jpg
+  title: A medieval-tech *copy*, 2009
+  move: pan
+- template: viral_podcast
+  act: 4
+  say: Critics say his copy misses key microscopic features. He answers that six centuries of ageing can't be faked in four hours.
+  photo: b081-swanenburg.jpg
+  motion: pan-left
+  text: Close, but not *identical*
+  source: 'Fanti; Garlaschelli (Wikipedia: Acid pigmentation)'
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: ageing
+    text: AGEING.
+- template: annotate_text
+  act: 4
+  say: Even the Bible raises a question. John's gospel describes linen wrappings, and a separate cloth for the head.
+  text: He saw the linen wrappings lying there, and the cloth that had been on Jesus's head, rolled up in a place by itself.
+  marks:
+  - phrase: linen wrappings
+    kind: highlight
+    at: linen
+  - phrase: rolled up in a place by itself
+    kind: underline
+    at: separate
+  eyebrow: John 20:6–7
+  image: b082-john.jpg
+  retention: re-hook
+  source: Gospel of John 20:6–7 (NRSV)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: viral_podcast
+  act: 4
+  say: In 1543, the reformer John Calvin used exactly that verse to argue no single sheet could be genuine.
+  photo: b083-calvin.jpg
+  motion: zoom-in
+  text: Calvin's *Treatise on Relics*, 1543
+  source: Calvin, Treatise on Relics (1543)
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: rehook_card
+  act: 4
+  say: A lab date, a medieval loom, impossible blood flows. It sounds decisive. So why hasn't the debate ended?
+  question: Why hasn't the *debate* ended?
+  next: 'Next · Part 4: The counterattack'
+  image: b084-aiscales.jpg
+  at: debate
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A FORGERY
+- template: chapter_title
+  act: 5
+  say: Part four. What if the 1988 test was wrong?
+  number: 4
+  total: 5
+  title: The *counterattack*
+  subtitle: Was the test wrong?
+  image: b085-aidata.jpg
+  retention: re-hook
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: kinetic_words
+  act: 5
+  say: Defenders have never accepted 1988. Their counterattack comes in three waves.
+  image: b030-chapelsq.jpg
+  text: Three *waves*
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: viral_podcast
+  act: 5
+  say: The defenders' answer starts with the corner itself. That's where the cloth was handled, and repaired, for centuries.
+  photo: b037-ost2010.jpg
+  motion: zoom-in
+  text: The most handled *corner*
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: viral_podcast
+  act: 5
+  say: In 2005, chemist Raymond Rogers, a STURP veteran, reported cotton and dye in the sample area. A medieval patch, he argued.
+  photo: b088-flax.jpg
+  motion: drift-up
+  text: A hidden *repair*?
+  source: Rogers, Thermochimica Acta 425 (2005)
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: parallax_photo
+  act: 5
+  say: They also ask why one strip from one corner was enough, after a plan for seven labs was cut to three.
+  source: 'Wikipedia: Radiocarbon dating of the Shroud (1986 Turin protocol; 1987 change)'
+  chapter_title: PART 4 · THE COUNTERATTACK
+  image: b070-rotatedpd.jpg
+  title: Seven labs cut to *three*
+  move: rise
+  cine_slam:
+  - word: corner
+    text: CORNER.
+- template: viral_podcast
+  act: 5
+  say: Others point to smoke from the 1532 fire, or microbes, shifting the carbon date.
+  photo: b090-aifire.jpg
+  motion: zoom-out
+  text: Fire? *Microbes*?
+  source: 'Wikipedia: Radiocarbon dating (contamination hypotheses)'
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 5
+  say: Then, in 2017, the British Museum released the labs' raw data. Statisticians found the results didn't agree well with each other.
+  photo: b085-aidata.jpg
+  motion: pan-right
+  text: The raw data *disagrees*
+  source: Casabianca et al., Archaeometry 61(5):1223–1231 (2019), doi:10.1111/arcm.12467
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: kinetic_words
+  act: 5
+  say: That's real. The samples were not as uniform as claimed.
+  image: b067-vacuum.jpg
+  text: The samples were not *uniform*
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: but_wait
+  act: 5
+  say: But here is the number the defenders rarely quote.
+  sub: How far does the fix move the date?
+  image: b084-aiscales.jpg
+  retention: payoff
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: stat_counter
+  act: 5
+  say: A 2020 reanalysis found that shifting the results by about 88 years would make them all agree.
+  value: '88'
+  suffix: ' years'
+  label: Adjustment that makes all lab results agree
+  context: Not 1,300 years. Eighty-eight.
+  image: b065-lab.jpg
+  source: 'Wikipedia: Radiocarbon dating (2020 analysis); Casabianca et al. 2019'
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: kinetic_text
+  act: 5
+  say: Eighty-eight years. Not thirteen centuries. Even the problem in the data keeps the cloth in the Middle Ages.
+  image: b063-eth.jpg
+  text: Still *medieval*
+  align: start
+  subtext: The flaw moves decades, not centuries
+  retention: payoff
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: viral_podcast
+  act: 5
+  say: And the authors of that very study wrote that their results do not rule out a medieval date.
+  photo: b096-aipaper.jpg
+  motion: drift-up
+  text: '"Medieval… not ruled out"'
+  source: 'Casabianca et al. 2019 (quoted in Wikipedia: Radiocarbon dating of the Shroud)'
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 5
+  say: What about the repair theory? Mechthild Flury-Lemberg, the textile expert who restored the cloth in 2002, rejected it. An invisible reweave would
+    leave traces.
+  photo: b011-shroudwide.jpg
+  motion: pan-left
+  text: The repair theory, *rejected*
+  source: 'Flury-Lemberg (Wikipedia: Radiocarbon dating of the Shroud)'
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: traces
+    text: TRACES.
+- template: parallax_photo
+  act: 5
+  say: And the X-ray date? It depends on guessing the temperature and humidity the cloth lived in for thirteen undocumented centuries.
+  source: De Caro et al. 2022 (assumed 20–22.5 °C, 75–55 % RH)
+  chapter_title: PART 4 · THE COUNTERATTACK
+  image: b098-aiclimate.jpg
+  title: An X-ray date built on *assumptions*
+  move: pull
+- template: viral_podcast
+  act: 5
+  say: Even the Sudarium of Oviedo, the head cloth often linked to the shroud, carbon-dates to the seventh to ninth century.
+  photo: b099-oviedocath.jpg
+  motion: drift-up
+  text: 'Sudarium: *AD 642–890*'
+  source: Analytica Chimica Acta (2026), doi:10.1016/j.aca.2026.346649
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: kinetic_words
+  act: 5
+  say: So the shroud's closest companion relic points to the early Middle Ages too.
+  image: b100-camarasanta.jpg
+  text: 'The companion relic: *medieval* too'
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: viral_podcast
+  act: 5
+  say: And the crusader's shroud? Historians note he may have confused it with the veil of Veronica. No other source mentions it.
+  photo: b080-acheiro.jpg
+  motion: pan-right
+  text: A *confusion*?
+  source: 'Madden & Queller; Nicolotti (Wikipedia: Robert de Clari)'
+  chapter_title: PART 4 · THE COUNTERATTACK
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: versus_split
+  act: 5
+  say: Look at the two piles side by side. One side has questions. The other side has dates that agree.
+  a_title: For a miracle
+  a_sub: Open questions about the image
+  b_title: For the Middle Ages
+  b_sub: A date, a record, a loom, a memo
+  a_image: b102-pdface.jpg
+  b_image: b071-pisano.jpg
+  winner: b
+  winner_at: agree
+  winner_label: Weight of evidence
+  rows:
+  - label: Date
+    a: X-ray, disputed
+    b: Carbon, 3 labs
+  - label: First record
+    a: Before 1204?
+    b: c. 1355
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: rehook_card
+  act: 5
+  say: So where does that leave the face that stared out of Pia's negative in 1898?
+  question: So what is the *face*?
+  next: 'Next · Part 5: The verdict'
+  image: b001-faceneg.jpg
+  at: face
+  retention: re-hook
+  chapter_title: PART 4 · THE COUNTERATTACK
+- template: chapter_title
+  act: 6
+  say: Part five. What does the evidence really say?
+  number: 5
+  total: 5
+  title: The *verdict*
+  subtitle: Miracle or masterpiece?
+  image: b010-aicourtroom.jpg
+  retention: re-hook
+  chapter_title: PART 5 · THE VERDICT
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: 'Here is my verdict, and it''s my judgment, not a fact: the Shroud of Turin is almost certainly medieval.'
+  clip: cam/verdict.webm
+  mode: fullframe
+  name_tag: Dariush
+  writer_note: ON CAMERA. Calm, firm. Pause after 'verdict'.
+  retention: payoff
+  chapter_title: PART 5 · THE VERDICT
+- template: kinetic_text
+  act: 6
+  say: The believers are right about one thing. The image is genuinely strange.
+  image: b102-pdface.jpg
+  text: The image *is* strange
+  align: start
+  chapter_title: PART 5 · THE VERDICT
+- template: kinetic_text
+  act: 6
+  say: But the skeptics are right about the bigger thing. The cloth is far too young.
+  image: b077-replica.jpg
+  text: The cloth is *too young*
+  align: start
+  chapter_title: PART 5 · THE VERDICT
+- template: checklist_reveal
+  act: 6
+  say: The carbon date, the first record, the bishop's memo and the loom all point to the same century.
+  title: Four clues, one century
+  items:
+  - text: 'Carbon date: 1260–1390'
+    at: carbon
+  - text: 'First record: c. 1355'
+    at: record
+  - text: 'Bishop''s memo: 1389'
+    at: memo
+  - text: 'Treadle loom: medieval'
+    at: loom
+  image: b026-chambext.jpg
+  chapter_title: PART 5 · THE VERDICT
+  cine_slam:
+  - word: century
+    text: CENTURY.
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: But I won't call it a cheap fake. Nobody has fully explained how the image was made, and nobody has copied every detail.
+  clip: cam/verdict.webm
+  mode: split
+  name_tag: Dariush
+  start: 8
+  photo: b036-fullneg.jpg
+  source: 'Wikipedia: Hypotheses on image origin'
+  chapter_title: PART 5 · THE VERDICT
+- template: quote_highlight
+  act: 6
+  say: A former editor of Nature summed it up well. Nothing offers compelling reason to think the 1989 study was substantially wrong, but it was not definitive
+    either.
+  quote: Nothing published… offers compelling reason to think the 1989 study was substantially wrong — but it was *not definitive* either.
+  highlights:
+  - not definitive
+  speaker: Philip Ball
+  role: Former editor, Nature (2019)
+  image: b063-arizona.jpg
+  source: 'Philip Ball, 2019 (quoted in Wikipedia: Radiocarbon dating of the Shroud)'
+  chapter_title: PART 5 · THE VERDICT
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: What would change my mind? A new carbon test, by several labs, from several parts of the cloth, landing in the first century. Since 1989, no new
+    samples have been released.
+  clip: cam/verdict.webm
+  mode: pip
+  name_tag: Dariush
+  start: 18
+  photo: b059-cupola.jpg
+  source: 'Wikipedia: Radiocarbon dating of the Shroud (no samples released since 1989)'
+  chapter_title: PART 5 · THE VERDICT
+- template: viral_podcast
+  act: 6
+  say: The likeliest answer is a brilliant devotional image, made for pilgrims by a medieval artist whose name we've lost.
+  photo: b112-angels.jpg
+  motion: zoom-out
+  text: A lost medieval *masterpiece*
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: devotional
+    text: DEVOTIONAL.
+- template: quote_cinematic
+  act: 6
+  say: And here's what surprises people. The Church itself has never declared it authentic. John Paul the Second said it is not a matter of faith.
+  quote: Since it is not a matter of faith, the Church has no specific competence to pronounce on these questions.
+  author: Pope John Paul II
+  role: Turin
+  year: '1998'
+  image: b058-cathint.jpg
+  source: John Paul II, Turin, 24 May 1998 (vatican.va)
+  chapter_title: PART 5 · THE VERDICT
+- template: viral_podcast
+  act: 6
+  say: In 2013, Pope Francis called it an icon of a man scourged and crucified. An icon, not a proof.
+  photo: b069-cathfacade.jpg
+  motion: pan-left
+  text: An *icon*, not a proof
+  source: 'Pope Francis, video message, 30 March 2013 (Wikipedia: Papal positions)'
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 6
+  say: So the debate over this cloth doesn't decide anyone's faith. It only decides how old one piece of linen is.
+  photo: b006-aicandles.jpg
+  motion: drift-up
+  text: Faith isn't *on trial*
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+  cine_slam:
+  - word: faith
+    text: FAITH.
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: Now it's your turn.
+  clip: cam/closing.webm
+  mode: fullframe
+  name_tag: Dariush
+  writer_note: ON CAMERA. Eye contact. Smile slightly.
+  chapter_title: PART 5 · THE VERDICT
+- template: end_screen
+  act: 6
+  say: 'The Shroud of Turin: Jesus''s burial cloth, or a medieval masterpiece? Pick a side in the comments.'
+  question: Jesus's burial cloth, or a medieval *masterpiece*?
+  eyebrow: Pick a side
+  videos:
+  - title: Alexander the Great or Accursed Alexander?
+    image: b117-endcardalex.jpg
+    label: Watch next
+  - title: What Actually Happened Inside a Medieval Monastery
+    image: b117-endcardmonk.jpg
+    label: Also on the channel
+  subscribe: SUBSCRIBE
+  channel: Asho History
+  image: b117-piazza.jpg
+  retention: comment-question
+  chapter_title: PART 5 · THE VERDICT
