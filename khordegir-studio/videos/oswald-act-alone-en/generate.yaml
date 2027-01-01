@@ -14,10 +14,10 @@ images:
   beat: 2
   subject: arrestcard
   commons: File:Lee Harvey Oswald arrest card 1963.jpg
-- file: b003-dailynews.jpg
+- file: b003-crowds.jpg
   beat: 3
-  subject: dailynews
-  commons: File:Daily News 1963 11 25 front page.jpg
+  subject: crowds
+  commons: File:Crowds listening for news on Kennedy NYWTS.jpg
   crop: blur
 - file: b005-hscareport.jpg
   beat: 5

@@ -31,7 +31,7 @@ B = [
     source="Oswald to reporters in a Dallas police hallway, 22 Nov 1963 (Wikipedia: Lee Harvey Oswald, Police interrogation)"),
  CAM(1, "Lee Harvey Oswald, to reporters in a Dallas police hallway.", 'cam/hook.webm', mode='pip', photo='arrestcard',
      writer_note="ON CAMERA (corner) over Oswald's real 1963 arrest card. Lean in, low voice."),
- vp(1, "Two days later, he was shot dead on live TV. No trial.", 'dailynews', "He never stood *trial*",
+ vp(1, "Two days later, he was shot dead on live TV. No trial.", 'crowds', "He never stood *trial*",
     motion='zoom-out', writer_note="DELIVERY: hit *never*.", source="Killed by Jack Ruby, 24 Nov 1963, Dallas police basement (Warren Commission)"),
  CAM(1, "Today, two in three Americans think he didn't act alone.", 'cam/hook.webm', start=4,
      writer_note="ON CAMERA, eye contact, steady. Emphasis: *two in three*.",

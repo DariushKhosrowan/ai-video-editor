@@ -8,7 +8,7 @@
 |---|---|---|---|---|---|
 | img/b001-mug.jpg | 1 | mug (low resolution source) | Dallas Police; Warren Commission | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Harvey_Oswald_colour_mug_shot.jpg |
 | img/b002-arrestcard.jpg | 2 | arrestcard | Dallas Police; Warren Commission | Public domain | https://commons.wikimedia.org/wiki/File:Lee_Harvey_Oswald_arrest_card_1963.jpg |
-| img/b003-dailynews.jpg | 3 | dailynews | Photographs by Jack Beers, Robert Jackson | Public domain | https://commons.wikimedia.org/wiki/File:Daily_News_1963_11_25_front_page.jpg |
+| img/b003-crowds.jpg | 3 | crowds | New York World-Telegram and the Sun staff photographer: Fernandez, Orlando, photographer. | Public domain | https://commons.wikimedia.org/wiki/File:Crowds_listening_for_news_on_Kennedy_NYWTS.jpg |
 | img/b005-hscareport.jpg | 5 | hscareport | U.S. House of Representatives Select Committee (U.S. Government Printing Office) | Public domain | https://commons.wikimedia.org/wiki/File:Final_Report_of_the_House_Select_Committee_on_Assassinations,_1979_(title_page).jpg |
 | img/b006-warrenreport.jpg | 6 | warrenreport (low resolution source) | Warren commission | Public domain | https://commons.wikimedia.org/wiki/File:Warren_commission_cover.jpg |
 | img/b006-hscapage.jpg | 6 | hscapage | House Select Committee on Assassinations | Public domain | https://commons.wikimedia.org/wiki/File:HSCA_Report,_page_8_(zoomed_in).jpg |

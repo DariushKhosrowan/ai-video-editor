@@ -34,8 +34,8 @@ BEST: 1 — the playlist's promised title, the exact search phrase ("did Oswald 
 "November 1963. 'I'm just a patsy.' Lee Harvey Oswald, to reporters in a Dallas police hallway. Two days later, he was shot dead
 on live TV. No trial. Today, two in three Americans think he didn't act alone. [pause] Even the government's own investigators
 disagree. 1964: one gunman. 1979: probably a conspiracy. I'm Dariush, and this is Asho History."
-Viewer sees: Oswald's real colour mug shot pushing in → Dariush in a corner box over the real 1963 arrest card → the 25 Nov 1963
-front page → Dariush full-frame, eye contact → the HSCA final report → Warren Report cover vs HSCA page cracking apart → Dariush signs on.
+Viewer sees: Oswald's real colour mug shot pushing in → Dariush in a corner box over the real 1963 arrest card → New Yorkers crowding round a radio for news (1963)
+→ Dariush full-frame, eye contact → the HSCA final report → Warren Report cover vs HSCA page cracking apart → Dariush signs on.
 
 ## 4. VIDEO.YAML
 
