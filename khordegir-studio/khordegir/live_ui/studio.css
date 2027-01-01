@@ -1007,3 +1007,5 @@ body.kh-dock-l #main, body.kh-dock-l #controls { margin-left: var(--kh-dock-l, 0
 .jp-dock.kh-auto-mini { width: min(340px, calc(100vw - 32px)); }
 .jp-dock.kh-auto-mini .jp-mini { display: flex; }
 .jp-dock.kh-auto-mini .jp-body, .jp-dock.kh-auto-mini .jp-unfinished { display: none; }
+/* inside Export the strip already shows the bar and the step line: the details show the steps, times and log only */
+.ex-progress .jp-bar, .ex-progress .jp-line, .ex-progress .jp-working { display: none; }

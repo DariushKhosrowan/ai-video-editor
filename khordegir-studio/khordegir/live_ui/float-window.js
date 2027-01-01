@@ -445,6 +445,8 @@
         applyDockRoom();
       },
       front: () => front(p),
+      /** On top of every other open panel? (J / Jobs ↗ bring a covered panel forward instead of closing it) */
+      isFront: () => !panels.some((q) => q !== p && q.expanded() && (q._front || 0) > (p._front || 0)),
       show() {
         const was = p.expanded();
         if (!dlg.open) dlg.show();
@@ -504,6 +506,8 @@
       const r = dlg.getBoundingClientRect();
       drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId, docked: !!st.dock, sx: ev.clientX, sy: ev.clientY };
       try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+      // preventDefault below keeps the focus where it was: the panel takes it, so Esc closes THIS panel
+      if (!dlg.contains(document.activeElement)) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (_) {} }
       handle.classList.add("dragging");
       ev.preventDefault();
     });

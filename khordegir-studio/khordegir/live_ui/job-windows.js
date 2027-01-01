@@ -335,7 +335,7 @@
   }
   /** Open the Jobs panel, or close it when it is already on screen (the J hotkey / the menu). */
   function toggleQueue() {
-    if (qwin && qwin.panel.expanded()) { qwin.dlg.close(); return false; }
+    if (qwin && qwin.panel.expanded() && qwin.panel.isFront()) { qwin.dlg.close(); return false; }  // covered by another panel: forward
     openQueue(); return true;
   }
 
