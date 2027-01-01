@@ -1017,3 +1017,7 @@ body.kh-dock-l #main, body.kh-dock-l #controls { margin-left: var(--kh-dock-l, 0
 dialog.export.docked .ex-menu .why { order: -1; flex: 1 1 100%; }
 dialog.export.docked .ex-menu .grow { display: none; }
 dialog.export.docked .ex-menu #exGo { margin-left: auto; }
+/* a panel docked to a side: the controls get compact and wrap instead of running under the panel */
+body.kh-dock-r #controls, body.kh-dock-l #controls { gap: 8px; padding: 8px 10px; flex-wrap: wrap; row-gap: 6px; }
+body.kh-dock-r #controls .ctl, body.kh-dock-l #controls .ctl { padding: 9px 13px; font-size: 16px; }
+.ex-sec legend label { flex-wrap: wrap; }
