@@ -322,8 +322,9 @@ def _register(s: Session) -> Session:  # tests: a session with a fake recogniser
 
 
 # ------------------------------------------------------------------ model download (once; offline afterwards)
-def install(lang: str = "en", dest: Optional[Path] = None, log=print) -> Path:
-    """Download + unpack the small Vosk model for ``lang`` into ~/.khordegir/models/vosk (md5 checked)."""
+def install(lang: str = "en", dest: Optional[Path] = None, log=print, progress=None) -> Path:
+    """Download + unpack the small Vosk model for ``lang`` into ~/.khordegir/models/vosk (md5 checked).
+    ``progress(done_bytes, total_bytes)`` is called while downloading (the Studio's "Model downloading n%" chip)."""
     name, url, md5, size = MODELS[lang]
     d = Path(dest) if dest else models_dir()
     d.mkdir(parents=True, exist_ok=True)
@@ -335,13 +336,18 @@ def install(lang: str = "en", dest: Optional[Path] = None, log=print) -> Path:
     os.close(fd)
     try:
         h = hashlib.md5()
-        with urllib.request.urlopen(url, timeout=60) as r, open(tmp, "wb") as f:
+        got = 0
+        with _urlopen(url) as r, open(tmp, "wb") as f:
+            total = int(r.headers.get("Content-Length") or 0) or size
             while True:
                 b = r.read(1 << 16)
                 if not b:
                     break
                 h.update(b)
                 f.write(b)
+                got += len(b)
+                if progress:
+                    progress(got, total)
         if h.hexdigest() != md5:
             raise RuntimeError(f"{name}: the download is damaged (md5 {h.hexdigest()} ≠ {md5}) — run it again")
         with zipfile.ZipFile(tmp) as z:
@@ -355,6 +361,99 @@ def install(lang: str = "en", dest: Optional[Path] = None, log=print) -> Path:
         raise RuntimeError(f"{name}: unexpected archive layout")
     log(f"Installed {name} in {d} ({_du(d / name) / 1e6:.0f} MB)")
     return d / name
+
+
+def _urlopen(url: str):  # tests replace it with a local fake
+    return urllib.request.urlopen(url, timeout=60)
+
+
+# ------------------------------------------------------------------ auto-install on first use (background, with progress)
+_INSTALLS: Dict[str, Dict[str, Any]] = {}
+
+
+def auto_install_allowed() -> bool:
+    """The Studio installs the recogniser + model by itself on first use unless KHORDEGIR_ASR_NO_AUTOINSTALL=1.
+    Under pytest it never downloads unless a test opts in (KHORDEGIR_ASR_AUTOINSTALL_TESTS=1 with a fake _urlopen)."""
+    if os.environ.get("KHORDEGIR_ASR_NO_AUTOINSTALL") == "1" or os.environ.get("KHORDEGIR_ASR_OFF") == "1":
+        return False
+    if os.environ.get("PYTEST_CURRENT_TEST") and os.environ.get("KHORDEGIR_ASR_AUTOINSTALL_TESTS") != "1":
+        return False
+    return True
+
+
+def langs_of(text: str) -> List[str]:
+    """The script's languages: the main one first, the other too when it is ≥ 20 % of the letters (mixed scripts)."""
+    fa = len(re.findall(r"[\u0600-\u06FF]", text or ""))
+    en = len(re.findall(r"[A-Za-z]", text or ""))
+    main = "fa" if fa > en else "en"
+    other, n = ("en", en) if main == "fa" else ("fa", fa)
+    return [main, other] if (fa + en) and n / (fa + en) >= 0.2 else [main]
+
+
+def _pip_vosk() -> None:
+    import subprocess
+    import sys
+    for extra in ([], ["--user"]):
+        r = subprocess.run([sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "-q", *extra, "vosk"],
+                           capture_output=True, text=True, timeout=600)
+        if r.returncode == 0:
+            import importlib
+            importlib.invalidate_caches()
+            return
+    raise RuntimeError("could not install the offline recogniser (pip install vosk): " + (r.stderr or r.stdout).strip()[-300:])
+
+
+def install_status(lang: str = "en") -> Dict[str, Any]:
+    """{lang, state: idle | installing | downloading | unpacking | done | error, progress 0–100, error, installed}"""
+    with _LOCK:
+        st = dict(_INSTALLS.get(lang) or {"state": "idle", "progress": 0, "error": ""})
+    st["lang"] = lang
+    st["installed"] = bool(find_model(lang)) and _have("vosk")
+    st["auto"] = auto_install_allowed()
+    return st
+
+
+def install_async(lang: str = "en") -> Dict[str, Any]:
+    """Start installing (in a thread) what voice follow needs for ``lang``: the vosk package if missing, then the small
+    model with progress. Idempotent: a running or finished install is reported, not restarted. Offline afterwards."""
+    if lang not in MODELS:
+        return {"lang": lang, "state": "error", "progress": 0, "error": f"no model for {lang}", "installed": False}
+    if not auto_install_allowed():
+        st = install_status(lang)
+        if st["state"] == "idle":
+            st.update(state="off", error="automatic install is switched off")
+        return st
+    with _LOCK:
+        cur = _INSTALLS.get(lang)
+        if cur and cur["state"] in ("installing", "downloading", "unpacking"):
+            return install_status(lang)
+        if _have("vosk") and find_model(lang):
+            _INSTALLS[lang] = {"state": "done", "progress": 100, "error": ""}
+            return install_status(lang)
+        _INSTALLS[lang] = {"state": "installing", "progress": 0, "error": "", "started": time.time()}
+
+    def set_(**kw):
+        with _LOCK:
+            _INSTALLS[lang].update(kw)
+
+    def run():
+        try:
+            if not _have("vosk"):
+                _pip_vosk()
+            set_(state="downloading")
+
+            def prog(got, total):
+                set_(progress=min(99, int(got * 100 / max(1, total))), bytes=got, total=total)
+                if got >= total:
+                    set_(state="unpacking")
+            install(lang, log=lambda *_: None, progress=prog)
+            _MODELS.clear()
+            set_(state="done", progress=100)
+        except Exception as e:  # noqa: BLE001 — reported on the chip; the page keeps following the voice level
+            set_(state="error", error=str(e)[:400])
+
+    threading.Thread(target=run, name=f"vosk-install-{lang}", daemon=True).start()
+    return install_status(lang)
 
 
 def remove(lang: str = "en") -> bool:
