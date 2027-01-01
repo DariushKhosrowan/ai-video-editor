@@ -275,3 +275,209 @@ def test_real_vosk_recognises_digits(tmp_path):
     words = heard + last
     assert words[:5] == ["one", "zero", "zero", "zero", "one"] and words[-3:] == ["eight", "zero", "three"]
     assert info["cpuPct"] is not None and info["cpuPct"] < 50
+
+
+# ------------------------------------------------------------------ in the Studio (headless Chromium, fake mic)
+import os  # noqa: E402
+import re  # noqa: E402
+import time  # noqa: E402
+
+try:
+    from playwright.sync_api import sync_playwright  # type: ignore
+    _HAVE_PW = True
+except ImportError:  # pragma: no cover
+    _HAVE_PW = False
+needs_pw = pytest.mark.skipif(not _HAVE_PW or os.environ.get("KHORDEGIR_SKIP_BROWSER") == "1", reason="playwright not installed")
+FAKE_MEDIA = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required", "--no-proxy-server"]
+_NET = re.compile(r"Failed to load resource|net::ERR_|fonts\.googleapis|407")
+SAY = ["In 1941 the city of Edo had a million people. The roads were paved with stone and the markets never slept. "
+       "Nobody knew the real reason the empire fell. And then the letters arrived from the coast.",
+       "But the letters tell a different story."]
+
+
+def _studio(pw, base, init=None):
+    b = pw.chromium.launch(args=FAKE_MEDIA)
+    ctx = b.new_context(viewport={"width": 1400, "height": 860}, permissions=["microphone"])
+    pg = ctx.new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+    pg.on("console", lambda m: m.type == "error" and not _NET.search(m.text) and errs.append(f"console: {m.text[:300]}"))
+    if init:
+        pg.add_init_script("localStorage.setItem('khordegir_studio_prefs', JSON.stringify(%s))" % json.dumps(init))
+    pg.goto(base + "/studio", wait_until="domcontentloaded")
+    pg.wait_for_function("() => window.studio && studio.ready && studio.beat === 1 && !!window.KhCamClose", timeout=40000)
+    return b, pg, errs
+
+
+def _st(pg):
+    return pg.evaluate("KhCamClose.state()")
+
+
+def _until(pg, js, timeout=10000):
+    pg.wait_for_function(js, timeout=timeout)
+
+
+@needs_pw
+def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            assert pg.is_visible("#menubar") and not _st(pg)["on"]
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().on && KhCamClose.state().mode !== 'starting'")
+            geo = pg.evaluate("""(() => { const r = (id) => document.getElementById(id).getBoundingClientRect();
+              return { strip: r('ccStrip'), stage: r('stageBox'), ctl: r('controls'), menu: getComputedStyle(document.getElementById('menubar')).display,
+                       prompter: getComputedStyle(document.getElementById('prompterArea')).display, vw: innerWidth, vh: innerHeight }; })()""")
+            assert geo["menu"] == "none" and geo["prompter"] == "none"           # no top chrome, the old prompter is gone
+            assert geo["strip"]["top"] == 0 and geo["strip"]["width"] == geo["vw"]  # on the very top edge, full width
+            assert 100 < geo["strip"]["height"] < 200                             # 3 lines of 40 px
+            assert geo["stage"]["top"] >= geo["strip"]["bottom"] - 1              # the stage is never under the strip
+            assert geo["ctl"]["right"] > geo["vw"] - 30 and geo["ctl"]["bottom"] > geo["vh"] - 30 and geo["ctl"]["width"] < 600  # a pill, bottom-right
+            st = _st(pg)
+            assert st["mode"] == "pace" and "pip install vosk" in st["reason"]    # no recogniser → voice pace (layer 1)
+            assert st["lines"] >= 3 and st["words"] > 20
+            # the first line of the beat is at the top of the strip
+            assert pg.evaluate("document.querySelector('#ccText .ccw').getBoundingClientRect().top") < 20
+            # keys: ↓ one line on, the beat stays; Space pauses; + faster; J pedal
+            pg.keyboard.press("ArrowDown")
+            _until(pg, "KhCamClose.state().line === 1")
+            assert pg.evaluate("studio.beat") == 1
+            _until(pg, "KhCamClose.state().scroll > 30")                            # line 2 is now pinned at the top
+            pg.keyboard.press("ArrowUp"); _until(pg, "KhCamClose.state().line === 0")
+            pg.keyboard.press("j"); _until(pg, "KhCamClose.state().line === 1")
+            pg.keyboard.press("Shift+J"); _until(pg, "KhCamClose.state().line === 0")
+            pg.keyboard.press("Space")
+            assert _st(pg)["paused"] and pg.evaluate("studio.beat") == 1
+            assert "paused" in pg.inner_text("#ccModeChip")
+            pg.keyboard.press("Space"); assert not _st(pg)["paused"]
+            w0 = _st(pg)["wpm"]
+            pg.keyboard.press("+"); assert _st(pg)["wpm"] == w0 + 10 and pg.evaluate("studio.prefs().ccWpm") == w0 + 10
+            pg.keyboard.press("-"); pg.keyboard.press("-"); assert _st(pg)["wpm"] == w0 - 10
+            # the mouse wheel over the strip jumps lines
+            pg.mouse.move(700, 60); pg.mouse.wheel(0, 120); _until(pg, "KhCamClose.state().line === 1")
+            # → still changes the beat; the strip follows it, back to its first line
+            pg.keyboard.press("ArrowRight"); _until(pg, "studio.beat === 2 && KhCamClose.state().beat === 2")
+            assert _st(pg)["pos"] < 1 and "letters tell" in pg.inner_text("#ccText")
+            # V: voice follow (none here) → pace → manual → …
+            pg.keyboard.press("v"); _until(pg, "KhCamClose.state().mode === 'manual'")
+            pg.keyboard.press("v"); _until(pg, "KhCamClose.state().mode !== 'manual' && KhCamClose.state().mode !== 'starting'")
+            # settings: width, size, lines — applied and kept in the prefs
+            pg.click("#ccMore"); assert pg.is_visible("#ccPanel")
+            pg.evaluate("""(() => { const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); };
+              set('ccW', 60); set('ccF', 30); set('ccL', 2); })()""")
+            time.sleep(0.3)
+            geo = pg.evaluate("document.getElementById('ccStrip').getBoundingClientRect().toJSON()")
+            assert abs(geo["width"] - 0.6 * 1400) < 3 and abs(geo["left"] - 0.2 * 1400) < 3 and geo["top"] == 0   # centred
+            assert 70 < geo["height"] < 85                                            # 2 lines of 30 px
+            p = pg.evaluate("studio.prefs()")
+            assert (p["ccWidth"], p["ccFs"], p["ccLines"]) == (60, 30, 2)
+            _until(pg, "(async () => { const r = await (await fetch('/live/prefs')).json(); return (r.prefs || r).ccWidth === 60; })()", 8000)
+            pg.keyboard.press("Escape"); assert pg.is_hidden("#ccPanel") and _st(pg)["on"]   # Esc closes the panel first
+            # mouse to the top edge: the menu bar comes back for a moment
+            pg.mouse.move(700, 1); time.sleep(0.6)
+            assert pg.evaluate("document.body.classList.contains('cc-reveal')") and pg.is_visible("#menubar")
+            pg.mouse.move(700, 500)
+            # Esc leaves: everything back
+            pg.keyboard.press("Escape")
+            assert not _st(pg)["on"] and pg.is_visible("#menubar") and pg.is_visible("#prompterArea")
+            assert pg.evaluate("getComputedStyle(document.getElementById('controls')).position") != "fixed"
+            # keys are the Studio's again: ↓ = next beat
+            pg.keyboard.press("ArrowLeft"); _until(pg, "studio.beat === 1")
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_voice_follow_through_the_offline_recogniser(tmp_path, fake_vosk):
+    # the fake recogniser "hears" the first sentence over the first posts, then a skip ahead to "never slept"
+    words = "in nineteen forty one the city of edo had a million people".split()
+    _FakeModel.script = [("partial", " ".join(words[:k])) for k in range(2, len(words) + 1)] + [("final", " ".join(words))] \
+        + [("partial", "and the markets never slept")] * 400
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().mode === 'follow' && KhCamClose.state().asr === 'vosk'", 15000)
+            g = json.loads(_FakeRec.made[-1].grammar)
+            assert "edo" in g and "letters" in g and g[-1] == "[unk]"
+            # real path: mic → worklet (16 kHz PCM) → POST /live/asr/feed → words → matcher → the strip
+            _until(pg, "KhCamClose.state().stats.posts >= 3", 15000)
+            _until(pg, "KhCamClose.state().asrPos >= 14", 20000)
+            st = _st(pg)
+            assert st["pos"] >= 14 and st["line"] >= 1
+            slept = pg.evaluate("(() => { const c = document.querySelector('#ccText .ccw.cur'); return c ? c.textContent : ''; })()")
+            assert slept.startswith("Nobody")                                      # the next word to say is highlighted
+            assert pg.evaluate("[...document.querySelectorAll('#ccText .ccw.done')].map(e => e.textContent).join(' ')").endswith("never slept.")
+            # leaving stops the session on the server (CPU counted there)
+            pg.keyboard.press("Escape")
+            _until(pg, "!!KhCamClose.state().lastAsr", 8000)
+            la = _st(pg)["lastAsr"]
+            assert la["audioSec"] > 0.5 and la["engine"] == "vosk"
+            assert not pa._SESSIONS
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_matcher_in_the_page_and_recogniser_failure_falls_back(tmp_path, fake_vosk, monkeypatch):
+    _FakeModel.script = []
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
+            pg.evaluate("KhCamClose._hear([], 'the roads were paved with stone'.split(' '))")   # he starts mid-way
+            assert _st(pg)["pos"] == 18
+            pg.evaluate("KhCamClose._hear([], 'the roads were paved with stone um and the markets'.split(' '))")  # ad-lib
+            assert _st(pg)["pos"] == 21
+            pg.evaluate("KhCamClose._hear(['the','roads','were','paved','with','stone','um','and','the','markets'], [])")
+            pg.evaluate("KhCamClose._hear([], 'sorry the roads were paved'.split(' '))")          # re-reads the line
+            assert _st(pg)["pos"] == 16
+            # the recogniser breaks mid-take → voice pace, said in the strip
+            def boom(self, pcm):
+                raise RuntimeError("decoder crashed")
+            monkeypatch.setattr(pa.Session, "_feed_vosk", boom)
+            _until(pg, "KhCamClose.state().mode === 'pace'", 20000)
+            assert "decoder crashed" in _st(pg)["reason"]
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_on_by_itself_for_a_take_and_off_after(tmp_path, no_engine):
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base, {"source": "voice", "countdown": 1, "cam": False, "ccAutoInTests": True})
+            pg.keyboard.press("r")
+            _until(pg, "KhCamClose.state().on && studio.countingDown", 15000)
+            st = _st(pg)
+            assert st["auto"] and not st["running"] and st["pos"] == 0             # docked during the countdown, still
+            assert pg.evaluate("getComputedStyle(document.getElementById('menubar')).display") == "none"
+            _until(pg, "!!studio.rec && KhCamClose.state().running", 20000)
+            # the record controls are still there (a pill): K pauses the take and the scroll
+            pg.keyboard.press("k"); _until(pg, "KhCamClose.state().paused")
+            pg.keyboard.press("k"); _until(pg, "!KhCamClose.state().paused")
+            time.sleep(0.5)
+            pg.click("#bRecord")                                                  # stop from the pill
+            _until(pg, "window.studio.saved >= 1", 30000)
+            _until(pg, "!KhCamClose.state().on")
+            assert pg.is_visible("#menubar")
+            # switched off in the strip's settings → a take keeps the classic layout
+            pg.evaluate("studio.prefs().ccAuto = false")
+            pg.keyboard.press("r"); _until(pg, "!!studio.rec", 20000)
+            assert not _st(pg)["on"]
+            pg.keyboard.press("r"); _until(pg, "window.studio.saved >= 2", 30000)
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
