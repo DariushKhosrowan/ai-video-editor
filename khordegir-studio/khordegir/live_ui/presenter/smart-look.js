@@ -19,7 +19,7 @@
   "use strict";
   const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true,
     // Pro camera look (khordegir/pro_camera.py) — every step off by default; the Pro camera preset turns them on
-    grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0 };
+    grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0, follow: false, followZoom: 1.08, zoomCap: false };
   // Pro camera 1 — the cinematic grade presets (pro_camera.GRADES): S-curve, lifted blacks, warmth, saturation
   const GRADES = {
     natural: { contrast: 0.12, lift: 0.015, warmth: 0.015, sat: 1.03 },
@@ -161,6 +161,44 @@
     return [(src.x + 0.3 * src.w) / camW, (src.y + 0.08 * src.h) / camH, (src.x + 0.7 * src.w) / camW, (src.y + 0.6 * src.h) / camH];
   }
 
+  // Pro camera 3 — the virtual operator (pro_camera.py face_box / FaceFollow / zoom_budget, same maths)
+  const FACE_DEFAULT = [0.5, 0.38, 0.2, 0.36], HEADROOM = 0.38, FOLLOW_OMEGA = 2.5, FOLLOW_DEADZONE = 0.03;
+  function faceBox(d, w, h) {
+    const xs = [], ys = [];
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const k = (y * w + x) * 4, r = d[k], g = d[k + 1], b = d[k + 2];
+      const Y = 0.299 * r + 0.587 * g + 0.114 * b, cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b, cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+      const fx = (x + 0.5) / w, fy = (y + 0.5) / h;
+      if (cb >= 77 && cb <= 127 && cr >= 140 && cr <= 173 && Y > 40 && fx > 0.12 && fx < 0.88 && fy < 0.8) { xs.push(fx); ys.push(fy); }
+    }
+    if (xs.length < 8) return null;
+    const sx = xs.slice().sort((a, b) => a - b), mx = sx[Math.floor((sx.length - 1) / 2)];
+    const nx = [], ny = [];
+    for (let i = 0; i < xs.length; i++) if (Math.abs(xs[i] - mx) < 0.15) { nx.push(xs[i]); ny.push(ys[i]); }
+    ny.sort((a, b) => a - b);
+    const top = ny[Math.floor(0.1 * (ny.length - 1))];
+    let sp = 0; for (const x of nx) sp += Math.abs(x - mx);
+    const fw = clamp(2.5 * sp / nx.length, 0.08, 0.45), fh = Math.min(0.6, fw * (w / h) * 1.25);
+    return [mx, top + fh * 0.5, fw, fh];
+  }
+  const zoomBudget = (vw, rectW) => Math.max(1.12, 1.15 * (+vw || 0) / Math.max(1, +rectW || 0));
+  const lowResWarning = (vh) => (+vh || 0) > 0 && +vh <= 1080;
+  class FaceFollow {
+    constructor() { this.o = [0, 0]; this.v = [0, 0]; this.goal = null; }
+    // face: [cx, cy, w, h] camera fractions (view orientation); rz: the zoomed placement without the pan → pan [dx, dy]
+    update(face, rz, win, dt) {
+      const err = [(win[0] + win[2] / 2) - (rz.x + face[0] * rz.w), (win[1] + HEADROOM * win[3]) - (rz.y + face[1] * rz.h)];
+      const lo = [win[0] + win[2] - rz.w - rz.x, win[1] + win[3] - rz.h - rz.y], hi = [win[0] - rz.x, win[1] - rz.y];
+      if (!this.goal) { this.goal = [0, 1].map((i) => Math.min(hi[i], Math.max(lo[i], err[i]))); this.o = this.goal.slice(); }
+      const dz = [FOLLOW_DEADZONE * win[2], FOLLOW_DEADZONE * win[3]];
+      for (let i = 0; i < 2; i++) { if (Math.abs(err[i] - this.goal[i]) > dz[i]) this.goal[i] = err[i]; this.goal[i] = Math.min(hi[i], Math.max(lo[i], this.goal[i])); }
+      const T = Math.max(0, +dt || 0), n = Math.max(1, Math.ceil(T / (1 / 60))), hh = T / n, w = FOLLOW_OMEGA;
+      for (let s = 0; s < n; s++) for (let i = 0; i < 2; i++) { const a = w * w * (this.goal[i] - this.o[i]) - 2 * w * this.v[i]; this.v[i] += a * hh; this.o[i] += this.v[i] * hh; }
+      for (let i = 0; i < 2; i++) if (this.o[i] < lo[i] || this.o[i] > hi[i]) { this.o[i] = Math.min(hi[i], Math.max(lo[i], this.o[i])); this.v[i] = 0; }
+      return [this.o[0], this.o[1]];
+    }
+  }
+
   // live: stats from the video every 250 ms (96×54 read), smoothed over ~1 s so exposure never pumps
   class Meter {
     constructor() { this.c = null; this.stats = null; this.last = 0; }
@@ -169,10 +207,12 @@
       const dtS = this.last ? Math.min(2, (now - this.last) / 1000) : 1; this.last = now;
       if (!this.c) { this.c = document.createElement("canvas"); this.c.width = 96; this.c.height = 54; this.g = this.c.getContext("2d", { willReadFrequently: true }); }
       try { this.g.drawImage(video, 0, 0, 96, 54); } catch (_) { return this.stats; }
-      const s = faceStats(this.g.getImageData(0, 0, 96, 54).data, 96, 54, faceRegion(src, camW, camH));
-      if (!this.stats) { this.stats = s; return s; }
-      const a = 1 - Math.exp(-dtS / 1.0), o = this.stats;
-      this.stats = Object.assign({}, s, { gain: o.gain.map((v, i) => v + (s.gain[i] - v) * a), denoise: o.denoise + (s.denoise - o.denoise) * a });
+      const px = this.g.getImageData(0, 0, 96, 54).data;
+      const s = faceStats(px, 96, 54, faceRegion(src, camW, camH)), fb = faceBox(px, 96, 54);   // + where the face is (Pro camera 3)
+      if (!this.stats) { this.stats = Object.assign(s, { face: fb || FACE_DEFAULT.slice() }); return this.stats; }
+      const a = 1 - Math.exp(-dtS / 1.0), af = 1 - Math.exp(-dtS / 0.35), o = this.stats;
+      this.stats = Object.assign({}, s, { gain: o.gain.map((v, i) => v + (s.gain[i] - v) * a), denoise: o.denoise + (s.denoise - o.denoise) * a,
+        face: fb ? o.face.map((v, i) => v + (fb[i] - v) * af) : o.face });
       return this.stats;
     }
   }
@@ -210,7 +250,7 @@
   }
   Stabilizer.SW = SW; Stabilizer.SH = SH; Stabilizer.ZOOM = 1.03;
 
-  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
+  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
   // the camera with the look (a KhNaturalCam with this shader)
   function makeCam() {
     const Base = root.KhNaturalCam;

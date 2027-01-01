@@ -22,7 +22,8 @@ LW = np.array([0.2126, 0.7152, 0.0722], F32)
 LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.4, "shadow": 0.6,
                                  "stabilize": True,
                                  # Pro camera look (pro_camera.py) — every step off by default; the Pro camera preset turns them on
-                                 "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0}
+                                 "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0,
+                                 "follow": False, "followZoom": 1.08, "zoomCap": False}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
@@ -87,13 +88,18 @@ class Meter:
 
     def update(self, cam: np.ndarray, src: Optional[Dict[str, float]]) -> Dict[str, Any]:
         h, w = cam.shape[:2]
-        s = face_stats(_small((np.clip(cam, 0, 1) * 255 + 0.5).astype(np.uint8), 96, 54), face_region(src, w, h))
+        small = _small((np.clip(cam, 0, 1) * 255 + 0.5).astype(np.uint8), 96, 54)
+        s = face_stats(small, face_region(src, w, h))
+        fb = pro.face_box(small.astype(np.uint8))                                  # Pro camera 3: where the face is
         if self.stats is None:
-            self.stats = s
+            self.stats = dict(s, face=fb or list(pro.FACE_DEFAULT))
         else:
             a = 1 - math.exp(-(1.0 / self.fps) / 1.0)
+            af = 1 - math.exp(-(1.0 / self.fps) / 0.35)
             o = self.stats
-            self.stats = dict(s, gain=[v + (s["gain"][i] - v) * a for i, v in enumerate(o["gain"])], denoise=o["denoise"] + (s["denoise"] - o["denoise"]) * a)
+            face = [v + (fb[i] - v) * af for i, v in enumerate(o["face"])] if fb else o["face"]
+            self.stats = dict(s, gain=[v + (s["gain"][i] - v) * a for i, v in enumerate(o["gain"])], denoise=o["denoise"] + (s["denoise"] - o["denoise"]) * a,
+                              face=face)
         return self.stats
 
 

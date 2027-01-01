@@ -30,6 +30,7 @@ from . import matting as mt
 from . import presenter_integrate as pi
 from . import presenter_ml as pml
 from . import presenter_studio as ps
+from . import pro_camera as pro
 from . import smart_look as sl
 from .ffstream import FfmpegStream
 
@@ -702,6 +703,18 @@ class Renderer:
             cx, cy = self.stab.step(sl.luma_small(view), 1.0 / self.fps)
             k = rect["w"] * z / self.cw
             dx, dy = cx * self.cw / sl.SW * k, cy * self.ch / sl.SH * k
+        # Pro camera 3: the virtual operator — a little zoom for room, the face followed (spring + dead-zone, headroom),
+        # the zoom kept in the source's resolution budget; the face from the meter's last reading (live does the same)
+        if self.lk.get("on") and self.lk.get("follow"):
+            z *= max(1.0, float(self.lk.get("followZoom") or 1.08))
+        if self.lk.get("zoomCap"):
+            z = min(z, pro.zoom_budget(self.cw, rect["w"]))
+        if self.lk.get("on") and self.lk.get("follow") and self.meter.stats is not None and self.trans is None:
+            if not hasattr(self, "follow"):
+                self.follow = pro.FaceFollow()
+            rz = ps.zoom_placement(rect, win, z)
+            fdx, fdy = self.follow.update(self.meter.stats["face"], rz, win, 1.0 / self.fps)
+            dx, dy = dx + fdx, dy + fdy
         if z > 1.0001 or dx or dy:
             rect = ps.zoom_placement(rect, win, z, dx, dy)
         # only the part of the camera that shows is processed (plus a margin for the look's neighbourhood)

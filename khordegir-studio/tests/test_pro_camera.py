@@ -229,3 +229,98 @@ def test_cleanup_shader_matches_export():
     for k, x, y in pts:
         want = ref[y // 30, x // 30] * 255
         assert np.abs(np.array(got[k][:3]) - want).max() <= 4, (k, got[k], want)
+
+
+# ---------------------------------------------------------------------------------------------------- 3. operator
+SKIN = (205, 150, 120)
+SOFA = (200, 185, 160)
+
+
+def _head_scene(w=96, h=54, cx=0.3, cy=0.4, r=0.09, sofa=True):
+    img = np.zeros((h, w, 3), np.uint8); img[:] = (225, 225, 228)
+    if sofa:
+        img[int(h * 0.55):, :] = SOFA
+    yy, xx = np.mgrid[0:h, 0:w]
+    m = (((xx + 0.5) / w - cx) / r) ** 2 + (((yy + 0.5) / h - cy) / (r * w / h * 1.25)) ** 2 < 1
+    img[m] = SKIN
+    return img
+
+
+def test_face_box_finds_the_face_and_ignores_a_beige_sofa():
+    fb = pro.face_box(_head_scene(cx=0.3, cy=0.4))
+    assert fb is not None and abs(fb[0] - 0.3) < 0.03 and abs(fb[1] - 0.4) < 0.08, fb
+    assert 0.08 <= fb[2] <= 0.45
+    assert pro.face_box(_head_scene(r=0.0)) is None                  # the sofa alone is not a face
+    fb2 = pro.face_box(_head_scene(cx=0.7, cy=0.35))
+    assert fb2[0] > 0.6
+
+
+def test_face_box_matches_live():
+    img = _head_scene(cx=0.62, cy=0.37)
+    rgba = np.dstack([img, np.full(img.shape[:2], 255, np.uint8)]).ravel().tolist()
+    r = _node(_load("smart-look.js") + "const S=m.exports;console.log(JSON.stringify([S.faceBox(%s,96,54),S.faceBox(new Array(96*54*4).fill(0),96,54)]))" % json.dumps(rgba))
+    assert np.allclose(r[0], pro.face_box(img), atol=1e-9) and r[1] is None
+
+
+def _follow_run(F, faces, dt=1 / 30):
+    win = (0, 0, 1920, 1080)
+    rz = {"x": -192, "y": -108, "w": 2304, "h": 1296}                  # ×1.2 about the centre
+    return [F.update(f, rz, win, dt) for f in faces]
+
+
+def test_face_follow_is_critically_damped_with_a_dead_zone_and_never_jitters():
+    seq = [[0.5, 0.38, 0.2, 0.36]] * 5 + [[0.56, 0.38, 0.2, 0.36]] * 150
+    out = _follow_run(pro.FaceFollow(), seq)
+    xs = [o[0] for o in out]
+    assert xs[0] == xs[4] == 0.0
+    # the jump of 6 % (> the 3 % dead-zone): the camera follows to the goal, monotonic, no overshoot (critically damped)
+    goal = 960 - (-192 + 0.56 * 2304)
+    assert abs(xs[-1] - goal) < 2, (xs[-1], goal)
+    d = np.diff(xs[5:])
+    assert (d <= 1e-9).all() and min(xs) >= goal - 1e-6
+    # small wobble inside the dead-zone: the camera holds still
+    wob = [[0.5 + 0.01 * ((-1) ** i), 0.38 + 0.01 * ((-1) ** (i // 2)), 0.2, 0.36] for i in range(120)]
+    out2 = _follow_run(pro.FaceFollow(), wob)
+    assert max(abs(o[0] - out2[0][0]) for o in out2) < 1e-9 and max(abs(o[1] - out2[0][1]) for o in out2) < 1e-9
+    # clamped: the picture always covers the window
+    out3 = _follow_run(pro.FaceFollow(), [[0.98, 0.9, 0.2, 0.36]] * 90)
+    assert min(o[0] for o in out3) >= (1920 - 2304 + 192) - 1e-6 and min(o[1] for o in out3) >= (1080 - 1296 + 108) - 1e-6
+
+
+def test_face_follow_matches_live():
+    seq = [[0.5, 0.38, 0.2, 0.36]] * 3 + [[0.6, 0.3, 0.2, 0.36]] * 40 + [[0.42, 0.45, 0.2, 0.36]] * 40
+    py = _follow_run(pro.FaceFollow(), seq)
+    js = _node(_load("smart-look.js") + """const S=m.exports, F=new S.FaceFollow(), rz={x:-192,y:-108,w:2304,h:1296};
+      console.log(JSON.stringify(%s.map(f=>F.update(f,rz,[0,0,1920,1080],1/30))))""" % json.dumps(seq))
+    assert np.allclose(py, js, atol=1e-6)
+
+
+def test_zoom_budget_and_low_res_warning():
+    assert pro.zoom_budget(1280, 1920) == 1.12                       # 720p full screen: only the Calm punch-in
+    assert abs(pro.zoom_budget(1920, 1920) - 1.15) < 1e-9
+    assert pro.zoom_budget(3840, 1920) > 2.2
+    assert pro.zoom_budget(1920, 456) > 4                             # a small corner bubble has plenty of pixels
+    assert pro.low_res_warning(720) and pro.low_res_warning(1080) and not pro.low_res_warning(2160) and not pro.low_res_warning(0)
+    r = _node(_load("smart-look.js") + "const S=m.exports;console.log(JSON.stringify([S.zoomBudget(1280,1920),S.zoomBudget(3840,1920),S.lowResWarning(1080),S.lowResWarning(1440)]))")
+    assert np.allclose(r[:2], [1.12, pro.zoom_budget(3840, 1920)]) and r[2:] == [True, False]
+
+
+def test_export_operator_follows_the_face_to_the_headroom_line():
+    from khordegir import presenter_composite as pc
+    from PIL import Image
+    small = _head_scene(cx=0.36, cy=0.45, sofa=True)
+    cam = np.asarray(Image.fromarray(small).resize((640, 360), Image.NEAREST), np.float32) / 255
+    look = dict(BASE, follow=True, followZoom=1.2, zoomCap=True)
+    side = {"params": {"cutout": False, "crop": "wide", "look": look}, "events": [{"t": 0, "layout": "full"}]}
+    r = pc.Renderer({}, side, None, None, None, (640, 360), 30.0)
+    outs = [r.frame(cam, {"layout": "full"}, None, i / 30) for i in range(75)]
+    def face_x(f):
+        m = (f[..., 0] - f[..., 2] > 0.2) & (f[..., 0] > 0.45)
+        return np.nonzero(m)[1].mean() / f.shape[1], np.nonzero(m)[0].mean() / f.shape[0]
+    x0, _ = face_x(outs[0]); x1, y1 = face_x(outs[-1])
+    assert x1 > x0 + 0.03 and abs(x1 - 0.5) < abs(x0 - 0.5)          # panned toward the centre
+    # the zoom budget: a 640-wide source on a 1920 window gets no more than ×1.12 (not the asked ×1.2)
+    assert abs(r.follow.o[0]) <= (1920 * 1.12 - 1920) / 2 + 1
+    r2 = pc.Renderer({}, side, None, None, None, (640, 360), 30.0)
+    outs2 = [r2.frame(cam, {"layout": "full"}, None, i / 30) for i in range(75)]
+    assert _h(outs2[-1]) == _h(outs[-1])

@@ -13,7 +13,8 @@ All images float32 0..1, RGB.
 """
 from __future__ import annotations
 
-from typing import Any, Dict, Sequence
+import math
+from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -103,3 +104,85 @@ def sharpen_deband(c: np.ndarray, raw: np.ndarray, sharpen: float, deband: float
         det = np.clip(dt, -0.06, 0.06)[..., None]
         c = c + sharpen * 1.2 * det * (1 - flat)
     return c.astype(F32)
+
+
+# ---------------------------------------------------------------------------------------------------- 3. operator
+FACE_DEFAULT = [0.5, 0.38, 0.2, 0.36]     # cx, cy, w, h — camera fractions (a talking head, before anything is found)
+HEADROOM = 0.38                           # the face centre's height in the window: eyes on the upper third line
+FOLLOW_OMEGA = 2.5                        # the spring (rad/s): critically damped, ~1.5 s to settle, no overshoot
+FOLLOW_DEADZONE = 0.03                    # of the window: the face moves this far before the camera follows
+
+
+def face_box(d: np.ndarray) -> Optional[List[float]]:
+    """The face from skin colour on a small RGB uint8 picture (96×54 like the meter) → [cx, cy, w, h] as fractions of
+    the picture, or None. Skin in the central search area (a talking head; a beige sofa's Cr is lower than skin's), the
+    column median, the top of the skin there and its spread for the size. smart-look.js faceBox is the same maths."""
+    d = d.astype(np.float64)
+    h, w = d.shape[:2]
+    r, g, b = d[..., 0], d[..., 1], d[..., 2]
+    Y = 0.299 * r + 0.587 * g + 0.114 * b
+    cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b
+    cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b
+    yy, xx = np.mgrid[0:h, 0:w]
+    fx, fy = (xx + 0.5) / w, (yy + 0.5) / h
+    skin = (cb >= 77) & (cb <= 127) & (cr >= 140) & (cr <= 173) & (Y > 40) & (fx > 0.12) & (fx < 0.88) & (fy < 0.8)
+    if int(skin.sum()) < 8:
+        return None
+    # row-major order, the same as the live loop
+    xs, ys = fx[skin], fy[skin]
+    sx = np.sort(xs)
+    mx = float(sx[(len(sx) - 1) // 2])
+    near = np.abs(xs - mx) < 0.15
+    nx, ny = xs[near], np.sort(ys[near])
+    top = float(ny[int(math.floor(0.1 * (len(ny) - 1)))])
+    fw = min(0.45, max(0.08, 2.5 * float(np.abs(nx - mx).mean())))
+    fh = min(0.6, fw * (w / h) * 1.25)
+    return [mx, top + fh * 0.5, fw, fh]
+
+
+def zoom_budget(vw: float, rect_w: float) -> float:
+    """The largest zoom that stays sharp: ~1.15 camera pixels per output pixel, never below the Calm punch-in (×1.12)."""
+    return max(1.12, 1.15 * float(vw) / max(1.0, float(rect_w)))
+
+
+def low_res_warning(vh: float) -> bool:
+    """A ≤1080p source (Iriun often sends 720p / 1080p): punch-ins are capped to stay sharp."""
+    return 0 < float(vh) <= 1080
+
+
+class FaceFollow:
+    """smart-look.js FaceFollow: the pan (output px) that keeps the face centred at the headroom line — a dead-zone
+    (the goal moves only when the face leaves it) and a critically damped spring toward the goal, clamped so the
+    picture still covers the window."""
+
+    def __init__(self) -> None:
+        self.o = [0.0, 0.0]
+        self.v = [0.0, 0.0]
+        self.goal: Optional[List[float]] = None
+
+    def update(self, face: Sequence[float], rz: Dict[str, float], win: Sequence[float], dt: float) -> List[float]:
+        err = [(win[0] + win[2] / 2) - (rz["x"] + float(face[0]) * rz["w"]),
+               (win[1] + HEADROOM * win[3]) - (rz["y"] + float(face[1]) * rz["h"])]
+        lo = [win[0] + win[2] - rz["w"] - rz["x"], win[1] + win[3] - rz["h"] - rz["y"]]
+        hi = [win[0] - rz["x"], win[1] - rz["y"]]
+        if self.goal is None:
+            self.goal = [min(hi[i], max(lo[i], err[i])) for i in range(2)]
+            self.o = list(self.goal)
+        dz = [FOLLOW_DEADZONE * win[2], FOLLOW_DEADZONE * win[3]]
+        for i in range(2):
+            if abs(err[i] - self.goal[i]) > dz[i]:
+                self.goal[i] = err[i]
+            self.goal[i] = min(hi[i], max(lo[i], self.goal[i]))
+        n = max(1, int(math.ceil(max(0.0, float(dt)) / (1 / 60))))
+        h = max(0.0, float(dt)) / n
+        w = FOLLOW_OMEGA
+        for _ in range(n):
+            for i in range(2):
+                a = w * w * (self.goal[i] - self.o[i]) - 2 * w * self.v[i]
+                self.v[i] += a * h
+                self.o[i] += self.v[i] * h
+        for i in range(2):
+            if self.o[i] < lo[i] or self.o[i] > hi[i]:
+                self.o[i] = min(hi[i], max(lo[i], self.o[i]))
+                self.v[i] = 0.0
+        return [self.o[0], self.o[1]]
