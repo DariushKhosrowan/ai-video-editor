@@ -198,6 +198,7 @@ VIRAL PACKAGING GATE — every episode passes it before merge; write it as secti
 4. HOOK VARIANTS: 3 versions of the first 3–5 seconds, then `PICK: <n>` and why; the first 30 s pay off the title's promise.
 5. RETENTION PASS: the re-hook line of each chapter, the open loop to the verdict, and any stretch over ~20 s without a new question, twist or image (fix it).
 6. VISUAL PASS: a fresh image every few seconds, the first 60 s densest; say when the contact sheet (`khordegir stills`) was reviewed.
+7. PERFECT HOOK CHECKLIST (PRINCIPLES.md #37 — a perfect hook triggers an emotion): score each of the 3 hook variants against the 12 items (`NN/12`) and pick the best; then list all 12 items for the picked hook, each marked ✔ with a one-line justification: (1) Emotion — name the target emotion(s): outrage/injustice, disbelief, awe, fear, pride, curiosity — and the line must actually trigger it; (2) First 1–3 s — a concrete image, number, name or primary-source quote, no greeting, no setup, no "today we…"; (3) challenges a belief the viewer holds ("You were taught X. The evidence says otherwise."); (4) Stakes — why it matters to the viewer (identity, fairness, the truth about their own history); (5) Open loop — a question left unanswered until the verdict; (6) pays off the title and thumbnail promise within ~30 s, complementing not repeating them; (7) specific and vivid — dates, names, numbers, sensory detail; (8) tight — the first spoken line ≤ ~20 words / ~5 s, the whole hook ≤ ~30 s before the sign-on; (9) tension / contrast — two sides or two sharply opposed facts; (10) visual sync — the first frame shows the hook's subject with motion, the host on camera with eye contact for the claim; (11) true and sourced (FACT-AUDIT.md), no exaggeration; (12) delivery note — pace, a pause before the reveal, emphasis words marked.
 
 CALM CINEMA (engine option — NOT the Asho History default since 2027-01-01) — use this shape only when the playlist is a calm series (series type 'calm') or the owner asks for a calm episode: drop `style:` and every viral device (sfx, cine_*, kinetic text, subscribe nudge, re-hooks, end screen) and write:
 
@@ -505,6 +506,8 @@ Exactly these sub-headings (the lint checks them — see VIRAL PACKAGING GATE ab
 (3 numbered variants, then `PICK: <n>` — why)
 ### RETENTION PASS
 ### VISUAL PASS
+### PERFECT HOOK CHECKLIST
+(target emotion named; 12 numbered items for the picked hook, each `✔` + a one-line justification)
 
 ---
 

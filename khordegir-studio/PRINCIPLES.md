@@ -383,8 +383,30 @@ Every episode passes this gate before it is merged (and again before publishing)
 4. **Hooks:** 3 variants for the first 3–5 seconds; pick the strongest. The first 30 seconds pay off the title's promise. Heading `### HOOK VARIANTS` (3 numbered variants, `PICK: <n>`).
 5. **Script retention pass:** a re-hook before each chapter, an open loop to the verdict, no slow stretch over ~20 seconds. Heading `### RETENTION PASS`.
 6. **Visual pass:** a fresh image every few seconds, the first 60 seconds densest (#20), the contact sheet (`khordegir stills`) reviewed. Heading `### VISUAL PASS`.
+7. **Perfect hook checklist (#37):** the picked hook passes all 12 items of the perfect hook checklist below, each marked ✔ with a one-line justification, the target emotion named. Heading `### PERFECT HOOK CHECKLIST`.
 
-**Checked:** `khordegir lint` (`khordegir/debate.py` → `packaging_issues`) WARNs when a debate-format episode (or one with `viral_gate: true`) has no package.md, or package.md lacks the trend proof, fewer than 10 scored title candidates or no top 3, fewer than 3 thumbnail concepts or no pick, or fewer than 3 hook variants or no pick. The master prompt asks for the section (MASTER-PROMPT.md → VIRAL PACKAGING GATE, output section 12) and `channel.yaml` → `authenticity.checklist` carries the six gate items.
+**Checked:** `khordegir lint` (`khordegir/debate.py` → `packaging_issues`) WARNs when a debate-format episode (or one with `viral_gate: true`) has no package.md, or package.md lacks the trend proof, fewer than 10 scored title candidates or no top 3, fewer than 3 thumbnail concepts or no pick, or fewer than 3 hook variants or no pick, or no perfect hook checklist (#37). The master prompt asks for the section (MASTER-PROMPT.md → VIRAL PACKAGING GATE, output section 12) and `channel.yaml` → `authenticity.checklist` carries the six gate items.
+
+## اصل ۳۷ · چک‌لیست قلاب بی‌نقص: قلاب باید احساس برانگیزد (درخواست صاحب پروژه، ۲۰۲۷-۰۱-۰۱) / #37 Perfect hook checklist: a perfect hook triggers an emotion
+
+> خلاصه: قلاب بی‌نقص یک احساس را برمی‌انگیزد (خشم از بی‌عدالتی، ناباوری، شگفتی، ترس، غرور، کنجکاوی). هر قسمت سه نسخهٔ قلاب می‌نویسد، هر کدام را با این ۱۲ بند می‌سنجد، بهترین را برمی‌گزیند و برای قلاب برگزیده هر ۱۲ بند را با ✔ و یک خط توجیه در package.md ثبت می‌کند. بخشی از دروازهٔ بسته‌بندی وایرال (#36).
+
+Part of the viral packaging gate (#36, item 7). Every episode writes 3 hook variants, scores each against the 12 items (`NN/12`), picks the best, and records the picked hook's checklist in `package.md` → `### PERFECT HOOK CHECKLIST` — all 12 items required, each marked ✔ with a one-line justification:
+
+1. **Emotion:** name the target emotion(s) the hook triggers — outrage / injustice, disbelief, awe, fear, pride, curiosity — and the line must actually trigger it.
+2. **First 1–3 s:** a concrete image, number, name or primary-source quote; no greeting, no setup, no "today we…".
+3. **Challenges a belief the viewer holds** (pattern interrupt: "You were taught X. The evidence says otherwise.").
+4. **Stakes:** why it matters to the viewer (identity, fairness, the truth about their own history or faith).
+5. **Open loop:** a question left unanswered until the verdict.
+6. **Pays off the title and thumbnail promise within ~30 s** (no bait-and-switch), complementing rather than repeating them.
+7. **Specific and vivid:** dates, names, numbers, sensory detail.
+8. **Tight:** the first spoken line ≤ ~20 words / ~5 s; the whole hook ≤ ~30 s before the sign-on.
+9. **Tension / contrast:** two sides or two sharply opposed facts.
+10. **Visual sync:** the first frame shows the hook's subject with motion; the host on camera with eye contact for the claim.
+11. **True and sourced** (in FACT-AUDIT.md), no exaggeration.
+12. **Delivery note:** pace, a pause before the reveal, emphasis words marked in the script (`*word*` / `[pause]`).
+
+**Checked:** `khordegir lint` (`khordegir/debate.py` → `hook_issues`) WARNs on a debate-format episode (or `viral_gate: true`) when package.md has no PERFECT HOOK CHECKLIST, fewer than 12 ✔ items, or no target emotion named; and when the script's first spoken line runs over ~20 words or starts with a greeting. The master prompt asks for it (VIRAL PACKAGING GATE item 7, output section 12) and `channel.yaml` → `authenticity.checklist` carries it.
 
 ## English (for contributors / AI)
 Preview == output · deterministic seek rendering · video.yaml is the only source of truth · templates are data + schema · user transforms on an outer wrapper, GSAP on the inner node · themes are semantic tokens · Persian/RTL first, DOM text · offline, 127.0.0.1 only · one implementation per logic (Python) · every PR ships a test.
@@ -405,7 +427,8 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 #30 Fewer, better: the authenticity checklist (channel.yaml authenticity.checklist) before every publish; lint WARNs on the checkable parts.
 #31 Episode status only moves forward: playlists/<series>.yaml is the source of truth; change one episode with `khordegir playlist status` (never rewrite other episodes' rows or the generated table); published links are never removed; `khordegir playlist check` before committing.
 #35 Host perspective (Iran-related episodes only): a proud, pro-Iran perspective on Iranian/Persian history as the host's declared viewpoint, with every claim sourced in FACT-AUDIT.md, the strongest opposing argument stated fairly and answered, nothing invented or exaggerated, no insults to any nation/ethnicity/faith, history only (no current politics); never a mandate to bring Iran into other topics. Lint: khordegir/debate.py.
-#36 Viral packaging gate (every episode, before merge): trend proof (≤ ~10-day trend or cited evergreen breakouts), ≥ 10 scored title candidates with the top 3 kept, 3 thumbnail concepts + pick, 3 hook variants + pick (first 30 s pays off the title), retention pass, visual pass — all in package.md section 12; lint WARNs on missing parts.
+#36 Viral packaging gate (every episode, before merge): trend proof (≤ ~10-day trend or cited evergreen breakouts), ≥ 10 scored title candidates with the top 3 kept, 3 thumbnail concepts + pick, 3 hook variants + pick (first 30 s pays off the title), retention pass, visual pass, the perfect hook checklist (#37) — all in package.md section 12; lint WARNs on missing parts.
+#37 Perfect hook checklist: a perfect hook triggers a named emotion (outrage/injustice, disbelief, awe, fear, pride, curiosity); 3 variants scored /12, the pick passes all 12 items (emotion · concrete first 1–3 s, no greeting · challenges a belief · stakes · open loop to the verdict · pays off title/thumbnail in ~30 s · specific and vivid · first line ≤ ~20 words, hook ≤ ~30 s · tension/contrast · visual sync + host eye contact · true and sourced · delivery note), each ✔ with a one-line reason in package.md → PERFECT HOOK CHECKLIST; lint WARNs when it is missing, has < 12 ✔ or no emotion, or the first line is > ~20 words or a greeting.
 
 
 ## اصل ۳۲ · هویت بصری تاریخی بازتولیدپذیر / #32 Reproducible Historical Visual System (2026-12-27)
