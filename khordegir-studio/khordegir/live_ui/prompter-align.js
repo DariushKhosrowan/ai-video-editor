@@ -51,6 +51,8 @@
   }
   // what a written token is spoken as (normalised words): "1941" → 4 words, "don't" → "don't", "U.S." → "us"
   function spokenForms(tok, lang) {
+    const bits = String(tok == null ? "" : tok).split(/[-\u2010-\u2015/]+/).filter(Boolean);
+    if (bits.length > 1) return [].concat(...bits.map((b) => spokenForms(b, lang)));   // "thirty-four" → thirty four
     const n = normWord(tok);
     if (!n) return [];
     if (/^\d+$/.test(n) && lang !== "fa") return numberWords(n);
