@@ -2,7 +2,7 @@
 
 _1938 words · about 12:55 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
-## THE FACE IN THE NEGATIVE
+## THE FACE
 
 Turin, 1898. A photographer develops a glass negative, and a dead man's face stares back at him. Millions believe that face is Jesus. [pause] Science says the cloth was made twelve centuries too late. One side says miracle. The other says medieval fake. I'm Dariush, and this is Asho History. Believers point to an image no one has fully copied.
 

@@ -29,7 +29,7 @@ debate:
 stance:
   iran_related: false
 chapters:
-- title: THE FACE IN THE NEGATIVE
+- title: THE FACE
   short: The hook
   image: b001-faceneg.jpg
 - title: PART 1 · A BISHOP CRIES FAKE
@@ -193,7 +193,7 @@ slides:
   retention: hook-consequence
   writer_note: 'DELIVERY: slow, low. Let the date land.'
   source: 'Secondo Pia photographed the Shroud on 28 May 1898 (Wikipedia: Shroud of Turin)'
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
   shot:
     from:
       x: 50
@@ -212,7 +212,7 @@ slides:
   name_tag: Dariush
   photo: b002-ainegative.jpg
   writer_note: ON CAMERA (corner) over a darkroom reconstruction (AI, symbolic). Lean in, low voice.
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: viral_podcast
   act: 1
   say: and a dead man's face stares back at him.
@@ -220,7 +220,7 @@ slides:
   motion: zoom-in
   text: A dead man's *face*
   writer_note: 'DELIVERY: tiny pause before *face*; lean on it.'
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
   shot:
     from:
       x: 45
@@ -240,7 +240,7 @@ slides:
   start: 3
   writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *Jesus*.'
   source: 'Catholic and other Christian devotion (Wikipedia: Religious views)'
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: viral_podcast
   act: 1
   say: '[pause] Science says the cloth was made twelve centuries too late.'
@@ -249,7 +249,7 @@ slides:
   text: '*Twelve centuries* too late?'
   writer_note: 'DELIVERY: pause first, then hit *twelve centuries*.'
   source: 'Radiocarbon 1988: AD 1260–1390 (Damon et al., Nature 1989)'
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
   shot:
     from:
       x: 50
@@ -270,7 +270,7 @@ slides:
   b_sub: The skeptics
   crack_at: other
   retention: open-loop
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: host_cam
   layout: SLIDE
   act: 1
@@ -279,7 +279,7 @@ slides:
   mode: fullframe
   name_tag: Dariush
   start: 6
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: viral_podcast
   act: 1
   say: Believers point to an image no one has fully copied.
@@ -287,7 +287,7 @@ slides:
   motion: pan-left
   text: Never fully *copied*
   source: 'Wikipedia: no method replicates all properties of the image'
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
   shot:
     from:
       x: 58
@@ -304,7 +304,7 @@ slides:
   motion: zoom-out
   text: A bishop's memo, *1389*
   source: Damon et al. 1989; d'Arcis memorandum 1389
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
   shot:
     from:
       x: 50
@@ -322,7 +322,7 @@ slides:
   guess_seconds: 0
   image: b010-aicourtroom.jpg
   retention: payoff-promise
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: chapter_map
   act: 1
   say: Five parts. Both sides. One verdict.
@@ -339,7 +339,7 @@ slides:
   - title: The counterattack
   - title: The verdict
   image: b011-shroudwide.jpg
-  chapter_title: THE FACE IN THE NEGATIVE
+  chapter_title: THE FACE
 - template: chapter_title
   act: 2
   say: Part one. Where did the cloth come from?
