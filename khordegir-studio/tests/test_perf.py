@@ -6,6 +6,7 @@ import os
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -264,6 +265,25 @@ def test_a_priority_wrapper_the_system_refuses_never_fails_the_export(monkeypatc
             monkeypatch.setattr(perf, "_PREFIX_OK", {})
             assert perf.runnable_prefix(["nice", "-n", "5"]) == ["nice", "-n", "5"]
 
+
+
+@pytest.mark.skipif(os.name != "posix" or not shutil.which("nice"), reason="POSIX nice")
+def test_priority_probe_never_runs_the_python_executable(tmp_path, monkeypatch):
+    """The wrapper check execs `true`, not sys.executable: the export tests stand a slow script in for
+    `python -m khordegir`, and probing with it blocked the first export of a process for up to 10 s (and its
+    grandchild looked like the export's own) — test_export_floating's Stop test failed whenever it ran first."""
+    slow = tmp_path / "slow-python.sh"
+    slow.write_text(f"#!/bin/sh\necho probed > '{tmp_path}/probed'\nsleep 30\n")
+    slow.chmod(0o755)
+    monkeypatch.setattr(perf.sys, "executable", str(slow))
+    monkeypatch.setattr(perf, "_PREFIX_OK", {})
+    seen = []
+    assert perf.runnable_prefix(["nice", "-n", "5"], run=lambda c: seen.append(c) or 0) == ["nice", "-n", "5"]
+    assert str(slow) not in seen[0]
+    monkeypatch.setattr(perf, "_PREFIX_OK", {})
+    t0 = time.time()
+    assert perf.runnable_prefix(["nice", "-n", "5"]) == ["nice", "-n", "5"]
+    assert time.time() - t0 < 5 and not (tmp_path / "probed").exists()
 
 def test_background_exporter_starts_steps_below_the_app(tmp_path, monkeypatch):
     seen = {}

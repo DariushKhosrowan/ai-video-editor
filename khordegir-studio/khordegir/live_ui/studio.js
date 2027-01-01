@@ -1177,7 +1177,19 @@
   // that part at t (keep = t), drops the later parts and flags, and appends the new part.
   let session = null, pickedFlag = null;
   const segLen = (sg) => (sg.keep != null ? sg.keep : sg.duration != null ? sg.duration : 0);
-  function flagAbs(f) { let t = 0; for (let i = 0; i < f.seg; i += 1) t += segLen(session.segments[i]); return t + f.t; }
+  function flagAbs(f) {
+    // with Timeline edits (trim / split / cut, timeline-edits.js) a flag sits where its moment plays in the edited video
+    const TE = window.KhTimelineEdits, sg = session.segments[f.seg];
+    if (session.edits && TE && sg) {
+      try {
+        const parts = TE.partsOf(session), ed = TE.normalize(session.edits, parts);
+        if (ed && ed.clips.length) return TE.toProgramNearest(ed, parts, sg.name, f.t);
+      } catch (_) { /* unreadable edits: the plain position */ }
+    }
+    let t = 0; for (let i = 0; i < f.seg; i += 1) t += segLen(session.segments[i]); return t + f.t;
+  }
+  // the session has Timeline edits that change the finished video (then Finish always exports the session)
+  const sessionEdited = () => !!(session && session.edits && window.KhTimelineEdits && window.KhTimelineEdits.sessionEdits(session));
   const sortedFlags = () => (session ? session.flags.slice().sort((a, b) => flagAbs(a) - flagAbs(b)) : []);
   const flagNo = (f) => sortedFlags().indexOf(f) + 1;
   function resumeFlag() {
@@ -2154,7 +2166,7 @@
   async function finishLast(tool) {
     // a session with more than one part, or any flag, is finished as a whole (parts stitched at their flags)
     if (rec) { setStatus("Stop the recording first", true); return; }
-    if (prefs.flags && session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null)) { runTool(tool, session.name + ".session.json"); return; }
+    if (prefs.flags && session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null || sessionEdited())) { runTool(tool, session.name + ".session.json"); return; }
     let name = window.studio.lastTake && window.studio.lastTake.name;
     if (!name) { const j = await (await fetch("/live/recordings")).json(); const r = j.recordings.find((x) => /\.(webm|mp4)$/.test(x.name)); name = r && r.name; }
     if (!name) { setStatus("No recording yet — press R to record a take first", true); return; }
@@ -2164,7 +2176,7 @@
   // Every control edits `prefs` directly (saved a moment later), so Preferences → Logo / Voice / Music, the Export menu
   // toggles and this page always show the same settings. Source and file name belong to one export and are not saved.
   const ex = { recs: [], nameTouched: false, job: null, poll: 0, autoName: "" };
-  const exSessionUsable = () => !!(prefs.flags && session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null));
+  const exSessionUsable = () => !!(prefs.flags && session && session.segments.length && (session.segments.length > 1 || session.segments[0].keep != null || sessionEdited()));
   const exIsTake = (n) => /\.(webm|mp4)$/i.test(n || "");
   function exLastTake() {
     const n = window.studio.lastTake && window.studio.lastTake.name;
@@ -2177,7 +2189,10 @@
     const s = exSource();
     if (s === "session") return session ? session.name + ".session.json" : "";
     if (s === "pick") return $("exRec").value || "";
-    return exLastTake();
+    const last = exLastTake();
+    // the last take was edited on the Timeline (trimmed / cut / cropped): export it as edited, through its session
+    if (last && sessionEdited() && session.segments.some((sg) => sg.name === last)) return session.name + ".session.json";
+    return last;
   }
   function exHasBeats(name) {
     if (!name) return false;
@@ -2205,7 +2220,7 @@
     set("exSrcLast", last ? last : "no take recorded yet", !last);
     set("exSrcPick", takes.length ? "" : "no recordings in " + (meta.recordings || "recordings/"), !takes.length);
     $("exRec").disabled = !takes.length;
-    set("exSrcSession", exSessionUsable() ? `${session.name}: ${session.segments.length} part(s), ${session.flags.length} flag(s)` : !prefs.flags ? "flags are off (Record menu)" : "no flagged session — press A while recording to flag", !exSessionUsable());
+    set("exSrcSession", exSessionUsable() ? `${session.name}: ${session.segments.length} part(s), ${session.flags.length} flag(s)${sessionEdited() ? ", edited on the Timeline" : ""}` : !prefs.flags ? "flags are off (Record menu)" : "no flagged session — press A while recording to flag", !exSessionUsable());
     const cur = document.querySelector("input[name=exSource]:checked");
     if (!cur || cur.disabled) {
       const pick = exSessionUsable() && prefs.exportSource !== "last" ? "session" : last ? "last" : takes.length ? "pick" : "last";

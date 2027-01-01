@@ -6,6 +6,46 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/timeline-editing`: trim, split, cut range and crop on the Studio timeline
+* **What the owner asked:** "edit on the timeline … cropping or trimming … cut some part of the last of my video".
+  The Studio Timeline (`live_ui/timeline.js`, Record → Timeline / T) now edits the session's video: drag a clip's edge
+  to trim, **S** split, **Delete** ripple-delete the selected clip or the I–O range, **Q / W** trim to the playhead
+  (W on the last clip = cut off the end), **I / O / X** cut a range, **C** crop (drag / exact edges / 16:9 · 9:16 ·
+  1:1 · 4:5), **Ctrl/⌘+Z** undo, **Ctrl/⌘+Shift+Z / Ctrl+Y** redo, Reset edits. Snapping toggle moved from S to **N**.
+  User guide + contract: `docs/timeline-editing.md`; START-HERE-GUIDE §5.
+* **Model:** `khordegir/timeline_edits.py` + JS twin `live_ui/timeline-edits.js` (pure functions, same rounding;
+  shared cases `tests/fixtures/timeline_edits_cases.json` run through both, outputs compared). Stored as optional
+  `session.edits` (v1: `clips[{part,in,out}]`, `known`, `crop{x,y,w,h}` on the 1920×1080 frame). No key = v0 = no
+  edits (old sessions unchanged); identity edits are removed; newer `v` refused. The server normalises on save.
+  Retakes on an edited session: dropped parts lose their clips, new parts are appended whole.
+* **Export:** `finish.session_plan` → edited program; `stitch_session` cuts each clip with `-ss/-t` and concats video +
+  audio together (sync), merged beats on the edited clock (crisp re-render follows), crop before the logo; crisp path
+  crops in `mux_visuals`; crop + plan in the step options (cache invalidation). All paths (Studio Finish, background
+  exporter, CLI, `take_length`) go through it. An edited session is always exported as the session (Export source
+  "last take" included); edits win over Best takes picks.
+* **Tests:** `tests/test_timeline_edits.py` (model, migration, JS parity, server save), `tests/test_timeline_edits_export.py`
+  (last seconds cut → duration + flash/beep sync via ffprobe/signalstats/silencedetect; split+delete+9:16 = 606×1080;
+  numeric crop; crisp mux crop; old session unchanged; merged beats), `tests/test_timeline_editing_ui.py` (the real
+  page: W, undo/redo, S+Delete, I/O/X, edge drag, crop preset + numeric, then Finish = the timeline's length and size),
+  `lib/timelineEdits.test.js` (root `npm test`: model + History).
+* **Verified** (2027-01-01, branch tip on `origin/master` `5cb7540`, 2-CPU arm64 sandbox, file-by-file runs): general suite
+  (`KHORDEGIR_SKIP_BROWSER=1`, `-k "not history"`) 1174 passed / 0 failed / 190 skipped; history tests (browser)
+  785 passed / 1 skipped (`NATURAL_EARTH_DIR` not set); `test_timeline_editing_ui.py` + `test_timeline_project_switch.py` with the browser 5 / 5; desktop
+  `node --test` 114 / 114; root `npm test` 83 / 83. Fixed on the way (all also failing on master, none caused by the
+  timeline work): (1) `perf.runnable_prefix` probed the nice/ionice wrapper by running `sys.executable -c ""` — the
+  export tests stand a slow script in for Python, so the probe blocked the first export of a process up to 10 s and its
+  grandchild was taken for the export's; `test_export_floating::test_stop_ends_the_command…` and
+  `test_export_queue::test_exports_queue_one_at_a_time…` failed whenever they ran first in a process. The probe now
+  execs `true` (regression test `test_perf.py::test_priority_probe_never_runs_the_python_executable`); test_export_queue
+  ×5 and test_export_floating ×3 green after it. (2) `test_vibe_music` anchored on `startRecording() {`, which #98 made
+  `startRecording(opts)`. (3) two queue-only `test_export_worker` tests let a real worker pick up the queued step (race).
+  Sandbox note: `ai-edge-litert`, `brotli` and `shapely` had to be reinstalled (`test_presenter_p12_face` fails and two
+  history tests skip without them).
+* **Limits / open:** one crop for the whole video (no per-clip crop, no keyframed reframing); no clip reordering, no
+  gaps, no speed/fade per clip; the timeline needs Flags on (the default) — with Flags off a take has no session to
+  edit; undo history lasts while the timeline is open; the slide Editor's separate voice NLE (`lib/nleTimeline.js`,
+  node editor) is untouched.
+
 ## Status (2026-12-09) — branch `quest-dopamine`: Creator Quest motivation layer + YouTube stats
 * **Engine** `khordegir/creator_quest.py` (stdlib, pure functions; state `.creator/quest-state.json`, gitignored,
   `KHORDEGIR_CREATOR_DIR` overrides): XP/levels (100 XP, ×1.35 per level, Persian level names), **weekly** upload

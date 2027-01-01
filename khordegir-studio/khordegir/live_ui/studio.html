@@ -771,11 +771,32 @@
 <dialog id="dlgTimeline" class="timeline" data-feature="record.timeline_dialog" aria-label="Timeline">
   <header class="tl-head">
     <b id="tlTitle">Timeline</b>
-    <span class="tl-hint">Click or drag to scrub · drag a flag's head to move it · double-click = flag · Shift = no snapping · Ctrl+wheel = zoom</span>
+    <span class="tl-hint">Click or drag to scrub · drag a clip's edge to trim · S split · Delete remove · I/O + X cut a range · C crop · Ctrl+Z undo · Shift = no snapping · Ctrl+wheel = zoom</span>
     <button type="button" id="tlClose" class="tl-x" title="Close (Esc)">×</button>
   </header>
   <div class="tl-top">
-    <video id="tlVideo" playsinline preload="auto"></video>
+    <div class="tl-vidcol">
+      <div id="tlVidBox" class="tl-vidbox">
+        <video id="tlVideo" playsinline preload="auto"></video>
+        <div id="tlCropLayer" class="tl-croplayer" hidden>
+          <div id="tlCropRect" class="tl-croprect" title="Drag to move the crop · drag a handle to resize">
+            <i data-h="nw" class="h nw"></i><i data-h="n" class="h n"></i><i data-h="ne" class="h ne"></i><i data-h="e" class="h e"></i>
+            <i data-h="se" class="h se"></i><i data-h="s" class="h s"></i><i data-h="sw" class="h sw"></i><i data-h="w" class="h w"></i>
+          </div>
+        </div>
+      </div>
+      <div id="tlCropPanel" class="tl-croppanel" data-feature="record.timeline_crop" hidden>
+        <label>Shape <select id="tlCropAspect" title="Aspect presets: 16:9 = the full frame, 9:16 = Shorts / Reels, 1:1 square, 4:5 portrait">
+          <option value="free">Free</option><option value="16:9">16:9 (full)</option><option value="9:16">9:16 Shorts</option><option value="1:1">1:1 Square</option><option value="4:5">4:5 Portrait</option></select></label>
+        <label title="Pixels cut from the left of the 1920×1080 frame">Left <input type="number" id="tlCropL" min="0" max="1856" step="2"></label>
+        <label title="Pixels cut from the top">Top <input type="number" id="tlCropT" min="0" max="1016" step="2"></label>
+        <label title="Pixels cut from the right">Right <input type="number" id="tlCropR" min="0" max="1856" step="2"></label>
+        <label title="Pixels cut from the bottom">Bottom <input type="number" id="tlCropB" min="0" max="1016" step="2"></label>
+        <span id="tlCropSize" class="tl-cropsize"></span>
+        <button type="button" id="tlCropReset" title="The full frame again">No crop</button>
+        <button type="button" id="tlCropDone" class="tl-flag" title="Close the crop tools (C / Esc) — the preview shows the cropped picture">Done</button>
+      </div>
+    </div>
     <div class="tl-info">
       <div class="tl-tc"><span id="tlTime">00:00.00</span><small> / <span id="tlTotal">00:00.00</span></small></div>
       <div class="tl-sub"><span id="tlWhere"></span> · <span id="tlFrame"></span></div>
@@ -787,6 +808,24 @@
         <button type="button" id="tlRecord" class="tl-rec" title="Flag here and record on from it, replacing everything after (R)">● Record from here</button>
       </div>
     </div>
+  </div>
+  <div class="tl-edit" data-feature="record.timeline_edit" aria-label="Edit the video">
+    <b class="tl-edit-lbl">Edit</b>
+    <button type="button" id="tlSplit" title="Split the clip at the playhead (S) — then Delete removes the piece after it">✂ Split</button>
+    <button type="button" id="tlDelClip" title="Delete the marked range, else the selected clip — the rest moves up (Delete / Backspace)" disabled>🗑 Delete</button>
+    <button type="button" id="tlTrimStart" title="Cut from the start of this clip to the playhead (Q)">⇤✂ Trim start</button>
+    <button type="button" id="tlTrimEnd" title="Cut from the playhead to the end of this clip — on the last clip: cut off the end of the video (W)">✂⇥ Trim end</button>
+    <span class="tl-sep"></span>
+    <button type="button" id="tlMarkIn" title="Mark in at the playhead (I)">[ In</button>
+    <button type="button" id="tlMarkOut" title="Mark out at the playhead (O)">Out ]</button>
+    <button type="button" id="tlCutRange" title="Cut the marked range and close the gap (X) · Shift+X clears the marks" disabled>✂ Cut In–Out</button>
+    <span class="tl-sep"></span>
+    <button type="button" id="tlCrop" title="Crop the picture: drag the frame or type the edges, 16:9 · 9:16 · 1:1 · 4:5 (C)">⛶ Crop</button>
+    <span class="tl-sep"></span>
+    <button type="button" id="tlUndo" title="Undo (Ctrl+Z / ⌘Z)" disabled>↶ Undo</button>
+    <button type="button" id="tlRedo" title="Redo (Ctrl+Shift+Z / Ctrl+Y)" disabled>↷ Redo</button>
+    <button type="button" id="tlReset" title="Remove every edit: every part whole, no crop (undoable)" disabled>Reset edits</button>
+    <span id="tlEditSum" class="tl-editsum"></span>
   </div>
   <div class="tl-transport">
     <button type="button" id="tlStart" title="Start (Home)">⇤</button>
@@ -803,7 +842,7 @@
     <button type="button" id="tlNextFlag" title="Next flag (])">▶⚑</button>
     <button type="button" id="tlEnd" title="End (End)">⇥</button>
     <span class="tl-sep"></span>
-    <label class="tl-snap" title="Snap to beat starts (S toggles snapping)"><input type="checkbox" id="tlSnapBeats" checked> Snap beats</label>
+    <label class="tl-snap" title="Snap to beat starts, cuts, marks and the playhead (N toggles snapping)"><input type="checkbox" id="tlSnapBeats" checked> Snap beats</label>
     <label class="tl-snap" title="Snap to pauses in your voice — the cleanest places to cut"><input type="checkbox" id="tlSnapPauses" checked> Snap pauses</label>
     <span class="tl-sep"></span>
     <button type="button" id="tlZoomOut" title="Zoom out (−)">−</button>
@@ -835,8 +874,9 @@
 <script src="/live_ui/branding-ui.js?v=20261231a"></script>
 <script src="/live_ui/best-take-ui.js?v=20261231a"></script>
 <script src="/live_ui/natural-look.js?v=20261231a"></script>
-<script src="/live_ui/studio.js?v=20261231br"></script>
-<script src="/live_ui/timeline.js?v=20261224t"></script>
+<script src="/live_ui/timeline-edits.js?v=20270101e"></script>
+<script src="/live_ui/studio.js?v=20270101e"></script>
+<script src="/live_ui/timeline.js?v=20270101e"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>
 <script src="/live_ui/wordlevels.js?v=20261224t"></script>

@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import branding, finish as finish_mod, music as music_lib, natural_look, provenance as prov, voice_enhance, voice_file, watermark
+from . import branding, finish as finish_mod, music as music_lib, natural_look, provenance as prov, timeline_edits, voice_enhance, voice_file, watermark
 from .prefs_store import PROJECT_KEYS, PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -327,7 +327,7 @@ def take_length(rec: Path) -> float:
                     ln = finish_mod._duration(f) if f.is_file() else None
                 if ln is None:
                     return 0.0
-                total += float(ln)
+                total += float(ln) - (float(p.get("start") or 0) if p["keep"] is None else 0.0)  # a timeline clip to the part's end
             return total
         side = finish_mod.load_sidecar(Path(rec))
         if side.get("duration"):
@@ -1851,6 +1851,10 @@ class Recorder:
             raise ValueError(f"{f.name} belongs to the project {self.owner(f).name} — start a new session (nothing was saved)")
         session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"), project=str(self.project),
                        projectId=prov.project_id(self.project))
+        if session.get("edits") is not None:  # the Timeline's trim / split / cut / crop: stored checked against the parts
+            session = timeline_edits.migrate(session)
+        else:
+            session.pop("edits", None)
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
 

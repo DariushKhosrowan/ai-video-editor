@@ -290,11 +290,22 @@ def render_presenter(rec: Path, pdir: Optional[Path], visuals: Path, out: Path, 
 
 
 def mux_visuals(video: Path, rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
-                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: Any = False) -> Path:
+                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: Any = False,
+                crop: Optional[Dict[str, Any]] = None) -> Path:
     """Crisp visuals + the take's sound (or ``audio``), logo burned in when given. ``upload``: the Upload quality level
-    (True) or Smallest upload ("smallest")."""
+    (True) or Smallest upload ("smallest"). ``crop``: the Timeline's crop (timeline_edits) on the 1920×1080 visuals."""
     from .perf import audio_args, cpu_args
-    if watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
+    from . import timeline_edits
+    if crop:  # cropped (and then the logo on the cropped picture): a re-encode
+        graph = f"[0:v:0]{timeline_edits.crop_filter(crop)},setsar=1[c]"
+        lin = []
+        if watermark:
+            lin = ["-i", watermark["file"]]
+            graph += ";" + _wm.overlay_filter("[c]", 2, "[v]", watermark, crop["w"])
+        else:
+            graph += ";[c]format=yuv420p[v]"
+        vmap = [*lin, "-filter_complex", graph, "-map", "[v]", "-map", "1:a:0?", *cpu_args(crf, "medium", upload), "-pix_fmt", "yuv420p"]
+    elif watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
         vmap = ["-i", watermark["file"], "-filter_complex", _wm.overlay_filter("[0:v:0]", 2, "[v]", watermark, _wm.video_width(video)),
                 "-map", "[v]", "-map", "1:a:0?", *cpu_args(crf, "medium", upload), "-pix_fmt", "yuv420p"]
     else:
@@ -348,7 +359,14 @@ def session_plan(session: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The parts that survive, in order: [{name, start=0, keep (seconds or None = whole part), offset}].
 
     A part's ``keep`` is the flag time the next part was recorded from; a part with keep <= 0 is dropped.
-    ``offset`` is where the part starts on the stitched clock."""
+    ``offset`` is where the part starts on the stitched clock.
+
+    Timeline edits (``session["edits"]``, timeline_edits.py): the edited program instead — [{name, start, keep,
+    offset}], one entry per clip (a part may appear more than once, or not at all)."""
+    from . import timeline_edits
+    edited = timeline_edits.stitch_plan(session)
+    if edited is not None:
+        return edited
     out: List[Dict[str, Any]] = []
     offset = 0.0
     for seg in session.get("segments") or []:
@@ -403,6 +421,15 @@ def picks_plan(session_file: str | Path, picks: Any = "auto", log: Optional[Call
         return picks or None
     if picks != "auto":
         return None
+    from . import timeline_edits
+    try:
+        edited = timeline_edits.stitch_plan(json.loads(Path(session_file).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        edited = None
+    if edited is not None:  # the Timeline's trim / split / cut is the newer, explicit choice: it wins over best takes
+        if log:
+            log("timeline edits found: the session is joined as edited on the Timeline (best takes not used)")
+        return None
     from . import best_take
     return best_take.plan(session_file, log=log)
 
@@ -445,15 +472,20 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
             args += ["-t", f"{p['keep']:.3f}"]
         args += ["-i", str(f)]
     n = len(files)
+    from . import timeline_edits
+    crop = timeline_edits.session_crop(session) if video else None  # the Timeline's crop, on the 1920×1080 frame
+    if log and session.get("edits") is not None:
+        log(timeline_edits.summary(session))
     if video:
-        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
+        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1"
+        vf += ("," + timeline_edits.crop_filter(crop) if crop else "") + ",format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
         from .perf import cpu_args
         vout = "[v]"
         if watermark:
             args += ["-i", watermark["file"]]
-            graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
+            graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, crop["w"] if crop else 1920)
             vout = "[vw]"
         args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *cpu_args(crf, "medium", upload),
                  "-pix_fmt", "yuv420p", "-r", "30"]
@@ -469,27 +501,38 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     for p, f in zip(plan, files):
         sp = sidecar_path(f)
         side = json.loads(sp.read_text(encoding="utf-8")) if sp.is_file() else {"events": [], "duration": p["keep"] or 0}
-        if p.get("start"):  # a best take from inside the part: its own clock starts at the take
+        if p.get("start"):  # a best take / a Timeline clip from inside the part: its own clock starts there
             st = float(p["start"])
+            on = [e for e in side.get("events") or [] if isinstance(e, dict) and e.get("beat") and float(e.get("t") or 0) <= st + 1e-3]
+            lead = dict(max(on, key=lambda e: float(e.get("t") or 0)), t=st) if on and not best else None
             side = dict(side, duration=max(0.0, float(side.get("duration") or 0) - st),
                         events=[dict(e, t=round(float(e.get("t") or 0) - st, 3)) for e in side.get("events") or []
                                 if isinstance(e, dict) and float(e.get("t") or 0) >= st - 1e-3],
                         pauses=[dict(z, at=round(float(z.get("at") or 0) - st, 3)) for z in side.get("pauses") or []
                                 if isinstance(z, dict) and float(z.get("at") or 0) >= st])
+            if lead and not any(float(e.get("t") or 0) <= 1e-3 and e.get("beat") for e in side["events"]):
+                side["events"] = [dict(lead, t=0.0)] + side["events"]  # the beat on screen where the clip starts
         if best and p.get("beat") and not any(float(e.get("t") or 0) <= 1e-3 and e.get("beat") for e in side.get("events") or []):
             side = dict(side, events=[{"t": 0.0, "beat": p["beat"]}] + list(side.get("events") or []))
         sides.append((side, p["keep"], p["offset"]))
     merged = merge_sidecars(sides)
-    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"], **({"start": p["start"], "beat": p.get("beat")} if best else {})}
+    edited = not best and any("start" in p for p in plan)  # the Timeline's edited program (timeline_edits.stitch_plan)
+    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"],
+                        **({"start": p["start"], "beat": p.get("beat")} if best else {"start": p["start"]} if edited else {})}
                        for p in plan]
     if best:
         merged["bestTakes"] = True
+    if edited:
+        merged["timelineEdits"] = True
+    if crop:
+        merged["crop"] = crop
     merged["flags"] = session.get("flags") or []
     if owner is not None:  # the stitched file carries the session's project like any take
         merged["project"] = str(owner)
         merged["projectId"] = prov.project_id(owner) if prov.is_project(owner) else merged.get("projectId", "")
     sidecar_path(dst).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"out": str(dst), "parts": len(plan), "video": video, **({"best_takes": len(plan)} if best else {})}
+    return {"out": str(dst), "parts": len(plan), "video": video, **({"best_takes": len(plan)} if best else {}),
+            **({"timeline_clips": len(plan)} if edited else {}), **({"crop": crop} if crop else {})}
 
 
 def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[Callable[[str], None]]) -> Tuple[Path, Dict[str, Any]]:
@@ -647,6 +690,11 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
         job.manifest["title"] = job.title
         job.manifest.setdefault("meta", {})["out"] = str(dst)
         session = is_session(rec)
+        from . import timeline_edits
+        try:  # the Timeline's crop: applied where the finished picture is made (stitch as recorded, mux crisp)
+            crop = timeline_edits.session_crop(json.loads(rec.read_text(encoding="utf-8"))) if session else None
+        except (OSError, ValueError):
+            crop = None
         post = bool(music or branding or room)  # a later step (room & echo, music, channel branding) writes the finished file
         body_out = (lambda j: j.work / f"body{dst.suffix}") if post else dst
         last = ""
@@ -669,7 +717,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             def do_stitch(ctx, as_rec=as_rec, best=best):
                 tmp = ctx.out("out")
                 r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload if as_rec else False,
-                                   picks=best or None)
+                                   picks=best or None, log=say)
                 fin = ctx.final_path("out")
                 _move(sidecar_path(tmp), sidecar_path(fin))
                 if as_rec and fin != dst:
@@ -678,7 +726,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             job.add(Step("stitch", do_stitch, label="Join the best takes" if best else "Join the session's parts", outputs={"out": st_out},
                          final=("out",) if plain and not post else (), inputs=[rec],
                          options={"crf": crf, "wm": _wm_opts(watermark) if as_rec else None, "parts": session_plan(json.loads(rec.read_text(encoding="utf-8"))),
-                                  **({"picks": best} if best else {}),
+                                  **({"picks": best} if best else {}), **({"crop": crop} if crop and session_pic else {}),
                                   "audio_only": not session_pic, **_q(upload if as_rec else False)}, weight=2))
             src_step = last = "stitch"
             if plain:
@@ -745,7 +793,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
                 def do_mux(ctx):
                     mux_visuals(ctx.output(pic_step, "video"), take_src(), ctx.out("out"), crf, watermark,
-                                ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload)
+                                ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload, crop=crop)
                     v = ctx.result("visuals") or {}
                     return {"visuals": v.get("visuals"), "beats": v.get("beats"), "note": v.get("note"), "project": v.get("project"),
                             "picture": {"verdict": "rendered", "by": "rerender",
@@ -753,7 +801,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                 job.add(Step("mux", do_mux, label="Combine slides + voice" + (" + logo" if watermark else ""),
                              deps=(["voice"] if has_voice else []) + ["visuals"] + (["presenter"] if pres else []) + ([src_step] if src_step else []),
                              outputs={"out": body_out}, final=() if post else ("out",), inputs=[] if session else [rec],
-                             options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=3))
+                             options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload), **({"crop": crop} if crop else {})}, weight=3))
                 last = "mux"
             else:
                 def do_encode(ctx):

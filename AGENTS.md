@@ -7,6 +7,7 @@ Every AI agent must split its task into small phases before starting. After each
 - One phase = one feature or sub-feature. Run its tests, commit, `git push`, then start the next.
 - Open the PR (draft) right after the first phase so the work is visible on GitHub.
 - Same rule at the top of [khordegir-studio/PRINCIPLES.md](khordegir-studio/PRINCIPLES.md).
+- **Owner rule (2027-01-01): Push after every step: commit and push each meaningful step immediately (WIP allowed) so no work is lost if a run ends; never end a run with unpushed commits.** Before reporting back, check that `git log origin/<branch>..HEAD` is empty.
 
 ## 1. Check known bugs first — before any other task
 

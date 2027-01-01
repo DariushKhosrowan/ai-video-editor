@@ -890,7 +890,12 @@ def runnable_prefix(prefix: Sequence[str], *, run: Optional[Callable[[List[str]]
         except Exception:  # noqa: BLE001 — missing / not executable / no posix_spawn: not usable
             return -1
     run = run or _run
-    probe = [sys.executable, "-c", ""]
+    # the probe is `true`, not the Python interpreter: it only asks whether the wrapper itself can exec a program, and
+    # `sys.executable` may be anything at call time (a test's stand-in for `python -m khordegir` that starts children
+    # and runs for seconds, an embedded / frozen build) — probing with it blocked the first export up to 10 s and
+    # leaked the stand-in's grandchild
+    tru = shutil.which("true")
+    probe = [tru] if tru else [sys.executable, "-c", ""]
     cuts = [len(prefix)] + ([3] if len(prefix) > 3 and prefix[0] == "nice" else [])
     got: List[str] = []
     for n in cuts:
