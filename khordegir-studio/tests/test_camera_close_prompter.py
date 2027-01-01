@@ -524,3 +524,39 @@ def test_v2_reverse_flow_current_line_on_top_past_lines_below(tmp_path, no_engin
             b.close()
     finally:
         srv.shutdown()
+
+
+@needs_pw
+def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
+    """v2: Voice follow is on by default with a visible 🎙 toggle; once the beat's final words are matched the Studio goes
+    to the next beat after a short grace, never mid-beat on a pause; toggling Voice follow off falls back to voice pace."""
+    _FakeModel.script = []
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
+            st = _st(pg)
+            assert st["voice"] and st["autoNext"] and st["running"]
+            assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "true" and "Voice follow" in pg.inner_text("#ccVoiceBtn")
+            # mid-beat, then silence: no advance
+            pg.evaluate("KhCamClose._hear(['nobody','knew','the','real','reason','the','empire','fell'], [])")
+            time.sleep(1.2)
+            assert pg.evaluate("studio.beat") == 1 and _st(pg)["pos"] < _st(pg)["words"]
+            # the last sentence spoken → next beat after the grace
+            pg.evaluate("KhCamClose._hear(['and','then','the','letters','arrived','from','the','coast'], [])")
+            assert _st(pg)["asrPos"] == _st(pg)["words"] and pg.evaluate("studio.beat") == 1   # not instantly
+            _until(pg, "studio.beat === 2 && KhCamClose.state().beat === 2", 4000)
+            assert _st(pg)["stats"]["autoNext"] == 1
+            # the toggle off → voice pace, saved
+            pg.click("#ccVoiceBtn")
+            _until(pg, "KhCamClose.state().mode === 'pace'", 10000)
+            assert not _st(pg)["voice"] and pg.evaluate("studio.prefs().ccVoice") is False
+            assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "false"
+            pg.click("#ccVoiceBtn")
+            _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
