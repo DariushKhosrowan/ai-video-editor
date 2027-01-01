@@ -6,12 +6,13 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2027-01-01T11:15:59Z · 3 open · 1 fixed in the last 30 days_
+_Updated 2027-01-01T15:09:26Z · 4 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
 | Issue | Bug | Kind | First seen | Last seen | Reports |
 |---|---|---|---|---|---|
+| [#100](https://github.com/DariushKhosrowan/ai-video-editor/issues/100) | studio-server-error: /live/export → HTTP 400: this episode is already on YouTube (https://youtu.be/wQeDS3ssZUY) — untick “Upload + schedule” or tick “upload a second copy” | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#82](https://github.com/DariushKhosrowan/ai-video-editor/issues/82) | studio-server-error: video: 76 MB · 0.7 Mbit/s average | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 | [#81](https://github.com/DariushKhosrowan/ai-video-editor/issues/81) | studio-server-error: ⚠ network dropped at 1.38% — waiting 18 s, then resuming (attempt 5) | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
 | [#80](https://github.com/DariushKhosrowan/ai-video-editor/issues/80) | studio-server-error: job studio-eaf7fcb59311 (Finish → MP4 (slides re-rendered crisp from cuba-crisis-us-strike-en)) failed: ✗ Narration never mentions sleep: found: sleep | `studio-server-error` | 2026-12-28 | 2026-12-28 | 1 |
