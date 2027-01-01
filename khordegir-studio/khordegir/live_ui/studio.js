@@ -2072,7 +2072,7 @@
       ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
-      ["L", "Beat list / jump"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + Shift + O", "Open project (search, filter, pin, archive)"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
+      ["L", "Beat list / jump"], ["J", "Jobs & queue: every export / upload — a panel beside the stage (J again closes it)"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + Shift + O", "Open project (search, filter, pin, archive)"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],
       ["Click the prompter text", "Right half = next, left half = back (phone friendly)"], ["Click the timer", "Reset timer"],
     ];
     $("helpBody").innerHTML = '<div class="help-grid">' + rows.map(([k, v]) => `<div>${k.split(" ").map((x) => (/^(or|then|half|the|prompter|text|timer|Click|\(or|G\))$/.test(x) ? x : `<kbd>${esc(x)}</kbd>`)).join(" ")}</div><div>${esc(v)}</div>`).join("") + "</div>" +
