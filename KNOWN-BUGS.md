@@ -6,12 +6,13 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2027-01-01T20:46:20Z · 8 open · 1 fixed in the last 30 days_
+_Updated 2027-01-01T20:52:04Z · 9 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
 | Issue | Bug | Kind | First seen | Last seen | Reports |
 |---|---|---|---|---|---|
+| [#108](https://github.com/DariushKhosrowan/ai-video-editor/issues/108) | studio-server-error: after jobs: shutdown (this batch) | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#107](https://github.com/DariushKhosrowan/ai-video-editor/issues/107) | studio-server-error: Traceback (most recent call last): | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#106](https://github.com/DariushKhosrowan/ai-video-editor/issues/106) | studio-server-error: job studio-a154554ab263 (Finish → MP4) failed: see its log | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#104](https://github.com/DariushKhosrowan/ai-video-editor/issues/104) | studio-server-error: page (/live/export): | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
