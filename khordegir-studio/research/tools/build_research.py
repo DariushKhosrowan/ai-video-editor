@@ -330,8 +330,9 @@ def main():
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for i, c in enumerate(out_cases, 1):
         med = f"{c['outlier_vs_median']}×" + (f" (n={c['median_of_last_n_uploads']})" if (c['median_of_last_n_uploads'] or 0) < 10 else "") if c['outlier_vs_median'] else "—"
-        L.append(f"| {i} | `{c['key']}` | [{c['channel']}]({c['channel_url']}) ({c['subs_now']:,}) | [{c['video_title']}]({c['video_url']}) | "
-                 f"{c['views']:,} | {c['upload_year']} | {c['length']} | {c['views_per_sub_now']}× | {med} | {c['thumbnail']} | {c['why_it_broke_out']} |")
+        e = lambda t: str(t).replace("|", "\\|")
+        L.append(f"| {i} | `{c['key']}` | [{e(c['channel'])}]({c['channel_url']}) ({c['subs_now']:,}) | [{e(c['video_title'])}]({c['video_url']}) | "
+                 f"{c['views']:,} | {c['upload_year']} | {c['length']} | {c['views_per_sub_now']}× | {med} | {e(c['thumbnail'])} | {e(c['why_it_broke_out'])} |")
     L += ["", "## Hooks (first 5–15 s)", "",
           "Verbatim from auto-captions where the transcript tool could fetch them (full transcripts in `notes/transcripts/`).", ""]
     for c in out_cases:
