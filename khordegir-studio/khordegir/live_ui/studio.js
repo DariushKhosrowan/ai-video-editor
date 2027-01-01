@@ -4968,17 +4968,22 @@ function _bytesRate(r) {
     }
     if (desk && desk.projectOpened) desk.projectOpened({ dir: meta.project, title: meta.title }).catch(() => {}); // desktop: reopen it next launch
     if (window.KhPresenterPanel) { try { window.KhPresenterPanel.boot(); } catch (e) { console.error("presenter panel", e); } }
+    // the dialog that was open when the studio closed: read it before the page counts as ready — once it is, opening a
+    // dialog rewrites snapshot.dialog, and a restore after that would reopen it (resetting what was just changed there)
+    const reopen = { dialog: snapshot.dialog, prefsTab: snapshot.prefsTab };
     window.studio.ready = true;
     checkInterruptedTakes();
     checkPower(); setInterval(checkPower, 60000);
     window.studio.snapshot = () => snapshot;
-    // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh)
+    // bring back the dialog that was open when the studio closed (never a recording: that always starts fresh) —
+    // unless a dialog was opened meanwhile (the user, or a shortcut, got there first)
     await exAdopt();
-    if (snapshot.dialog === "export") {
+    if (document.querySelector("dialog[open]")) { /* keep what is on screen */ }
+    else if (reopen.dialog === "export") {
       const wasMin = !!(prefs.floatWin && prefs.floatWin.export && prefs.floatWin.export.min);
       openExport().then(() => { if (wasMin && exFloat) exFloat.minimize(); });
     }
-    else if (snapshot.dialog === "prefs") openPrefs(snapshot.prefsTab);
+    else if (reopen.dialog === "prefs") openPrefs(reopen.prefsTab);
   }
   boot().catch((e) => setStatus("Studio failed to start: " + e.message, true));
 })();
