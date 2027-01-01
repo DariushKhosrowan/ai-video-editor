@@ -491,4 +491,4 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 
 
 ## 38. Inspired by small-channel breakouts (owner rule, 1 Jan 2027)
-Every new topic and title must be modelled on a documented breakout from a SMALL channel (under ~50k subscribers; outlier ratio = views ÷ that channel's recent median, ≥5×), not on big channels. Name the source video, its link and ratio, and the borrowed element (topic, title formula, thumbnail, hook) in package.md. Research lives in playlists/truth-or-legend-RESEARCH.md. Aim for 8–15 minutes for debate episodes (small-channel debate breakouts peak there, median 201×).
+Every new topic and title must be modelled on a documented breakout from a SMALL channel (under ~50k subscribers; outlier ratio = views ÷ that channel's recent median, ≥5×), not on big channels. Name the source video, its link and ratio, and the borrowed element (topic, title formula, thumbnail, hook) in package.md. Research lives in research/small-channel-breakouts/truth-or-legend.md (see research/README.md). Aim for 8–15 minutes for debate episodes (small-channel debate breakouts peak there, median 201×).
