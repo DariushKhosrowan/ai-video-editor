@@ -3149,6 +3149,12 @@ class LiveApp:
                 if p.startswith("/creator/"):  # Creator Quest: streaks, XP, YouTube stats (creator_api.py)
                     from .creator_api import handle_creator
                     return handle_creator(self, "GET", url)
+                if p.startswith("/voice-studio/"):  # voice-only recording studio (voice_studio_api.py): takes in <project>/voice-studio
+                    from . import voice_studio_api as vsa
+                    vsa.use_project(app.pdir)
+                    return vsa.handle_voice(self, "GET", url)
+                if p == "/voice":
+                    return self._file(LIVE_DIR / "voice-studio.html")
                 if p in ("/", "/index.html"):
                     return self._send(302, b"", "text/plain", {"Location": "/prompter"})
                 if p == "/jobs":  # Exports & Uploads: a window of its own (desktop app, or the Studio's pop-out)
@@ -3564,6 +3570,10 @@ class LiveApp:
                 if url.path.startswith("/creator/"):
                     from .creator_api import handle_creator
                     return handle_creator(self, "POST", url)
+                if url.path.startswith("/voice-studio/"):
+                    from . import voice_studio_api as vsa
+                    vsa.use_project(app.pdir)
+                    return vsa.handle_voice(self, "POST", url)
                 n = int(self.headers.get("Content-Length") or 0)
                 qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                 if url.path == "/live/client-error":  # a dialog / page error (error-report.js): print it on this terminal

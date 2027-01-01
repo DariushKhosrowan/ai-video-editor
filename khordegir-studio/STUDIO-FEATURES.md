@@ -22,6 +22,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | stage_page | /stage (OBS Browser Source) | unchanged; View → Pop-out stage window |
 | ☑ | prompter_page | /prompter (2nd screen / phone) | unchanged; View → Prompter page; View → Prompter on your phone (LAN URL) |
 | ☑ | quest | /quest Creator Quest | Create → Creator Quest |
+| ☑ | voice_studio | (new) /voice voice-only recording studio | Create → Voice studio (voice-only recording) |
 | ☑ | copy_prompt | Quest: Copy master prompt | Create → Copy master prompt |
 | ☑ | ingest | Quest: Ingest package / + New video; CLI `khordegir new --from` | File → New video from package; Create → Ingest package |
 | ☑ | check_images | Quest: Check images now; CLI `khordegir images` | Create → Check images now / Images report |

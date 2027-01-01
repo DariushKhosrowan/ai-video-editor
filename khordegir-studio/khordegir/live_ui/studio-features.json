@@ -130,6 +130,12 @@
    "selector": "[data-feature='create.quest']"
   },
   {
+   "id": "voice_studio",
+   "before": "(new) /voice voice-only recording studio",
+   "after": "Create → Voice studio (voice-only recording)",
+   "selector": "[data-feature='create.voice_studio']"
+  },
+  {
    "id": "copy_prompt",
    "before": "Quest: Copy master prompt",
    "after": "Create → Copy master prompt",

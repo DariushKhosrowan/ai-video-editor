@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>استودیوی صدا · Voice studio</title>
+<link rel="icon" href="data:,">
+<script src="/live_ui/theme.js?v=20261223theme"></script>
+<link rel="stylesheet" href="/live_ui/theme.css?v=20261223theme">
+<style>
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Vazirmatn;src:url(../fonts/Vazirmatn-Bold.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--bg:#07090d;--panel:#111722;--line:#243044;--text:#eef2f7;--muted:#9aa7b8;--acc:#f5b700;--good:#22c55e;--hot:#f59e0b;--clip:#ef4444}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 Vazirmatn,Inter,"Segoe UI",Tahoma,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 14px}
+.en{direction:ltr;unicode-bidi:isolate;font-family:Inter,"Segoe UI",sans-serif}
+section{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input[type=text],input[type=number]{background:#0a0f17;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit}
+button{background:#1b2433;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font:inherit;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.rec{background:#7f1d1d;border-color:#b91c1c;font-weight:700;min-width:130px}
+button.rec.on{background:#dc2626;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.7}}
+button.primary{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+#meter{position:relative;height:22px;border-radius:6px;background:#0a0f17;border:1px solid var(--line);overflow:hidden;flex:1 1 300px;direction:ltr}
+#meterBar{position:absolute;inset:0 auto 0 0;width:0;background:var(--good);transition:width 40ms linear}
+#meterBar.hot{background:var(--hot)}#meterBar.clip{background:var(--clip)}
+#meterPeak{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:0}
+#meterTicks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),rgba(255,255,255,.12) calc(10% - 1px) 10%)}
+#meterDb{min-width:84px;text-align:center}
+#clipLamp{width:14px;height:14px;border-radius:50%;background:#3b1111;border:1px solid #7f1d1d}
+#clipLamp.on{background:var(--clip)}
+#timer{font-size:26px;font-variant-numeric:tabular-nums;min-width:110px}
+.take{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:#0c121b}
+.take.keep{border-color:var(--acc)}
+.take .meta{color:var(--muted);font-size:13px}
+.take audio{width:100%;margin:6px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:#1e293b;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:13px;cursor:pointer}
+.chip b{margin-inline-start:6px;opacity:.7}
+.warn{color:var(--hot)}
+.err{color:var(--clip)}
+#status{min-height:1.4em;color:var(--muted)}
+.exports a{color:var(--acc);margin-inline-end:12px}
+pre.tr{white-space:pre-wrap;background:#0a0f17;border:1px solid var(--line);border-radius:8px;padding:8px;max-height:180px;overflow:auto}
+kbd{background:#0a0f17;border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:12px}
+</style>
+</head>
+<body>
+<main>
+  <h1>استودیوی ضبط صدا <span class="en">· Voice studio</span></h1>
+  <p class="sub">فقط صدا: بدون اسکریپت، بدون تله‌پرامپتر، بدون اسلاید. <span class="en">Voice only — no script, no teleprompter, no slides.</span></p>
+
+  <section id="sessionBox">
+    <div class="row">
+      <label for="sessionSel">جلسه <span class="en">Session</span></label>
+      <select id="sessionSel"></select>
+      <input id="newName" type="text" placeholder="نام جلسهٔ تازه · New session name">
+      <button id="newSession">+ جلسهٔ تازه · New</button>
+    </div>
+    <div class="meta" id="rootLine"></div>
+  </section>
+
+  <section id="recBox">
+    <div class="row">
+      <label for="micSel">میکروفون <span class="en">Microphone</span></label>
+      <select id="micSel"><option value="">Default microphone</option></select>
+      <label><input id="browserNs" type="checkbox"> حذف نویز مرورگر <span class="en">browser noise suppression</span></label>
+      <button id="micOn">فعال کردن میکروفون · Enable mic</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div id="meter" aria-label="input level"><div id="meterTicks"></div><div id="meterBar"></div><div id="meterPeak"></div></div>
+      <span id="meterDb" class="en">— dBFS</span>
+      <span id="clipLamp" title="clip"></span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="recBtn" class="rec" disabled>● ضبط · Record</button>
+      <button id="markBtn" disabled>⚑ علامت · Marker <kbd>M</kbd></button>
+      <span id="timer" class="en">00:00.0</span>
+      <span class="meta"><kbd>Space</kbd> ضبط/توقف · record/stop</span>
+    </div>
+    <div class="chips" id="liveMarkers"></div>
+  </section>
+
+  <section id="takesBox">
+    <div class="row"><h2 style="margin:0;font-size:18px">برداشت‌ها <span class="en">Takes</span></h2></div>
+    <div id="takes"></div>
+  </section>
+
+  <section id="exportBox">
+    <div class="row">
+      <strong>خروجی <span class="en">Export</span></strong>
+      <select id="fmt"><option value="wav">WAV (24-bit)</option><option value="mp3">MP3 (256k)</option></select>
+      <label><input id="useClean" type="checkbox" checked> نسخهٔ تمیزشده · cleaned version</label>
+      <label>فاصله · gap <input id="gap" type="number" min="0" max="5" step="0.1" value="0.5" style="width:70px"> s</label>
+      <button id="exportBtn" class="primary">خروجی گرفتن · Export</button>
+    </div>
+    <p class="meta">برداشت‌های ★ نگه‌دار به ترتیب پشت هم؛ اگر هیچ‌کدام ★ ندارد، همه. <span class="en">Kept (★) takes in order; none kept → all takes. Markers go to a .markers.txt (Audacity labels) and .csv.</span></p>
+    <div class="exports" id="exports"></div>
+  </section>
+
+  <div id="status" role="status"></div>
+</main>
+<script src="/live_ui/voice-studio-logic.js?v=20270102"></script>
+<script src="/live_ui/voice-studio.js?v=20270102"></script>
+</body>
+</html>
