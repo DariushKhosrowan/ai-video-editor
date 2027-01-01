@@ -37,7 +37,13 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
   page closes mid-glide — `TargetClosedError` — on the sandbox's software GPU; same on origin/master).
   `test_presenter_visuals_off.py::test_uncalibrated_dim_wall_with_lamp_is_cut_cleanly` needs >2 min (3 params, 106 s
   alone) — give it a longer limit. History suite not rerun for this branch (no history code touched).
-* **Merged** to master `--no-ff` (after merging latest origin/master in; only KNOWN-BUGS.md had moved).
+* **Latest master merged in** (Jobs panel / Export dialog #101 + #102; studio.html auto-merged, no conflicts). Rerun
+  after the merge: `test_pro_camera` 26/26, `test_smart_camera` 19/19, `test_export_queue` 9/9,
+  `test_jobs_panel_layout` 4/4, `test_export_dialog` 7/7, `test_export_floating` 13/13, `test_system_theme` 8/8,
+  `npm run build` OK. `test_upload_only_mode.py::test_upload_only_mode_pauses_everything_but_the_jobs_and_resume_restores_it`
+  fails (dock polls 1–2× in 3 s, wants ≥4) — **also fails with master's own studio.html / presenter files** on this
+  loaded sandbox (timing under headless software GL); pre-existing, not from this branch.
+* **Merged** to master `--no-ff`.
 
 ## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
 * **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
