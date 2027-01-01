@@ -6,6 +6,8 @@ switch in ``params.look`` (0 / "off" = off). The live preview runs the same math
 Phases (docs/pro-camera-look.md):
   1. cinematic colour grade — S-curve contrast, lifted blacks, warmth, saturation, skin protected; presets
      "natural", "cinematic-warm", "moody" scaled by ``gradeAmt``
+  2. phone-camera cleanup — a light motion-adaptive temporal denoise (``tdn``, this frame + the last), a mild luma-only
+     unsharp mask (``sharpen``) and flat-area deband / compression softening (``deband``) — 5 taps, cheap
 
 All images float32 0..1, RGB.
 """
@@ -64,3 +66,40 @@ def grade(c: np.ndarray, gp: Sequence[float], sk: np.ndarray) -> np.ndarray:
     se = sat + (1 - sat) * 0.8 * s3                                               # skin saturation protected
     y = (c @ LW)[..., None]
     return np.clip(y + (c - y) * se, 0, 1).astype(F32)
+
+
+# ---------------------------------------------------------------------------------------------------- 2. cleanup
+def temporal(c: np.ndarray, prev: np.ndarray, amount: float) -> np.ndarray:
+    """smart-look.js: this frame blended with the last where they agree (still areas) — at most 50 %, never on motion."""
+    if amount <= 0 or prev is None or prev.shape != c.shape:
+        return c
+    d = c - prev
+    w = (amount * 0.5) * np.exp(-(d * d).sum(-1, keepdims=True) * 120.0)
+    return (c + (prev - c) * w).astype(F32)
+
+
+def _neigh4(raw: np.ndarray):
+    pad = np.pad(raw, ((1, 1), (1, 1), (0, 0)), mode="edge")
+    h, w = raw.shape[:2]
+    return pad[1:h + 1, 0:w], pad[1:h + 1, 2:w + 2], pad[0:h, 1:w + 1], pad[2:h + 2, 1:w + 1]
+
+
+def sharpen_deband(c: np.ndarray, raw: np.ndarray, sharpen: float, deband: float) -> np.ndarray:
+    """smart-look.js cleanC(): 4 neighbours of the raw picture → flat areas softened toward their mean (banding, block
+    edges of a compressed phone feed), detail areas sharpened on luma only (no colour fringes), cored so noise is not
+    sharpened, halos clamped."""
+    if sharpen <= 0 and deband <= 0:
+        return c
+    nl, nr, nu, nd = _neigh4(raw)
+    m4 = (nl + nr + nu + nd) * 0.25
+    y0 = raw @ LW
+    g = np.maximum.reduce([np.abs(n @ LW - y0) for n in (nl, nr, nu, nd)])
+    flat = (1 - _ss(0.008, 0.04, g))[..., None]
+    if deband > 0:
+        c = c + ((c + 4 * m4) / 5 - c) * (deband * flat)
+    if sharpen > 0:
+        dt = (c @ LW) - (m4 @ LW)
+        dt = dt - np.clip(dt, -0.01, 0.01)                                        # cored: noise is not detail
+        det = np.clip(dt, -0.06, 0.06)[..., None]
+        c = c + sharpen * 1.2 * det * (1 - flat)
+    return c.astype(F32)

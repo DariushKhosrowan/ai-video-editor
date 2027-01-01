@@ -714,7 +714,10 @@ class Renderer:
         if self.lk.get("on"):
             src = {"x": (win[0] - rect["x"]) / k, "y": (win[1] - rect["y"]) / k, "w": win[2] / k, "h": win[3] / k}
             st = self.meter.update(view, src)
-            sub = sl.apply_look(sub, st, self.lk)
+            pv = getattr(self, "_prev_view", None)
+            prev = pv[y0:y1, x0:x1] if pv is not None and pv.shape == view.shape else None
+            sub = sl.apply_look(sub, st, self.lk, prev)
+            self._prev_view = view if float(self.lk.get("tdn") or 0) > 0 else None
         srect = {"x": rect["x"] + x0 * k, "y": rect["y"] + y0 * k, "w": (x1 - x0) * k, "h": (y1 - y0) * k}
         P, A = place(sub, np.ones(sub.shape[:2], F32), srect)
         radius = ps.window_radius(eff)

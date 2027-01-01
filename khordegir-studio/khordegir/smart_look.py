@@ -22,7 +22,7 @@ LW = np.array([0.2126, 0.7152, 0.0722], F32)
 LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.4, "shadow": 0.6,
                                  "stabilize": True,
                                  # Pro camera look (pro_camera.py) — every step off by default; the Pro camera preset turns them on
-                                 "grade": "off", "gradeAmt": 1.0}
+                                 "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
@@ -128,12 +128,16 @@ def denoise(c: np.ndarray, amount: float) -> np.ndarray:
     return (c + (acc / ws - c) * amount).astype(F32)
 
 
-def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any]) -> np.ndarray:
-    """The look on the camera picture (camera resolution) — smart-look.js look()."""
+def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any], prev: Optional[np.ndarray] = None) -> np.ndarray:
+    """The look on the camera picture (camera resolution) — smart-look.js look(). ``prev``: the same area of the last
+    frame (Pro camera temporal denoise)."""
     if not lk.get("on"):
         return cam
     dn = float(lk["denoise"]) if float(lk.get("denoise", -1)) >= 0 else float(stats.get("denoise", 0))
-    c = denoise(cam.astype(F32), dn)
+    raw = cam.astype(F32)
+    c = pro.temporal(raw, prev, float(lk.get("tdn") or 0))                       # Pro camera 2: phone-camera cleanup
+    c = denoise(c, dn)
+    c = pro.sharpen_deband(c, raw, float(lk.get("sharpen") or 0), float(lk.get("deband") or 0))
     gain = np.array(stats.get("gain") or [1, 1, 1], F32)
     k = max(2, int(round(max(cam.shape[:2]) / 24)))
     lm = (_blur_small(cam.astype(F32), k) * gain) @ LW

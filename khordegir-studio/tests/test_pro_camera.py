@@ -163,3 +163,69 @@ def test_grade_shader_matches_export():
     for k, x, y in pts:
         want = ref[y // 30, x // 30] * 255
         assert np.abs(np.array(got[k][:3]) - want).max() <= 3, (k, got[k], want)
+
+
+# ---------------------------------------------------------------------------------------------------- 2. cleanup
+def _noisy(seed, h=48, w=64, base=0.5):
+    rng = np.random.default_rng(seed)
+    return np.clip(np.full((h, w, 3), base, F32) + rng.normal(0, 0.02, (h, w, 1)).astype(F32), 0, 1)
+
+
+def test_temporal_denoise_cuts_noise_on_still_areas_and_never_ghosts_motion():
+    a, b = _noisy(1), _noisy(2)
+    t = pro.temporal(b, a, 1.0)
+    assert t.std() < b.std() * 0.85                                   # still area: less noise
+    assert pro.temporal(b, a, 0.0) is b and pro.temporal(b, None, 1.0) is b
+    # motion: a bright bar moved — the new frame wins (no ghost of the old bar)
+    prev = np.full((20, 40, 3), 0.1, F32); prev[:, 5:10] = 0.9
+    cur = np.full((20, 40, 3), 0.1, F32); cur[:, 25:30] = 0.9
+    t = pro.temporal(cur, prev, 1.0)
+    assert t[:, 5:10].max() < 0.11 and t[:, 25:30].min() > 0.89
+    assert _h(t) == _h(pro.temporal(cur, prev, 1.0))
+
+
+def test_sharpen_is_luma_only_and_deband_softens_flat_steps():
+    img = np.full((32, 64, 3), 0.3, F32); img[:, 32:] = 0.6; img[..., 0] += 0.1      # an edge, slightly red
+    s = pro.sharpen_deband(img, img, 1.0, 0.0)
+    assert s[10, 32, 1] > img[10, 32, 1] + 0.02 and s[10, 31, 1] < img[10, 31, 1] - 0.02   # the edge gets crisper
+    assert np.allclose(s[10, 32] - img[10, 32], (s[10, 32] - img[10, 32])[1], atol=1e-6)  # the same on R, G, B: luma only
+    assert np.allclose(s[:, :20], img[:, :20])                                             # flat areas untouched
+    # banding: 1/255 steps every 8 px become a smoother ramp
+    band = np.repeat(np.repeat((np.arange(64) // 8)[None, :] / 255.0 + 0.4, 16, 0)[..., None], 3, -1).astype(F32)
+    d = pro.sharpen_deband(band, band, 0.0, 1.0)
+    assert np.abs(np.diff(d[8, :, 1])).max() < np.abs(np.diff(band[8, :, 1])).max() * 0.85
+    assert pro.sharpen_deband(img, img, 0, 0) is img
+
+
+def test_cleanup_in_the_export_uses_the_last_frame():
+    from khordegir import presenter_composite as pc
+    frames = [_noisy(i, 180, 320, 0.45) for i in range(4)]
+    side = {"params": {"cutout": False, "crop": "wide", "look": dict(BASE, tdn=1.0, sharpen=0.3, deband=0.5)}, "events": [{"t": 0, "layout": "full"}]}
+    r = pc.Renderer({}, side, None, None, None, (320, 180), 30.0)
+    outs = [r.frame(f, {"layout": "full"}, None, i / 30) for i, f in enumerate(frames)]
+    side0 = {"params": {"cutout": False, "crop": "wide", "look": dict(BASE)}, "events": [{"t": 0, "layout": "full"}]}
+    r0 = pc.Renderer({}, side0, None, None, None, (320, 180), 30.0)
+    outs0 = [r0.frame(f, {"layout": "full"}, None, i / 30) for i, f in enumerate(frames)]
+    sl_ = (slice(300, 800), slice(400, 1500))
+    assert outs[3][sl_].std() < outs0[3][sl_].std()                  # with the (cored) sharpen: still never noisier
+    side1 = {"params": {"cutout": False, "crop": "wide", "look": dict(BASE, tdn=1.0, deband=0.5)}, "events": [{"t": 0, "layout": "full"}]}
+    r1 = pc.Renderer({}, side1, None, None, None, (320, 180), 30.0)
+    outs1 = [r1.frame(f, {"layout": "full"}, None, i / 30) for i, f in enumerate(frames)]
+    assert outs1[3][sl_].std() < outs0[3][sl_].std() * 0.85          # the denoise itself: clearly cleaner
+    r2 = pc.Renderer({}, side, None, None, None, (320, 180), 30.0)
+    assert _h([r2.frame(f, {"layout": "full"}, None, i / 30) for i, f in enumerate(frames)][3]) == _h(outs[3])   # deterministic
+
+
+@needs_pw
+def test_cleanup_shader_matches_export():
+    prev = _noisy(5, 36, 64, 0.45)
+    img = _noisy(6, 36, 64, 0.45); img[:, 32:] += 0.25
+    img = np.clip(img, 0, 1)
+    img = (np.round(img * 255) / 255).astype(F32); prev = (np.round(prev * 255) / 255).astype(F32)
+    look = dict(BASE, tdn=1.0, sharpen=0.6, deband=0.6)
+    ref = sl.apply_look(img, UNIT, look, prev)
+    pts = [(f"p{i}", int((x + 0.5) * 30), int((y + 0.5) * 30)) for i, (x, y) in enumerate([(5, 5), (20, 20), (31, 10), (32, 10), (50, 30)])]
+    got = shader_points(img, look, pts, extra={"prev": prev})
+    for k, x, y in pts:
+        want = ref[y // 30, x // 30] * 255
+        assert np.abs(np.array(got[k][:3]) - want).max() <= 4, (k, got[k], want)

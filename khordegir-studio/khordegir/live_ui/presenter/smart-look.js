@@ -19,7 +19,7 @@
   "use strict";
   const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true,
     // Pro camera look (khordegir/pro_camera.py) — every step off by default; the Pro camera preset turns them on
-    grade: "off", gradeAmt: 1 };
+    grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0 };
   // Pro camera 1 — the cinematic grade presets (pro_camera.GRADES): S-curve, lifted blacks, warmth, saturation
   const GRADES = {
     natural: { contrast: 0.12, lift: 0.015, warmth: 0.015, sat: 1.03 },
@@ -36,6 +36,7 @@
   in vec2 p; out vec4 o;
   uniform sampler2D u_cam; uniform vec4 u_rect, u_win; uniform float u_radius, u_opacity; uniform int u_mirror, u_on; uniform vec2 u_out, u_texel;
   uniform vec3 u_gain; uniform float u_even, u_skin, u_warm, u_denoise, u_vig, u_shadow, u_lod; uniform vec4 u_grade;
+  uniform sampler2D u_prev; uniform float u_tdn, u_sharpen, u_deband;
   const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
   float sdWin(vec2 q) {
     vec2 c = u_win.xy + u_win.zw * 0.5, h = u_win.zw * 0.5 - vec2(u_radius);
@@ -52,6 +53,10 @@
   }
   vec3 sampleDn(vec2 s) {
     vec3 c = texture(u_cam, s).rgb;
+    if (u_tdn > 0.0) {                       // Pro camera 2: temporal denoise — blend with the last frame where it agrees
+      vec3 pv = texture(u_prev, s).rgb, dd = c - pv;
+      c = mix(c, pv, u_tdn * 0.5 * exp(-dot(dd, dd) * 120.0));
+    }
     if (u_denoise <= 0.001) return c;
     vec3 acc = c; float ws = 1.0;
     for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
@@ -61,6 +66,20 @@
       acc += n * w; ws += w;
     }
     return mix(c, acc / ws, u_denoise);
+  }
+  // Pro camera 2 (pro_camera.sharpen_deband): 4 raw neighbours → flat areas softened (banding, compression blocks),
+  // detail sharpened on luma only, halos clamped
+  vec3 cleanC(vec3 c, vec2 s) {
+    if (u_sharpen <= 0.0 && u_deband <= 0.0) return c;
+    vec3 r0 = texture(u_cam, s).rgb;
+    vec3 nl = texture(u_cam, s - vec2(u_texel.x, 0.0)).rgb, nr = texture(u_cam, s + vec2(u_texel.x, 0.0)).rgb;
+    vec3 nu = texture(u_cam, s - vec2(0.0, u_texel.y)).rgb, nd = texture(u_cam, s + vec2(0.0, u_texel.y)).rgb;
+    vec3 m4 = (nl + nr + nu + nd) * 0.25; float y0 = dot(r0, LW);
+    float g = max(max(abs(dot(nl, LW) - y0), abs(dot(nr, LW) - y0)), max(abs(dot(nu, LW) - y0), abs(dot(nd, LW) - y0)));
+    float fl = 1.0 - smoothstep(0.008, 0.04, g);
+    if (u_deband > 0.0) c = mix(c, (c + 4.0 * m4) / 5.0, u_deband * fl);
+    if (u_sharpen > 0.0) { float dt = dot(c, LW) - dot(m4, LW); dt -= clamp(dt, -0.01, 0.01); c += vec3(u_sharpen * 1.2 * clamp(dt, -0.06, 0.06) * (1.0 - fl)); }
+    return c;
   }
   float skinOf(vec3 c) { return smoothstep(0.02, 0.08, c.r - c.g) * smoothstep(0.0, 0.05, c.g - c.b) * (1.0 - smoothstep(0.25, 0.4, c.r - c.b)); }
   // Pro camera 1: the cinematic grade (pro_camera.grade) — S-curve, lifted blacks, warmth + saturation with skin protected
@@ -101,7 +120,7 @@
     bool inside = cov > 0.0 && all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
     if (!inside) { float a = sh * u_opacity; o = vec4(0.0, 0.0, 0.0, a); return; }
     vec2 s = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
-    vec3 c = u_on == 1 ? look(sampleDn(s), s) : texture(u_cam, s).rgb;
+    vec3 c = u_on == 1 ? look(cleanC(sampleDn(s), s), s) : texture(u_cam, s).rgb;
     if (u_vig > 0.0) c *= vig(q, sd);                               // corner + edge vignette in the window
     float a = cov * u_opacity, b = sh * u_opacity * (1.0 - cov);
     o = vec4(c * a, a + b * (1.0 - a));
@@ -202,16 +221,39 @@
         this.look = Object.assign({}, LOOK_DEFAULTS); this.stats = null; this.mip = false;
       }
       setLook(l) { this.look = Object.assign({}, LOOK_DEFAULTS, l || {}); }
+      // the temporal denoise keeps the last camera frame: two textures swapped every frame (the upload goes into the
+      // older one), so the last frame costs no copy
+      render() {
+        const gl = this.gl, L = this.look;
+        this._tdnOn = !!(gl && L.on && +L.tdn > 0);
+        if (this._tdnOn) {
+          if (!this.prevTex) {
+            this.prevTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.prevTex);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            this.hasPrev = false;
+          } else if (this._drew) { const t = this.tex; this.tex = this.prevTex; this.prevTex = t; this.hasPrev = true; }
+        } else this.hasPrev = false;
+        const ok = super.render();
+        this._drew = !!(ok && this.opacity > 0);
+        return ok;
+      }
       setStats(s) { this.stats = s; }
       _uniforms(gl, u) {
         const L = this.look, st = this.stats || { gain: [1, 1, 1], denoise: 0 };
         const [sw, sh] = this.srcSize();
         // mipmaps only when Even lighting reads them; a mipmap filter without them leaves the texture incomplete (black
-        // picture with Smart look off — fixed with the corner-shadow work)
+        // picture with Smart look off — fixed with the corner-shadow work). Set on every frame: the temporal denoise
+        // swaps two camera textures.
         const needMip = !!(L.on && L.even > 0);
-        if (this.mip !== needMip) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, needMip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); this.mip = needMip; }
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, needMip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
         if (needMip) gl.generateMipmap(gl.TEXTURE_2D);
         const on = L.on ? 1 : 0;
+        // Pro camera 2: the last frame on unit 1 (temporal denoise), the 4-tap sharpen / deband
+        const tdn = on && this._tdnOn && this.hasPrev ? +L.tdn || 0 : 0;
+        gl.uniform1f(u.u_tdn, tdn); gl.uniform1f(u.u_sharpen, on ? +L.sharpen || 0 : 0); gl.uniform1f(u.u_deband, on ? +L.deband || 0 : 0);
+        gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tdn > 0 ? this.prevTex : this.tex); gl.uniform1i(u.u_prev, 1);
+        gl.activeTexture(gl.TEXTURE0);
         gl.uniform1i(u.u_on, on); gl.uniform2f(u.u_texel, 1 / sw, 1 / sh);
         gl.uniform3fv(u.u_gain, on ? st.gain : [1, 1, 1]);
         gl.uniform1f(u.u_even, on ? +L.even : 0); gl.uniform1f(u.u_skin, on ? +L.skin : 0); gl.uniform1f(u.u_warm, on ? +L.warm : 0);
