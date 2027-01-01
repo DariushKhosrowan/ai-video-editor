@@ -1009,3 +1009,11 @@ body.kh-dock-l #main, body.kh-dock-l #controls { margin-left: var(--kh-dock-l, 0
 .jp-dock.kh-auto-mini .jp-body, .jp-dock.kh-auto-mini .jp-unfinished { display: none; }
 /* inside Export the strip already shows the bar and the step line: the details show the steps, times and log only */
 .ex-progress .jp-bar, .ex-progress .jp-line, .ex-progress .jp-working { display: none; }
+/* narrow (docked to a side, a small window): the strip's buttons go under its line; the menu wraps, its note on top */
+.ex-strip { flex-wrap: wrap; row-gap: 6px; }
+.ex-s-main { flex: 1 1 240px; }
+.ex-menu { flex-wrap: wrap; row-gap: 8px; }
+.ex-menu button { white-space: nowrap; }
+dialog.export.docked .ex-menu .why { order: -1; flex: 1 1 100%; }
+dialog.export.docked .ex-menu .grow { display: none; }
+dialog.export.docked .ex-menu #exGo { margin-left: auto; }

@@ -317,9 +317,8 @@
   }
   const rectOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
   /** The docks (the pill / chips bottom left, the Jobs dock bottom right, the pop-out chip) step out of the way of every
-   *  open panel: to a free corner, or — the Jobs dock — down to its mini bar; when nothing is free they stay UNDER the
-   *  panel (panels are above the docks), never on top of its fields. The Jobs dock steps aside completely while the
-   *  Jobs panel is open (it would only repeat it) and folds to its mini bar while a panel is open. */
+   *  open panel: to a free corner; when nothing is free they stay UNDER the panel (panels are above the docks), never on
+   *  top of its fields. While a panel is open the Jobs dock steps aside completely (the panel / the pill show the jobs). */
   let avoidTimer = 0;
   function avoidSoon() { if (typeof document === "undefined") return; clearTimeout(avoidTimer); avoidTimer = setTimeout(avoid, 30); }
   function avoid() {
@@ -327,15 +326,11 @@
     const vw = root.innerWidth || 1280, vh = root.innerHeight || 800;
     const open = panels.filter((p) => p.expanded());
     const rects = open.map((p) => rectOf(p.dialog)).filter((r) => r.w && r.h);
-    const qp = panels.find((p) => p.key === "queue");
     const jd = document.getElementById("jobDock");
     if (jd) {
-      jd.classList.toggle("kh-yield", !!(qp && qp.expanded()));
-      // a panel is open: the Jobs dock shows only its mini bar (the panel has the details); back as it was after
-      if (!open.length) delete jd.dataset.khUserOpen;   // you opened it with ▴ while a panel was open: stays open until they close
-      jd.classList.toggle("kh-auto-mini", open.length > 0 && !jd.classList.contains("collapsed") && !jd.dataset.khUserOpen);
-      const tg = jd.querySelector(".jp-toggle");
-      if (tg) tg.textContent = jd.classList.contains("collapsed") || jd.classList.contains("kh-auto-mini") ? "▴" : "▾";
+      // a panel is open (Export with its job strip, the Jobs panel, a job's window): the Jobs dock would only repeat
+      // it and cover the Studio — it steps aside; the "☰ Jobs & queue" pill stays the one way to every job
+      jd.classList.toggle("kh-yield", open.length > 0);
     }
     const taken = [];
     [document.getElementById("floatDock"), jd, document.querySelector(".jobs-popout-chip")].forEach((el) => {
