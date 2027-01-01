@@ -1,6 +1,6 @@
 # Joan of Arc's Bones: Holy Relic or Egyptian Mummy?
 
-_1844 words · about 12:18 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1850 words · about 12:20 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE JAR
 
@@ -32,7 +32,7 @@ If you like hearing both sides before the verdict, subscribe. It really helps a 
 
 ## PART 3 · OPENING THE JAR
 
-Part three. What happened when science opened the jar? We're halfway. So far the believers have the better story. Now the lab gets its turn. Philippe Charlier is a French forensic doctor who studies the dead of history. In 2006, the Church let him test the jar. And going in, he kept an open mind. In January 2007, holding a sample, he called it the rib which is maybe from Joan of Arc.
+Part three. What happened when science opened the jar? We're halfway. So far the believers have the better story. Now the lab gets its turn. Philippe Charlier is a French forensic doctor who studies the dead of history. In 2006, the Church let him test the jar. And going in, he kept an open mind. In January 2007, holding a sample, he told NPR it was from the rib that was maybe Joan's.
 
 He brought in fourteen specialists: medical examiners, geneticists, pollen experts, a zoologist and an archaeologist. They used electron microscopes, three kinds of spectrometry and pollen analysis. First, DNA. It failed. Charlier said the embalming products had destroyed it. So they couldn't even say whether the rib came from a man or a woman. The best test for identity was out.
 
@@ -66,6 +66,6 @@ Part five. Holy relic, or Egyptian mummy? Here's my verdict. It's my judgment on
 
 But the lab was right about the jar. The date, the crust, the smell and the pollen all point to Egypt. And I find that oddly fitting. Her enemies threw her ashes in the river so nothing would be left to venerate. Six centuries later, nothing has turned up. So the jar tells us less about Joan, and more about the nineteenth century: its pharmacies, its mummies, and its hunger for her.
 
-What would change my mind? A find with a clear trail back to 1431 and a fifteenth-century carbon date. No such find exists. If you're a believer, none of this touches Joan herself. Even before the tests, the archdiocese said the results would change nothing about her sainthood. And her sainthood never depended on that jar. The Church made her a saint without it.
+What would change my mind? A find with a clear trail back to 1431 and a fifteenth-century carbon date. No such find exists. If you're a believer, none of this touches Joan herself. Even before the tests, the archdiocese said the results would change nothing about her sainthood. When she was canonised in 1920, crowds as far away as London marched in her honour. None of them needed that jar.
 
 If you want the real Joan, she isn't in a jar. She's in the trial records, where her own answers were written down in 1431. Her feast day is still the thirtieth of May, the day she died in Rouen, almost six hundred years ago. Now it's your turn. Joan of Arc's bones: holy relic, or Egyptian mummy? Pick a side in the comments.

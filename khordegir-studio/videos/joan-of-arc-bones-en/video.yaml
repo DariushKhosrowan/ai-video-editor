@@ -860,7 +860,7 @@ slides:
       z: 1.22
 - template: viral_podcast
   act: 4
-  say: And going in, he kept an open mind. In January 2007, holding a sample, he called it the rib which is maybe from Joan of Arc.
+  say: And going in, he kept an open mind. In January 2007, holding a sample, he told NPR it was from the rib that was maybe Joan's.
   photo: b037-ailab.jpg
   motion: drift-up
   text: '"Maybe" Joan''s rib'
@@ -1603,11 +1603,11 @@ slides:
       z: 1.05
 - template: viral_podcast
   act: 6
-  say: And her sainthood never depended on that jar. The Church made her a saint without it.
+  say: When she was canonised in 1920, crowds as far away as London marched in her honour. None of them needed that jar.
   photo: b024-canon1920.jpg
   motion: zoom-out
-  text: Sainthood didn't need the *jar*
-  source: 'Le Parisien, 14 Feb 2006 (archdiocese: results change nothing about her sainthood)'
+  text: London, *1920*
+  source: BnF photo 'fête de Jeanne d'Arc à Londres (procession en l'honneur de sa canonisation)', 16 May 1920 (Wikimedia Commons)
   chapter_title: PART 5 · THE VERDICT
   shot:
     from:
@@ -1619,8 +1619,8 @@ slides:
       y: 50
       z: 1.18
   cine_slam:
-  - word: sainthood
-    text: SAINTHOOD.
+  - word: canonised
+    text: CANONISED.
 - template: parallax_photo
   act: 6
   say: If you want the real Joan, she isn't in a jar. She's in the trial records, where her own answers were written down in 1431.
