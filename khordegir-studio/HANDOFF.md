@@ -21,6 +21,12 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
 * **CPU:** Vosk + grammar ≈ 1.5–2 % of one core; page cost within noise (the strip only animates while moving).
 * **Tests:** `lib/prompterAlign.test.js` (18, node --test), `desktop/test/camclose.test.js` (5),
   `tests/test_camera_close_prompter.py` (16 + 1 real-Vosk test when `KHORDEGIR_VOSK_MODEL` is set).
+* **Suite run before merge (2027-01-01):** root `npm test` 101/101, desktop 121/121, lint ok; 30 related pytest files
+  (studio record, settings, theme, export, lens cue, vibe, timeline, presenter, branding, …) green except pre-existing /
+  load-dependent ones that fail the same on origin/master: `test_export_errors_visible::test_dialog_shows_the_reason…`
+  (jobDock intercepts the click), `test_upload_only_mode::…pauses_everything…` (poll timing), `test_branding::
+  test_finish_through_the_job_system` (ffmpeg in the sandbox); `test_studio_record::test_every_beat_served_stage_prompter_studio…`
+  needs > 2 min on the shared box (crash / timeout, not related: /stage and /prompter do not load the new scripts).
 * **Left / ideas:** voice follow on the phone /prompter page; per-beat grammar for very long scripts.
 
 ## Status (2027-01-01) — branch `feat/pro-camera`: the Pro camera look (natural camera, no segmentation)
