@@ -6,6 +6,23 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/record-prompter-top`: camera-close prompter with offline voice-following scroll
+* **Owner's ask:** "in the record hide the top menu bar to make the prompter much more closer to the camera to top" — he
+  reads from the Studio with a phone webcam (Iriun) on top of the laptop screen; then: auto-scroll with his voice, fully
+  offline.
+* **Done:** `live_ui/camera-close.js` (strip docked at the top edge, top chrome hidden, controls as a bottom-right pill,
+  keys, ⚙ settings persisted as `cc*` prefs), `live_ui/prompter-align.js` (pure matcher / VAD pacer / smoothing /
+  fallback), `live_ui/prompter-mic-worklet.js` (level + 16 kHz PCM), `prompter_asr.py` + `/live/asr/*` routes + CLI
+  `prompter-model` (Vosk small model with the script as grammar; faster-whisper fallback), `desktop/lib/camclose.js`
+  (native menu bar hidden + full screen, IPC `kd:camclose`). Hooks in studio.js: countdown / rolling / pause / stop /
+  beat. Docs: [docs/camera-close-prompter.md](docs/camera-close-prompter.md), START-HERE-GUIDE §6, STUDIO-FEATURES, Help
+  → Keyboard shortcuts.
+* **Shortcuts:** C toggle · Space pause scroll · + / − WPM · ↑ / ↓ and J / Shift+J lines · wheel · V mode · Esc leave.
+* **CPU:** Vosk + grammar ≈ 1.5–2 % of one core; page cost within noise (the strip only animates while moving).
+* **Tests:** `lib/prompterAlign.test.js` (18, node --test), `desktop/test/camclose.test.js` (5),
+  `tests/test_camera_close_prompter.py` (16 + 1 real-Vosk test when `KHORDEGIR_VOSK_MODEL` is set).
+* **Left / ideas:** voice follow on the phone /prompter page; per-beat grammar for very long scripts.
+
 ## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
 * **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
 * **Done:** `smart_look.vignette_in_window(win, amount, ow, oh, radius)` (export) and `vig()` in the Smart look shader
