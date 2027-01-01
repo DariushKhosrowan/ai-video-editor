@@ -17,7 +17,7 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
   (native menu bar hidden + full screen, IPC `kd:camclose`). Hooks in studio.js: countdown / rolling / pause / stop /
   beat. Docs: [docs/camera-close-prompter.md](docs/camera-close-prompter.md), START-HERE-GUIDE §6, STUDIO-FEATURES, Help
   → Keyboard shortcuts.
-* **Shortcuts:** C toggle · Space pause scroll · + / − WPM · ↑ / ↓ and J / Shift+J lines · wheel · V mode · Esc leave.
+* **Shortcuts:** C toggle · Space pause scroll · + / − WPM · ↑ / ↓ and D / U lines · wheel · V mode · Esc leave.
 * **CPU:** Vosk + grammar ≈ 1.5–2 % of one core; page cost within noise (the strip only animates while moving).
 * **Tests:** `lib/prompterAlign.test.js` (18, node --test), `desktop/test/camclose.test.js` (5),
   `tests/test_camera_close_prompter.py` (16 + 1 real-Vosk test when `KHORDEGIR_VOSK_MODEL` is set).

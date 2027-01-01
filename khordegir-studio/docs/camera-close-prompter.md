@@ -71,7 +71,7 @@ voice follow off.
 | **Space** | pause / resume the scroll (not the take) |
 | **+ / −** | scroll speed (words per minute, ±10) |
 | **↑ / ↓** | one line back / on |
-| **J / Shift+J** | one line on / back (set a foot pedal to send J) |
+| **D / U** | one line on (down) / back (up) — set a foot pedal to send D |
 | mouse wheel over the strip | lines |
 | **V** | voice follow → voice pace → manual |
 | **Esc** | close the ⚙ panel, else leave the strip (the take keeps recording) |

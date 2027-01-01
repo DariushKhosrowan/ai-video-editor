@@ -339,14 +339,14 @@ def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
             assert st["lines"] >= 3 and st["words"] > 20
             # the first line of the beat is at the top of the strip
             assert pg.evaluate("document.querySelector('#ccText .ccw').getBoundingClientRect().top") < 20
-            # keys: ↓ one line on, the beat stays; Space pauses; + faster; J pedal
+            # keys: ↓ one line on, the beat stays; Space pauses; + faster; D / U pedal
             pg.keyboard.press("ArrowDown")
             _until(pg, "KhCamClose.state().line === 1")
             assert pg.evaluate("studio.beat") == 1
             _until(pg, "KhCamClose.state().scroll > 30")                            # line 2 is now pinned at the top
             pg.keyboard.press("ArrowUp"); _until(pg, "KhCamClose.state().line === 0")
-            pg.keyboard.press("j"); _until(pg, "KhCamClose.state().line === 1")
-            pg.keyboard.press("Shift+J"); _until(pg, "KhCamClose.state().line === 0")
+            pg.keyboard.press("d"); _until(pg, "KhCamClose.state().line === 1")
+            pg.keyboard.press("u"); _until(pg, "KhCamClose.state().line === 0")
             pg.keyboard.press("Space")
             assert _st(pg)["paused"] and pg.evaluate("studio.beat") == 1
             assert "paused" in pg.inner_text("#ccModeChip")

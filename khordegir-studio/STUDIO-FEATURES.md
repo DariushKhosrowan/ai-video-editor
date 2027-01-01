@@ -93,7 +93,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Script docked under the webcam** — while recording (on by default) or with **C**: the menu bar and all top chrome hidden (desktop: native menu bar hidden + full screen), the script a narrow strip on the very top edge (full or centred width, 2–3 lines), the line being read pinned at the top; the record controls a fading pill bottom-right; **Esc** leaves (the take keeps recording), mouse to the top edge shows the menu bar | View → Camera-close prompter **C**; ⚙ in the pill |
 | **Voice follow (offline)** — Vosk small model (script grammar) or cached faster-whisper; the matcher follows exactly what you say, tolerates ad-libs / skipped words, goes back when you re-read a line | `python3 -m khordegir prompter-model --install` (EN 41 MB / FA 53 MB) |
 | **Voice pace** — no model: mic level vs a calibrated noise floor, scrolls at your measured WPM while you speak, stops in silence; **Manual** without a mic | automatic fallback; **V** cycles |
-| **Keys in the strip** — Space pause scroll · + / − speed · ↑ / ↓ and J / Shift+J lines · wheel · V mode | [docs/camera-close-prompter.md](docs/camera-close-prompter.md) |
+| **Keys in the strip** — Space pause scroll · + / − speed · ↑ / ↓ and D / U lines · wheel · V mode | [docs/camera-close-prompter.md](docs/camera-close-prompter.md) |
 
 ## Lens cue on hook lines (2026-12-31)
 

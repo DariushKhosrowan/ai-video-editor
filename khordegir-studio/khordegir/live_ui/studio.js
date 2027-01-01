@@ -2082,7 +2082,7 @@
       ["T", "Timeline: scrub the session, see the waveform and beats, place or drag flags precisely, Record from here"],
       ["X", "Retake this beat: stop and record again from the moment the current beat came on screen"],
       ["C", "Camera-close prompter: menu bar hidden, the script docked at the top edge under the webcam (on by itself while recording)"],
-      ["Space (strip shown)", "Pause / resume its scroll"], ["+ / − (strip shown)", "Scroll speed (words per minute)"], ["↑ / ↓ or J / Shift+J (strip shown)", "One line back / on (wheel over the strip too)"],
+      ["Space (strip shown)", "Pause / resume its scroll"], ["+ / − (strip shown)", "Scroll speed (words per minute)"], ["↑ / ↓ or U / D (strip shown)", "One line back / on (wheel over the strip too; a foot pedal can send D / U)"],
       ["V (strip shown)", "Voice follow → voice pace → manual"], ["Esc (strip shown)", "Leave the strip — the take keeps recording; mouse to the top edge shows the menu bar"],
       ["M", "Mirror prompter"], ["+ / −", "Prompter text size"], ["T", "Next-beat thumbnail"], ["F", "Stage only (record view) ↔ your layout"],
       ["L", "Beat list / jump"], ["J", "Jobs & queue: every export / upload — a panel beside the stage (J again closes it)"], ["S", "Read aloud: the computer presents the slides, reading each script with the word highlighted (S or Esc stops)"], ["Shift + S", "Read this slide again"], ["Ctrl + Shift + O", "Open project (search, filter, pin, archive)"], ["Ctrl + ,", "Preferences"], ["?", "This help"], ["Esc", "Close menu / dialog"],

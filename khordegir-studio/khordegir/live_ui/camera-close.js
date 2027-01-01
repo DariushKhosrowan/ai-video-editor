@@ -15,7 +15,7 @@
      words-per-minute while you speak and stops when you are silent.
    * Manual (no mic, or V) — a steady speed.
    Keys while the strip is shown: Space pause/resume the scroll · + / − speed (words per minute) · ↑ / ↓ one line back /
-   on · J / Shift+J (pedal) a line on / back · mouse wheel over the strip: lines · V voice follow → voice pace → manual ·
+   on · D / U (pedal) a line on / back · mouse wheel over the strip: lines · V voice follow → voice pace → manual ·
    C show / hide the strip · Esc leave it (the take keeps recording) · mouse to the top edge: the menu bar comes back
    for a moment. → / PageDown / clicker still change beats, R / K / A / X work as always.
 
@@ -150,7 +150,7 @@ body.camclose #ccBtns { display: inline-flex; }
     set("ccW", pv("ccWidth"), pv("ccWidth") + " %"); set("ccF", pv("ccFs"), pv("ccFs") + " px"); set("ccL", pv("ccLines"), String(pv("ccLines")));
     set("ccS", Math.round(pv("ccWpm")), Math.round(pv("ccWpm")) + " wpm"); set("ccM", pv("ccMode")); set("ccA", pv("ccAuto")); set("ccFs", pv("ccFullscreen")); set("ccN", pv("ccAutoNext"));
     const h = $("ccHint");
-    if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓ or wheel: lines · V mode · Esc leave";
+    if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓, D / U or wheel: lines · V mode · Esc leave";
   }
   function wake() {
     const c = $("controls"); if (!cc.on || !c) return;
@@ -524,7 +524,8 @@ body.camclose #ccBtns { display: inline-flex; }
     else if (k === " " || k === "Spacebar") { if (!ev.repeat) togglePause(); }
     else if (k === "ArrowDown") nudge(1);
     else if (k === "ArrowUp") nudge(-1);
-    else if (k === "j" || k === "J") nudge(ev.shiftKey ? -1 : 1);
+    else if (k === "d" || k === "D") nudge(1);       // a foot pedal / clicker set to D / U: a line on / back
+    else if (k === "u" || k === "U") nudge(-1);
     else if (k === "+" || k === "=") speed(10);
     else if (k === "-" || k === "_") speed(-10);
     else if (k === "v" || k === "V") { if (!ev.repeat) cycleMode(); }
