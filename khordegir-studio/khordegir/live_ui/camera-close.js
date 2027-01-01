@@ -28,7 +28,7 @@
   const A = window.KhPrompterAlign;
   const $ = (id) => document.getElementById(id);
   const S = () => window.studio || {};
-  const DEF = { ccAuto: true, ccWidth: 50, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: true, ccVoice: true, ccLayout: "reverse", ccPast: 4 };
+  const DEF = { ccAuto: true, ccWidth: 50, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: true, ccVoice: true, ccLayout: "reverse", ccPast: 4, ccMic: "" };
   const MODES = ["follow", "pace", "manual"];
   const LABEL = { follow: "🎙 Voice follow", pace: "〰 Voice pace", manual: "⏵ Manual", starting: "… starting" };
   const cc = {
@@ -84,7 +84,15 @@ body.cc-rev #ccText { visibility: hidden; }
 #ccFlow .ccl.end { font-size: .7em; }
 #ccInfo { position: absolute; right: 8px; bottom: 4px; display: flex; gap: 6px; font: 11px/1.2 Inter, system-ui, sans-serif; opacity: .55; pointer-events: none; }
 #ccInfo span { background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; }
+#ccInfo #ccStatus { opacity: 1; font-weight: 600; }
+#ccStatus.ok { color: #7be07b; } #ccStatus.warn { color: #ffb454; } #ccStatus.bad { color: #ff8a8a; }
 #ccInfo .paused { color: #ff8a8a; opacity: 1; }
+/* v2: live mic level meter (the recogniser's own tap — never the take) + a brief glow on words the recogniser matched */
+#ccInfo #ccMeter { display: none; width: 46px; height: 7px; padding: 0; align-self: center; border-radius: 4px; overflow: hidden; background: rgba(255,255,255,.12); }
+body.cc-mic #ccInfo #ccMeter { display: inline-block; }
+#ccMeter i { display: block; height: 100%; width: 0; background: #7be07b; transition: width .06s linear; }
+#ccMeter.talk i { background: var(--p-acc, #ffcc4d); }
+#ccText .ccw.heard, #ccFlow .ccw.heard { color: #fff; opacity: 1; text-decoration: underline; text-decoration-color: rgba(123,224,123,.9); text-decoration-thickness: .06em; text-underline-offset: .14em; text-shadow: 0 0 .35em rgba(123,224,123,.55); }
 body.camclose.lens-hook #ccStrip { box-shadow: inset 0 3px 0 var(--p-acc, #ffcc4d), 0 4px 18px rgba(0,0,0,.35); }
 /* v2: while a take records, the slide/screen preview shrinks to a small bottom-left thumbnail (click: bigger for 4 s).
    Never when the take crops this tab to #stageBox (then its on-screen size is the recording). */
@@ -119,7 +127,7 @@ body.camclose #ccBtns { display: inline-flex; }
     css();
     const strip = document.createElement("div");
     strip.id = "ccStrip"; strip.setAttribute("role", "region"); strip.setAttribute("aria-label", "Camera-close prompter");
-    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div><div id="ccFlow" dir="auto" aria-live="off"></div></div><div id="ccInfo"><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
+    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div><div id="ccFlow" dir="auto" aria-live="off"></div></div><div id="ccInfo"><span id="ccMeter" aria-hidden="true" title="Microphone level"><i></i></span><span id="ccStatus" role="status"></span><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
     document.body.appendChild(strip);
     const hot = document.createElement("div"); hot.id = "ccHot"; hot.title = "Menu bar"; document.body.appendChild(hot);
     const ctl = $("controls");
@@ -139,6 +147,7 @@ body.camclose #ccBtns { display: inline-flex; }
       <label>Speed <input type="range" id="ccS" min="80" max="260" step="5"> <output id="ccSVal"></output></label>
       <label>Scroll <select id="ccM"><option value="auto">Voice follow when a model is installed</option><option value="follow">Voice follow</option><option value="pace">Voice pace (mic level)</option><option value="manual">Manual</option></select></label>
       <label>Layout <select id="ccY"><option value="reverse">Reverse flow — current line on top, spoken lines below</option><option value="classic">Classic scroll</option></select></label>
+      <label>Mic <select id="ccMic"><option value="">Same as the recording</option></select></label>
       <label>Past lines <input type="range" id="ccP" min="3" max="5" step="1"> <output id="ccPVal"></output></label>
       <label class="check"><input type="checkbox" id="ccA"> On automatically while recording</label>
       <label class="check"><input type="checkbox" id="ccFs"> Full screen (hides the window's own bars)</label>
@@ -158,9 +167,10 @@ body.camclose #ccBtns { display: inline-flex; }
     };
     bind("ccW", "ccWidth", Number, layout); bind("ccF", "ccFs", Number, layout); bind("ccL", "ccLines", Number, layout);
     bind("ccS", "ccWpm", Number); bind("ccM", "ccMode", String, () => { if (cc.on) restartEngine(); });
+    bind("ccMic", "ccMic", String, () => { if (cc.on) restartEngine(); });
     bind("ccA", "ccAuto"); bind("ccFs", "ccFullscreen", null, () => { if (cc.on) screen(true); }); bind("ccN", "ccAutoNext");
     bind("ccY", "ccLayout", String, () => { applyLayoutMode(); if (cc.on) measure(); }); bind("ccP", "ccPast", Number, () => paint(true));
-    $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) syncPanel(); });
+    $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) { syncPanel(); micList(); } });
     $("ccExit") && ($("ccExit").onclick = () => exit());
     $("ccVoiceBtn") && ($("ccVoiceBtn").onclick = () => { setPref("ccVoice", !pv("ccVoice")); voiceBtn(); syncPanel(); if (cc.on) restartEngine(); });
     $("ccView").addEventListener("wheel", (e) => {
@@ -189,6 +199,17 @@ body.camclose #ccBtns { display: inline-flex; }
     set("ccY", pv("ccLayout")); set("ccP", pv("ccPast"), String(pv("ccPast")));
     const h = $("ccHint");
     if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓, D / U or wheel: lines · V mode · Esc leave";
+  }
+  /* P7 mic picker: "Same as the recording" (default — the Studio's live take mic, or its chosen input) or any input.
+     The list is filled from enumerateDevices when ⚙ opens; a saved input that disappeared falls back to "same". */
+  async function micList() {
+    const sel = $("ccMic"); if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    let ds = [];
+    try { ds = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput" && d.deviceId && d.deviceId !== "default"); } catch (_) {}
+    const want = pv("ccMic") || "";
+    sel.innerHTML = '<option value="">Same as the recording</option>' + ds.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "Microphone " + (i + 1))}</option>`).join("");
+    sel.value = ds.some((d) => d.deviceId === want) ? want : "";
+    cc.micCount = ds.length;
   }
   // the visible 🎙 Voice follow toggle (on by default): off → voice pace (or manual if that was chosen)
   function voiceBtn() {
@@ -309,8 +330,21 @@ body.camclose #ccBtns { display: inline-flex; }
   }
   const kick = () => { if (cc.on && !cc.raf) { cc.last = 0; cc.raf = requestAnimationFrame(loop); } };
 
+  /* v2 status chip — never a silent fallback: Listening ● · Fallback: voice level · Mic not found · Voice level · Manual */
+  function statusOf() {
+    const r = cc.reason || "";
+    if (cc.mode === "starting") return ["… starting", ""];
+    const inst = cc.install;
+    if (inst && (inst.state === "downloading" || inst.state === "unpacking")) return ["Model downloading " + Math.round(inst.progress || 0) + "%", "warn"];
+    if (cc.mode === "follow") return cc.stalled ? ["Recogniser stalled — resyncing", "warn"] : ["Listening ●", "ok"];
+    if (/no microphone|mic(rophone)? not/i.test(r)) return ["Mic not found", "bad"];
+    if (cc.mode === "pace") return r ? ["Fallback: voice level", "warn"] : ["Voice level", ""];
+    return ["Manual", ""];
+  }
   function info() {
     const m = $("ccModeChip"), w = $("ccWpmChip"); if (!m) return;
+    const sc = $("ccStatus");
+    if (sc) { const [t, c] = statusOf(); sc.textContent = t; sc.className = c; sc.title = cc.reason || ""; }
     m.textContent = (cc.paused ? "❚❚ paused · " : "") + LABEL[cc.mode] + (cc.running ? "" : " · ready");
     m.classList.toggle("paused", cc.paused);
     m.title = cc.reason || "";
@@ -327,7 +361,7 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.beat = n;
     cc.text = beat ? String(beat.say || "") : "";
     cc.tok = A.tokenize(cc.text);
-    cc.pos = 0; cc.asrPos = 0; cc.asrAt = 0; cc.final = []; cc.partial = []; cc.scroll = 0;
+    cc.pos = 0; cc.asrPos = 0; cc.asrAt = 0; cc.followAt = performance.now(); cc.stalled = false; cc.final = []; cc.partial = []; cc.scroll = 0;
     clearTimeout(cc.nextTimer); if (window.KhPrompterFlow) cc.adv = window.KhPrompterFlow.createAdvance();
     if (cc.pacer) { cc.pacer.pos = 0; cc.beatVoiced = cc.pacer.voiced; }
     if (cc.on) { render(); info(); }
@@ -371,10 +405,13 @@ body.camclose #ccBtns { display: inline-flex; }
 
   // ------------------------------------------------------------------ audio: the mic tap (VAD level + PCM for the recogniser)
   async function micStream() {
+    const pick = pv("ccMic") || "";               // "" = the same input as the recording
     const s = S().micStream ? S().micStream() : null;
-    if (s && s.getAudioTracks().some((t) => t.readyState === "live")) return { stream: s, own: false };
+    const recId = (t) => (t.getSettings ? t.getSettings().deviceId : "") || "";
+    if (s && s.getAudioTracks().some((t) => t.readyState === "live" && (!pick || recId(t) === pick))) { cc.micUsed = "recording"; return { stream: s, own: false }; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
-    const mic = (prefs() || {}).mic;
+    const mic = pick || (prefs() || {}).mic;
+    cc.micUsed = pick ? "picked" : (mic ? "recording-device" : "default");
     const c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
     if (mic) c.deviceId = { exact: mic };
     try { return { stream: await navigator.mediaDevices.getUserMedia({ audio: c }), own: true }; }
@@ -410,11 +447,11 @@ body.camclose #ccBtns { display: inline-flex; }
       }, 50);
       a.pcm = false;
     }
-    cc.audio = a;
+    cc.audio = a; document.body.classList.add("cc-mic");
     return true;
   }
   function audioOff() {
-    const a = cc.audio; cc.audio = null; if (!a) return;
+    const a = cc.audio; cc.audio = null; document.body.classList.remove("cc-mic"); if (!a) return;
     clearInterval(a.timer);
     try { if (a.node) { a.node.port.onmessage = null; a.node.disconnect(); } a.src.disconnect(); } catch (_) {}
     a.ctx.close().catch(() => {});
@@ -428,6 +465,7 @@ body.camclose #ccBtns { display: inline-flex; }
     const moving = cc.running && !cc.paused && cc.mode !== "manual";
     p.paused = !moving;
     A.pacerStep(p, m.db, m.dt);
+    meter(m.db, p); stallCheck(p);
     if (moving && cc.tok) {
       if (cc.mode === "follow") {
         // between recognitions the level keeps it moving, but never more than a few words past what was heard —
@@ -439,6 +477,36 @@ body.camclose #ccBtns { display: inline-flex; }
     }
     if (m.pcm && cc.asr && cc.asr.id) queuePcm(m.pcm);
     if (cc.adv && cc.adv.reachedAt != null) checkAdvance();
+  }
+
+  // live mic level: -60 dBFS → empty, -6 dBFS → full; yellow while the pacer hears speech. ~20 updates/s, one style write.
+  function meter(db, p) {
+    const el = $("ccMeter"); if (!el) return;
+    const pct = clamp(Math.round(((isFinite(db) ? db : -120) + 60) / 54 * 100), 0, 100);
+    if (pct !== cc.meterPct) { el.firstChild.style.width = pct + "%"; cc.meterPct = pct; }
+    const talk = !!(p && p.speaking); if (talk !== cc.meterTalk) { el.classList.toggle("talk", talk); cc.meterTalk = talk; }
+  }
+  /* stall: voice follow, he is speaking, and the recogniser has matched nothing for 2 s → chip "Recogniser stalled —
+     resyncing"; the pace keeps the prompter moving (capped), and the next run of ≥3 consecutive script words anywhere
+     in the beat re-places it (hear → resync). */
+  function stallCheck(p) {
+    const now = performance.now();
+    if (p.speaking && !cc.speakSince) cc.speakSince = now;
+    if (!p.speaking && cc.speakSince && now - (cc.quietAt || now) > 800) cc.speakSince = 0;
+    if (p.speaking) cc.quietAt = 0; else if (!cc.quietAt) cc.quietAt = now;
+    const ref = Math.max(cc.asrAt || 0, cc.speakSince || now, cc.followAt || 0);
+    const st = cc.mode === "follow" && cc.running && !cc.paused && !!cc.speakSince && now - ref > 2000;
+    if (st !== cc.stalled) { cc.stalled = st; if (st) cc.stats.stalls = (cc.stats.stalls || 0) + 1; info(); }
+  }
+  // the words the recogniser just matched glow for 0.7 s (spoken → bright, then they settle to "done")
+  function glow(fromPos, toPos) {
+    const T = cc.tok; if (!T || toPos <= fromPos) return;
+    const a = tokOf(fromPos), b = tokOf(toPos - 1);
+    for (let i = Math.max(0, a); i <= b && i - a < 12; i++) {
+      [cc.words[i], cc.fwords && cc.fwords[i]].forEach((el) => {
+        if (!el) return; el.classList.add("heard"); clearTimeout(el._hg); el._hg = setTimeout(() => el.classList.remove("heard"), 700);
+      });
+    }
   }
 
   // ------------------------------------------------------------------ the offline recogniser (POST /live/asr/*)
@@ -476,8 +544,14 @@ body.camclose #ccBtns { display: inline-flex; }
     else { if (final.length) { cc.final = cc.final.concat(final).slice(-40); cc.partial = []; } else cc.partial = partial.slice(); }
     const heardWords = cc.final.concat(cc.partial);
     cc.stats.words = heardWords.length;
-    const r = A.alignStep(cc.tok.spoken, Math.round(cc.asrPos), heardWords);
+    let r = A.alignStep(cc.tok.spoken, Math.round(cc.asrPos), heardWords);
+    if ((!r || !r.moved) && (cc.stalled || !r) && A.resyncStep) {   // lost: look for ≥3 consecutive script words anywhere in the beat
+      const rs = A.resyncStep(cc.tok.spoken, heardWords, { near: Math.round(cc.asrPos) });
+      if (rs && rs.pos !== Math.round(cc.asrPos)) { r = { pos: rs.pos, score: rs.score, moved: true }; cc.stats.resyncs = (cc.stats.resyncs || 0) + 1; }
+    }
     if (r && r.moved) {
+      if (r.pos > cc.asrPos) glow(Math.round(cc.asrPos), r.pos); else glow(Math.max(0, r.pos - 3), r.pos);
+      if (cc.stalled) { cc.stalled = false; cc.speakSince = performance.now(); info(); }
       cc.asrPos = r.pos; cc.asrAt = performance.now(); cc.stats.moves++;
       if (cc.mode === "follow" && cc.running && !cc.paused) {
         cc.pos = clamp(r.pos, 0, cc.tok.spoken.length); if (cc.pacer) cc.pacer.pos = cc.pos; kick();
@@ -510,7 +584,7 @@ body.camclose #ccBtns { display: inline-flex; }
       const r = await (await fetch("/live/asr/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json();
       if (!cc.on || cc.mode !== "follow") { if (r && r.ok) stopAsr(r.id); return; }
       if (!r || !r.ok) { asrFailed(r && r.reason); return; }
-      cc.asr = r;
+      cc.asr = r; cc.followAt = performance.now();
       if (cc.audio && cc.audio.node) cc.audio.node.port.postMessage({ pcm: true });
     } catch (e) { asrFailed("the Studio server did not answer"); }
   }
@@ -548,7 +622,29 @@ body.camclose #ccBtns { display: inline-flex; }
     if (cc.mode === "follow" && !(cc.audio && cc.audio.pcm)) { cc.mode = "pace"; cc.reason = "this browser cannot tap the microphone for voice follow — following your voice level instead"; }
     if (cc.mode === "follow") startAsr();
     else if (cc.audio && cc.audio.node) cc.audio.node.port.postMessage({ pcm: false });
+    if (cc.mode === "pace" && mic && (pref === "auto" || pref === "follow") && asr && !asr.engine && asr.reason && !/switched off/.test(asr.reason)) autoInstall(tok);
     info(); syncPanel(); kick();
+  }
+  /* P8: no model yet → the Studio installs it by itself (POST /live/asr/model/install: the vosk package if missing, then
+     the small en / fa model), the chip shows "Model downloading n%", and voice follow starts the moment it is ready.
+     Offline from then on. An install that fails or is switched off leaves voice pace running, with the reason. */
+  async function autoInstall(tok) {
+    let st = null;
+    try { st = await (await fetch("/live/asr/model/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); } catch (_) { return; }
+    const busy = (x) => x && /^(installing|downloading|unpacking)$/.test(x.state);
+    const poll = async () => {
+      if (tok !== cc.engineTok || !cc.on) { cc.install = null; return; }
+      if (!st || st.state === "off") { cc.install = null; info(); return; }
+      if (st.state === "error") { cc.install = null; cc.reason = "the speech model could not be installed (" + (st.error || "error") + ") — following your voice level instead"; info(); syncPanel(); return; }
+      if (st.state === "done" || st.installed) { cc.install = null; cc.stats.installed = (cc.stats.installed || 0) + 1; restartEngine(); return; }
+      cc.install = { state: st.state === "installing" ? "downloading" : st.state, progress: st.progress || 0 };
+      if (st.state === "unpacking") cc.install.progress = 100;
+      info();
+      await new Promise((r) => setTimeout(r, 600));
+      try { st = await (await fetch("/live/asr/model/status", { cache: "no-store" })).json(); } catch (_) { st = null; }
+      poll();
+    };
+    if (busy(st) || (st && (st.state === "done" || st.installed))) poll();
   }
   function stopEngine() {
     cc.engineTok++;
@@ -653,7 +749,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), stalled: !!cc.stalled, micPick: pv("ccMic") || "", micUsed: cc.micUsed || "", micTrack: cc.audio && cc.audio.stream.getAudioTracks()[0] ? (cc.audio.stream.getAudioTracks()[0].getSettings().deviceId || "") : "", meter: cc.meterPct || 0, heard: document.querySelectorAll("#ccStrip .ccw.heard").length, voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), install: cc.install ? Object.assign({}, cc.install) : null, autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };

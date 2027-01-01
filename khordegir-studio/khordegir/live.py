@@ -3184,6 +3184,13 @@ class LiveApp:
                     if lang not in ("en", "fa"):
                         lang = prompter_asr.lang_of(" ".join(str(b.get("say") or "") for b in app.beats))
                     return self._json(prompter_asr.status(lang))
+                if p == "/live/asr/model/status":  # voice follow: model auto-install progress (the chip's "Model downloading n%")
+                    from . import prompter_asr
+                    q = parse_qs(url.query)
+                    langs = [x for x in (q.get("lang") or [""])[0].split(",") if x in ("en", "fa")] or \
+                        prompter_asr.langs_of(" ".join(str(b.get("say") or "") for b in app.beats))
+                    sts = [prompter_asr.install_status(x) for x in langs]
+                    return self._json({"ok": True, **sts[0], "langs": sts})
                 if p == "/live/ping":
                     return self._json({"ok": True, "app": "khordegir", "title": app.meta.get("title"), "pid": os.getpid()})
                 if p == "/live/setup/status":
@@ -3817,6 +3824,18 @@ class LiveApp:
                         return self._json({"ok": False, "error": str(e), "gone": True}, 404)
                     except Exception as e:  # noqa: BLE001 — the recogniser broke: the page falls back to the pacer
                         return self._json({"ok": False, "error": str(e)}, 500)
+                if url.path == "/live/asr/model/install":  # voice follow: install recogniser + model in the background
+                    from . import prompter_asr
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                    except ValueError:
+                        body = {}
+                    body = body if isinstance(body, dict) else {}
+                    want = body.get("lang") or qs.get("lang") or ""
+                    langs = [x for x in str(want).split(",") if x in ("en", "fa")] or \
+                        prompter_asr.langs_of(" ".join(str(b.get("say") or "") for b in app.beats))
+                    sts = [prompter_asr.install_async(x) for x in langs]
+                    return self._json({"ok": True, **sts[0], "langs": sts})
                 if url.path in ("/live/asr/start", "/live/asr/stop"):
                     from . import prompter_asr
                     try:

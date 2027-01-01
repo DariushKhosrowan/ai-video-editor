@@ -337,6 +337,7 @@ def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
             assert geo["ctl"]["right"] > geo["vw"] - 30 and geo["ctl"]["bottom"] > geo["vh"] - 30 and geo["ctl"]["width"] < 600  # a pill, bottom-right
             st = _st(pg)
             assert st["mode"] == "pace" and "pip install vosk" in st["reason"]    # no recogniser → voice pace (layer 1)
+            assert st["status"] == "Fallback: voice level" and pg.is_visible("#ccStatus")   # v2: never a silent fallback
             assert st["lines"] >= 3 and st["words"] > 20
             # the first line of the beat is at the top of the strip
             assert pg.evaluate("document.querySelector('#ccText .ccw').getBoundingClientRect().top") < 20
@@ -538,7 +539,7 @@ def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
             pg.keyboard.press("c")
             _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
             st = _st(pg)
-            assert st["voice"] and st["autoNext"] and st["running"]
+            assert st["voice"] and st["autoNext"] and st["running"] and st["status"] == "Listening ●"
             assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "true" and "Voice follow" in pg.inner_text("#ccVoiceBtn")
             # mid-beat, then silence: no advance
             pg.evaluate("KhCamClose._hear(['nobody','knew','the','real','reason','the','empire','fell'], [])")
@@ -552,7 +553,7 @@ def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
             # the toggle off → voice pace, saved
             pg.click("#ccVoiceBtn")
             _until(pg, "KhCamClose.state().mode === 'pace'", 10000)
-            assert not _st(pg)["voice"] and pg.evaluate("studio.prefs().ccVoice") is False
+            assert not _st(pg)["voice"] and pg.evaluate("studio.prefs().ccVoice") is False and _st(pg)["status"] == "Voice level"
             assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "false"
             pg.click("#ccVoiceBtn")
             _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
@@ -587,6 +588,180 @@ def test_v2_slide_preview_is_a_corner_thumbnail_while_recording(tmp_path, no_eng
             _until(pg, "!document.body.classList.contains('cc-rec')")
             assert abs(pg.evaluate("document.getElementById('stageBox').getBoundingClientRect().width") - big) < 4
             assert pg.evaluate("studio.stageCaptured()") is False                 # voice-only source: nothing crops the tab
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_v2_mic_meter_word_glow_and_stall_resync_chip(tmp_path, fake_vosk):
+    """v2 P6/P9: a live mic level meter on the strip; words the recogniser matches glow briefly; when he speaks and the
+    recogniser matches nothing for 2 s the chip says "Recogniser stalled — resyncing", and 3 consecutive script words
+    anywhere in the beat (even beyond the matcher's window) re-place the prompter and clear the chip."""
+    _FakeModel.script = []                     # the recogniser hears nothing at all
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
+            assert pg.is_visible("#ccMeter")
+            time.sleep(1.6)                    # the pacer's noise floor calibrates on the quiet room first
+            # he talks (loud frames 50×/s) and nothing is recognised → stalled chip within ~2 s
+            pg.evaluate("window._talk = setInterval(() => KhCamClose._frame(-8, 0.02), 20)")
+            _until(pg, "KhCamClose.state().meter > 60", 3000)
+            _until(pg, "KhCamClose.state().stalled && KhCamClose.state().status.startsWith('Recogniser stalled')", 6000)
+            assert pg.get_attribute("#ccStatus", "class") == "warn"
+            # a run of consecutive script words far ahead → re-placed (window or resyncStep — the beyond-window case is in
+            # test_prompter_flow_v2.py), glow, chip back to Listening
+            pg.evaluate("KhCamClose._hear(['nobody','knew','the','real','reason'], [])")
+            st = _st(pg)
+            assert st["asrPos"] >= 24 and st["stats"]["moves"] + st["stats"].get("resyncs", 0) >= 1 and not st["stalled"]
+            assert st["status"] == "Listening ●" and st["heard"] >= 3
+            time.sleep(1.0)
+            assert _st(pg)["heard"] == 0            # the glow is brief
+            pg.evaluate("clearInterval(window._talk)")
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_v2_mic_picker_defaults_to_the_recording_input(tmp_path, no_engine):
+    """v2 P7: the prompter listens on the same input as the recording by default; ⚙ → Mic lists the inputs and a pick
+    is saved and used (the engine restarts on it)."""
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().on && KhCamClose.state().mode === 'pace'", 15000)
+            st = _st(pg)
+            assert st["micPick"] == "" and st["micUsed"] in ("recording", "recording-device", "default")
+            pg.click("#ccMore")
+            _until(pg, "document.querySelectorAll('#ccMic option').length >= 2", 5000)
+            opts = pg.evaluate("[...document.querySelectorAll('#ccMic option')].map(o => o.value)")
+            assert opts[0] == "" and pg.input_value("#ccMic") == ""
+            pg.select_option("#ccMic", opts[1])
+            _until(pg, "KhCamClose.state().micUsed === 'picked' && KhCamClose.state().mode === 'pace'", 10000)
+            assert pg.evaluate("studio.prefs().ccMic") == opts[1]
+            assert _st(pg)["micTrack"] in (opts[1], "")        # fake device: the track reports the picked id when it can
+            pg.select_option("#ccMic", "")
+            _until(pg, "KhCamClose.state().micUsed !== 'picked' && KhCamClose.state().mode === 'pace'", 10000)
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+# ------------------------------------------------------------------ v2 P8: model auto-install on first use
+def _fake_model_zip(name):
+    import hashlib
+    import io
+    import zipfile
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr(f"{name}/conf/model.conf", "x" * 2000)
+        z.writestr(f"{name}/README", "fake small model")
+    data = buf.getvalue()
+    return data, hashlib.md5(data).hexdigest()
+
+
+class _FakeResp:
+    def __init__(self, data, delay=0.0):
+        self.data, self.off, self.delay = data, 0, delay
+        self.headers = {"Content-Length": str(len(data))}
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self, n):
+        if self.delay:
+            time.sleep(self.delay)
+        b = self.data[self.off:self.off + min(n, max(1, len(self.data) // 10))]
+        self.off += len(b)
+        return b
+
+
+@pytest.fixture
+def installable(monkeypatch, tmp_path, fake_vosk):
+    """vosk importable (fake), no model installed, downloads served from memory in ~10 slow chunks."""
+    monkeypatch.delenv("KHORDEGIR_VOSK_MODEL", raising=False)
+    monkeypatch.setenv("KHORDEGIR_CONFIG_DIR", str(tmp_path / "cfg"))
+    monkeypatch.setenv("KHORDEGIR_ASR_AUTOINSTALL_TESTS", "1")
+    monkeypatch.delenv("KHORDEGIR_ASR_NO_AUTOINSTALL", raising=False)
+    monkeypatch.setattr(pa, "_INSTALLS", {})
+    name = pa.MODELS["en"][0]
+    data, md5 = _fake_model_zip(name)
+    monkeypatch.setitem(pa.MODELS, "en", (name, "https://example.invalid/m.zip", md5, len(data)))
+    calls = []
+    state = {"delay": 0.0}
+
+    def fake_open(url):
+        calls.append(url)
+        return _FakeResp(data, state["delay"])
+    monkeypatch.setattr(pa, "_urlopen", fake_open)
+    return types.SimpleNamespace(calls=calls, state=state, name=name)
+
+
+def test_model_auto_install_with_progress(installable):
+    assert pa.status("en")["engine"] is None
+    installable.state["delay"] = 0.05
+    st = pa.install_async("en")
+    assert st["state"] in ("installing", "downloading") and not st["installed"]
+    assert pa.install_async("en")["state"] in ("installing", "downloading", "unpacking", "done")   # idempotent
+    seen = set()
+    for _ in range(200):
+        st = pa.install_status("en")
+        seen.add(st["state"])
+        if st["state"] in ("done", "error"):
+            break
+        time.sleep(0.02)
+    assert st["state"] == "done" and st["progress"] == 100 and st["installed"], st
+    assert "downloading" in seen and len(installable.calls) == 1
+    assert pa.status("en")["engine"] == "vosk"                  # offline from now on
+    assert pa.install_async("en")["state"] == "done" and len(installable.calls) == 1
+
+
+def test_model_auto_install_refuses_damaged_download_and_respects_switch(installable, monkeypatch):
+    monkeypatch.setitem(pa.MODELS, "en", (installable.name, "https://example.invalid/m.zip", "0" * 32, 10))
+    pa.install_async("en")
+    for _ in range(200):
+        if pa.install_status("en")["state"] in ("done", "error"):
+            break
+        time.sleep(0.02)
+    st = pa.install_status("en")
+    assert st["state"] == "error" and "damaged" in st["error"] and not st["installed"]
+    monkeypatch.setattr(pa, "_INSTALLS", {})
+    monkeypatch.setenv("KHORDEGIR_ASR_NO_AUTOINSTALL", "1")
+    assert pa.install_async("en")["state"] == "off"
+    assert pa.langs_of("hello world and more words") == ["en"]
+    assert pa.langs_of("سلام دنیا hello") == ["fa", "en"]
+
+
+@needs_pw
+def test_v2_first_use_installs_the_model_then_voice_follow(tmp_path, installable):
+    """v2 P8: no model → voice level with the chip 'Model downloading n%' while the Studio installs it by itself, then
+    voice follow starts on its own; the routes report the progress."""
+    installable.state["delay"] = 0.25                       # ~2.5 s download
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        assert _get(base + "/live/asr/model/status")["state"] == "idle"
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().status.startsWith('Model downloading')", 15000)
+            assert _st(pg)["mode"] == "pace" and re.match(r"Model downloading \d+%", _st(pg)["status"])
+            _until(pg, "KhCamClose.state().mode === 'follow'", 20000)
+            st = _st(pg)
+            assert st["status"] == "Listening ●" and st["install"] is None and st["stats"].get("installed") == 1
+            assert _get(base + "/live/asr/model/status")["state"] == "done"
+            assert len(installable.calls) == 1
             assert not errs, errs
             b.close()
     finally:

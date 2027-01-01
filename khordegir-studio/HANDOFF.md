@@ -7,7 +7,7 @@ package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python 
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
 
-## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (usable slice P0–P5 + P11 merged to master; rest in progress)
+## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (usable slice P0–P5 + P11 merged to master in c021e64; rest in progress)
 
 Owner asks: strip always centred, Voice follow on by default with auto next slide, auto model install + status chip +
 mic meter + mic picker, fa/en, ≤300 ms latency, **reverse flow** (current line on top, spoken lines kept below, dimmed),

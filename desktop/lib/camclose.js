@@ -34,4 +34,19 @@ class CamClose {
     return { ok: true, on: false, fullscreen: !!win.isFullScreen() };
   }
 }
-module.exports = { CamClose };
+/* Prompter v2 (P8): at app start / project open, ask the Studio server to install the offline speech model for the
+   project's language in the background (POST /live/asr/model/install — the vosk package if missing, then the small en / fa
+   model), so voice follow is ready by the first take and runs offline afterwards. Never throws, never blocks the window;
+   a config switch (config.prompterModelAutoInstall === false) or KHORDEGIR_ASR_NO_AUTOINSTALL=1 turns it off. */
+async function prewarmPrompterModel(base, opts) {
+  const o = opts || {};
+  const env = o.env || process.env, doFetch = o.fetch || (typeof fetch === "function" ? fetch : null);
+  if (!base || !doFetch || o.enabled === false || env.KHORDEGIR_ASR_NO_AUTOINSTALL === "1") return { ok: false, skipped: true };
+  try {
+    const r = await doFetch(`${base}/live/asr/model/install`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+    const j = await r.json();
+    if (o.log) o.log(`prompter model: ${j.lang || "?"} ${j.state}${j.error ? " — " + j.error : ""}`);
+    return Object.assign({ ok: true }, j);
+  } catch (e) { if (o.log) o.log(`prompter model: ${e.message}`); return { ok: false, error: e.message }; }
+}
+module.exports = { CamClose, prewarmPrompterModel };

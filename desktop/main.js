@@ -18,7 +18,7 @@ const { NativeRecorder } = require("./lib/recorder");
 const updater = require("./lib/update");
 const { QuitGuard } = require("./lib/quitguard");
 const { PowerMode } = require("./lib/powermode");
-const { CamClose } = require("./lib/camclose");
+const { CamClose, prewarmPrompterModel } = require("./lib/camclose");
 const camClose = new CamClose(); // camera-close prompter: native menu bar hidden + full screen while the strip shows
 const themeLib = require("./lib/theme");
 const { Inhibitor, cleanupStale, windowsShutdownBlock } = require("./lib/inhibit");
@@ -449,6 +449,7 @@ async function openProject(dir, opts) {
     if (jobsWin && !jobsWin.isDestroyed()) jobsWin.loadURL(`${base}/jobs`).catch(() => {});
     await mainWin.loadURL(`${base}/studio`);
     await recorder.warmStage(base, dir).catch((e) => log(`warm stage: ${e.message}`));
+    prewarmPrompterModel(base, { enabled: config.prompterModelAutoInstall !== false, log });   // voice follow ready by the first take (background)
     if (process.env.KHORDEGIR_E2E_RECORD) selfTest(Number(process.env.KHORDEGIR_E2E_RECORD) || 4);
   } catch (e) {
     log(e.message);
