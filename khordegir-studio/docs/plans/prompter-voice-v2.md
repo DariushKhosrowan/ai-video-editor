@@ -72,9 +72,9 @@ first unchecked item, commit + push after every small change, tick the box here 
 ## Checklist
 
 - [x] P0 Plan written and pushed (this file)
-- [ ] P1 Worktree `/workspace/work/wt-prompter2` (sparse checkout: khordegir-studio/khordegir, tests, docs, desktop)
-- [ ] P2 Pure functions in `live_ui/prompter-flow.js`: `reverseFlowLines(lines, cur, keep)`, `shouldAutoAdvance(state)`,
-      `centredStripStyle(widthPct)`; node tests
+- [x] P1 Worktree: fast partial clone in `/tmp/pv2-wt` (`git clone --filter=blob:none --sparse`, sparse dirs live_ui, docs/plans, tests). pytest not in the sandbox python: `pip install --target /tmp/pv2-pylib pytest`, run with `PYTHONPATH=/tmp/pv2-pylib`
+- [x] P2 Pure functions in `live_ui/prompter-flow.js`: `reverseFlowLines(lines, cur, keep)`, `shouldAutoAdvance(state)`,
+      `centredStripStyle(widthPct)`; node tests — done: `tests/test_prompter_flow_v2.py` 10 passed (loads the module via node vm, repo is ESM `"type":"module"`)
 - [ ] P3 Centring in camera-close.js (CSS + width setting clamps, drop offsets)
 - [ ] P4 Reverse-flow layout + Classic option in camera-close.js
 - [ ] P5 Voice follow toggle (default on, saved) + auto-advance wiring (default on) + manual Next intact
@@ -125,3 +125,4 @@ first unchecked item, commit + push after every small change, tick the box here 
 
 - 2027-01-01: plan written (P0). Git on /workspace JuiceFS is very slow (ls-tree / status take > 1 min); use plumbing
   (temp index + commit-tree) or a sparse worktree.
+- 2027-01-01: P2 done — `live_ui/prompter-flow.js` (clampWidth/centredStripStyle, reverseFlowLines keep 3–5 with age opacity 1→0.4, classicLines, createAdvance/advanceStep grace 0.6 s clamped 0.4–0.8, pause shortcut 0.35 s, fires once, reset on re-read). Next: P3 wire centring + reverse flow into camera-close.js.
