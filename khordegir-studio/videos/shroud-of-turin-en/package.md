@@ -1,7 +1,7 @@
 # Package · Shroud of Turin: Jesus's Burial Cloth or a Medieval Fake?
 
 Asho History · debate format (PRINCIPLES.md #26, #36, #37) · playlist **History on Trial** (new, position 1) · slug `shroud-of-turin-en`
-118 beats · 1,930 words · ~12:57 at 150 wpm · publish slot Mon 2027-01-04 20:00 UTC (11:30 PM Tehran) · not Iran-related (no stance).
+117 beats · 1,937 words · ~12:56 at 150 wpm · publish slot Mon 2027-01-04 20:00 UTC (11:30 PM Tehran) · not Iran-related (no stance).
 
 ## 0. TOPIC CHOICE (strategist notes)
 

@@ -512,8 +512,8 @@ slides:
       y: 50
       z: 1.18
   cine_slam:
-  - word: investigated
-    text: INVESTIGATED.
+  - word: artist
+    text: ARTIST.
 - template: stamp_sequence
   act: 2
   say: The pope's answer was a compromise. Show it, he ruled, but say aloud it is a painting, not the true shroud.
@@ -598,8 +598,8 @@ slides:
       y: 45
       z: 1.05
   cine_slam:
-  - word: different
-    text: DIFFERENT.
+  - word: venerated
+    text: VENERATED.
 - template: parallax_photo
   act: 2
   say: Marguerite de Charny, the knight's granddaughter, refused to return it to the Lirey canons. In 1457 she was excommunicated for selling it.
@@ -643,8 +643,8 @@ slides:
       y: 50
       z: 1.2
   cine_slam:
-  - word: threatened
-    text: THREATENED.
+  - word: fire
+    text: FIRE.
 - template: rehook_card
   act: 2
   say: So a bishop called it a fake within a generation. Case closed? Not even close.
@@ -816,8 +816,8 @@ slides:
   title: Wrists, not *palms*
   move: push
   cine_slam:
-  - word: Defenders
-    text: DEFENDERS.
+  - word: wrists
+    text: WRISTS.
 - template: viral_podcast
   act: 3
   say: Believers also note the face matches Byzantine icons of Christ, painted long before anyone saw the cloth in France.
@@ -960,8 +960,8 @@ slides:
       y: 45
       z: 1.22
   cine_slam:
-  - word: manuscript
-    text: MANUSCRIPT.
+  - word: holes
+    text: HOLES.
 - template: zoom_to_detail
   act: 3
   say: Defenders say those holes match burn holes on the shroud, holes that are older than the fire of 1532.
@@ -1114,8 +1114,8 @@ slides:
   source: Damon et al., Nature 337:611–615 (1989)
   chapter_title: PART 3 · THE CASE FOR A FORGERY
   cine_slam:
-  - word: confidence
-    text: CONFIDENCE.
+  - word: '1260'
+    text: '1260.'
 - template: viral_podcast
   act: 4
   say: The official report says the strip came from a single site on the main cloth, away from patches and scorch marks.
@@ -1246,8 +1246,8 @@ slides:
       y: 50
       z: 1.2
   cine_slam:
-  - word: forehead
-    text: FOREHEAD.
+  - word: Gothic
+    text: GOTHIC.
 - template: viral_podcast
   act: 4
   say: And decades of testing have never shown that the blood is human, or even from a primate.
@@ -1293,8 +1293,8 @@ slides:
       y: 50
       z: 1.18
   cine_slam:
-  - word: shallow
-    text: SHALLOW.
+  - word: relief
+    text: RELIEF.
 - template: viral_podcast
   act: 4
   say: And one scientist, Walter McCrone, reported red ochre and vermilion paint in the fibres. His colleagues disputed it.
@@ -1339,8 +1339,8 @@ slides:
       y: 45
       z: 1.05
   cine_slam:
-  - word: microscopic
-    text: MICROSCOPIC.
+  - word: ageing
+    text: AGEING.
 - template: annotate_text
   act: 4
   say: Even the Bible raises a question. John's gospel describes linen wrappings, and a separate cloth for the head.
@@ -1545,8 +1545,8 @@ slides:
       y: 45
       z: 1.05
   cine_slam:
-  - word: Mechthild
-    text: MECHTHILD.
+  - word: traces
+    text: TRACES.
 - template: parallax_photo
   act: 5
   say: And the X-ray date? It depends on guessing the temperature and humidity the cloth lived in for thirteen undocumented centuries.
@@ -1685,7 +1685,6 @@ slides:
   name_tag: Dariush
   start: 8
   photo: b036-fullneg.jpg
-  caption: 'Still unexplained: how the image formed'
   source: 'Wikipedia: Hypotheses on image origin'
   chapter_title: PART 5 · THE VERDICT
 - template: quote_highlight
@@ -1712,9 +1711,6 @@ slides:
   photo: b059-cupola.jpg
   source: 'Wikipedia: Radiocarbon dating of the Shroud (no samples released since 1989)'
   chapter_title: PART 5 · THE VERDICT
-  cine_slam:
-  - word: released
-    text: RELEASED.
 - template: viral_podcast
   act: 6
   say: The likeliest answer is a brilliant devotional image, made for pilgrims by a medieval artist whose name we've lost.
@@ -1731,6 +1727,9 @@ slides:
       x: 50
       y: 45
       z: 1.05
+  cine_slam:
+  - word: devotional
+    text: DEVOTIONAL.
 - template: quote_cinematic
   act: 6
   say: And here's what surprises people. The Church itself has never declared it authentic. John Paul the Second said it is not a matter of faith.
@@ -1758,9 +1757,6 @@ slides:
       x: 42
       y: 50
       z: 1.18
-  cine_slam:
-  - word: crucified
-    text: CRUCIFIED.
 - template: viral_podcast
   act: 6
   say: So the debate over this cloth doesn't decide anyone's faith. It only decides how old one piece of linen is.
@@ -1777,6 +1773,9 @@ slides:
       x: 50
       y: 45
       z: 1.22
+  cine_slam:
+  - word: faith
+    text: FAITH.
 - template: host_cam
   layout: SLIDE
   act: 6

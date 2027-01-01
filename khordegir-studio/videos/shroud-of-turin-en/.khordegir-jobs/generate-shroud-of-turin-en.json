@@ -198,7 +198,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "308abded7365dd8baa51",
    "outputs": {
@@ -610,7 +610,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "9839c93f7cdfec0e8913",
    "outputs": {
@@ -1317,7 +1317,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "abc06f13cb18bf705ad0",
    "outputs": {
@@ -1425,7 +1425,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a383798ae9ec5db13c1e",
    "outputs": {
@@ -1774,18 +1774,18 @@
   },
   "img-b044-grunewald": {
    "status": "done",
-   "started": 1798827438.468122,
+   "started": 1798828462.136613,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "399306d31dd0fc1c4879",
+   "fingerprint": "686dbf7af516e7c3b25b",
    "outputs": {
     "img": {
-     "size": 485537,
-     "hash": "96dce119c0a601aafe62"
+     "size": 308090,
+     "hash": "b7bb50395df334ea3edd"
     }
    },
    "result": {
@@ -1793,13 +1793,13 @@
      3014,
      4020
     ],
-    "mode": "cover",
+    "mode": "blur",
     "lowres": false
    },
-   "finished": 1798827438.5083928,
-   "seconds": 0.04,
-   "cached": true,
-   "sig": "7d304182d8164ef7542d"
+   "finished": 1798828462.7672186,
+   "seconds": 0.63,
+   "cached": false,
+   "sig": "ce6dec03e44d066f2221"
   },
   "lic-b045-mandylion": {
    "status": "done",
@@ -3853,14 +3853,14 @@
   },
   "licences": {
    "status": "done",
-   "started": 1798827825.333292,
+   "started": 1798828462.780966,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
    "skipped": false,
    "version": 1,
-   "fingerprint": "300798aefe62df09e6b2",
+   "fingerprint": "30da929fcfcbce7e1893",
    "outputs": {
     "md": {
      "size": 14846,
@@ -3871,10 +3871,10 @@
     "rows": 79,
     "missing": []
    },
-   "finished": 1798827825.370893,
-   "seconds": 0.04,
+   "finished": 1798828462.8059871,
+   "seconds": 0.02,
    "cached": false,
-   "sig": "3628e969a1adc078fbcc"
+   "sig": "94446825134ad79490ba"
   },
   "ai-b002-ainegative": {
    "status": "done",
@@ -7695,7 +7695,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b70a7072b212e2752195",
    "outputs": {
@@ -9013,7 +9013,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "20dfd10fb5aaf42bf183",
    "outputs": {
@@ -9299,7 +9299,7 @@
  "meta": {
   "project": "/workspace/work/ai-video-editor/khordegir-studio/videos/shroud-of-turin-en"
  },
- "updated": 1798827825.3872087,
+ "updated": 1798828462.8235776,
  "order": [
   "lic-b001-faceneg",
   "img-b001-faceneg",
@@ -9594,5 +9594,5 @@
   "img-b117-endcardmonk": "Picture b117-endcardmonk.jpg · beat 117",
   "licences": "Licences (img/LICENSES.md)"
  },
- "finished": 1798827825.3871937
+ "finished": 1798828462.8235743
 }

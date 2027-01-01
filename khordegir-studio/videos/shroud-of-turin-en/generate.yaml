@@ -153,6 +153,7 @@ images:
   beat: 44
   subject: grunewald
   commons: File:Colmar - Unterlinden Museum - The Isenheim Altarpiece 1512-16 by Matthias Grünewald (ca 1470-1528) - Crucifixion 01.jpg
+  crop: blur
 - file: b045-mandylion.jpg
   beat: 45
   subject: mandylion

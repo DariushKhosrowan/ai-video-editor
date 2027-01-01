@@ -34,7 +34,7 @@ frame (the face negative goes on the right). Never an AI likeness.
 
 ## 3. Numbers
 
-118 beats · 1,930 words · ~12:56 at 150 wpm (your pace may land 13–14 min) · 6 chapters · 79 pictures (65 real PD/CC, 2 own
+117 beats · 1,937 words · ~12:56 at 150 wpm (your pace may land 13–14 min) · 6 chapters · 79 pictures (65 real PD/CC, 2 own
 thumbnails, 12 AI symbolic, no people) · 61 audited claims · 4 Shorts · end screen: "Alexander the great or Accursed Alexander?" +
 "What Actually Happened Inside a Medieval Monastery".
 
