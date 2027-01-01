@@ -10687,6 +10687,11 @@ window.TEMPLATE_INDEX = [
      "type": "text"
     },
     {
+     "key": "doc_transition",
+     "label": "Documentary scene transition (Phase 5.3, HSD 1.14): {in: cut|carry|push|match, out: cut|clear|push, duration_s, place, focus} — carry / push open on the previous slide's bare document paper (it ends with out: clear | push) and fade the content in (push also moves forward, scaling about focus [x, y]); match opens through an iris at the previous map slide's place (place: its id) where that map ends; clear / push fade the content out to the paper over the last duration_s",
+     "type": "text"
+    },
+    {
      "key": "camera",
      "label": "camera {from:{x,y,zoom}, to:{x,y,zoom}, at_s, duration_s, ease} — normalised centre, zoom 1–8",
      "type": "text"
@@ -11143,6 +11148,11 @@ window.TEMPLATE_INDEX = [
      "key": "source_refs",
      "label": "Scene-level source ids",
      "type": "list"
+    },
+    {
+     "key": "doc_transition",
+     "label": "Documentary scene transition (Phase 5.3, HSD 1.14): {in: cut|carry|push|match, out: cut|clear|push, duration_s, place, focus} — carry / push open on the previous slide's bare document paper (it ends with out: clear | push) and fade the content in (push also moves forward, scaling about focus [x, y]); match opens through an iris at the previous map slide's place (place: its id) where that map ends; clear / push fade the content out to the paper over the last duration_s",
+     "type": "text"
     }
    ],
    "example": {
@@ -11404,6 +11414,11 @@ window.TEMPLATE_INDEX = [
      "key": "source_refs",
      "label": "Scene sources",
      "type": "list"
+    },
+    {
+     "key": "doc_transition",
+     "label": "Documentary scene transition (Phase 5.3, HSD 1.14): {in: cut|carry|push|match, out: cut|clear|push, duration_s, place, focus} — carry / push open on the previous slide's bare document paper (it ends with out: clear | push) and fade the content in (push also moves forward, scaling about focus [x, y]); match opens through an iris at the previous map slide's place (place: its id) where that map ends; clear / push fade the content out to the paper over the last duration_s",
+     "type": "text"
     }
    ],
    "example": {

@@ -1,0 +1,157 @@
+# history-doc-transitions — Phase 5.3 example of the historical documentary visual system: documentary scene
+# transitions (doc_transition) between KINDS of scene, authored for 16:9 AND 9:16 (history.formats):
+#   1. a map (Natural Earth base) whose camera ends on Carrhae (Harran), 53 BCE;
+#   2. MATCH CUT into a timeline (Rome and Parthia): the timeline opens through an iris where Carrhae sat on the map;
+#      it ends with out: push (a forward push that clears to the document paper);
+#   3. PUSH into a document: an evidence still (a SYNTHETIC test tablet — labelled so, no historical claim) opens with
+#      in: push, then clears to the paper (out: clear);
+#   4. CARRY the paper back to the map: the same map draws itself again over the shared paper (in: carry).
+# Every doc_transition slide draws the same project-seeded paper grain, so the carry / push cuts are pixel-identical.
+# Dates come from the sources below (reused from history-parallel-timeline); the Carrhae marker is the modern town of
+# Harran (rounded), the battlefield's exact site is not located (src.editorial.doc).
+#   python3 -m khordegir lint examples/history-doc-transitions
+#   python3 -m khordegir render examples/history-doc-transitions --fps 30 -o /tmp/hist-doc            # 16:9
+#   python3 -m khordegir render examples/history-doc-transitions --fps 30 -f 9:16 -o /tmp/hist-doc-v  # 9:16
+title: "Carrhae, 53 BCE: map, timeline, document (transitions)"
+theme: mazda-living-atlas
+seed: 53
+presenter: hidden
+history:
+  contract: hsd/1.14.0
+  asset_registry: builtin
+  assets: [geo.ne50m.east_med, illus.synthetic.tablet]
+  formats: ["16:9", "9:16"]
+  sources:
+    - id: src.britannica.carrhae
+      title: "Battle of Carrhae"
+      author: "Myles Hudson (Encyclopaedia Britannica)"
+      type: secondary_source
+      url: https://www.britannica.com/event/Battle-of-Carrhae
+      access_date: "2026-12-27"
+      note: "53 BCE, Roman Republic (Crassus) against the Parthian empire (Surenas), near Carrhae (Harran)."
+      supports: [battle.carrhae, ev.carrhae]
+    - id: src.britannica.roman-republic
+      title: "Roman Republic"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/place/Roman-Republic
+      access_date: "2026-12-27"
+      note: "Republic 509–27 BCE; 509 BCE is the traditional date. Empire established 27 BCE."
+      supports: [ev.republic]
+    - id: src.britannica.parthia
+      title: "Parthia"
+      author: "Encyclopaedia Britannica editors"
+      type: secondary_source
+      url: https://www.britannica.com/place/Parthia
+      access_date: "2026-12-27"
+      note: "Parthian empire 247 BCE–224 CE."
+      supports: [ev.parthian]
+    - id: src.iranica.arsacids
+      title: "Arsacids"
+      author: "Encyclopaedia Iranica, vol. II, fasc. 5, pp. 525–546"
+      type: scholarly_source
+      year: 1986
+      url: https://www.iranicaonline.org/articles/arsacids-index
+      access_date: "2026-12-27"
+      note: "Parthian dynasty which ruled Iran from about 250 BCE to about 226 CE — the end differs from Britannica's 224."
+      supports: [ev.parthian]
+    - id: src.editorial.doc
+      title: "Editorial note on the transitions example"
+      type: editorial_note
+      note: "The Carrhae marker is the modern town of Harran (about 36.87 N, 39.03 E, rounded); the battlefield is 'near
+        Carrhae' (Britannica) and not located more exactly here. The tablet is the repository's own synthetic test image
+        (illus.synthetic.tablet): it depicts no real object. Base map: modern coastlines and rivers (Natural Earth)."
+slides:
+  - template: history_map
+    say: "In 53 BCE a Roman army marched into the plain near Carrhae."
+    duration: 6
+    seed: 1
+    id: scene.doc.map
+    title: "Carrhae"
+    period_label: "53 BCE"
+    period: "53 BCE"
+    map: {projection: natural_earth, bounds: [27.0, 29.0, 51.0, 42.0], basemap: geo.ne50m.east_med, graticule_step: 5}
+    layers: [water, land, lakes, rivers, coastline, graticule, symbols, labels]
+    features:
+      - id: battle.carrhae
+        kind: battle
+        label: "Carrhae 53 BCE"
+        priority: primary
+        certainty: medium
+        date: "53 BCE"
+        source_refs: [src.britannica.carrhae, src.editorial.doc]
+        geometry: {type: point, coordinates: [39.03, 36.87]}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8}
+      - {id: ev.place, action: place, target: battle.carrhae, at_s: 1.0, duration_s: 0.6}
+    camera:
+      start: {x: 0.5, y: 0.5, zoom: 1}
+      keyframes:
+        - {id: kf.carrhae, to: {focus: battle.carrhae, zoom: 2.2}, at_s: 1.2, duration_s: 2.4, ease: slow_in_out}
+  - template: history_timeline
+    say: "Rome and Parthia had grown side by side for two centuries."
+    duration: 7
+    seed: 2
+    id: scene.doc.timeline
+    title: "Rome and Parthia"
+    period_label: "c. 509 BCE – 27 BCE"
+    period: "c. 509 BCE/27 BCE"
+    chronology_order: chronological
+    doc_transition: {in: match, place: battle.carrhae, out: push, duration_s: 0.8}
+    lanes:
+      - {id: rome, label: "Rome", color: atlasRust, kind: state}
+      - {id: parthia, label: "Parthia", color: atlasSea, kind: empire}
+    chronology:
+      - {id: ev.republic, label: "Roman Republic", date: "c. 509 BCE/27 BCE", certainty: medium, lane: rome,
+         source_refs: [src.britannica.roman-republic]}
+      - {id: ev.parthian, label: "Parthian (Arsacid) Empire", date: "c. 247 BCE/c. 224", certainty: disputed, lane: parthia,
+         source_refs: [src.britannica.parthia, src.iranica.arsacids]}
+      - {id: ev.carrhae, label: "Battle of Carrhae", date: "53 BCE", certainty: high, lane: parthia,
+         source_refs: [src.britannica.carrhae]}
+    timeline:
+      range: {start: "550 BCE", end: "250"}
+    events:
+      - {id: cue.axis, action: reveal, at_s: 0.1, duration_s: 0.6, ease: soft_out}
+      - {id: cue.republic, action: reveal, target: ev.republic, at_s: 0.8, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.parthian, action: reveal, target: ev.parthian, at_s: 1.2, duration_s: 1.0, ease: slow_in_out}
+      - {id: cue.carrhae, action: place, target: ev.carrhae, at_s: 2.4, duration_s: 0.6, ease: gentle_settle}
+      - {id: cue.hl.carrhae, action: highlight, target: ev.carrhae, at_s: 3.4, duration_s: 0.8, ease: soft_out}
+  - template: history_evidence
+    say: "What survives of such a moment is a record. This one is a test image, not a real tablet."
+    duration: 6
+    seed: 3
+    id: scene.doc.record
+    doc_transition: {in: push, out: clear, duration_s: 0.8}
+    evidence:
+      - id: ev.tablet
+        kind: object
+        status: synthetic
+        label: "Synthetic tablet (test image)"
+        asset_ref: illus.synthetic.tablet
+        certainty: unknown
+        source_refs: [src.editorial.doc]
+    evidence_view: {show: ev.tablet, caption: shown}
+  - template: history_map
+    say: "And back on the map, the plain where it happened."
+    duration: 6
+    seed: 4
+    id: scene.doc.map-again
+    map: {projection: natural_earth, bounds: [27.0, 29.0, 51.0, 42.0], basemap: geo.ne50m.east_med, graticule_step: 5}
+    layers: [water, land, lakes, rivers, coastline, graticule, symbols, labels]
+    doc_transition: {in: carry, duration_s: 0.8}
+    features:
+      - id: battle.carrhae
+        kind: battle
+        label: "Carrhae 53 BCE"
+        priority: primary
+        certainty: medium
+        date: "53 BCE"
+        source_refs: [src.britannica.carrhae, src.editorial.doc]
+        geometry: {type: point, coordinates: [39.03, 36.87]}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.8}
+      - {id: ev.place, action: place, target: battle.carrhae, at_s: 1.0, duration_s: 0.6}
+    camera:
+      start: {x: 0.5, y: 0.5, zoom: 1}
+      keyframes:
+        - {id: kf.carrhae, to: {focus: battle.carrhae, zoom: 1.6}, at_s: 1.2, duration_s: 2.4, ease: slow_in_out}

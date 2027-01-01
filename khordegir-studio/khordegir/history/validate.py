@@ -605,6 +605,10 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
             res.append((idx, "WARN", "history scene: evidence_view is drawn by the history_evidence template only"))
         if s.get("evidence_annotations") and aliases.get(str(s.get("template", "")).strip()) != "history_evidence":
             res.append((idx, "WARN", "history scene: annotations are drawn by the history_evidence template only"))
+        if s.get("doc_transition") is not None:  # Phase 5.3: documentary scene transitions (doc_transitions.py)
+            from .doc_transitions import field_issues as _dt_issues
+            res.extend((idx, lvl, f"history scene: {msg}")
+                       for lvl, msg in _dt_issues(s, aliases.get(str(s.get("template", "")).strip(), "")))
         if s.get("map_transition") is not None:  # Phase 2.4: transitions between map beats (transitions.py)
             from .transitions import field_issues as _mt_issues
             res.extend((idx, lvl, f"history scene: {msg}") for lvl, msg in _mt_issues(s))
@@ -659,6 +663,18 @@ def slide_scene_issues(vdir: Path, doc: Dict[str, Any], slides: List[Any], schem
         sizes = [FORMAT_SIZES.get(f, FORMAT_SIZES["16:9"]) for f in export_formats(doc)]
         numbered = [(i, s) for i, s in enumerate(slides, start=1) if isinstance(s, dict)]
         res.extend((no, lvl, f"history scene: {msg}") for no, lvl, msg in sequence_issues(numbered, sizes))
+    if any(isinstance(s, dict) and (s.get("doc_transition") is not None or s.get("map_transition") is not None)
+           for _, s in flagged) and any(isinstance(s, dict) and s.get("doc_transition") is not None for s in slides):
+        from .layout import FORMAT_SIZES
+        from .doc_transitions import sequence_issues as _dt_sequence
+        sizes = [FORMAT_SIZES.get(f, FORMAT_SIZES["16:9"]) for f in export_formats(doc)]
+        numbered = []
+        for i, s in enumerate(slides, start=1):
+            if isinstance(s, dict):
+                c = dict(s)
+                c["template"] = aliases.get(str(s.get("template", "")).strip(), str(s.get("template", "")))
+                numbered.append((i, c))
+        res.extend((no, lvl, f"history scene: {msg}") for no, lvl, msg in _dt_sequence(numbered, sizes, doc.get("theme")))
     return res
 
 

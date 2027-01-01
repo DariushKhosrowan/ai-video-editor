@@ -536,7 +536,7 @@ Stage.template({
 
     /* ---- paper + seeded grain (same rule as the other history templates) */
     const frame = A.el("div", "abs fullbleed", A.root, { left: 0, top: 0, width: W, height: Hh, overflow: "hidden", background: col("atlasPaper") });
-    const r = H.rng(s, "paper");
+    const r = H.doc ? H.doc.frameRng(s) : H.rng(s, "paper");   // Phase 5.3: project-seeded with a doc_transition
     const NS = "http://www.w3.org/2000/svg";
     const grain = document.createElementNS(NS, "svg");
     grain.setAttribute("viewBox", `0 0 ${W} ${Hh}`); grain.setAttribute("width", W); grain.setAttribute("height", Hh);
@@ -737,5 +737,6 @@ Stage.template({
     Stage.tl.to({ _ev: 0 }, { _ev: 1, duration: 0.1 + fade * 1.5, ease: "none" }, 0);
     apply(0);
     Stage.onSeek(apply);
+    if (H.doc) H.doc.mount(s, A, W, Hh);   // Phase 5.3 doc_transition: document paper + content wrapper
   },
 });

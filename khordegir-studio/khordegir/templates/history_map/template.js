@@ -1182,6 +1182,7 @@
     apply(0);
     Stage.onSeek(apply);
     Stage._historyPlan = plan; // read by tests / the preview check
+    if (H.doc) H.doc.mount(s, A, W, Hh);   // Phase 5.3 doc_transition: document paper + content wrapper
   }
 
 Stage.template({
@@ -1315,6 +1316,7 @@ Stage.template({
     };
     apply(0);
     Stage.onSeek(apply);
+    if (H.doc) H.doc.mount(s, A, W, Hh);   // Phase 5.3 doc_transition (image mode)
   },
 });
 })();

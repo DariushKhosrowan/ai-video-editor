@@ -26,6 +26,7 @@ from . import timeline_math as TM
 from . import units as U
 from . import network as NW
 from . import evidence as EV
+from . import doc_transitions as DT
 from . import annotate as AN
 from .registry import BUILTIN_REGISTRY, load_registry_file
 
@@ -64,6 +65,7 @@ def stage_payload(registry_path: Path = BUILTIN_REGISTRY) -> Dict[str, Any]:
         "carto": carto_payload(),
         "evidence": EV.stage_payload(),  # Phase 5.1 history_evidence: provenance tag texts + layout
         "annotations": AN.stage_payload(),  # Phase 5.2 annotations on history_evidence stills
+        "doc_transition": DT.stage_payload(),  # Phase 5.3 documentary scene transitions (history/doc_transitions.py)
         # Phase 4.1 timeline engine (history_timeline): layout constants, tick steps, display vocab
         "timeline": {"layout": dict(TM.LAYOUT), "tick_steps": list(TM.TICK_STEPS), "min_span_years": TM.MIN_SPAN_YEARS,
                      "certainty_note": dict(TM.CERTAINTY_NOTE), "months": list(TM.MONTHS),

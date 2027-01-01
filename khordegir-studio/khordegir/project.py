@@ -552,6 +552,10 @@ def load_project(
     _inject_chapters(pdir, data, normalized_slides)
     _inject_image_fallbacks(pdir, data, normalized_slides)
     _resolve_callouts(pdir, normalized_slides)
+    if any(isinstance(s, dict) and s.get("doc_transition") is not None for s in normalized_slides):
+        # Phase 5.3: a match cut opens where the previous map slide's place is at its last frame (per export size)
+        from .history.doc_transitions import annotate_project as _doc_annotate
+        _doc_annotate(normalized_slides, fps=float(fps or 30))
 
     return {
         "dir": str(pdir),
