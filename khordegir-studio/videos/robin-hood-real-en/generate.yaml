@@ -1,0 +1,473 @@
+size:
+- 1920
+- 1080
+quality: 90
+build: none
+lint: false
+images:
+- file: b001-pipe1194.jpg
+  beat: 1
+  subject: pipe1194
+  commons: File:Pipe roll 1194.jpg
+- file: b002-aiquill.jpg
+  beat: 2
+  subject: ai_quill
+  ai: 'Cinematic still, 16:9 wide. A medieval clerk''s writing desk by candlelight: a long parchment roll partly unrolled, a goose-feather quill in an ink
+    horn, sealing wax, dark stone wall behind. No people, no faces, no figures, no text, no letters. Symbolic.'
+- file: b003-pipe1174.jpg
+  beat: 3
+  subject: pipe1174
+  commons: File:Pipe roll 1174 record type.jpg
+- file: b049-aiquill2.jpg
+  beat: 5
+  subject: ai_quill2
+  ai: Cinematic still, 16:9 wide. Close-up of the end of a rolled medieval parchment membrane tied with a cord, resting on an oak table beside a dripping
+    candle, warm light, deep shadows. No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b005-statue.jpg
+  beat: 6
+  subject: statue
+  commons: File:Robin Hood statue, Nottingham Castle 1.jpg
+  crop: blur
+- file: b105-oriel.jpg
+  beat: 6
+  subject: oriel
+  commons: File:Oriel College Charter.jpg
+- file: b007-yorkminsterwest.jpg
+  beat: 8
+  subject: yorkminsterwest
+  commons: File:York - Minster - 20.jpg
+- file: b008-gestwoodcut.jpg
+  beat: 9
+  subject: gestwoodcut
+  commons: File:Here begynneth a gest of Robyn Hode.png
+  crop: blur
+- file: b010-aicourt.jpg
+  beat: 10
+  subject: ai_court
+  ai: 'Cinematic still, 16:9 wide. An empty medieval great hall set as a courtroom: a long oak judges'' bench, a single shaft of light on a table holding
+    a bow, an arrow and a rolled parchment. No people, no faces, no figures, no text, no letters. Symbolic.'
+- file: b011-sherwood2017.jpg
+  beat: 11
+  subject: sherwood2017
+  commons: File:Sherwood Forest, May, 2017-5.jpg
+- file: b103-fairbanksposter.jpg
+  beat: 12
+  subject: fairbanksposter
+  commons: File:Douglas Fairbanks Robin Hood 1922 film poster.jpg
+  crop: blur
+- file: b012-flynnposter.jpg
+  beat: 13
+  subject: flynnposter
+  commons: File:The Adventures of Robin Hood (1938 poster).jpg
+  crop: blur
+- file: b014-maclise.jpg
+  beat: 14
+  subject: maclise
+  commons: File:Daniel Maclise (1806-1870) - Robin Hood and His Merry Men Entertaining Richard the Lionheart in Sherwood Forest - NCM 1984-400 - Nottingham
+    Museums.jpg
+- file: b015-aimask.jpg
+  beat: 15
+  subject: ai_mask
+  ai: 'Cinematic still, 16:9 wide. A hooded green woollen cloak hanging alone on a wooden peg against a rough plaster wall, a longbow leaning beneath it,
+    soft window light: a costume anyone could wear. No people, no faces, no figures, no text, no letters. Symbolic.'
+- file: b016-scott.jpg
+  beat: 16
+  subject: scott
+  commons: File:Sir William Allan - Sir Walter Scott, 1771 - 1832. Novelist and poet - Google Art Project.jpg
+  crop: blur
+- file: b017-ritson.jpg
+  beat: 17
+  subject: ritson
+  commons: File:Joseph Ritson (cropped).jpg
+  crop: blur
+- file: b018-rhead.jpg
+  beat: 18
+  subject: rhead
+  commons: File:Louis Rhead Robin Hood.jpg
+  crop: blur
+- file: b019-richardseal.jpg
+  beat: 19
+  subject: richardseal
+  commons: File:Seal - Richard I of England.jpg
+  crop: blur
+- file: b020-maypole.jpg
+  beat: 20
+  subject: maypole
+  commons: File:St. George's Kermis with the Dance around the Maypole by Pieter Brueghel the Younger.jpg
+- file: b021-rheadmarian.jpg
+  beat: 21
+  subject: rheadmarian
+  commons: File:RobinandMaidMarion.JPG
+  crop: blur
+- file: b022-bewick.jpg
+  beat: 22
+  subject: bewick
+  commons: File:Robin Hood and guy of Gisborne Bewick 1832.jpg
+- file: b023-nottcastle1840.jpg
+  beat: 23
+  subject: nottcastle1840
+  commons: File:Nottingham Castle (1840).jpg
+- file: b024-majoroak.jpg
+  beat: 24
+  subject: majoroak
+  commons: File:Major Oak (9492).jpg
+- file: b025-majoroak1890.jpg
+  beat: 25
+  subject: majoroak1890
+  commons: File:The Major Oak c. 1890.jpg
+- file: b026-majoroak2013.jpg
+  beat: 26
+  subject: majoroak2013
+  commons: File:The Major Oak, January 2013 - geograph.org.uk - 3290581.jpg
+- file: b027-piersms.jpg
+  beat: 27
+  subject: piersms
+  commons: File:THE VISION of William concerning Piers the Plowman, together with Dowell, Dobet and Dobest. The latest version, called the "C" text by Skeat,
+    Early English Text Society ed., -1873. Begins- " - Upper cover (Add Ms 35157).jpg
+  crop: blur
+- file: b028-piers.jpg
+  beat: 28
+  subject: piers
+  commons: File:Piers Ploughman. Middle English Poetry (f.169).jpg
+  crop: blur
+- file: b029-piers2.jpg
+  beat: 29
+  subject: piers2
+  commons: File:Piers Plowman.jpg
+  crop: blur
+- file: b030-greenwood1909.jpg
+  beat: 30
+  subject: greenwood1909
+  commons: File:Life in the greenwood (1909) (14730021856).jpg
+  crop: blur
+- file: b031-kingjohnhunt.jpg
+  beat: 31
+  subject: kingjohnhunt
+  commons: File:King John hunting - Statutes of England (14th C), f.116 - BL Cotton MS Claudius D II.jpg
+- file: b032-huntscene.jpg
+  beat: 32
+  subject: huntscene
+  commons: File:Deer hunting scene. Miniature from the Le Livre de chasse de Gaston Phébus (original work written in 1387-89), 1405-1410, Musée national
+    du Moyen Âge, Musée de Cluny, Paris.jpg
+  crop: blur
+- file: b033-aiforest.jpg
+  beat: 33
+  subject: ai_forest
+  ai: Cinematic still, 16:9 wide. An ancient English oak forest at dawn, mist between huge gnarled trunks, shafts of golden light, a narrow path vanishing
+    into the trees. No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b034-nottcastle.jpg
+  beat: 34
+  subject: nottcastle
+  commons: File:Nottingham Castle Entrance.jpg
+- file: b035-gesthorse.jpg
+  beat: 35
+  subject: gesthorse
+  commons: File:Robin Hood on a Horse.jpg
+  crop: blur
+- file: b036-pyletitle.jpg
+  beat: 36
+  subject: pyletitle
+  commons: File:The Merry Adventures of Robin Hood, 1 Title page.png
+  crop: blur
+- file: b037-rooker.jpg
+  beat: 37
+  subject: rooker
+  commons: File:Michael "Angelo" Rooker - St. Mary's Abbey, York - Google Art Project.jpg
+- file: b038-edward2.jpg
+  beat: 38
+  subject: edward2
+  commons: File:Edward II - British Library Royal 20 A ii f10 (detail).jpg
+  crop: blur
+- file: b039-edward1.jpg
+  beat: 39
+  subject: edward1
+  commons: File:Edward I - Westminster Abbey Sedilia.jpg
+  crop: blur
+- file: b040-wentbridge.jpg
+  beat: 40
+  subject: wentbridge
+  commons: File:Wentbridge - River Went - geograph.org.uk - 7858364.jpg
+- file: b041-sherwoodpark2.jpg
+  beat: 41
+  subject: sherwoodpark2
+  commons: File:Track at Culloden Plantation, Sherwood Pines Forest Park - geograph.org.uk - 6890913.jpg
+- file: b041-wentbridge2.jpg
+  beat: 42
+  subject: wentbridge2
+  commons: File:Wentbridge (28378809621).jpg
+- file: b042-sayles.jpg
+  beat: 43
+  subject: sayles
+  commons: File:The site of the Saylis at Wentbridge.jpg
+  crop: blur
+- file: b043-yorkshireman.jpg
+  beat: 44
+  subject: yorkshireman
+  commons: File:Robin Hood was a Yorkshireman - geograph.org.uk - 7951455.jpg
+- file: b044-yorkminster.jpg
+  beat: 45
+  subject: yorkminster
+  commons: File:York - Minster viewed from the city walls - 1.jpg
+- file: b045-yorkchoir.jpg
+  beat: 46
+  subject: yorkchoir
+  commons: File:York Minster Choir, Nth Yorkshire, UK - Diliff.jpg
+- file: b046-magna1225.jpg
+  beat: 47
+  subject: magna1225
+  commons: File:Magna Carta (1225 version).jpg
+  crop: blur
+- file: b047-yorkminstereast.jpg
+  beat: 48
+  subject: yorkminstereast
+  commons: File:York - Minster - 08.jpg
+  crop: blur
+- file: b048-yorkminster3.jpg
+  beat: 49
+  subject: yorkminster3
+  commons: File:York Minster (2797690).jpg
+- file: b050-tna.jpg
+  beat: 51
+  subject: tna
+  commons: File:The National Archives 2026.jpg
+- file: b051-lincoln.jpg
+  beat: 52
+  subject: lincoln
+  commons: File:Wenceslas Hollar - Lincoln Cathedral from the west.jpg
+- file: b052-kjpalace.jpg
+  beat: 53
+  subject: kjpalace
+  commons: File:King John's Palace - geograph.org.uk - 3515217.jpg
+- file: b053-aiarchive.jpg
+  beat: 54
+  subject: ai_archive
+  ai: Cinematic still, 16:9 wide. Stacks of rolled medieval parchment membranes on wooden shelves in a dim stone archive room, a single oil lamp. No people,
+    no faces, no figures, no text, no letters. Symbolic.
+- file: b054-inchcolm.jpg
+  beat: 55
+  subject: inchcolm
+  commons: File:2016 - Trip to Inchcolm (26008626346).jpg
+- file: b055-montfortdeath.jpg
+  beat: 56
+  subject: montfortdeath
+  commons: File:A Chronicle of England - Page 251 - Death of de Montfort.jpg
+- file: b056-sherwoodheath.jpg
+  beat: 57
+  subject: sherwoodheath
+  commons: File:An area of heathland within Sherwood Forest - geograph.org.uk - 6357738.jpg
+- file: b057-edward2tomb.jpg
+  beat: 58
+  subject: edward2tomb
+  commons: File:Cathedral Church of St Peter and the Holy and Indivisible Trinity, Monument to Edward II of England Gloucester 1245952 20230819 0030.jpg
+- file: b059-sherwoodpano.jpg
+  beat: 60
+  subject: sherwoodpano
+  commons: File:Sherwood Forest - panoramio (3).jpg
+- file: b060-kirkleesgate.jpg
+  beat: 61
+  subject: kirkleesgate
+  commons: File:Kirklees Priory Gatehouse - geograph.org.uk - 7166103.jpg
+- file: b061-rhbay.jpg
+  beat: 62
+  subject: rhbay
+  commons: File:Robin Hoods Bay 1 (Nigel Coates).jpg
+- file: b063-peerscommoners.jpg
+  beat: 64
+  subject: peerscommoners
+  commons: File:Peers and commoners fighting - The Holkham Bible Picture Book (c.1320-1330), f.40 - BL Add MS 47682.jpg
+- file: b064-aimask2.jpg
+  beat: 65
+  subject: ai_mask2
+  ai: Cinematic still, 16:9 wide. Several plain medieval woollen hoods in brown, grey and green laid out on a market stall table under an awning, overcast
+    daylight. No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b065-englandmap.jpg
+  beat: 66
+  subject: englandmap
+  commons: File:England relief location map.jpg
+- file: b066-bewick2.jpg
+  beat: 67
+  subject: bewick2
+  commons: File:Robin Hood and Guy of Gisborne.jpg
+  crop: blur
+- file: b067-crecy.jpg
+  beat: 68
+  subject: crecy
+  commons: File:Battle of crecy froissart.jpg
+- file: b068-tutbury.jpg
+  beat: 69
+  subject: tutbury
+  commons: File:Tutbury Castle North Tower.jpg
+- file: b069-kemp.jpg
+  beat: 70
+  subject: kemp
+  commons: File:Will Kemp Elizabethan Clown Jig.jpg
+  crop: blur
+- file: b070-gunpowder.jpg
+  beat: 71
+  subject: gunpowder
+  commons: File:The Gunpowder Plot Conspirators, 1605 from NPG.jpg
+- file: b072-wight.jpg
+  beat: 72
+  subject: wight
+  commons: File:Carisbrooke Castle from south.jpg
+- file: b071-aiscales.jpg
+  beat: 73
+  subject: ai_scales
+  ai: 'Cinematic still, 16:9 wide. A brass balance scale on a dark wooden table: a rolled parchment on one pan, a single arrow on the other; candlelight
+    left, cool blue light right. No people, no faces, no figures, no text, no letters. Symbolic.'
+- file: b072-yorknave.jpg
+  beat: 74
+  subject: yorknave
+  commons: File:York - Minster- Interior - 22.jpg
+  crop: blur
+- file: b073-simonglass.jpg
+  beat: 75
+  subject: simonglass
+  commons: File:Simon Leicester.jpg
+  crop: blur
+- file: b074-trojka.jpg
+  beat: 76
+  subject: trojka
+  commons: File:Trojka kralove.jpg
+- file: b075-richardtomb.jpg
+  beat: 77
+  subject: richardtomb
+  commons: File:Richard1TombFntrvd.jpg
+- file: b076-aiarchive2.jpg
+  beat: 78
+  subject: ai_archive2
+  ai: Cinematic still, 16:9 wide. A wax-sealed medieval chronicle book lying closed on a lectern in a dark monastery library, dust in a beam of light. No
+    people, no faces, no figures, no text, no letters. Symbolic.
+- file: b077-kirkleesold.jpg
+  beat: 79
+  subject: kirkleesold
+  commons: File:Gatehouse of Kirklees Priory, West Yorkshire (O57937).jpg
+  crop: blur
+- file: b079-aiarrow.jpg
+  beat: 81
+  subject: ai_arrow
+  ai: Cinematic still, 16:9 wide. A single feathered arrow stuck in the grass of a green hillside below old stone priory ruins at sunset, long shadows.
+    No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b080-graveinscr.jpg
+  beat: 82
+  subject: graveinscr
+  commons: File:Inscription on 'Robin Hood's grave' in Kirklees Park, West Yorkshire (O57936).jpg
+  crop: blur
+- file: b081-grave.jpg
+  beat: 83
+  subject: grave
+  commons: File:'Robin Hood's grave' in Kirklees Park, West Yorkshire (O57935).jpg
+  crop: blur
+- file: b082-kirkleesgable.jpg
+  beat: 84
+  subject: kirkleesgable
+  commons: File:In English Homes Vol 3 Kirklees Park Yorkshire west gable of the gatehouse 31295005735708 0066.jpg
+- file: b083-aiforest2.jpg
+  beat: 85
+  subject: ai_forest2
+  ai: Cinematic still, 16:9 wide. A medieval forest road at dusk, deep ruts in the mud, overhanging oaks, a single lantern hanging from a branch, blue hour
+    light. No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b085-royalforests.jpg
+  beat: 87
+  subject: royalforests
+  commons: File:Royal.Forests.1327.1336.selected.jpg
+- file: b086-forestcharter.jpg
+  beat: 88
+  subject: forestcharter
+  commons: File:Forest-charter-1225-C13550-78.jpg
+  crop: blur
+- file: b087-kingjohntomb.jpg
+  beat: 89
+  subject: kingjohntomb
+  commons: File:King John's tomb.jpg
+- file: b088-fulkseal.jpg
+  beat: 90
+  subject: fulkseal
+  commons: File:Seal-matrix of Fulk FitzWarin (Oxfordshire County Council).jpg
+  crop: blur
+- file: b089-battlesandwich.jpg
+  beat: 91
+  subject: battlesandwich
+  commons: File:Battle off Sandwich.jpg
+- file: b090-whittington.jpg
+  beat: 92
+  subject: whittington
+  commons: File:Whittington Castle, Shropshire, UK.jpg
+- file: b091-ailute.jpg
+  beat: 93
+  subject: ai_lute
+  ai: Cinematic still, 16:9 wide. A medieval lute and a wooden drinking cup on a tavern table beside a crackling hearth fire, evoking minstrels' songs.
+    No people, no faces, no figures, no text, no letters. Symbolic.
+- file: b092-yorkchapter.jpg
+  beat: 94
+  subject: yorkchapter
+  commons: File:York Minster Chapter House, Nth Yorkshire, UK - Diliff.jpg
+- file: b095-yorkchoir2b.jpg
+  beat: 95
+  subject: yorkchoir2b
+  commons: File:York - Minster- Interior - 11.jpg
+- file: b093-longbow.jpg
+  beat: 96
+  subject: longbow
+  commons: File:Englishlongbow.jpg
+- file: b094-mayday.jpg
+  beat: 97
+  subject: mayday
+  commons: File:William Collins - May Day - Google Art Project.jpg
+- file: b095-morris.jpg
+  beat: 98
+  subject: morris
+  commons: File:Morris.dancing.at.wells.arp.jpg
+- file: b096-robinlj1921.jpg
+  beat: 99
+  subject: robinlj1921
+  commons: File:Robin Hood and Little John.jpg
+  crop: blur
+- file: b097-poorknight.jpg
+  beat: 100
+  subject: poorknight
+  commons: File:(1884) frontispiece - Poor Knight.jpg
+  crop: blur
+- file: b098-statue2.jpg
+  beat: 101
+  subject: statue2
+  commons: File:Robin Hood Memorial.jpg
+  crop: blur
+- file: b102-wenthill.jpg
+  beat: 105
+  subject: wenthill
+  commons: File:The view from Went Hill - geograph.org.uk - 8071175.jpg
+- file: b104-fairbanksphotoplay.jpg
+  beat: 107
+  subject: fairbanksphotoplay
+  commons: File:Douglas Fairbanks, Photoplay January 1923.jpg
+  crop: blur
+- file: b106-wentbridge3.jpg
+  beat: 109
+  subject: wentbridge3
+  commons: File:The Went Bridge - geograph.org.uk - 7951447.jpg
+- file: b106-grave2.jpg
+  beat: 109
+  subject: grave2
+  commons: File:Robin Hood's Grave - geograph.org.uk - 271586.jpg
+  crop: blur
+- file: b110-endtroy.jpg
+  beat: 113
+  subject: endtroy
+  local: /workspace/work/tol2/khordegir-studio/videos/trojan-war-real-en/thumbnail.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/trojan-war-real-en/thumbnail.jpg
+- file: b110-endjoan.jpg
+  beat: 113
+  subject: endjoan
+  local: /workspace/work/tol2/khordegir-studio/videos/joan-of-arc-bones-en/thumbnail.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/joan-of-arc-bones-en/thumbnail.jpg
+- file: b110-sherwoodpark.jpg
+  beat: 113
+  subject: sherwoodpark
+  commons: File:Sherwood forest park.JPG
