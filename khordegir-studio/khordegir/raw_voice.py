@@ -250,7 +250,10 @@ def align(take: "Track", wav: Path, pan: str, segments: Sequence[Tuple[float, fl
         if w < 0.5:
             pos.append(expected); cors.append(1.0); continue
         seg_all = _decode(wav, s0, min(ln, 60.0), ARATE, pan)
-        off = _best_window(seg_all, ARATE, w)
+        # the window must lie inside the take too (the raw voice usually runs a little past the recorder's last sample)
+        room = min(len(seg_all) / ARATE, take_duration - expected - 0.3)
+        w = min(w, max(0.5, room))
+        off = _best_window(seg_all[: int(max(w, room) * ARATE)], ARATE, w)
         seg = seg_all[int(off * ARATE): int((off + w) * ARATE)]
         if _rms_db(seg) < SILENT_DB:  # silence: nothing to match and nothing to hear — trust the expected position
             pos.append(expected); cors.append(1.0); continue
@@ -267,6 +270,7 @@ def align(take: "Track", wav: Path, pan: str, segments: Sequence[Tuple[float, fl
     drift_ms = 0.0
     if segments and take_duration > 20:
         s0, ln = segments[-1]
+        ln = min(ln, take_duration - pos[-1] - 0.3)  # the raw voice may run on past the take's last sample
         if ln > 20:
             w = min(WIN_S, ln / 4)
             tail_start = s0 + ln - w - 1.0
