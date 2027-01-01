@@ -585,16 +585,16 @@ slides:
   say: Homer's war is set around 1200 BC. Homer himself sang centuries after that. The treasure is older than both.
   title: Three dates, one *mismatch*
   events:
-  - date: c. 2300 BC
-    title: Troy II ends
+  - date: '2300'
+    title: BC · Troy II ends
     text: Schliemann's treasure
     at: treasure
-  - date: c. 1180 BC
-    title: A war at Troy?
+  - date: '1180'
+    title: BC · A war at Troy?
     text: The traditional date
     at: '1200'
-  - date: c. 700 BC
-    title: Homer
+  - date: '700'
+    title: BC · Homer
     text: The Iliad takes shape
     at: Homer
   image: b035-ramp.jpg
@@ -1012,15 +1012,15 @@ slides:
   say: Alaksandu ruled at least half a century before the usual date of the war. He can't simply be Paris.
   photo: b072-helenmoreau.jpg
   text: Too early for *Paris*
+  cine_slam:
+  - word: before
+    text: TOO EARLY.
   source: 'Wikipedia: Alaksandu (''lived at least half a century before…'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
   motion: drift-up
   shot:
     from: *id003
     to: *id004
-  cine_slam:
-  - word: Paris
-    text: PARIS.
 - template: viral_podcast
   act: 5
   say: Now the fire. Troy Seven A burned around 1180 BC. But so did cities across the eastern Mediterranean.
@@ -1057,14 +1057,14 @@ slides:
   say: So who burned Troy? Greeks, raiders, rebels, an accident? The ashes don't say.
   photo: b076-ruins.jpg
   text: The ashes don't *say*
+  cine_slam:
+  - word: ashes
+    text: ASHES.
   chapter_title: PART 4 · THE CASE FOR A LEGEND
   motion: pan-right
   shot:
     from: *id003
     to: *id004
-  cine_slam:
-  - word: say
-    text: SAY.
 - template: parallax_photo
   act: 5
   say: And grander Troy Six? It seems to have fallen to an earthquake. No victims were found in its ruins.
@@ -1098,14 +1098,14 @@ slides:
 - template: parallax_photo
   act: 5
   say: Then there's Homer. The Iliad took shape around 700 BC, some five hundred years after the war it describes.
+  cine_slam:
+  - word: hundred
+    text: 500 YEARS.
   source: 'Korfmann 2004 (close of the 8th century BC); Wikipedia: Homeric Question; Historicity (''four centuries of oral tradition'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
   image: b009-venetus.jpg
   title: '*500 years* later'
   move: rise
-  cine_slam:
-  - word: years
-    text: YEARS.
 - template: viral_podcast
   act: 5
   say: Moses Finley listed Homer's mistakes. His heroes cremate their dead. Mycenaean chiefs built great tombs instead.
