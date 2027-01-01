@@ -87,6 +87,13 @@
   --k-tl-hover: rgba(255,255,255,0.25);
   --k-tl-head: #ff3b30;
   --k-tl-danger-tint: rgba(231,76,60,0.1);
+  --k-tl-clip: #2b3a52;
+  --k-tl-clip-edge: #6f8fbf;
+  --k-tl-clip-sel: #ffcc4d;
+  --k-tl-clip-text: #dfe7f3;
+  --k-tl-cut: #ff9f43;
+  --k-tl-mark: rgba(255,204,77,0.16);
+  --k-tl-mark-edge: #ffcc4d;
   /* ---- the prompter text area (the user's own colours, set by studio.js, win over these) ---- */
   --p-bg: #0b0b0d;
   --p-fg: #f4f1ea;
@@ -432,6 +439,13 @@
   --k-tl-hover: rgba(0,0,0,0.25);
   --k-tl-head: #d62c22;
   --k-tl-danger-tint: rgba(200,40,30,0.1);
+  --k-tl-clip: #d8e2f1;
+  --k-tl-clip-edge: #5b7bab;
+  --k-tl-clip-sel: #9a6a00;
+  --k-tl-clip-text: #1d2a3d;
+  --k-tl-cut: #c4590a;
+  --k-tl-mark: rgba(154,106,0,0.14);
+  --k-tl-mark-edge: #9a6a00;
   /* @generated:light */
   --k-acc-d4a52a: #7a5e14;
   --k-bg-0-0-0-045: rgba(0,0,0,0.203);

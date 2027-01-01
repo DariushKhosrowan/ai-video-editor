@@ -137,6 +137,15 @@
     for (const c of program(edits)) if (c.part === part && c.in - 1e-6 <= src && src <= c.in + c.len + 1e-6) return r3(c.off + (src - c.in));
     return null;
   }
+  // like toProgram, but a moment that was cut out maps to where it would have been (the start of the next kept clip,
+  // or the end): flags inside a removed range still sort and show in order
+  function toProgramNearest(edits, parts, part, src) {
+    const t = toProgram(edits, part, src);
+    if (t !== null) return t;
+    const order = new Map(parts.map((p, k) => [p.name, k])), pi = order.has(part) ? order.get(part) : Infinity;
+    for (const c of program(edits)) { const ci = order.get(c.part); if (ci > pi || (ci === pi && c.in >= src)) return c.off; }
+    return total(edits);
+  }
   function withClips(edits, clips) {
     const e = clone(edits || {});
     e.clips = clips.filter((c) => clipLen(c) >= MIN_CLIP - 1e-9).map((c) => ({ part: c.part, in: r3(c.in), out: c.out === null || c.out === undefined ? null : r3(c.out) }));
@@ -218,6 +227,6 @@
   return {
     SCHEMA_VERSION, FRAME_W, FRAME_H, MIN_CLIP, MIN_CROP, ASPECTS, r3,
     partsOf, defaultClips, empty, clampCrop, cropPreset, normalize, migrate, isIdentity, sessionEdits,
-    clipLen, program, total, locate, toProgram, split, deleteClip, cutRange, trim, trimTo, setCrop, History,
+    clipLen, program, total, locate, toProgram, toProgramNearest, split, deleteClip, cutRange, trim, trimTo, setCrop, History,
   };
 });
