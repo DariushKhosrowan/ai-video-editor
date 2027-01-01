@@ -1,0 +1,341 @@
+size:
+- 1920
+- 1080
+quality: 90
+build: none
+lint: false
+images:
+- file: b001-jarmet.jpg
+  beat: 1
+  subject: jarmet
+  commons: File:Apothecary Jar MET DP245577.jpg
+  crop: blur
+- file: b002-aiattic.jpg
+  beat: 2
+  subject: ai_attic
+  ai: Cinematic still, 16:9. A dusty 19th-century Paris pharmacy attic under the roof beams, a single old glass apothecary jar with a parchment-covered
+    lid on a wooden shelf, a shaft of pale light, floating dust. No people, no faces, no readable text. Symbolic.
+- file: b003-vigilesrouen.jpg
+  beat: 3
+  subject: vigilesrouen
+  commons: File:Jeanne d'Arc sur la place du Vieux-Marché à Rouen.jpg
+  crop: blur
+- file: b005-aiperfume.jpg
+  beat: 5
+  subject: ai_perfume
+  ai: 'Cinematic still, 16:9. A perfumer''s desk: tiers of small glass vials and white paper smelling strips fanned out on dark wood, warm lamp light, shallow
+    depth of field. No people, no faces, no logos, no text. Symbolic.'
+- file: b006-vanilla.jpg
+  beat: 6
+  subject: vanilla
+  commons: File:Vanilla beans.jpg
+  crop: blur
+- file: b008-stilke.jpg
+  beat: 8
+  subject: stilke
+  commons: File:Stilke Hermann Anton - Joan of Arc's Death at the Stake.jpg
+  crop: blur
+- file: b008-bmmummy.jpg
+  beat: 8
+  subject: bmmummy
+  commons: File:Mummy in the British Museum.jpg
+- file: b009-aicourtroom.jpg
+  beat: 9
+  subject: ai_courtroom
+  ai: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence table with a small glass jar
+    on it. No people, no text. Symbolic.
+- file: b010-vieuxmarche.jpg
+  beat: 10
+  subject: vieuxmarche
+  commons: File:Place du Vieux-Marché, Rouen.jpg
+- file: b011-joanmini.jpg
+  beat: 11
+  subject: joanmini
+  commons: File:Joan of Arc miniature graded.jpg
+  crop: blur
+- file: b012-fauquembergue.jpg
+  beat: 12
+  subject: fauquembergue
+  commons: File:Joan Parliament of Paris.png
+  crop: blur
+- file: b013-chinonled.jpg
+  beat: 13
+  subject: chinonled
+  commons: File:Vigiles de Charles VII, fol. 55v, Jeanne d'Arc conduite à Chinon.jpg
+  crop: blur
+- file: b014-horseback.jpg
+  beat: 14
+  subject: horseback
+  commons: File:Joan of Arc on horseback.png
+  crop: blur
+- file: b015-coronation.jpg
+  beat: 15
+  subject: coronation
+  commons: File:BNF NAF 4811, folio 55 verso - couronnement de Charles VII.jpg
+  crop: blur
+- file: b016-compiegne.jpg
+  beat: 16
+  subject: compiegne
+  commons: File:Vigiles de Charles VII, fol. 70r, prise de Jeanne d'Arc à Compiègne.jpg
+  crop: blur
+- file: b017-cauchon.jpg
+  beat: 17
+  subject: cauchon
+  commons: File:BNF Latin 5969, folio 1 - Jeanne d'Arc et Cauchon.jpg
+  crop: blur
+- file: b018-bucher.jpg
+  beat: 18
+  subject: bucher
+  commons: File:Le bucher - place du vieux marché, Rouen 2.JPG
+- file: b019-stilkeb.jpg
+  beat: 19
+  subject: stilkeb
+  commons: File:Hermann Anton Stilke oan of Arc.jpg
+  crop: blur
+- file: b020-revoil.jpg
+  beat: 20
+  subject: revoil
+  commons: File:Jeanne d'arc prisonnière à Rouen-Pierre Révoil-MBA Lyon 2014.jpeg
+  crop: 0.4
+- file: b021-motte.jpg
+  beat: 21
+  subject: motte
+  commons: File:Henri-Paul Motte - Les yeux de Cauchon 1907.jpg
+- file: b022-airiver.jpg
+  beat: 22
+  subject: ai_river
+  ai: Cinematic still, 16:9. A wide grey river at dusk beside silhouettes of half-timbered medieval houses, faint embers and ash drifting on the dark water,
+    mist. No people, no faces, no text. Symbolic.
+- file: b023-plaque.jpg
+  beat: 23
+  subject: plaque
+  commons: File:Plaque Jeanne Arc Place Vieux Marché - Rouen (FR76) - 2021-11-14 - 1.jpg
+- file: b024-canon1920.jpg
+  beat: 24
+  subject: canon1920
+  commons: File:16-5-20, fête de Jeanne d'Arc à Londres (procession en l'honneur de sa canonisation) - btv1b53037140k.jpg
+- file: b025-vitraux.jpg
+  beat: 25
+  subject: vitraux
+  commons: File:Projets de vitraux représentant la vie de Jeanne d'Arc pour la cathédrale d'Orléans - Archives nationales (France).jpg
+- file: b026-rogo.jpg
+  beat: 26
+  subject: rogo
+  commons: File:Punto del rogo di Giovanna d'Arco - 30 maggio 1431 - panoramio.jpg
+- file: b027-temple1863.jpg
+  beat: 27
+  subject: temple1863
+  commons: File:Boulevart (sic) du Temple - Entrée de la rue du Temple, 1863 - estampe - APM (Potémont) - btv1b8457538s.jpg
+  crop: blur
+- file: b028-squaretemple.jpg
+  beat: 28
+  subject: squaretemple
+  commons: File:Square du Temple, 1881.jpg
+- file: b030-albarello.jpg
+  beat: 30
+  subject: albarello
+  commons: File:Albarello drug jar used to store badger fat, Italy, 1585 Wellcome L0057151.jpg
+  crop: 0.5
+- file: b031-signature.jpg
+  beat: 31
+  subject: signature
+  commons: File:Jeanne d'arc signature 28 mars 1430.jpg
+  crop: blur
+- file: b032-lettre.jpg
+  beat: 32
+  subject: lettre
+  commons: File:Lettre de Jeanne d'Arc - Archives nationales (France) - AB-XIX-3556.jpg
+  crop: blur
+- file: b034-catmummyb.jpg
+  beat: 34
+  subject: catmummyb
+  commons: File:Mummy-cat-senkenberg hg.jpg
+- file: b035-champion.jpg
+  beat: 35
+  subject: champion
+  commons: File:Jeanne d'Arc - Martin le Franc - le champion des dames.jpg
+  crop: blur
+- file: b036-lenepveu.jpg
+  beat: 36
+  subject: lenepveu
+  commons: File:Miniature panthéon lenepveu.jpg
+  crop: 0.5
+- file: b037-ailab.jpg
+  beat: 37
+  subject: ai_lab
+  ai: 'Cinematic still, 16:9. Forensic laboratory bench: a small blackened bone fragment on a steel tray beside tweezers under a microscope, cold clinical
+    light. No people, no faces, no text. Symbolic.'
+- file: b038-chinontown.jpg
+  beat: 38
+  subject: chinontown
+  commons: File:Chinon (Indre-et-Loire) (23579377924).jpg
+- file: b039-robida.jpg
+  beat: 39
+  subject: robida
+  commons: File:Albert Robida - Chinon au XVe siècle.jpg
+- file: b040-piusx.jpg
+  beat: 40
+  subject: piusx
+  commons: File:Pius X, by Ernest Walter Histed (retouched).jpg
+  crop: blur
+- file: b041-fremiet.jpg
+  beat: 41
+  subject: fremiet
+  commons: File:Jeanne dArc Fremiet bureau directeur ENC.jpg
+  crop: blur
+- file: b042-matejko.jpg
+  beat: 42
+  subject: matejko
+  commons: File:Jan Matejko - The Maid of Orleans - MNK II-a-383 - National Museum Kraków.jpg
+- file: b043-chinoncastle.jpg
+  beat: 43
+  subject: chinoncastle
+  commons: File:Chinon (37) Forteresse royale - 01.jpg
+- file: b044-chinonriver.jpg
+  beat: 44
+  subject: chinonriver
+  commons: File:13 Chinon (32) (13014833755).jpg
+- file: b045-stjoanchurch.jpg
+  beat: 45
+  subject: stjoanchurch
+  commons: File:Church of St Joan of Arc, Rouen 2025-03-22.jpg
+- file: b046-aireliquary.jpg
+  beat: 46
+  subject: ai_reliquary
+  ai: Cinematic still, 16:9. An empty gilded medieval reliquary casket on a stone altar, lid open, lit by a few candles in a dark chapel. No people, no
+    faces, no text. Symbolic.
+- file: b047-aispectro.jpg
+  beat: 47
+  subject: ai_spectro
+  ai: Cinematic still, 16:9. Close-up of a laboratory spectrometer sample chamber with a tiny black fragment inside, glowing instrument lights, abstract
+    curves on a blurred monitor. No people, no readable text. Symbolic.
+- file: b048-louvre318.jpg
+  beat: 48
+  subject: louvre318
+  commons: File:Egyptian antiquities in the Louvre, display case in room 318 (643).jpg
+- file: b049-aidna.jpg
+  beat: 49
+  subject: ai_dna
+  ai: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette beside them, a failed blank gel
+    in the background. No people, no text. Symbolic.
+- file: b051-louvre322.jpg
+  beat: 51
+  subject: louvre322
+  commons: File:Egyptian antiquities in the Louvre, Room 322, display case 2 (645).jpg
+- file: b052-aisem.jpg
+  beat: 52
+  subject: ai_sem
+  ai: Cinematic still, 16:9. A modern laboratory with a scanning electron microscope and a pollen-analysis microscope on a bench, a monitor showing a grainy
+    micrograph of round pollen grains, cool blue light. No people, no faces, no readable text. Symbolic.
+- file: b054-etty.jpg
+  beat: 54
+  subject: etty
+  commons: File:William Etty - Jeanne dArc.jpg
+- file: b056-vanillab.jpg
+  beat: 56
+  subject: vanillab
+  commons: File:Vanille.jpg
+- file: b059-vanillac.jpg
+  beat: 59
+  subject: vanillac
+  commons: File:Photo Vanilla pods 1963 - Touring Club Italiano 2.2632.jpg
+- file: b062-animalmummiesb.jpg
+  beat: 62
+  subject: animalmummiesb
+  commons: File:Ancient Egypt Animal Mummies (28137884180).jpg
+- file: b063-resin.jpg
+  beat: 63
+  subject: resin
+  commons: File:Pine resin.jpg
+  crop: blur
+- file: b063-bitumen.jpg
+  beat: 63
+  subject: bitumen
+  commons: File:Bitumen.jpg
+- file: b063-malachite.jpg
+  beat: 63
+  subject: malachite
+  commons: File:Malachite Kolwezi Katanga Congo.jpg
+- file: b064-pollen.jpg
+  beat: 64
+  subject: pollen
+  commons: File:Pinus pollen.jpg
+  crop: blur
+- file: b065-animalmummies.jpg
+  beat: 65
+  subject: animalmummies
+  commons: File:Ancient Egypt Animal Mummies (27803888264).jpg
+- file: b066-ermite.jpg
+  beat: 66
+  subject: ermite
+  commons: File:Jeanne d'Arc consultant l'ermite de Vaucouleurs sur la mission qu'elle doit accomplir (Louvre, INV 7479).jpg
+- file: b067-catmummy.jpg
+  beat: 67
+  subject: catmummy
+  commons: File:Cat mummy.jpg
+- file: b069-drugbill.jpg
+  beat: 69
+  subject: drugbill
+  commons: File:A bill from Maison Centrale de Droguerie, Paris Wellcome L0040450.jpg
+- file: b072-jarwall.jpg
+  beat: 72
+  subject: jarwall
+  commons: File:A long wall in a room with decorated pharmacy jars on shelve Wellcome V0029792.jpg
+- file: b073-aimumia.jpg
+  beat: 73
+  subject: ai_mumia
+  ai: 'Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powder, ceramic jars behind,
+    candle light. No people, no faces, no readable text. Symbolic.'
+- file: b079-scheffer.jpg
+  beat: 79
+  subject: scheffer
+  commons: File:Ary Scheffer - De intocht van Jeanne d' Arc en Karel VII in Reims - DM-S-78 - Dordrechts Museum.jpg
+- file: b080-dupanloup.jpg
+  beat: 80
+  subject: dupanloup
+  commons: File:Portrait of Bishop Félix Dupanloup.jpg
+  crop: blur
+- file: b083-ailedger.jpg
+  beat: 83
+  subject: ai_ledger
+  ai: 'Cinematic still, 16:9. A 19th-century pharmacist''s desk by candlelight: an old ledger, a quill, sealing wax and an empty glass jar with a blank
+    parchment label. No people, no faces, no readable text. Symbolic.'
+- file: b084-catmummyc.jpg
+  beat: 84
+  subject: catmummyc
+  commons: File:Cloppenburg Katzenmumie.jpg
+- file: b089-benedict.jpg
+  beat: 89
+  subject: benedict
+  commons: File:Pope Benedict XV.jpg
+  crop: blur
+- file: b090-crignier.jpg
+  beat: 90
+  subject: crignier
+  commons: File:Jeanne d'Arc en prison by Louis Crignier, 1824.jpg
+  crop: blur
+- file: b092-patrois.jpg
+  beat: 92
+  subject: patrois
+  commons: File:Isidore Patrois, Jeanne d'Arc prisonnière à Compiègne, 1864 (Musée des beaux-arts d'Orléans).jpg
+- file: b094-aiscales.jpg
+  beat: 94
+  subject: ai_scales
+  ai: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a laboratory vial, dramatic side
+    light. No people, no text. Symbolic.
+- file: b107-endcardshroud.jpg
+  beat: 107
+  subject: endcard_shroud
+  local: /workspace/work/kh-joan/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/shroud-of-turin-en/thumbnail.jpg
+- file: b107-endcardmonk.jpg
+  beat: 107
+  subject: endcard_monk
+  local: /workspace/work/kh-joan/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
