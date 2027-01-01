@@ -1,6 +1,6 @@
 # Did Oswald Really Act Alone? The JFK Evidence on Trial
 
-_1969 words · about 13:08 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1968 words · about 13:07 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE PATSY
 
@@ -44,13 +44,11 @@ And then there's Oswald himself, maybe the strangest suspect in American history
 
 Yet that same summer, he offered to help an anti-Castro exile group fight Castro. That exile group, the DRE, was backed by the CIA. In late September, he went to Mexico City, and visited both the Cuban and Soviet consulates, chasing a visa to Cuba. The CIA's station there was watching, and recording calls. Back in Dallas, an FBI agent who'd been checking on Oswald got an angry note from him. After the assassination, he destroyed it, on his boss's orders.
 
-And Jack Ruby? A nightclub owner who knew dozens of Dallas policemen, and who, the House committee found, had contacts with organized-crime figures. Ruby said he acted on impulse, to spare Jacqueline Kennedy a trial. He died in prison in 1967, before a retrial. So the suspect who might have named names was silenced. That's the heart of the doubt.
+And Jack Ruby? A nightclub owner who knew many Dallas policemen, and who, the House committee found, had contacts with organized-crime figures. Ruby said he acted on impulse, to spare Jacqueline Kennedy a trial. He died in prison in 1967, before a retrial. So the suspect who might have named names was silenced. That's the heart of the doubt. If you like hearing both sides before the verdict, subscribe. It really helps a small channel.
 
-If you like hearing both sides before the verdict, subscribe. It really helps a small channel. Then, in 1979, the doubters got what looked like proof. A House committee spent two years and nearly six million dollars re-investigating. Its draft report said Oswald acted alone. Then, in the final weeks, came a recording. A Dallas police motorcycle's microphone had been stuck open.
+Then, in 1979, the doubters got what looked like proof. A House committee spent two years and nearly six million dollars re-investigating. Its draft report said Oswald acted alone. Then, in the final weeks, came a recording. A Dallas police motorcycle's microphone had been stuck open. A Dictabelt machine at headquarters captured five and a half minutes of it. Acoustic experts found four impulses that looked like gunshots. One seemed to come from the grassy knoll.
 
-A Dictabelt machine at headquarters captured five and a half minutes of it. Acoustic experts found four impulses that looked like gunshots. One seemed to come from the grassy knoll. Two analysts put the odds of a shot from the knoll at ninety-five percent or better. So the committee reversed course. Kennedy, it concluded, was probably assassinated as a result of a conspiracy.
-
-It still said Oswald fired the shots that hit. It simply believed a second gunman fired, and missed. A second gunman, backed by science and by Congress. Case closed? Not even close.
+Two analysts put the odds of a shot from the knoll at ninety-five percent or better. So the committee reversed course. Kennedy, it concluded, was probably assassinated as a result of a conspiracy. It still said Oswald fired the shots that hit. It simply believed a second gunman fired, and missed. A second gunman, backed by science and by Congress. Case closed? Not even close.
 
 ## PART 4 · THE SOUND AND THE FILES
 
