@@ -1,5 +1,5 @@
 # Asho History · Was the Trojan War Real, or Just Homer? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
-# Debate format (PRINCIPLES.md #26, #36–#39). 121 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Debate format (PRINCIPLES.md #26, #36–#39). 122 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
 # Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
 title: Was the Trojan War Real, or Just Homer?
@@ -24,8 +24,8 @@ debate:
   shorts:
   - 'beats 1–4: The gold that was 1,000 years too old for Helen of Troy'
   - 'beats 61–65: The 3,250-year-old letter that mentions Troy'
-  - 'beats 90–91: The Trojan Horse isn''t in the Iliad'
-  - 'beats 108–113: Was the Trojan War real? My verdict in 45 seconds'
+  - 'beats 91–92: The Trojan Horse isn''t in the Iliad'
+  - 'beats 109–114: Was the Trojan War real? My verdict in 45 seconds'
 stance:
   iran_related: false
 chapters:
@@ -101,14 +101,14 @@ youtube:
     hook_caption: A HITTITE LETTER ABOUT TROY
     title: The 3,250-year-old letter that mentions Troy
   - beats:
-    - 90
     - 91
+    - 92
     seconds: 20
     hook_caption: THE HORSE ISN'T IN THE ILIAD
     title: The Trojan Horse isn't in the Iliad
   - beats:
-    - 108
-    - 113
+    - 109
+    - 114
     seconds: 45
     hook_caption: MY VERDICT ON TROY
     title: Was the Trojan War real? My verdict in 45 seconds
@@ -129,17 +129,17 @@ youtube:
 
     0:00 The gold that was too old
 
-    0:40 The man who dug up Homer
+    0:36 The man who dug up Homer
 
-    3:15 The case for a real war
+    3:07 The case for a real war
 
-    5:04 The Hittite letters
+    4:56 The Hittite letters
 
-    6:40 The case for a legend
+    6:32 The case for a legend
 
-    9:12 Can a poem remember?
+    9:04 Can a poem remember?
 
-    10:36 The verdict
+    10:29 The verdict
 
 
     Sources
@@ -187,12 +187,12 @@ youtube:
     #trojanwar #history #asho'
   chapters:
   - 0:00 The gold that was too old
-  - 0:40 The man who dug up Homer
-  - 3:15 The case for a real war
-  - 5:04 The Hittite letters
-  - 6:40 The case for a legend
-  - 9:12 Can a poem remember?
-  - 10:36 The verdict
+  - 0:36 The man who dug up Homer
+  - 3:07 The case for a real war
+  - 4:56 The Hittite letters
+  - 6:32 The case for a legend
+  - 9:04 Can a poem remember?
+  - 10:29 The verdict
 slides:
 - template: viral_podcast
   act: 1
@@ -216,7 +216,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: Schliemann's name for the gold he dug from a hill in Turkey.
+  say: Schliemann's name for the gold he dug from a Turkish hill.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -244,7 +244,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: '[pause] One problem. The gold was a thousand years too old for Helen.'
+  say: '[pause] One problem: it was a thousand years too old for Helen.'
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
@@ -276,7 +276,7 @@ slides:
   chapter_title: THE GOLD
 - template: viral_podcast
   act: 1
-  say: Archaeologists say Troy was real, and it burned.
+  say: Archaeologists say Troy was real, and burned.
   photo: b007-walls7.jpg
   text: Troy *burned*
   source: Korfmann, 'Was There a Trojan War?', Archaeology 57(3), 2004
@@ -310,15 +310,15 @@ slides:
       z: 1.18
 - template: parallax_photo
   act: 1
-  say: Historian Moses Finley called it fiction, start to finish.
+  say: Historian Moses Finley called it fiction.
   source: 'Finley, The World of Odysseus (1954), quoted in Wikipedia: Historicity of the Iliad'
   chapter_title: THE GOLD
   image: b009-venetus.jpg
-  title: '*Fiction*, start to end?'
+  title: '*Fiction*?'
   move: pull
 - template: question_hook
   act: 1
-  say: Real war or legend? Stay for my verdict, and a Hittite letter about Troy.
+  say: Real war or legend? Stay for my verdict and a Hittite letter.
   question: Real war, or *legend*?
   cta: Verdict at the end
   guess_seconds: 0
@@ -356,7 +356,7 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
 - template: viral_podcast
   act: 2
-  say: By 1870, most scholars in Western Europe agreed that Troy had never existed.
+  say: By 1870, most European scholars agreed Troy had never existed.
   photo: b014-trautmann.jpg
   text: Troy? *Never existed*
   source: 'Wikipedia: Trojan War (Historical basis: ''Around 1870 it was generally agreed…'')'
@@ -367,7 +367,7 @@ slides:
     to: *id002
 - template: viral_podcast
   act: 2
-  say: A few had wondered. As early as 1822, the Scottish journalist Charles Maclaren argued that a mound called Hisarlik was Troy.
+  say: 'In 1822, a Scottish journalist, Charles Maclaren, had named a mound: Hisarlik.'
   photo: b051-meyersplan.jpg
   text: Maclaren, *1822*
   source: 'Wikipedia: Priam''s Treasure (Background: Charles Maclaren, 1822)'
@@ -417,6 +417,9 @@ slides:
   image: b018-calvert.jpg
   title: Frank *Calvert*
   move: push
+  cine_slam:
+  - word: Calvert
+    text: CALVERT.
 - template: map_pin
   act: 2
   say: Calvert's family owned part of a mound called Hisarlik, near the Dardanelles. He had already dug there.
@@ -684,9 +687,6 @@ slides:
   shot:
     from: *id005
     to: *id006
-  cine_slam:
-  - word: Blegen
-    text: BLEGEN.
 - template: viral_podcast
   act: 3
   say: Just above Troy Six, he found a crowded city, now called Troy Seven A. And it had burned.
@@ -718,6 +718,9 @@ slides:
   shot:
     from: *id003
     to: *id004
+  cine_slam:
+  - word: coincidence
+    text: COINCIDENCE.
 - template: checklist_reveal
   act: 3
   say: From 1988, Manfred Korfmann's team added more. Bronze arrowheads. Burned human remains. Heaps of sling stones.
@@ -861,6 +864,9 @@ slides:
   shot:
     from: *id007
     to: *id008
+  cine_slam:
+  - word: Iliad
+    text: ILIAD.
 - template: viral_podcast
   act: 4
   say: Around 1280 BC, a Hittite king signed a treaty with the ruler of Wilusa. His name was Alaksandu.
@@ -874,7 +880,7 @@ slides:
     to: *id002
 - template: parallax_photo
   act: 4
-  say: And in the Iliad, Prince Paris of Troy has a second name. Alexandros.
+  say: And in the Iliad, Prince Paris of Troy has a second name. Alexandros. Coincidence?
   source: 'Wikipedia: Trojan War (Historical basis: ''Paris''s name in the Iliad … is Alexander'')'
   chapter_title: PART 3 · THE HITTITE LETTERS
   image: b060-helenparis.jpg
@@ -891,9 +897,6 @@ slides:
   shot:
     from: *id005
     to: *id006
-  cine_slam:
-  - word: Apollo
-    text: APOLLO.
 - template: viral_podcast
   act: 4
   say: Then the Greeks appear. The Hittites called them the Ahhiyawa, most likely Homer's Achaeans.
@@ -905,6 +908,9 @@ slides:
   shot:
     from: *id007
     to: *id008
+  cine_slam:
+  - word: Achaeans
+    text: ACHAEANS.
 - template: quote_cinematic
   act: 4
   say: Around 1250 BC, a Hittite king wrote to the king of the Ahhiyawa. Here is the line about Troy.
@@ -946,6 +952,9 @@ slides:
   image: b066-luwianseal.jpg
   title: A *Luwian* seal
   move: pan
+  cine_slam:
+  - word: Luwian
+    text: LUWIAN.
 - template: rehook_card
   act: 4
   say: A real city. A fire. A king called Alexander. A quarrel with the Greeks. Case closed?
@@ -1009,6 +1018,9 @@ slides:
   shot:
     from: *id003
     to: *id004
+  cine_slam:
+  - word: Paris
+    text: PARIS.
 - template: viral_podcast
   act: 5
   say: Now the fire. Troy Seven A burned around 1180 BC. But so did cities across the eastern Mediterranean.
@@ -1028,9 +1040,6 @@ slides:
   image: b074-medinet.jpg
   title: The *Sea Peoples*
   move: pull
-  cine_slam:
-  - word: Peoples
-    text: PEOPLES.
 - template: viral_podcast
   act: 5
   say: And here's the awkward part. By the time Troy Seven A burned, many Greek palaces had already been destroyed.
@@ -1053,6 +1062,9 @@ slides:
   shot:
     from: *id003
     to: *id004
+  cine_slam:
+  - word: say
+    text: SAY.
 - template: parallax_photo
   act: 5
   say: And grander Troy Six? It seems to have fallen to an earthquake. No victims were found in its ruins.
@@ -1072,9 +1084,6 @@ slides:
   shot:
     from: *id007
     to: *id008
-  cine_slam:
-  - word: Egypt
-    text: EGYPT.
 - template: viral_podcast
   act: 5
   say: And Thucydides believed in the war, but doubted that eleven hundred and eighty-six ships ever sailed.
@@ -1094,6 +1103,9 @@ slides:
   image: b009-venetus.jpg
   title: '*500 years* later'
   move: rise
+  cine_slam:
+  - word: years
+    text: YEARS.
 - template: viral_podcast
   act: 5
   say: Moses Finley listed Homer's mistakes. His heroes cremate their dead. Mycenaean chiefs built great tombs instead.
@@ -1116,9 +1128,6 @@ slides:
   shot:
     from: *id007
     to: *id008
-  cine_slam:
-  - word: evidence
-    text: EVIDENCE.
 - template: quote_cinematic
   act: 5
   say: And the chariots. Finley's verdict was brutal.
@@ -1141,36 +1150,43 @@ slides:
   shot:
     from: *id001
     to: *id002
+- template: kinetic_words
+  act: 5
+  say: Even at Troy, the experts fought.
+  text: The experts *fought*
+  image: b070-aiscales.jpg
+  retention: re-hook
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
 - template: viral_podcast
   act: 5
-  say: Even at Troy, the experts fought. In 2001 the Tübingen historian Frank Kolb accused Korfmann of misrepresenting his finds.
+  say: In 2001 the Tübingen historian Frank Kolb accused Korfmann of misrepresenting his finds.
   photo: b048-hisarlik2.jpg
-  text: Experts at *war*
+  text: Frank *Kolb*, 2001
   source: 'Wikipedia: Frank Kolb; Manfred Korfmann'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
   motion: pan-left
   shot:
     from: *id003
     to: *id004
-- template: parallax_photo
-  act: 5
-  say: The university held a two-day conference. More than eight hundred people came. Most specialists backed Korfmann. Kolb never agreed.
-  source: 'Wikipedia: Frank Kolb (February 2002 conference, more than 800 attendees)'
-  chapter_title: PART 4 · THE CASE FOR A LEGEND
-  image: b085-troymuseum2.jpg
-  title: 800 people, *no peace*
-  move: pan
 - template: viral_podcast
   act: 5
-  say: And one number cuts both ways. Only two or three percent of the lower city has ever been excavated.
+  say: The university held a two-day conference. More than eight hundred people came. Most specialists backed Korfmann. Kolb never agreed.
   photo: b085-troymuseum2.jpg
-  text: Only *2–3%* dug
+  text: 800 people, *no peace*
+  source: 'Wikipedia: Frank Kolb (February 2002 conference, more than 800 attendees)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  motion: zoom-in
+  shot:
+    from: *id005
+    to: *id006
+- template: parallax_photo
+  act: 5
+  say: And one number cuts both ways. Only two or three percent of the lower city has ever been excavated.
   source: 'Wikipedia: Troy (Troy VI: ''only 2–3% of the lower city had been'' excavated)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
-  shot:
-    from: *id007
-    to: *id008
+  image: b024-trench91.jpg
+  title: Only *2–3%* dug
+  move: pan
 - template: viral_podcast
   act: 5
   say: And the horse? The Iliad never mentions it. Its famous version comes from the Roman poet Virgil.
@@ -1299,9 +1315,6 @@ slides:
   shot:
     from: *id005
     to: *id006
-  cine_slam:
-  - word: Centuries
-    text: CENTURIES.
 - template: viral_podcast
   act: 6
   say: Homer's catalogue of ships names Greek towns, like Pylos, that lay in ruins by his day.
@@ -1399,6 +1412,9 @@ slides:
   shot:
     from: *id007
     to: *id008
+  cine_slam:
+  - word: kingdom
+    text: KINGDOM.
 - template: checklist_reveal
   act: 7
   say: A burned city, arrowheads, a quarrel over Wilusa, and Greek power nearby. Four clues, one troubled century.

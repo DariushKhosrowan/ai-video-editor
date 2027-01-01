@@ -306,79 +306,79 @@ images:
   ai: Cinematic still, 16:9 wide. A fleet of dozens of Bronze Age wooden galleys with square sails approaching a coastline at dawn, seen from far away,
     mist, golden light. No visible people, no text. Symbolic.
 - file: b085-troymuseum2.jpg
-  beat: 88
+  beat: 89
   subject: troymuseum2
   commons: File:Troy Museum 0079.jpg
   crop: blur
 - file: b086-virgil.jpg
-  beat: 90
+  beat: 91
   subject: virgil
   commons: File:RomanVirgilFolio101r.jpg
 - file: b087-mykonos.jpg
-  beat: 91
+  beat: 92
   subject: mykonos
   commons: File:Mykonos vase.jpg
 - file: b010-aihorse.jpg
-  beat: 92
+  beat: 93
   subject: ai_horse
   ai: Cinematic still, 16:9 wide. The giant shadow of a wooden horse cast across an ancient stone city wall at night by torchlight, only the shadow visible,
     smoke. No people, no faces, no text. Symbolic.
 - file: b089-boar.jpg
-  beat: 93
+  beat: 94
   subject: boar
   commons: File:Boars's tusk helmet NAMA6568 Athens Greece1.jpg
   crop: blur
 - file: b090-almatadema.jpg
-  beat: 94
+  beat: 95
   subject: almatadema
   commons: File:Sir Lawrence Alma-Tadema, English (born Netherlands) - A Reading from Homer - Google Art Project.jpg
 - file: b091-ailyre.jpg
-  beat: 95
+  beat: 96
   subject: ai_lyre
   ai: Cinematic still, 16:9 wide. A simple ancient Greek wooden lyre resting on a stone bench beside a glowing hearth fire in a dark room, evoking oral
     storytelling. No people, no hands, no text. Symbolic.
 - file: b092-lawrence.jpg
-  beat: 96
+  beat: 97
   subject: lawrence
   commons: File:Thomas Lawrence (1769-1830) - Homer Reciting his Poems - T01974 - Tate.jpg
 - file: b093-bouguereau.jpg
-  beat: 97
+  beat: 98
   subject: bouguereau
   commons: File:William-Adolphe Bouguereau (1825-1905) - Homer and his Guide (1874).jpg
   crop: blur
 - file: b094-priamdeath.jpg
-  beat: 99
+  beat: 100
   subject: priamdeath
   commons: File:Amphora death Priam Louvre F222.jpg
 - file: b096-boarivory.jpg
-  beat: 101
+  beat: 102
   subject: boarivory
   commons: File:Elephant or Hippopotamus Tooth Warrior Head Wearing Boar Tusk Helmets (3404330867).jpg
   crop: blur
 - file: b098-linearb.jpg
-  beat: 103
+  beat: 104
   subject: linearb
   commons: File:Linear B tablet from Nestor's Palace.jpg
   crop: blur
 - file: b100-homer2.jpg
-  beat: 105
+  beat: 106
   subject: homer2
   commons: File:Homer At the British Museum 2024 (3x4 cropped).jpg
   crop: blur
 - file: b104-eastgate2.jpg
-  beat: 109
+  beat: 110
   subject: eastgate2
   commons: File:Troja-Stadtmauer.jpg
 - file: b111-rubens.jpg
-  beat: 117
+  beat: 118
   subject: rubens
   commons: File:Peter Paul Rubens - Achilles slays Hector.jpg
 - file: b112-aryballos.jpg
-  beat: 118
+  beat: 119
   subject: aryballos
   commons: File:Trojan horse on Corinthian aryballos.jpg
 - file: b115-endshroud.jpg
-  beat: 121
+  beat: 122
   subject: endshroud
   local: /workspace/work/tol/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
   licence:
@@ -386,7 +386,7 @@ images:
     author: Asho History
     source: videos/shroud-of-turin-en/thumbnail.jpg
 - file: b115-endalex.jpg
-  beat: 121
+  beat: 122
   subject: endalex
   local: /workspace/work/troy/alex-thumb.jpg
   licence:
@@ -394,6 +394,6 @@ images:
     author: Asho History
     source: videos/alexander-two-memories-en/thumbnail.jpg
 - file: b115-troyhorsesite.jpg
-  beat: 121
+  beat: 122
   subject: troyhorse_site
   commons: File:Troy (and a trojan horse) (8709942456).jpg

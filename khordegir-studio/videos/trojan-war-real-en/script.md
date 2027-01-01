@@ -1,26 +1,26 @@
 # Was the Trojan War Real, or Just Homer?
 
-_1849 words · about 12:20 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1830 words · about 12:12 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE GOLD
 
-1873. Helen of Troy's jewels. Schliemann's name for the gold he dug from a hill in Turkey. He even photographed his wife wearing it. [pause] One problem. The gold was a thousand years too old for Helen. Was there a Trojan War? Or did Homer make it up? I'm Dariush, and this is Asho History. Archaeologists say Troy was real, and it burned.
+1873. Helen of Troy's jewels. Schliemann's name for the gold he dug from a Turkish hill. He even photographed his wife wearing it. [pause] One problem: it was a thousand years too old for Helen. Was there a Trojan War? Or did Homer make it up? I'm Dariush, and this is Asho History. Archaeologists say Troy was real, and burned.
 
-Hittite tablets name a king of Troy: Alaksandu. Historian Moses Finley called it fiction, start to finish. Real war or legend? Stay for my verdict, and a Hittite letter about Troy. Six parts. Both sides. One verdict.
+Hittite tablets name a king of Troy: Alaksandu. Historian Moses Finley called it fiction. Real war or legend? Stay for my verdict and a Hittite letter. Six parts. Both sides. One verdict.
 
 ## PART 1 · THE MAN WHO DUG UP HOMER
 
-Part one. How did we find Troy at all? By 1870, most scholars in Western Europe agreed that Troy had never existed. A few had wondered. As early as 1822, the Scottish journalist Charles Maclaren argued that a mound called Hisarlik was Troy. Two centuries earlier, Blaise Pascal had put it bluntly. Then came a rich German businessman with an obsession.
+Part one. How did we find Troy at all? By 1870, most European scholars agreed Troy had never existed. In 1822, a Scottish journalist, Charles Maclaren, had named a mound: Hisarlik. Two centuries earlier, Blaise Pascal had put it bluntly. Then came a rich German businessman with an obsession. Heinrich Schliemann had made a fortune in trade. In his forties, he retired to chase Homer's cities.
 
-Heinrich Schliemann had made a fortune in trade. In his forties, he retired to chase Homer's cities. But the man who pointed him to the right hill was an Englishman, Frank Calvert. Calvert's family owned part of a mound called Hisarlik, near the Dardanelles. He had already dug there. In 1870, Schliemann started cutting a huge trench straight through the mound.
+But the man who pointed him to the right hill was an Englishman, Frank Calvert. Calvert's family owned part of a mound called Hisarlik, near the Dardanelles. He had already dug there. In 1870, Schliemann started cutting a huge trench straight through the mound. He found not one city, but city on top of city, stacked like the pages of a book.
 
-He found not one city, but city on top of city, stacked like the pages of a book. Archaeologists now count nine main cities, and dozens of smaller phases, over four thousand years. And Schliemann was in a hurry. He believed Homer's Troy lay near the bottom. So he dug away much of what lay above it, without recording it.
+Archaeologists now count nine main cities, and dozens of smaller phases, over four thousand years. And Schliemann was in a hurry. He believed Homer's Troy lay near the bottom. So he dug away much of what lay above it, without recording it. Some of what he cut through may have been the very city he was looking for. Then, in 1873, the gold.
 
-Some of what he cut through may have been the very city he was looking for. Then, in 1873, the gold. Diadems, thousands of gold rings, silver vases. He named it Priam's Treasure, after Troy's king in the Iliad. His own account is pure theatre. While the men were eating and resting, he wrote, I cut out the treasure with a large knife.
+Diadems, thousands of gold rings, silver vases. He named it Priam's Treasure, after Troy's king in the Iliad. His own account is pure theatre. While the men were eating and resting, he wrote, I cut out the treasure with a large knife. He said his wife Sophia carried it off in her shawl. That part was invented. He later admitted Sophia was in Athens at the time, with her family, after her father's death.
 
-He said his wife Sophia carried it off in her shawl. That part was invented. He later admitted Sophia was in Athens at the time, with her family, after her father's death. He smuggled the hoard out of the Ottoman Empire, and the Ottoman government took him to court. Part of it went to Istanbul. Most of the rest went to Berlin, vanished in 1945, and resurfaced in a Moscow museum in the 1990s.
+He smuggled the hoard out of the Ottoman Empire, and the Ottoman government took him to court. Part of it went to Istanbul. Most of the rest went to Berlin, vanished in 1945, and resurfaced in a Moscow museum in the 1990s. And here's the twist. The layer where he found the gold is Troy Two. It ended around 2300 BC.
 
-And here's the twist. The layer where he found the gold is Troy Two. It ended around 2300 BC. Homer's war is set around 1200 BC. Homer himself sang centuries after that. The treasure is older than both. Schliemann had found a real, rich, ancient city. Just the wrong one, about a thousand years too early. So if Schliemann's Troy was the wrong Troy, was there a right one?
+Homer's war is set around 1200 BC. Homer himself sang centuries after that. The treasure is older than both. Schliemann had found a real, rich, ancient city. Just the wrong one, about a thousand years too early. So if Schliemann's Troy was the wrong Troy, was there a right one?
 
 ## PART 2 · THE CASE FOR A REAL WAR
 
@@ -36,7 +36,7 @@ Even the landscape fits. In 2001, geologists John Kraft and John Luce reported t
 
 Part three. Did Troy's neighbours write about it? In central Anatolia stood Hattusa, capital of the Hittite Empire. Its archives held thousands of clay tablets. Those tablets mention a kingdom in the far west called Wilusa. And a place called Taruisa. The texts place Wilusa in the far northwest, beyond a river called the Seha. Hisarlik is the only big Bronze Age city known there.
 
-Say them slowly. Wilusa, Wilios, Ilios. Taruisa, Troia. In Homer's Greek, Troy is also Ilios, once said Wilios. That's where the Iliad gets its name. Around 1280 BC, a Hittite king signed a treaty with the ruler of Wilusa. His name was Alaksandu. And in the Iliad, Prince Paris of Troy has a second name. Alexandros. The treaty even calls on a god of Wilusa named Apaliunas. In the Iliad, Apollo is Troy's great protector.
+Say them slowly. Wilusa, Wilios, Ilios. Taruisa, Troia. In Homer's Greek, Troy is also Ilios, once said Wilios. That's where the Iliad gets its name. Around 1280 BC, a Hittite king signed a treaty with the ruler of Wilusa. His name was Alaksandu. And in the Iliad, Prince Paris of Troy has a second name. Alexandros. Coincidence? The treaty even calls on a god of Wilusa named Apaliunas. In the Iliad, Apollo is Troy's great protector.
 
 Then the Greeks appear. The Hittites called them the Ahhiyawa, most likely Homer's Achaeans. Around 1250 BC, a Hittite king wrote to the king of the Ahhiyawa. Here is the line about Troy. A quarrel over Troy, with the Greeks involved, in the right century. For believers, this is the smoking gun. A later letter even mentions a king of Wilusa, Walmu, driven from his throne.
 
