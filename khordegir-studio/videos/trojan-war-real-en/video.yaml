@@ -129,17 +129,17 @@ youtube:
 
     0:00 The gold that was too old
 
-    0:36 The man who dug up Homer
+    0:37 The man who dug up Homer
 
-    3:07 The case for a real war
+    3:08 The case for a real war
 
-    4:56 The Hittite letters
+    4:57 The Hittite letters
 
-    6:32 The case for a legend
+    6:33 The case for a legend
 
-    9:04 Can a poem remember?
+    9:05 Can a poem remember?
 
-    10:29 The verdict
+    10:30 The verdict
 
 
     Sources
@@ -187,12 +187,12 @@ youtube:
     #trojanwar #history #asho'
   chapters:
   - 0:00 The gold that was too old
-  - 0:36 The man who dug up Homer
-  - 3:07 The case for a real war
-  - 4:56 The Hittite letters
-  - 6:32 The case for a legend
-  - 9:04 Can a poem remember?
-  - 10:29 The verdict
+  - 0:37 The man who dug up Homer
+  - 3:08 The case for a real war
+  - 4:57 The Hittite letters
+  - 6:33 The case for a legend
+  - 9:05 Can a poem remember?
+  - 10:30 The verdict
 slides:
 - template: viral_podcast
   act: 1
@@ -216,7 +216,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: Schliemann's name for the gold he dug from a Turkish hill.
+  say: Schliemann's name for the gold he dug from a hill in Turkey.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -248,7 +248,7 @@ slides:
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
-  start: 4
+  start: 6
   retention: hook-consequence
   writer_note: ON CAMERA, eye contact. Full pause first, then hit *a thousand years*.
   source: 'Troy II (c. 2550–2300 BC) vs the traditional war c. 1250–1180 BC (Wikipedia: Troy; Historicity of the Iliad: ''a millennium too early'')'
@@ -272,7 +272,7 @@ slides:
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
-  start: 10
+  start: 12
   chapter_title: THE GOLD
 - template: viral_podcast
   act: 1
@@ -400,7 +400,7 @@ slides:
     to: *id006
 - template: viral_podcast
   act: 2
-  say: Heinrich Schliemann had made a fortune in trade. In his forties, he retired to chase Homer's cities.
+  say: Heinrich Schliemann had made a fortune in trade. By his forties, he was free to chase Homer's cities.
   photo: b017-schliemann40.jpg
   text: A fortune, then *Homer*
   source: 'Wikipedia: Heinrich Schliemann (wealthy enough to retire by 1858; Troy from 1868)'
@@ -662,7 +662,7 @@ slides:
   move: pan
 - template: annotate_text
   act: 3
-  say: He even found a weaker stretch of wall. In the Iliad, Hector's wife warns of a place where the wall can be climbed.
+  say: Dörpfeld even found a weaker stretch of wall. In the Iliad, Hector's wife warns of a place where the wall can be climbed.
   text: Station the army by the fig tree, where the city is most open to attack, and the wall can be scaled.
   marks:
   - phrase: most open to attack
@@ -1390,7 +1390,7 @@ slides:
   chapter_title: PART 6 · THE VERDICT
 - template: kinetic_text
   act: 7
-  say: The city is certain. A big, walled city stood at Hisarlik, and the Hittites knew it as Wilusa.
+  say: The city is certain. A big, walled city stood at Hisarlik, and most scholars agree the Hittites called it Wilusa.
   image: b104-eastgate2.jpg
   text: 'The city: *certain*'
   align: start
@@ -1486,7 +1486,7 @@ slides:
   chapter_title: PART 6 · THE VERDICT
 - template: viral_podcast
   act: 7
-  say: So Homer didn't exactly lie. He inherited a memory, and turned it into the greatest story Europe ever told.
+  say: So Homer didn't exactly lie. He inherited a memory, and turned it into one of the greatest stories Europe ever told.
   photo: b111-rubens.jpg
   text: He inherited a *memory*
   chapter_title: PART 6 · THE VERDICT

@@ -1,16 +1,16 @@
 # Was the Trojan War Real, or Just Homer?
 
-_1830 words · about 12:12 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1836 words · about 12:14 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE GOLD
 
-1873. Helen of Troy's jewels. Schliemann's name for the gold he dug from a Turkish hill. He even photographed his wife wearing it. [pause] One problem: it was a thousand years too old for Helen. Was there a Trojan War? Or did Homer make it up? I'm Dariush, and this is Asho History. Archaeologists say Troy was real, and burned.
+1873. Helen of Troy's jewels. Schliemann's name for the gold he dug from a hill in Turkey. He even photographed his wife wearing it. [pause] One problem: it was a thousand years too old for Helen. Was there a Trojan War? Or did Homer make it up? I'm Dariush, and this is Asho History. Archaeologists say Troy was real, and burned.
 
 Hittite tablets name a king of Troy: Alaksandu. Historian Moses Finley called it fiction. Real war or legend? Stay for my verdict and a Hittite letter. Six parts. Both sides. One verdict.
 
 ## PART 1 · THE MAN WHO DUG UP HOMER
 
-Part one. How did we find Troy at all? By 1870, most European scholars agreed Troy had never existed. In 1822, a Scottish journalist, Charles Maclaren, had named a mound: Hisarlik. Two centuries earlier, Blaise Pascal had put it bluntly. Then came a rich German businessman with an obsession. Heinrich Schliemann had made a fortune in trade. In his forties, he retired to chase Homer's cities.
+Part one. How did we find Troy at all? By 1870, most European scholars agreed Troy had never existed. In 1822, a Scottish journalist, Charles Maclaren, had named a mound: Hisarlik. Two centuries earlier, Blaise Pascal had put it bluntly. Then came a rich German businessman with an obsession. Heinrich Schliemann had made a fortune in trade. By his forties, he was free to chase Homer's cities.
 
 But the man who pointed him to the right hill was an Englishman, Frank Calvert. Calvert's family owned part of a mound called Hisarlik, near the Dardanelles. He had already dug there. In 1870, Schliemann started cutting a huge trench straight through the mound. He found not one city, but city on top of city, stacked like the pages of a book.
 
@@ -24,7 +24,7 @@ Homer's war is set around 1200 BC. Homer himself sang centuries after that. The 
 
 ## PART 2 · THE CASE FOR A REAL WAR
 
-Part two. What if Homer remembered something real? Schliemann's architect, Wilhelm Dörpfeld, looked higher up the mound, in the layer now called Troy Six. There he found massive sloping walls, tall towers and great gates. And those walls were patched again and again. Korfmann saw a city that was attacked repeatedly, and kept rebuilding its defences. He even found a weaker stretch of wall. In the Iliad, Hector's wife warns of a place where the wall can be climbed.
+Part two. What if Homer remembered something real? Schliemann's architect, Wilhelm Dörpfeld, looked higher up the mound, in the layer now called Troy Six. There he found massive sloping walls, tall towers and great gates. And those walls were patched again and again. Korfmann saw a city that was attacked repeatedly, and kept rebuilding its defences. Dörpfeld even found a weaker stretch of wall. In the Iliad, Hector's wife warns of a place where the wall can be climbed.
 
 In the 1930s the American Carl Blegen dug again, slowly, layer by layer. Just above Troy Six, he found a crowded city, now called Troy Seven A. And it had burned. It burned around 1180 BC. Ancient Greek scholars, like Eratosthenes, dated the fall of Troy to 1184. I find that the most striking coincidence in the whole story. From 1988, Manfred Korfmann's team added more. Bronze arrowheads. Burned human remains. Heaps of sling stones.
 
@@ -66,10 +66,10 @@ And the name Achilles appears on Mycenaean clay tablets, written in Linear B. So
 
 ## PART 6 · THE VERDICT
 
-Part six. What does the evidence really say? Here's my verdict, and it's my judgment, not a fact. Troy was real. A war at Troy was probably real. Homer's Trojan War was not. The city is certain. A big, walled city stood at Hisarlik, and the Hittites knew it as Wilusa. Conflict is likely. The letters show trouble over Wilusa, with Greeks involved, in the twelve hundreds BC.
+Part six. What does the evidence really say? Here's my verdict, and it's my judgment, not a fact. Troy was real. A war at Troy was probably real. Homer's Trojan War was not. The city is certain. A big, walled city stood at Hisarlik, and most scholars agree the Hittites called it Wilusa. Conflict is likely. The letters show trouble over Wilusa, with Greeks involved, in the twelve hundreds BC.
 
 The Hittites treated Wilusa as a real kingdom, with treaties, kings and gods. That's not how anyone writes about a myth. A burned city, arrowheads, a quarrel over Wilusa, and Greek power nearby. Four clues, one troubled century. But a ten-year siege, a thousand ships, Achilles, Helen and the horse? That's poetry. Nothing in the ground shows it. Even Korfmann, the great defender, only went this far.
 
-What would change my mind? A tablet from Troy itself, or a text from the time, that names a Greek siege. So far, nobody has found one. Put the two piles side by side. One holds a real city and a real quarrel. The other holds a poem written five centuries late. So Homer didn't exactly lie. He inherited a memory, and turned it into the greatest story Europe ever told.
+What would change my mind? A tablet from Troy itself, or a text from the time, that names a Greek siege. So far, nobody has found one. Put the two piles side by side. One holds a real city and a real quarrel. The other holds a poem written five centuries late. So Homer didn't exactly lie. He inherited a memory, and turned it into one of the greatest stories Europe ever told.
 
 I'll admit it. Part of me wanted the wooden horse to be real. And Schliemann's gold? Wrong city, wrong millennium. But it sent the world back to dig. Now it's your turn. The Trojan War: a real war Homer remembered, or a legend he invented? Pick a side in the comments.
