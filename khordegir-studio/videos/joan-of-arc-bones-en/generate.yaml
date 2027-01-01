@@ -291,10 +291,10 @@ images:
   beat: 80
   subject: patrois
   commons: File:Isidore Patrois, Jeanne d'Arc prisonnière à Compiègne, 1864 (Musée des beaux-arts d'Orléans).jpg
-- file: b081-gillot.jpg
+- file: b081-ermite.jpg
   beat: 81
-  subject: gillot
-  commons: File:Joan of Arc in prison, by Gillot Saint-Evre.jpg
+  subject: ermite
+  commons: File:Jeanne d'Arc consultant l'ermite de Vaucouleurs sur la mission qu'elle doit accomplir (Louvre, INV 7479).jpg
 - file: b082-aiscales.jpg
   beat: 82
   subject: ai_scales
