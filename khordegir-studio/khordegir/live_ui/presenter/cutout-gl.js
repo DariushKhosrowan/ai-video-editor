@@ -129,7 +129,7 @@
       float k = (1.0 - u_temporal) + u_temporal * ss(0.015 * u_mscale, 0.06 * u_mscale, d);
       a = p.r + k * (a - p.r);
     }
-    o = vec4(a, y, 0.0, 1.0);
+    o = vec4(a, u_lamp > 0.0 ? yl : y, 0.0, 1.0);
   }`;
   const FS_COMP = HEAD + `
   uniform sampler2D u_cam, u_alpha, u_plate, u_bg, u_dnc; uniform vec2 u_px, u_out; uniform vec4 u_rect; uniform float u_dnMix;
@@ -556,6 +556,7 @@
   uniform sampler2D u_cam, u_mask, u_plate, u_noise, u_prev; uniform vec2 u_px, u_mpx; uniform vec3 u_gains;
   uniform int u_mirror, u_hasMask, u_hasPlate, u_hasNoise, u_hasPrev; uniform float u_plateW, u_s0, u_temporal, u_mlo, u_mhi, u_sens;
   uniform float u_bandT, u_bs, u_colorT, u_plateAgree, u_lag, u_keyT, u_mfl;
+  uniform float u_lamp, u_roomY;   // Dark room + lamp capture (phase 4b): how much, and the dark room's brightness
   uniform sampler2D u_mask2; uniform vec4 u_roi; uniform int u_hasRoi;
   uniform sampler2D u_flow; uniform int u_hasFlow;
   // the hair-aware band's 16 taps: 8 directions × 2 radii, processing pixels at 640 wide (presenter_ml.BAND_TAPS)
@@ -723,6 +724,21 @@
         L -= u_lag * moving * edge * 14.0 * room;
         //GROW
       }
+    }
+    // Dark room + lamp (phase 4b; presenter_ml.lamp_logit mirrors it): only he is lit. A low-light temporal denoise of
+    // the luma first (still pixels average with the last frame), then a luminance cue: lit pixels right next to the
+    // person model are him (lamp-lit hair, shoulders); far from him everything is room — even a bright lamp or window;
+    // dark AND unsure near him is room; and the person model's confidence beats darkness — dark hair / a black sweater
+    // the model is sure of are kept however dark they are.
+    float yl = y;
+    if (u_lamp > 0.0) {
+      if (u_hasPrev == 1) { float dv = y - pv.g; yl = mix(y, pv.g, 0.6 * exp(-dv * dv / (0.03 * 0.03))); }
+      float mq = mk(qm), dl = mq;
+      for (int i = 0; i < 8; i++) dl = max(dl, mk(qm + floor(BT[i] * u_bs + 0.5) * u_px));
+      float lit = ss(u_roomY * 1.6 + 0.02, u_roomY * 2.6 + 0.07, yl);
+      float near = ss(0.03, 0.3, dl), conf = ss(0.5, 0.8, mq);
+      float Ll = 4.0 * lit * near * (1.0 - conf) - 6.0 * (1.0 - near) - 3.0 * (1.0 - lit) * (1.0 - ss(0.2, 0.5, mq)) * near;
+      L = mix(L, max(L + Ll, 6.0 * conf - 3.0), u_lamp);
     }
     float a = 1.0 / (1.0 + exp(-L));
     if (u_hasMask == 0 && u_hasPlate == 0) a = 0.0;
@@ -1192,6 +1208,14 @@
       }
       const st = { bbox: x1 > x0 ? [x0, y0, x1, y1] : null, coverage: sa / (32 * 18), fg: fg.map((v) => v / Math.max(sa, 1e-3)), wall: wall.map((v) => v / Math.max(sw, 1e-3)) };
       if (st.bbox) this.box = [st.bbox[0], st.bbox[1], st.bbox[2] - st.bbox[0], st.bbox[3] - st.bbox[1]];
+      // Dark room + lamp: the room's brightness (outside him) and his, for the luminance cue and Auto-detect
+      { const Yf = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], ry = Yf(st.wall), py = Yf(st.fg);
+        this.roomY = this.roomY == null ? ry : this.roomY * 0.7 + ry * 0.3;
+        // auto: a dim room with him clearly brighter than it (hysteresis: on < 0.12 / off > 0.18)
+        const lampish = st.coverage > 0.03 && py > Math.max(0.08, 2.0 * this.roomY);
+        if (!this.lampAuto && this.roomY < 0.12 && lampish) this.lampAuto = true;
+        else if (this.lampAuto && (this.roomY > 0.18 || !lampish)) this.lampAuto = false;
+        st.roomY = +this.roomY.toFixed(3); st.personY = +py.toFixed(3); st.lamp = this.lampOn(); }
       // auto colour match: the wall is white → per-channel gains; the person's brightness → the set's subject level
       const m = this.p.autoMatch;
       if (this.p.matte !== "key") {
@@ -1316,6 +1340,7 @@
       const mco = this.maskModel === "multiclass" ? 0.1 : 0;
       gl.uniform1f(P.u.u_mlo, (p.mlLo == null ? 0.2 : +p.mlLo) - mco); gl.uniform1f(P.u.u_mhi, (p.mlHi == null ? 0.8 : +p.mlHi) - mco);
       gl.uniform1f(P.u.u_sens, p.sensitivity || 1);
+      gl.uniform1f(P.u.u_lamp, this.lampOn()); gl.uniform1f(P.u.u_roomY, Math.max(0.005, Math.min(0.25, this.roomY == null ? 0.06 : this.roomY)));
       gl.uniform1f(P.u.u_bandT, p.bandTight == null ? 1 : +p.bandTight); gl.uniform1f(P.u.u_bs, this.pw / 640);
       gl.uniform1f(P.u.u_colorT, p.colorChoke == null ? 1 : +p.colorChoke); gl.uniform1f(P.u.u_keyT, p.colorKey == null ? 1 : +p.colorKey); gl.uniform1f(P.u.u_mfl, p.maskFloor === 0 ? 0 : (this.maskFloorV || 0)); gl.uniform1f(P.u.u_plateAgree, this.plateAgree == null ? 0.5 : this.plateAgree);
       const nxt = M.cur === M.a ? M.b : M.a;
@@ -1422,6 +1447,8 @@
         reason: !this.plateStale ? "" : this.plateForced ? this.plateForced : drift > 0.7 || Math.abs(Math.log2(gm)) > 0.8 ? "the light changed a lot" : "the camera moved or the room changed" };
     }
     stats() { return this.lastStats; }
+    /** Dark room + lamp capture: 1 = on (params.capture "dark-room"), auto = when the room is dim and he is lit. */
+    lampOn() { const c = this.p.capture; return c === "dark-room" ? 1 : c === "auto" && this.lampAuto ? 1 : 0; }
     composite() {
       const gl = this.gl, p = this.p, P = this.P.comp, cw = this.canvas.width, ch = this.canvas.height;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cw, ch);

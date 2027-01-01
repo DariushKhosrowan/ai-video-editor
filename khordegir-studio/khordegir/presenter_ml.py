@@ -864,6 +864,50 @@ def load_engine(engine: str, log: Callable[[str], None], seg_model: str = "auto"
     return "key", None
 
 
+def lamp_logit(L: np.ndarray, m: np.ndarray, y: np.ndarray, prev_y: Optional[np.ndarray], room_y: float, pw: int,
+               amount: float = 1.0) -> Tuple[np.ndarray, np.ndarray]:
+    """Dark room + lamp capture (docs/CAMERA-SETTINGS-PLAN.md phase 4b; cutout-gl.js FS_MLFUSE u_lamp): only he is lit.
+    Low-light temporal denoise of the luma (still pixels average with the last frame's denoised luma), then the
+    luminance cue: lit pixels right next to the person model are him, far from him everything is room (even a lamp or a
+    window), dark AND unsure near him is room, and the model's confidence beats darkness (dark hair / a black sweater it
+    is sure of stay). → (new logit, the denoised luma to keep for the next frame)."""
+    yl = y
+    if prev_y is not None and prev_y.shape == y.shape:
+        dv = y - prev_y
+        yl = y + (prev_y - y) * (0.6 * np.exp(-dv * dv / (0.03 * 0.03)))
+    # the 8 near taps of the band (5 px at 640 wide), as the shader's BT[0..7]
+    bs = pw / 640.0
+    dl = m.copy()
+    for dx, dy in BAND_TAPS[:8]:
+        ox, oy = int(np.floor(dx * bs + 0.5)), int(np.floor(dy * bs + 0.5))
+        dl = np.maximum(dl, np.roll(np.roll(_edge_pad_shift(m, ox, oy), 0, 0), 0, 1))
+    ry = float(np.clip(room_y, 0.005, 0.25))
+    lit = ss(ry * 1.6 + 0.02, ry * 2.6 + 0.07, yl)
+    near = ss(0.03, 0.3, dl)
+    conf = ss(0.5, 0.8, m)
+    Ll = 4.0 * lit * near * (1 - conf) - 6.0 * (1 - near) - 3.0 * (1 - lit) * (1 - ss(0.2, 0.5, m)) * near
+    out = np.maximum(L + Ll, 6.0 * conf - 3.0)
+    return (L + (out - L) * float(amount)).astype(F32), yl.astype(F32)
+
+
+def _edge_pad_shift(a: np.ndarray, ox: int, oy: int) -> np.ndarray:
+    """a sampled at (x + ox, y + oy) with the edge clamped (the shader's CLAMP_TO_EDGE)."""
+    h, w = a.shape
+    ys = np.clip(np.arange(h) + oy, 0, h - 1)
+    xs = np.clip(np.arange(w) + ox, 0, w - 1)
+    return a[ys][:, xs]
+
+
+def lamp_auto(room_y: float, person_y: float, coverage: float, on: bool) -> bool:
+    """Capture Auto-detect (cutout-gl.js _stats): a dim room with him clearly brighter than it. Hysteresis."""
+    lampish = coverage > 0.03 and person_y > max(0.08, 2.0 * room_y)
+    if not on and room_y < 0.12 and lampish:
+        return True
+    if on and (room_y > 0.18 or not lampish):
+        return False
+    return on
+
+
 # ------------------------------------------------------------------------------------------------ the matte
 class MlMatter:
     """Stateful export matte, mirror of KhCutout._mlMatte (+ _plateStats gains). ``alpha(frame, mask)`` → alpha at the
@@ -887,6 +931,9 @@ class MlMatter:
         self._noise = None
         self.plate_off = 0.5
         self.n = 0
+        self.lamp_y: Optional[np.ndarray] = None   # Dark room + lamp: the denoised luma
+        self.room_y: Optional[float] = None
+        self.lamp_on = False
 
     def _proc(self, frame: np.ndarray) -> Tuple[int, int]:
         h, w = frame.shape[:2]
@@ -973,6 +1020,17 @@ class MlMatter:
         if kt > 0 and mask is not None and not soft_model:
             tgt, wk = color_key(m, cam, pw, mfl)
             L = L + (tgt - L) * (kt * wk)
+        cap = str(p.get("capture") or "")
+        if cap in ("dark-room", "auto") and mask is not None:
+            # the room's and his brightness (outside / inside the model's person), smoothed as live (_stats)
+            far = mt.grey_dilate(m, max(2, pw // 40)) < 0.06
+            ry = float(y[far].mean()) if far.sum() > 50 else 0.06
+            inside = m > 0.5
+            py = float(y[inside].mean()) if inside.sum() > 50 else 0.0
+            self.room_y = ry if self.room_y is None else self.room_y * 0.7 + ry * 0.3
+            self.lamp_on = lamp_auto(self.room_y, py, float(inside.mean()), self.lamp_on)
+            if cap == "dark-room" or self.lamp_on:
+                L, self.lamp_y = lamp_logit(L, m, y, self.lamp_y, self.room_y, pw)
         a = 1.0 / (1.0 + np.exp(-L))
         if mask is None and self.plate_full is None:
             a = np.zeros_like(a)

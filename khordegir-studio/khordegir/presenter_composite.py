@@ -637,6 +637,8 @@ class Renderer:
             model.reset()
         self.matte_kind = self.engine
         self.ml = pml.MlMatter(plate=plate, noise=noise)
+        # Dark room + lamp capture: the take's choice, else the project's presenter_capture (live: presenter-layer lookParams)
+        self.capture = ps.capture_mode(self.params.get("capture") or "") or ps.capture_mode(data)
         self.room = pml.RoomBlur()
         self.whole = 0.0
         self.lost = 0
@@ -784,6 +786,7 @@ class Renderer:
         if use_ml:
             # the live engine's person-model matte (presenter_ml.py): fused with the scan, motion-aware, guided
             self.ml.p.update({k: v for k, v in lk.ml.items() if v is not None})
+            self.ml.p["capture"] = self.capture
             if self.engine == "bmv2" and getattr(self.model, "used", "") == "bmv2" and seg is not None:
                 # BMV2's own alpha at full resolution, as it is (our guided filter on top made its edges worse, P8)
                 a = seg if seg.shape == cam.shape[:2] else mt.resize(seg, cam.shape[1], cam.shape[0])

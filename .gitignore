@@ -30,3 +30,6 @@ config/google_oauth_client.json
 
 # Presenter Studio set layers (mid / fg depth layers) are shipped assets
 !khordegir-studio/khordegir/assets/presenter/sets/*/*.png
+
+# Local before/after screenshots (camera/presenter work): never committed
+/shots/

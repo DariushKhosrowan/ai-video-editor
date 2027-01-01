@@ -267,3 +267,62 @@ def person_like_rgba(w: int = 1280, h: int = 720, t: float = 1.0, seed: int = 7)
     s = Synth(w=w, h=h, seed=seed)
     f = s.frame(t)
     return f["image"], f["alpha"]
+
+
+@dataclass
+class LampRoomSynth(DarkRoomSynth):
+    """"Dark room + lamp" (docs/CAMERA-SETTINGS-PLAN.md phase 4b): the owner zoomed in with a **desk lamp on him**
+    (warm, 45° from the left, a little above eye level), the rest of the room dark and dim — **no white wall, no
+    calibration**. A **dark sweater and dark hair** a few code values from the dark room, a **lit lampshade** in the
+    background (bright, but not him), ISO noise, a gently drifting auto exposure. Exact ground truth."""
+    noise: float = 0.024
+    exposure_drift: float = 0.08
+    wb_drift: float = 0.03
+    JACKET = np.array([0.045, 0.042, 0.048], F32)  # a dark sweater — the room's own level
+    SHIRT = np.array([0.07, 0.065, 0.07], F32)
+    SKIN = np.array([0.62, 0.48, 0.40], F32)       # lamp-lit skin (the lamp is the key light)
+    HAIR = np.array([0.030, 0.026, 0.024], F32)
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        X, Y, w, h = self.xx, self.yy, self.w, self.h
+        room = self.wall * 0.55                         # dimmer than the monitor-lit room
+        # a lit lampshade top right (a practical in the background — bright, and not him)
+        shade = ((X / w - 0.86) / 0.05) ** 2 + ((Y / h - 0.22) / 0.07) ** 2 < 1
+        room[shade] = np.array([0.78, 0.62, 0.38], F32)
+        halo = np.exp(-(((X / w - 0.86) ** 2) / 0.006 + ((Y / h - 0.24) ** 2) / 0.012))[..., None]
+        room = room + halo * np.array([0.18, 0.12, 0.06], F32)
+        self.wall = np.clip(room, 0, 1).astype(F32)
+
+    def frame(self, t: float, rng: Optional[np.random.Generator] = None) -> Dict[str, np.ndarray]:
+        L = self.layers(t)
+        a = L["alpha"][..., None]
+        # the lamp: warm, from the upper left, falling off across him (face bright, the sweater low in the frame dim)
+        d = np.sqrt(((self.xx - 0.30 * self.w) / self.w) ** 2 + ((self.yy - 0.10 * self.h) / self.h) ** 2)
+        lit = np.clip(1.25 - 1.3 * d, 0.35, 1.2)[..., None] * np.array([1.05, 1.0, 0.9], F32)
+        fg = L["fg"] * lit
+        img = (fg * a + self.wall * (1 - a)) * self._cam(t)
+        r = rng or self.rng
+        y = img.mean(-1, keepdims=True)
+        sig = self.noise * (0.35 + np.sqrt(np.clip(y, 0, 1)))
+        img = img + self._noise(r, img.shape[:2] + (1,)) * sig + self._noise(r, img.shape) * sig * 0.6
+        L["image"] = np.clip(img, 0, 1).astype(F32)
+        L["seg"] = self.fake_segmentation(L["alpha"], t, dark=True)
+        return L
+
+    def fake_segmentation(self, alpha: np.ndarray, t: float, size: Tuple[int, int] = (256, 144), dark: bool = False) -> np.ndarray:
+        """The small person model on a dark, lamp-lit frame: unsure on the dark sweater (0.6–0.7), a soft spill onto the
+        dark room round his shoulders (0.3–0.55), and a false guess on the bright lampshade in the background."""
+        from .matting import gauss, resize
+        m = Synth.fake_segmentation(self, alpha, t, size)
+        mw, mh = size
+        yy, xx = np.mgrid[0:mh, 0:mw].astype(F32)
+        L = self.layers(t)
+        fgl = resize((L["fg"] @ np.array([0.299, 0.587, 0.114], F32)).astype(F32), mw, mh)
+        dark_me = (fgl < 0.12) & (m > 0.5)
+        m = np.where(dark_me, m * 0.68, m)                                   # unsure on the dark sweater
+        spill = np.clip(gauss((m > 0.3).astype(F32), 3.0) * 1.1, 0, 1) * (yy > 0.45 * mh)
+        m = np.maximum(m, spill * 0.55)                                      # spill onto the dark room at the shoulders
+        lamp = np.exp(-(((xx / mw - 0.86) ** 2) / 0.003 + ((yy / mh - 0.22) ** 2) / 0.006))
+        m = np.maximum(m, lamp * 0.62)                                       # the lampshade "looks like a head"
+        return np.clip(m, 0, 1).astype(F32)

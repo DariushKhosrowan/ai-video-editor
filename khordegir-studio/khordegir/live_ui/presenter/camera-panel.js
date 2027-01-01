@@ -117,8 +117,25 @@
     if (P.cam) P.cam.release();
     P.stream = null;
   }
+  // Capture: White wall | Dark room + lamp | Auto-detect (video.yaml presenter_capture is the project's default)
+  function captureNow() { return P.state.params.capture || P.projCapture || "white-wall"; }
+  function setCapture(mode) {
+    const ch = { capture: mode, room: mode === "dark-room" ? "dark" : mode === "auto" ? "auto" : "wall" };
+    if (mode === "dark-room" && !P.state.params.cutout) { ch.cutout = true; say("Dark room + lamp: Background removal on — the room around you is removed"); }
+    else say(mode === "dark-room" ? "Dark room + lamp" : mode === "auto" ? "Capture: Auto-detect (dark room + lamp when the room is dim and you are lit)" : "Capture: White wall");
+    setParams(ch);
+  }
+  function renderCapture() {
+    if (!P.el) return;
+    const c = captureNow(), ls = layer() && layer().status ? layer().status() : null;
+    P.el.querySelectorAll("[data-capture]").forEach((b) => { b.classList.toggle("on", b.dataset.capture === c); b.setAttribute("aria-checked", b.dataset.capture === c ? "true" : "false"); });
+    const lamp = ls && ls.lamp;
+    $("cpCaptureStat").textContent = c === "dark-room" ? "Only you are kept: what your lamp lights next to you and what the person model is sure is you. Background: keep your room dimmed (Background → Your room — dimmed) or replace it (Dark studio, Black, any look)." + (P.state.params.cutout ? "" : " Background removal is off — turn it on to remove the room.")
+      : c === "auto" ? (lamp ? "Auto: dark room + lamp detected — only you are kept." : "Auto: white wall (switches to dark room + lamp when the room is dim and you are lit).") : "";
+  }
   // Camera settings (camera-settings.js): mounted the first time it is opened
   function setParams(change) {
+    if (change && change.capture === "dark-room" && !P.state.params.cutout && change.cutout == null) change = Object.assign({ cutout: true }, change);
     Object.entries(change || {}).forEach(([k, v]) => { if (v === null || v === undefined) delete P.state.params[k]; else P.state.params[k] = v; });
     persist(); post({ params: P.state.params }); render(); previewRefresh();
   }
@@ -187,6 +204,7 @@
       : P.state.enabled ? "Opening the camera…" : "The camera opens when you turn the cutout on (or press Test camera).";
     if (c && c.warn) st.textContent = "⚠ " + c.warn;
     $("cpCamProj").checked = !!P.projCam;
+    renderCapture();
   }
   async function lockExposure(on) {
     const s = await ensureStream().catch(() => null), t = s && s.getVideoTracks()[0];
@@ -400,6 +418,12 @@
         <div class="row" style="margin-top:4px"><button type="button" class="chip" id="cpCamTest">Test camera</button>
           <button type="button" class="chip" id="cpCamAllow" hidden title="The browser shows camera names only after you allow the camera once">Allow camera (show names)</button>
           <label class="toggle" style="font-weight:400" title="Keep this camera and its settings for this project only (presenter/camera.json); other projects keep the global choice"><input type="checkbox" id="cpCamProj"> Remember for this project</label></div>
+        <div class="row" id="cpCapture" role="radiogroup" aria-label="Capture" data-feature="record.capture_mode" style="margin-top:6px">
+          <span class="stat" style="margin-right:4px">Capture:</span>
+          <button type="button" class="chip" data-capture="white-wall" title="You in front of a plain, lit (white) wall — the classic setup">White wall</button>
+          <button type="button" class="chip" data-capture="dark-room" title="A lamp on you, the rest of the room dark and dim: the Studio keeps what the lamp lights next to you and what the person model is sure is you (dark hair, a black sweater), and removes the rest — turns Background removal on">Dark room + lamp</button>
+          <button type="button" class="chip" data-capture="auto" title="Picks Dark room + lamp by itself when the room is dim and you are lit">Auto-detect</button></div>
+        <div class="stat" id="cpCaptureStat"></div>
         <details id="cpCamSet" data-feature="record.camera_settings"><summary>Camera settings — resolution, exposure, white balance, focus, picture, recording</summary><div id="cpCamSetBody"></div></details>
         <div class="stat" id="cpCamNone" hidden>No camera found — plug one in; it appears here by itself.</div>
 </section>
@@ -442,7 +466,7 @@
       <section><h4>Background</h4><select id="cpBg" style="width:100%">
           <option value="">The look's own</option><option value="room-blur">Your room, softly blurred (default when talking)</option><option value="room-dim">Your room — dimmed, quieted &amp; blurred</option><option value="dark-studio">Dark studio — a real dim room</option><option value="set:dark-studio-warm">Dark studio — warm lamp</option><option value="set:dark-studio-cool">Dark studio — cool</option><option value="neutral">Neutral — warm-grey paper backdrop</option><option value="black">Black — clean deep black</option><option value="stage">The slide (sharp)</option><option value="stage-blur">The slide, depth-blurred</option>
           <option value="set:calm-study">Set: Calm study</option><option value="set:library-window">Set: Library by window</option><option value="set:modern-studio">Set: Modern studio</option>
-          <option value="#101418">Plain dark</option><option value="#f2efe8">Plain light</option><option value="custom">Image / video from the project…</option></select>
+          <option value="#000000">Black</option><option value="#101418">Plain dark</option><option value="#f2efe8">Plain light</option><option value="custom">Image / video from the project…</option></select>
         <input type="text" id="cpBgFile" placeholder="img/room.jpg or loops/fire.mp4 (in the project folder)" hidden style="width:100%;margin-top:6px"></section>
       <section><h4>View</h4><div class="row" id="cpViews"><button type="button" class="chip" data-view="cutout">Cutout</button><button type="button" class="chip" data-view="before">Before</button><button type="button" class="chip" data-view="matte">Matte</button>
         <button type="button" class="chip" id="cpGuides">Guides</button><button type="button" class="chip" id="cpAuto">Auto-frame</button></div></section>
@@ -549,6 +573,7 @@
     $("cpCamAllow").onclick = () => ensureStream().then(() => fillCams()).catch(() => renderCam());
     $("cpCamTest").onclick = () => openTest();
     $("cpCamSet").ontoggle = () => { if ($("cpCamSet").open) camSettings(); };
+    el.querySelectorAll("[data-capture]").forEach((b) => (b.onclick = () => setCapture(b.dataset.capture)));
     $("cpCamProj").onchange = () => {
       if ($("cpCamProj").checked) { P.projCam = camCfg(); saveCam({}); say("This camera and its settings are kept for this project"); }
       else { P.projCam = null; fetch("/live/presenter/camera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ forget: true }) }).catch(() => {}); say("This project uses the global camera again"); }
@@ -1191,13 +1216,14 @@
     if (PV.mode === "raw" || !PV.eng) return;
     previewLook().then((lk) => { PV.look = lk; PV.eng.setParams(lk.p); }).catch(() => {});
   }
-  function open() { build().hidden = false; render(); renderCam(); fillCams(); clearInterval(P.tick); P.tick = setInterval(render, 1000); }
+  function open() { build().hidden = false; render(); renderCam(); fillCams(); renderCapture(); clearInterval(P.tick); P.tick = setInterval(() => { render(); renderCapture(); }, 1000); }
   function close() { if (P.test) closeTest(); if (P.el) P.el.hidden = true; clearInterval(P.tick); }
   function toggle() { if (P.el && !P.el.hidden) close(); else open(); }
 
   async function loadProjectCamera() {
     try { const r = await (await fetch("/live/presenter/camera", { cache: "no-store" })).json(); P.projCam = r && r.camera ? r.camera : null; } catch (_) { P.projCam = null; }
     if (P.cam) Object.assign(P.cam.config, pubCam(camCfg()));
+    try { const j = await (await fetch("/live/presenter", { cache: "no-store" })).json(); P.projCapture = (j && j.meta && j.meta.capture) || ""; } catch (_) { P.projCapture = ""; }
   }
   async function boot() {
     await loadProjectCamera();

@@ -292,6 +292,8 @@
     if (L.seg) L.seg.lowlight = o.lowlight === "off" || o.lowlight === "on" ? o.lowlight : "auto";
     if (o.mirror != null || o.mirrorPreview) p.mirror = mirrorNow();
     p.camSw = swVec(o.camSw);
+    // Capture (Camera panel → Camera → Capture, or video.yaml presenter_capture): white-wall | dark-room | auto
+    p.capture = PC().captureMode(o.capture || (L.meta && L.meta.capture) || "", "");
     if (L.seg === null && o.model === false) p.segTrust = 0;
     // integrated looks draw the room in the engine (occlusion, vignette, one grain) — only full screen over a set;
     // the room breathes only in calm episodes
@@ -780,6 +782,7 @@
         crop: PC().normalizeCrop((L.params && L.params.crop) || "wide"), smartZoom: +smartZoom(performance.now()).toFixed(3),
         look: L.nat && L.nat.look ? Object.assign({}, L.nat.look) : null, lookStats: L.nat && L.nat.stats ? L.nat.stats : null, stab: L.stabCor.map((x) => +x.toFixed(2)),
         camera: L.stream && L.stream.getVideoTracks()[0] ? Object.assign({ label: L.stream.getVideoTracks()[0].label, state: L.stream.getVideoTracks()[0].readyState }, L.stream.getVideoTracks()[0].getSettings()) : null,
+        lamp: !!(L.engine && L.engine.lampOn && !natural() && L.engine.lampOn()), roomY: L.engine && L.engine.roomY != null ? +L.engine.roomY.toFixed(3) : null,
         camSize: L.video ? [L.video.videoWidth || 0, L.video.videoHeight || 0] : null };
     },
     _L: L,
