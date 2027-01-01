@@ -6,6 +6,13 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+
+## Research: small-channel breakouts (2027-01-01) — branch `research/small-channel-breakouts`
+
+Packaging research for Asho History lives in [research/](research/README.md) (cases, every channel looked at incl. rejects, patterns,
+History on Trial scoring + recommended order, sources, raw notes, tools). Its own handoff: [research/HANDOFF.md](research/HANDOFF.md).
+New rule PRINCIPLES.md #38: every `package.md` cites ≥ 2 `research:<key>` entries (MASTER-PROMPT.md → VIRAL PACKAGING GATE item 1).
+
 ## Status (2027-01-01) — branch `feat/pro-camera-default`: Pro camera ON by default for every recording
 * **Owner's ask:** every recording uses the full Pro camera look and the smart features automatically, no setup; never
   background removal / segmentation.

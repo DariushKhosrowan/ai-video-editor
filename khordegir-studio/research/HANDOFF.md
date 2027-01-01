@@ -4,7 +4,7 @@ Last run: 2027-01-01, branch `research/small-channel-breakouts` (merged to maste
 
 ## Done
 - 36 verified breakout cases from channels < 50K subs (33 from 2025–2026) → `breakouts.yaml`, `small-channel-breakouts.md`.
-- 57 channels recorded in `channels.yaml`: 33 included (some channels have 2 cases), 21 rejected with reasons, 2 watchlist — plus search-noise groups.
+- 57 entries in `channels.yaml`: 34 included (two channels have 2 cases each), 21 rejected with reasons (a few are grouped search-noise entries), 2 watchlist.
 - 12 hook transcripts (`notes/transcripts/`), 4 thumbnail contact sheets (`notes/thumbnails/`), per-channel upload stats (`notes/channel-stats.md`).
 - Patterns (`patterns.md`), episode scoring + recommended order + 5 new ideas (`history-on-trial-scoring.md`). Playlist order NOT changed.
 - PRINCIPLES.md #38 (package.md cites ≥ 2 `research:` entries) + pointers in MASTER-PROMPT.md (viral packaging gate), top-level AGENTS.md and khordegir-studio/HANDOFF.md.

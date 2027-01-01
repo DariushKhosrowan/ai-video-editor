@@ -38,3 +38,12 @@ GitHub issue with the full stack trace.
   fails the build if you do.
 - Any long-lived stream you create (log files, sockets, child-process pipes) gets an `'error'` listener.
 - Run `npm run desktop:test` before you push.
+
+## 4. Video packaging research — read before planning or packaging any episode
+
+Small-channel breakout research lives in **[khordegir-studio/research/](khordegir-studio/research/README.md)**: 36 verified cases
+([breakouts.yaml](khordegir-studio/research/breakouts.yaml), [table](khordegir-studio/research/small-channel-breakouts.md)), every channel
+looked at incl. rejects ([channels.yaml](khordegir-studio/research/channels.yaml)), [patterns](khordegir-studio/research/patterns.md),
+the [History on Trial scoring](khordegir-studio/research/history-on-trial-scoring.md), [sources](khordegir-studio/research/sources.md),
+raw notes in `research/notes/`, scripts in `research/tools/`, and its own [HANDOFF](khordegir-studio/research/HANDOFF.md) (what's next).
+Rule (PRINCIPLES.md #38): every episode's `package.md` cites at least 2 `research:<key>` entries. Add new cases — and rejected channels — there.
