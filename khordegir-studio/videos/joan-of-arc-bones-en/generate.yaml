@@ -30,42 +30,43 @@ images:
   subject: vanilla
   commons: File:Vanilla beans.jpg
   crop: blur
-- file: b007-stilke.jpg
-  beat: 7
+- file: b008-stilke.jpg
+  beat: 8
   subject: stilke
   commons: File:Stilke Hermann Anton - Joan of Arc's Death at the Stake.jpg
   crop: blur
-- file: b007-bmmummy.jpg
-  beat: 7
+- file: b008-bmmummy.jpg
+  beat: 8
   subject: bmmummy
   commons: File:Mummy in the British Museum.jpg
-- file: b009-lenepveu.jpg
+- file: b009-aicourtroom.jpg
   beat: 9
-  subject: lenepveu
-  commons: File:Miniature panthéon lenepveu.jpg
-  crop: 0.5
-- file: b010-c14lab.jpg
-  beat: 10
-  subject: c14lab
-  commons: File:CSIRO ScienceImage 10468 High vacuum apparatus carbon 14.jpg
-- file: b011-aicourtroom.jpg
-  beat: 11
   subject: ai_courtroom
   ai: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence table with a small glass jar
     on it. No people, no text. Symbolic.
-- file: b012-vieuxmarche.jpg
-  beat: 12
+- file: b010-vieuxmarche.jpg
+  beat: 10
   subject: vieuxmarche
   commons: File:Place du Vieux-Marché, Rouen.jpg
-- file: b013-joanmini.jpg
-  beat: 13
+- file: b011-joanmini.jpg
+  beat: 11
   subject: joanmini
   commons: File:Joan of Arc miniature graded.jpg
   crop: blur
-- file: b014-fauquembergue.jpg
-  beat: 14
+- file: b012-fauquembergue.jpg
+  beat: 12
   subject: fauquembergue
   commons: File:Joan Parliament of Paris.png
+  crop: blur
+- file: b013-chinonled.jpg
+  beat: 13
+  subject: chinonled
+  commons: File:Vigiles de Charles VII, fol. 55v, Jeanne d'Arc conduite à Chinon.jpg
+  crop: blur
+- file: b014-horseback.jpg
+  beat: 14
+  subject: horseback
+  commons: File:Joan of Arc on horseback.png
   crop: blur
 - file: b015-coronation.jpg
   beat: 15
@@ -220,6 +221,10 @@ images:
   beat: 52
   subject: c14labb
   commons: File:CSIRO ScienceImage 10606 High vacuum apparatus.jpg
+- file: b053-c14lab.jpg
+  beat: 53
+  subject: c14lab
+  commons: File:CSIRO ScienceImage 10468 High vacuum apparatus carbon 14.jpg
 - file: b054-etty.jpg
   beat: 54
   subject: etty
@@ -258,79 +263,79 @@ images:
   beat: 65
   subject: animalmummies
   commons: File:Ancient Egypt Animal Mummies (27803888264).jpg
-- file: b066-horseback.jpg
+- file: b066-ermite.jpg
   beat: 66
-  subject: horseback
-  commons: File:Joan of Arc on horseback.png
-  crop: blur
+  subject: ermite
+  commons: File:Jeanne d'Arc consultant l'ermite de Vaucouleurs sur la mission qu'elle doit accomplir (Louvre, INV 7479).jpg
 - file: b067-catmummy.jpg
   beat: 67
   subject: catmummy
   commons: File:Cat mummy.jpg
-- file: b071-jarwall.jpg
-  beat: 71
+- file: b069-drugbill.jpg
+  beat: 69
+  subject: drugbill
+  commons: File:A bill from Maison Centrale de Droguerie, Paris Wellcome L0040450.jpg
+- file: b072-jarwall.jpg
+  beat: 72
   subject: jarwall
   commons: File:A long wall in a room with decorated pharmacy jars on shelve Wellcome V0029792.jpg
-- file: b072-aimumia.jpg
-  beat: 72
+- file: b073-aimumia.jpg
+  beat: 73
   subject: ai_mumia
   ai: 'Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powder, ceramic jars behind,
     candle light. No people, no faces, no readable text. Symbolic.'
-- file: b076-drugbill.jpg
-  beat: 76
-  subject: drugbill
-  commons: File:A bill from Maison Centrale de Droguerie, Paris Wellcome L0040450.jpg
-- file: b078-scheffer.jpg
-  beat: 78
+- file: b079-scheffer.jpg
+  beat: 79
   subject: scheffer
   commons: File:Ary Scheffer - De intocht van Jeanne d' Arc en Karel VII in Reims - DM-S-78 - Dordrechts Museum.jpg
-- file: b079-dupanloup.jpg
-  beat: 79
+- file: b080-dupanloup.jpg
+  beat: 80
   subject: dupanloup
   commons: File:Portrait of Bishop Félix Dupanloup.jpg
   crop: blur
-- file: b082-ailedger.jpg
-  beat: 82
+- file: b083-ailedger.jpg
+  beat: 83
   subject: ai_ledger
   ai: 'Cinematic still, 16:9. A 19th-century pharmacist''s desk by candlelight: an old ledger, a quill, sealing wax and an empty glass jar with a blank
     parchment label. No people, no faces, no readable text. Symbolic.'
-- file: b083-catmummyc.jpg
-  beat: 83
+- file: b084-catmummyc.jpg
+  beat: 84
   subject: catmummyc
   commons: File:Cloppenburg Katzenmumie.jpg
-- file: b088-benedict.jpg
-  beat: 88
+- file: b089-benedict.jpg
+  beat: 89
   subject: benedict
   commons: File:Pope Benedict XV.jpg
   crop: blur
-- file: b089-crignier.jpg
-  beat: 89
+- file: b090-crignier.jpg
+  beat: 90
   subject: crignier
   commons: File:Jeanne d'Arc en prison by Louis Crignier, 1824.jpg
   crop: blur
-- file: b091-patrois.jpg
-  beat: 91
+- file: b092-patrois.jpg
+  beat: 92
   subject: patrois
   commons: File:Isidore Patrois, Jeanne d'Arc prisonnière à Compiègne, 1864 (Musée des beaux-arts d'Orléans).jpg
-- file: b092-ermite.jpg
-  beat: 92
-  subject: ermite
-  commons: File:Jeanne d'Arc consultant l'ermite de Vaucouleurs sur la mission qu'elle doit accomplir (Louvre, INV 7479).jpg
-- file: b093-aiscales.jpg
-  beat: 93
+- file: b094-aiscales.jpg
+  beat: 94
   subject: ai_scales
   ai: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a laboratory vial, dramatic side
     light. No people, no text. Symbolic.
-- file: b105-endcardshroud.jpg
-  beat: 105
+- file: b096-lenepveu.jpg
+  beat: 96
+  subject: lenepveu
+  commons: File:Miniature panthéon lenepveu.jpg
+  crop: 0.5
+- file: b107-endcardshroud.jpg
+  beat: 107
   subject: endcard_shroud
   local: /workspace/work/kh-joan/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
   licence:
     name: Asho History's own thumbnail
     author: Asho History
     source: videos/shroud-of-turin-en/thumbnail.jpg
-- file: b105-endcardmonk.jpg
-  beat: 105
+- file: b107-endcardmonk.jpg
+  beat: 107
   subject: endcard_monk
   local: /workspace/work/kh-joan/khordegir-studio/videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg
   licence:

@@ -2,7 +2,7 @@
 
 <!-- khordegir generate: begin (managed block — edit generate.yaml, not this table) -->
 
-## Pictures made by `khordegir generate` (72)
+## Pictures made by `khordegir generate` (73)
 
 | File | Beat | Subject | Author / credit | Licence | Source |
 |---|---|---|---|---|---|
@@ -11,14 +11,14 @@
 | img/b003-vigilesrouen.jpg | 3 | vigilesrouen | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_sur_la_place_du_Vieux-March%C3%A9_%C3%A0_Rouen.jpg |
 | img/b005-aiperfume.jpg | 5 | ai_perfume | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A perfumer's desk: tiers of small glass vials and white paper smelling strips fanned out on dark |
 | img/b006-vanilla.jpg | 6 | vanilla | Sunil Elias | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Vanilla_beans.jpg |
-| img/b007-stilke.jpg | 7 | stilke | Hermann Stilke | Public domain | https://commons.wikimedia.org/wiki/File:Stilke_Hermann_Anton_-_Joan_of_Arc%27s_Death_at_the_Stake.jpg |
-| img/b007-bmmummy.jpg | 7 | bmmummy | Yair Haklai | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mummy_in_the_British_Museum.jpg |
-| img/b009-lenepveu.jpg | 9 | lenepveu | AgathaNi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Miniature_panth%C3%A9on_lenepveu.jpg |
-| img/b010-c14lab.jpg | 10 | c14lab | division, CSIRO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10468_High_vacuum_apparatus_carbon_14.jpg |
-| img/b011-aicourtroom.jpg | 11 | ai_courtroom | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence |
-| img/b012-vieuxmarche.jpg | 12 | vieuxmarche | Supercarwaar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Place_du_Vieux-March%C3%A9,_Rouen.jpg |
-| img/b013-joanmini.jpg | 13 | joanmini | Derived from original commons upload at which is now in the history version: 01:39, 13. 8. 2005 Colour-graded to reveal more detail using GIMP software "curves" tool | Public domain | https://commons.wikimedia.org/wiki/File:Joan_of_Arc_miniature_graded.jpg |
-| img/b014-fauquembergue.jpg | 14 | fauquembergue (low resolution source) | Clément de Fauquembergue | Public domain | https://commons.wikimedia.org/wiki/File:Joan_Parliament_of_Paris.png |
+| img/b008-stilke.jpg | 8 | stilke | Hermann Stilke | Public domain | https://commons.wikimedia.org/wiki/File:Stilke_Hermann_Anton_-_Joan_of_Arc%27s_Death_at_the_Stake.jpg |
+| img/b008-bmmummy.jpg | 8 | bmmummy | Yair Haklai | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Mummy_in_the_British_Museum.jpg |
+| img/b009-aicourtroom.jpg | 9 | ai_courtroom | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence |
+| img/b010-vieuxmarche.jpg | 10 | vieuxmarche | Supercarwaar | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Place_du_Vieux-March%C3%A9,_Rouen.jpg |
+| img/b011-joanmini.jpg | 11 | joanmini | Derived from original commons upload at which is now in the history version: 01:39, 13. 8. 2005 Colour-graded to reveal more detail using GIMP software "curves" tool | Public domain | https://commons.wikimedia.org/wiki/File:Joan_of_Arc_miniature_graded.jpg |
+| img/b012-fauquembergue.jpg | 12 | fauquembergue (low resolution source) | Clément de Fauquembergue | Public domain | https://commons.wikimedia.org/wiki/File:Joan_Parliament_of_Paris.png |
+| img/b013-chinonled.jpg | 13 | chinonled | AnonymousUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Vigiles_de_Charles_VII,_fol._55v,_Jeanne_d%27Arc_conduite_%C3%A0_Chinon.jpg |
+| img/b014-horseback.jpg | 14 | horseback | Jean Pichore | Public domain | https://commons.wikimedia.org/wiki/File:Joan_of_Arc_on_horseback.png |
 | img/b015-coronation.jpg | 15 | coronation | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:BNF_NAF_4811,_folio_55_verso_-_couronnement_de_Charles_VII.jpg |
 | img/b016-compiegne.jpg | 16 | compiegne | AnonymousUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Vigiles_de_Charles_VII,_fol._70r,_prise_de_Jeanne_d%27Arc_%C3%A0_Compi%C3%A8gne.jpg |
 | img/b017-cauchon.jpg | 17 | cauchon | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:BNF_Latin_5969,_folio_1_-_Jeanne_d%27Arc_et_Cauchon.jpg |
@@ -53,6 +53,7 @@
 | img/b049-aidna.jpg | 49 | ai_dna | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette bes |
 | img/b051-louvre322.jpg | 51 | louvre322 | Vania Teofilo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Egyptian_antiquities_in_the_Louvre,_Room_322,_display_case_2_(645).jpg |
 | img/b052-c14labb.jpg | 52 | c14labb | division, CSIRO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10606_High_vacuum_apparatus.jpg |
+| img/b053-c14lab.jpg | 53 | c14lab | division, CSIRO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10468_High_vacuum_apparatus_carbon_14.jpg |
 | img/b054-etty.jpg | 54 | etty (low resolution source) | William Etty | Public domain | https://commons.wikimedia.org/wiki/File:William_Etty_-_Jeanne_dArc.jpg |
 | img/b056-vanillab.jpg | 56 | vanillab | jlggb | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Vanille.jpg |
 | img/b059-vanillac.jpg | 59 | vanillac | Unknown authorUnknown author | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Photo_Vanilla_pods_1963_-_Touring_Club_Italiano_2.2632.jpg |
@@ -62,21 +63,21 @@
 | img/b063-malachite.jpg | 63 | malachite | Didier Descouens | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Malachite_Kolwezi_Katanga_Congo.jpg |
 | img/b064-pollen.jpg | 64 | pollen (low resolution source) | http://commons.wikimedia.org/wiki/User:Panek | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Pinus_pollen.jpg |
 | img/b065-animalmummies.jpg | 65 | animalmummies | Gary Todd from Xinzheng, China | CC0 | https://commons.wikimedia.org/wiki/File:Ancient_Egypt_Animal_Mummies_(27803888264).jpg |
-| img/b066-horseback.jpg | 66 | horseback | Jean Pichore | Public domain | https://commons.wikimedia.org/wiki/File:Joan_of_Arc_on_horseback.png |
+| img/b066-ermite.jpg | 66 | ermite | Tangopaso | Public domain | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_consultant_l%27ermite_de_Vaucouleurs_sur_la_mission_qu%27elle_doit_accomplir_(Louvre,_INV_7479).jpg |
 | img/b067-catmummy.jpg | 67 | catmummy | Tiia Monto | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Cat_mummy.jpg |
-| img/b071-jarwall.jpg | 71 | jarwall | https://wellcomeimages.org/indexplus/obf_images/40/35/70f232cc96020802d9b2a837a8f9.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0029792.html Wellcome Collection gallery (2018-03-22): https | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:A_long_wall_in_a_room_with_decorated_pharmacy_jars_on_shelve_Wellcome_V0029792.jpg |
-| img/b072-aimumia.jpg | 72 | ai_mumia | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powd |
-| img/b076-drugbill.jpg | 76 | drugbill | https://wellcomeimages.org/indexplus/obf_images/24/9c/99bb846d3cbe85677a24b4a816c2.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0040450.html Wellcome Collection gallery (2018-03-21): https | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:A_bill_from_Maison_Centrale_de_Droguerie,_Paris_Wellcome_L0040450.jpg |
-| img/b078-scheffer.jpg | 78 | scheffer | Ary Scheffer | Public domain | https://commons.wikimedia.org/wiki/File:Ary_Scheffer_-_De_intocht_van_Jeanne_d%27_Arc_en_Karel_VII_in_Reims_-_DM-S-78_-_Dordrechts_Museum.jpg |
-| img/b079-dupanloup.jpg | 79 | dupanloup | Not stated | Public domain | https://commons.wikimedia.org/wiki/File:Portrait_of_Bishop_F%C3%A9lix_Dupanloup.jpg |
-| img/b082-ailedger.jpg | 82 | ai_ledger | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A 19th-century pharmacist's desk by candlelight: an old ledger, a quill, sealing wax and an empty |
-| img/b083-catmummyc.jpg | 83 | catmummyc | --Xocolatl (talk) 22:08, 26 April 2011 (UTC) | CC0 | https://commons.wikimedia.org/wiki/File:Cloppenburg_Katzenmumie.jpg |
-| img/b088-benedict.jpg | 88 | benedict | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Pope_Benedict_XV.jpg |
-| img/b089-crignier.jpg | 89 | crignier | Louis Crignier | CC0 | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_en_prison_by_Louis_Crignier,_1824.jpg |
-| img/b091-patrois.jpg | 91 | patrois (low resolution source) | Isidore Patrois | Public domain | https://commons.wikimedia.org/wiki/File:Isidore_Patrois,_Jeanne_d%27Arc_prisonni%C3%A8re_%C3%A0_Compi%C3%A8gne,_1864_(Mus%C3%A9e_des_beaux-arts_d%27Orl%C3%A9ans).jpg |
-| img/b092-ermite.jpg | 92 | ermite | Tangopaso | Public domain | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_consultant_l%27ermite_de_Vaucouleurs_sur_la_mission_qu%27elle_doit_accomplir_(Louvre,_INV_7479).jpg |
-| img/b093-aiscales.jpg | 93 | ai_scales | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a labo |
-| img/b105-endcardshroud.jpg | 105 | endcard_shroud | Asho History | Asho History's own thumbnail | videos/shroud-of-turin-en/thumbnail.jpg |
-| img/b105-endcardmonk.jpg | 105 | endcard_monk | Asho History | Asho History's own thumbnail | videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg |
+| img/b069-drugbill.jpg | 69 | drugbill | https://wellcomeimages.org/indexplus/obf_images/24/9c/99bb846d3cbe85677a24b4a816c2.jpg Gallery: https://wellcomeimages.org/indexplus/image/L0040450.html Wellcome Collection gallery (2018-03-21): https | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:A_bill_from_Maison_Centrale_de_Droguerie,_Paris_Wellcome_L0040450.jpg |
+| img/b072-jarwall.jpg | 72 | jarwall | https://wellcomeimages.org/indexplus/obf_images/40/35/70f232cc96020802d9b2a837a8f9.jpg Gallery: https://wellcomeimages.org/indexplus/image/V0029792.html Wellcome Collection gallery (2018-03-22): https | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:A_long_wall_in_a_room_with_decorated_pharmacy_jars_on_shelve_Wellcome_V0029792.jpg |
+| img/b073-aimumia.jpg | 73 | ai_mumia | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powd |
+| img/b079-scheffer.jpg | 79 | scheffer | Ary Scheffer | Public domain | https://commons.wikimedia.org/wiki/File:Ary_Scheffer_-_De_intocht_van_Jeanne_d%27_Arc_en_Karel_VII_in_Reims_-_DM-S-78_-_Dordrechts_Museum.jpg |
+| img/b080-dupanloup.jpg | 80 | dupanloup | Not stated | Public domain | https://commons.wikimedia.org/wiki/File:Portrait_of_Bishop_F%C3%A9lix_Dupanloup.jpg |
+| img/b083-ailedger.jpg | 83 | ai_ledger | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A 19th-century pharmacist's desk by candlelight: an old ledger, a quill, sealing wax and an empty |
+| img/b084-catmummyc.jpg | 84 | catmummyc | --Xocolatl (talk) 22:08, 26 April 2011 (UTC) | CC0 | https://commons.wikimedia.org/wiki/File:Cloppenburg_Katzenmumie.jpg |
+| img/b089-benedict.jpg | 89 | benedict | Unknown authorUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Pope_Benedict_XV.jpg |
+| img/b090-crignier.jpg | 90 | crignier | Louis Crignier | CC0 | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_en_prison_by_Louis_Crignier,_1824.jpg |
+| img/b092-patrois.jpg | 92 | patrois (low resolution source) | Isidore Patrois | Public domain | https://commons.wikimedia.org/wiki/File:Isidore_Patrois,_Jeanne_d%27Arc_prisonni%C3%A8re_%C3%A0_Compi%C3%A8gne,_1864_(Mus%C3%A9e_des_beaux-arts_d%27Orl%C3%A9ans).jpg |
+| img/b094-aiscales.jpg | 94 | ai_scales | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a labo |
+| img/b096-lenepveu.jpg | 96 | lenepveu | AgathaNi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Miniature_panth%C3%A9on_lenepveu.jpg |
+| img/b107-endcardshroud.jpg | 107 | endcard_shroud | Asho History | Asho History's own thumbnail | videos/shroud-of-turin-en/thumbnail.jpg |
+| img/b107-endcardmonk.jpg | 107 | endcard_monk | Asho History | Asho History's own thumbnail | videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg |
 
 <!-- khordegir generate: end -->

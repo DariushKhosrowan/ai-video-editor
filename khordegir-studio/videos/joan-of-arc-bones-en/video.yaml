@@ -1,5 +1,5 @@
 # Asho History · Joan of Arc's Bones: Holy Relic or Egyptian Mummy? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
-# Debate format (PRINCIPLES.md #26, #36, #37). 105 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Debate format (PRINCIPLES.md #26, #36, #37). 107 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
 # Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
 title: 'Joan of Arc''s Bones: Holy Relic or Egyptian Mummy?'
@@ -24,8 +24,8 @@ debate:
   shorts:
   - 'beats 1–5: Perfume experts smelled Joan of Arc''s ''bones'''
   - 'beats 34–35: Why Joan of Arc''s ''relics'' had a cat bone'
-  - 'beats 72–75: Europe''s pharmacies sold mummies as medicine'
-  - 'beats 94–97: Joan of Arc''s bones: my verdict in 30 seconds'
+  - 'beats 73–76: Europe''s pharmacies sold mummies as medicine'
+  - 'beats 95–98: Joan of Arc''s bones: my verdict in 30 seconds'
 stance:
   iran_related: false
 chapters:
@@ -43,10 +43,10 @@ chapters:
   image: b037-ailab.jpg
 - title: PART 4 · WHO FAKED JOAN?
   short: Mummies for medicine
-  image: b071-jarwall.jpg
+  image: b072-jarwall.jpg
 - title: PART 5 · THE VERDICT
   short: Relic or mummy?
-  image: b011-aicourtroom.jpg
+  image: b009-aicourtroom.jpg
 youtube:
   title: 'Joan of Arc''s Bones: Holy Relic or Egyptian Mummy?'
   alternate_titles:
@@ -75,7 +75,7 @@ youtube:
 
     Chapters
 
-    0:00 A jar in a Paris attic\n0:39 What the fire left\n2:22 The case for the relics\n4:52 Opening the jar\n7:35 Who faked Joan?\n10:26 The verdict\n\nSources\nhttps://www.nature.com/articles/446593a
+    0:00 A jar in a Paris attic\n0:27 What the fire left\n2:07 The case for the relics\n4:38 Opening the jar\n7:31 Who faked Joan?\n10:29 The verdict\n\nSources\nhttps://www.nature.com/articles/446593a
     (Butler, Nature 446:593 (2007) — relics exposed as forgery)\nhttps://doi.org/10.1016/j.forsciint.2009.09.006 (Charlier et al., Forensic Science International
     194 (2010) e9–e15)\nhttp://news.bbc.co.uk/2/hi/science/nature/6527105.stm (BBC News, 4 Apr 2007 — perfumers, vanilla, embalming crust)\nhttps://www.persee.fr/doc/pharm_0035-2349_2007_num_94_356_6414
     (Lefebvre, Revue d''histoire de la pharmacie 94 (2007) — the jar''s history)\nhttps://www.npr.org/2007/01/06/6734097/ashes-may-hold-joan-of-arcs-secrets
@@ -103,11 +103,11 @@ youtube:
     #joanofarc #history #asho'
   chapters:
   - 0:00 A jar in a Paris attic
-  - 0:39 What the fire left
-  - 2:22 The case for the relics
-  - 4:52 Opening the jar
-  - 7:35 Who faked Joan?
-  - 10:26 The verdict
+  - 0:27 What the fire left
+  - 2:07 The case for the relics
+  - 4:38 Opening the jar
+  - 7:31 Who faked Joan?
+  - 10:29 The verdict
   tags:
   - joan of arc
   - joan of arc bones
@@ -144,14 +144,14 @@ youtube:
     hook_caption: WHY IS THERE A CAT?
     title: Why Joan of Arc's 'relics' had a cat bone
   - beats:
-    - 72
-    - 75
+    - 73
+    - 76
     seconds: 35
     hook_caption: PHARMACIES SOLD MUMMIES
     title: Europe's pharmacies sold mummies as medicine
   - beats:
-    - 94
-    - 97
+    - 95
+    - 98
     seconds: 35
     hook_caption: MY VERDICT ON JOAN'S BONES
     title: 'Joan of Arc''s bones: my verdict in 30 seconds'
@@ -178,7 +178,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: In a pharmacy attic, someone finds a dusty glass jar.
+  say: In a pharmacy attic, someone finds a dusty jar.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -188,7 +188,7 @@ slides:
   chapter_title: THE JAR
 - template: viral_podcast
   act: 1
-  say: 'The label says: remains found under the stake of Joan of Arc.'
+  say: 'Its label: remains found under the stake of Joan of Arc.'
   photo: b003-vigilesrouen.jpg
   motion: zoom-in
   text: Under the stake of *Joan of Arc*
@@ -207,7 +207,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: Many believed it held what was left of a saint.
+  say: Many believed it held a saint's remains.
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
@@ -217,7 +217,7 @@ slides:
   chapter_title: THE JAR
 - template: viral_podcast
   act: 1
-  say: '[pause] Then, in 2007, two perfume experts smelled it.'
+  say: '[pause] In 2007, two perfume experts smelled it.'
   photo: b005-aiperfume.jpg
   motion: zoom-in
   text: '*2007*: two noses'
@@ -251,18 +251,6 @@ slides:
       x: 42
       y: 50
       z: 1.18
-- template: split_crack
-  act: 1
-  say: One side says holy relic. The other says Egyptian mummy.
-  a_image: b007-stilke.jpg
-  b_image: b007-bmmummy.jpg
-  a_label: HOLY RELIC
-  b_label: A MUMMY
-  a_sub: The believers
-  b_sub: The forensic team
-  crack_at: other
-  retention: open-loop
-  chapter_title: THE JAR
 - template: host_cam
   layout: SLIDE
   act: 1
@@ -272,14 +260,45 @@ slides:
   name_tag: Dariush
   start: 9
   chapter_title: THE JAR
-- template: viral_podcast
+- template: split_crack
   act: 1
-  say: Believers had an old label, a Church committee and a cat bone.
-  photo: b009-lenepveu.jpg
-  motion: pan-left
-  text: A label, a committee, a *cat*
-  source: 1909 Church-appointed committee (NPR, 6 Jan 2007); cat femur (Nature 446:593 (2007), doi:10.1038/446593a)
+  say: Believers say holy relic. Scientists say Egyptian mummy.
+  a_image: b008-stilke.jpg
+  b_image: b008-bmmummy.jpg
+  a_label: HOLY RELIC
+  b_label: A MUMMY
+  a_sub: Label · Church committee
+  b_sub: Carbon date · that smell
+  crack_at: Scientists
+  retention: open-loop
   chapter_title: THE JAR
+- template: question_hook
+  act: 1
+  say: Which is it? Stay for my verdict, and the cat.
+  question: Holy relic or *mummy*?
+  cta: Verdict at the end
+  guess_seconds: 0
+  image: b009-aicourtroom.jpg
+  retention: payoff-promise
+  chapter_title: THE JAR
+- template: chapter_title
+  act: 2
+  say: Part one. Could anything of Joan have survived?
+  number: 1
+  total: 5
+  title: What the fire *left*
+  subtitle: Rouen, 1431
+  image: b010-vieuxmarche.jpg
+  retention: re-hook
+  chapter_title: PART 1 · WHAT THE FIRE LEFT
+- template: viral_podcast
+  act: 2
+  say: First, who was she? A peasant girl from Domrémy, in eastern France.
+  photo: b011-joanmini.jpg
+  motion: drift-up
+  text: A girl from *Domrémy*
+  source: 'Wikipedia: Joan of Arc (Domrémy)'
+  chapter_title: PART 1 · WHAT THE FIRE LEFT
   shot:
     from:
       x: 50
@@ -290,13 +309,13 @@ slides:
       y: 45
       z: 1.22
 - template: viral_podcast
-  act: 1
-  say: Scientists had a carbon date, pine pollen and that smell.
-  photo: b010-c14lab.jpg
-  motion: zoom-out
-  text: A date, pollen, a *smell*
-  source: Charlier et al., Forensic Sci Int 194 (2010) e9–e15, doi:10.1016/j.forsciint.2009.09.006
-  chapter_title: THE JAR
+  act: 2
+  say: She said Saint Michael spoke to her,
+  photo: b012-fauquembergue.jpg
+  motion: zoom-in
+  text: She heard *voices*
+  source: 'Wikipedia: Joan of Arc (visions; Saint Michael)'
+  chapter_title: PART 1 · WHAT THE FIRE LEFT
   shot:
     from:
       x: 45
@@ -306,49 +325,21 @@ slides:
       x: 55
       y: 50
       z: 1.2
-- template: question_hook
-  act: 1
-  say: Which is it? Stay for my verdict, and the cat.
-  question: Holy relic or *mummy*?
-  cta: Verdict at the end
-  guess_seconds: 0
-  image: b011-aicourtroom.jpg
-  retention: payoff-promise
-  chapter_title: THE JAR
-- template: chapter_title
+- template: parallax_photo
   act: 2
-  say: Part one. Could anything of Joan have survived?
-  number: 1
-  total: 5
-  title: What the fire *left*
-  subtitle: Rouen, 1431
-  image: b012-vieuxmarche.jpg
-  retention: re-hook
+  say: and that heaven wanted her to save France.
+  source: 'Wikipedia: Joan of Arc (her mission)'
   chapter_title: PART 1 · WHAT THE FIRE LEFT
+  image: b013-chinonled.jpg
+  title: Save *France*
+  move: rise
 - template: viral_podcast
   act: 2
-  say: First, who was she? A peasant girl from Domrémy, in eastern France.
-  photo: b013-joanmini.jpg
-  motion: drift-up
-  text: A girl from *Domrémy*
-  source: 'Wikipedia: Joan of Arc (Domrémy)'
-  chapter_title: PART 1 · WHAT THE FIRE LEFT
-  shot:
-    from:
-      x: 50
-      y: 55
-      z: 1.25
-    to:
-      x: 50
-      y: 45
-      z: 1.05
-- template: viral_podcast
-  act: 2
-  say: She said Saint Michael and other saints spoke to her, and told her to save France.
-  photo: b014-fauquembergue.jpg
-  motion: zoom-in
-  text: She heard *voices*
-  source: 'Wikipedia: Joan of Arc (visions; Saint Michael)'
+  say: In 1429, still a teenager, she helped lift the siege of Orléans.
+  photo: b014-horseback.jpg
+  motion: pan-right
+  text: Orléans, *1429*
+  source: 'Wikipedia: Joan of Arc (siege of Orléans, 1429)'
   chapter_title: PART 1 · WHAT THE FIRE LEFT
   shot:
     from:
@@ -359,37 +350,37 @@ slides:
       x: 42
       y: 50
       z: 1.18
-- template: parallax_photo
-  act: 2
-  say: In 1429, still a teenager, she helped lift the siege of Orléans and saw Charles the Seventh crowned at Reims.
-  source: 'Wikipedia: Joan of Arc (Orléans; coronation 17 July 1429)'
-  chapter_title: PART 1 · WHAT THE FIRE LEFT
-  image: b015-coronation.jpg
-  title: Reims, *1429*
-  move: push
 - template: viral_podcast
   act: 2
-  say: A year later she was captured at Compiègne, handed to the English, and tried for heresy in Rouen.
-  photo: b016-compiegne.jpg
+  say: Weeks later, she saw Charles the Seventh crowned at Reims.
+  photo: b015-coronation.jpg
   motion: zoom-in
-  text: Captured, *1430*
-  source: 'Wikipedia: Joan of Arc (captured 23 May 1430; trial from 9 Jan 1431)'
+  text: Crowned at *Reims*
+  source: 'Wikipedia: Joan of Arc (coronation 17 July 1429)'
   chapter_title: PART 1 · WHAT THE FIRE LEFT
   shot:
     from:
-      x: 45
-      y: 50
-      z: 1.2
+      x: 50
+      y: 45
+      z: 1.0
     to:
-      x: 55
-      y: 50
-      z: 1.2
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 2
+  say: A year later she was captured, and handed over to the English.
+  source: 'Wikipedia: Joan of Arc (captured 23 May 1430; trial from 9 Jan 1431)'
+  chapter_title: PART 1 · WHAT THE FIRE LEFT
+  image: b016-compiegne.jpg
+  title: Captured, *1430*
+  move: pan
   cine_slam:
-  - word: Compiègne
-    text: COMPIÈGNE.
+  - word: captured
+    text: CAPTURED.
 - template: viral_podcast
   act: 2
-  say: Her judge was Bishop Pierre Cauchon. The trial was a church court, but its motives were political.
+  say: In Rouen, Bishop Pierre Cauchon tried her for heresy. A church court, with political motives.
   photo: b017-cauchon.jpg
   motion: pan-left
   text: Bishop *Cauchon*
@@ -914,7 +905,7 @@ slides:
 - template: viral_podcast
   act: 4
   say: First, DNA. It failed. Charlier said the embalming products had destroyed it.
-  photo: b010-c14lab.jpg
+  photo: b053-c14lab.jpg
   motion: pan-left
   text: 'DNA: *failed*'
   writer_note: Don't say 'embalming' yet as a reveal; it's his later explanation.
@@ -946,7 +937,8 @@ slides:
   chapter_title: PART 3 · OPENING THE JAR
 - template: viral_podcast
   act: 4
-  say: Sylvaine Delacourte of Guerlain and Jean-Michel Duriez of Jean Patou smelled the jar's samples blind, mixed in with nine others.
+  say: Sylvaine Delacourte of Guerlain and Jean-Michel Duriez of Jean Patou smelled the jar's samples blind, mixed in with nine others. Neither was told
+    what they were smelling.
   photo: b056-vanillab.jpg
   motion: drift-up
   text: Smelled *blind*
@@ -1011,7 +1003,7 @@ slides:
   author: Philippe Charlier
   role: Forensic pathologist
   year: '2007'
-  image: b007-bmmummy.jpg
+  image: b008-bmmummy.jpg
   source: EWTN News / CNA, 11 Apr 2007
   chapter_title: PART 3 · OPENING THE JAR
 - template: viral_podcast
@@ -1096,7 +1088,7 @@ slides:
 - template: kinetic_text
   act: 4
   say: Not the fifteenth century. Roughly two thousand years before Joan was born.
-  image: b066-horseback.jpg
+  image: b066-ermite.jpg
   text: Two thousand years *too old*
   align: start
   subtext: 7th–3rd century BC
@@ -1131,6 +1123,26 @@ slides:
   image: b048-louvre318.jpg
   source: Nature 446:593 (2007), doi:10.1038/446593a
   chapter_title: PART 3 · OPENING THE JAR
+- template: viral_podcast
+  act: 4
+  say: The results were reported in Nature in April 2007. The full study followed in Forensic Science International in 2010.
+  photo: b069-drugbill.jpg
+  motion: pan-left
+  text: Nature *2007* · FSI *2010*
+  source: Nature 446:593 (2007), doi:10.1038/446593a; Charlier et al., Forensic Sci Int 194 (2010) e9–e15, doi:10.1016/j.forsciint.2009.09.006
+  chapter_title: PART 3 · OPENING THE JAR
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: International
+    text: INTERNATIONAL.
 - template: quote_cinematic
   act: 4
   say: His summary was blunt. Mummified remains of Egyptian origin, from Egypt's Late Period.
@@ -1141,9 +1153,6 @@ slides:
   image: b065-animalmummies.jpg
   source: ABC Science / AFP, 5 Apr 2007
   chapter_title: PART 3 · OPENING THE JAR
-  cine_slam:
-  - word: Mummified
-    text: MUMMIFIED.
 - template: rehook_card
   act: 4
   say: So the relic was part of an Egyptian mummy. But how does a mummy end up in a Paris pharmacy?
@@ -1160,33 +1169,16 @@ slides:
   total: 5
   title: Who faked *Joan*?
   subtitle: Mummies for medicine
-  image: b071-jarwall.jpg
+  image: b072-jarwall.jpg
   retention: re-hook
   chapter_title: PART 4 · WHO FAKED JOAN?
 - template: viral_podcast
   act: 5
   say: Here's the twist that explains the jar. For centuries, European pharmacies sold ground-up Egyptian mummy as medicine. Real, human mummy.
-  photo: b072-aimumia.jpg
+  photo: b073-aimumia.jpg
   motion: zoom-in
   text: Mummy, sold as *medicine*
   source: Dawson, 'Mummy as a Drug', Proc R Soc Med (1927), PMC2101801
-  chapter_title: PART 4 · WHO FAKED JOAN?
-  shot:
-    from:
-      x: 58
-      y: 50
-      z: 1.18
-    to:
-      x: 42
-      y: 50
-      z: 1.18
-- template: viral_podcast
-  act: 5
-  say: They called it mumia. Doctors prescribed it for falls, bruises, and bleeding.
-  photo: b030-albarello.jpg
-  motion: pan-left
-  text: '*Mumia*'
-  source: 'Heidelberg Egyptology article (Bacon, Boyle: falls, bruises, bleeding); LRB 33(23), 2011'
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
@@ -1197,6 +1189,23 @@ slides:
       x: 50
       y: 45
       z: 1.22
+- template: viral_podcast
+  act: 5
+  say: They called it mumia. Doctors prescribed it for falls, bruises, and bleeding.
+  photo: b030-albarello.jpg
+  motion: pan-left
+  text: '*Mumia*'
+  source: 'Heidelberg Egyptology article (Bacon, Boyle: falls, bruises, bleeding); LRB 33(23), 2011'
+  chapter_title: PART 4 · WHO FAKED JOAN?
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
 - template: parallax_photo
   act: 5
   say: 'The word itself has a Persian root: mum, meaning wax. It came to mean the bitumen that blackened mummies.'
@@ -1204,11 +1213,11 @@ slides:
   chapter_title: PART 4 · WHO FAKED JOAN?
   image: b063-bitumen.jpg
   title: From Persian *mum*
-  move: pan
+  move: rise
 - template: viral_podcast
   act: 5
   say: And when real mummies ran short, dealers faked those too. So the Joan relic may be a fake made from a medicine that was often fake itself.
-  photo: b071-jarwall.jpg
+  photo: b072-jarwall.jpg
   motion: pan-right
   text: A fake from a *fake*?
   retention: re-hook
@@ -1216,13 +1225,13 @@ slides:
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
-      x: 50
-      y: 55
-      z: 1.25
+      x: 58
+      y: 50
+      z: 1.18
     to:
-      x: 50
-      y: 45
-      z: 1.05
+      x: 42
+      y: 50
+      z: 1.18
   cine_slam:
   - word: medicine
     text: MEDICINE.
@@ -1233,7 +1242,7 @@ slides:
   suffix: ''
   label: Mummy powder still on a price list
   context: 'E. Merck, Darmstadt: 12 gold marks per kilo'
-  image: b076-drugbill.jpg
+  image: b069-drugbill.jpg
   source: Merck KGaA corporate history, 'Powdered Mummies Used as Medicine'
   chapter_title: PART 4 · WHO FAKED JOAN?
 - template: viral_podcast
@@ -1246,23 +1255,6 @@ slides:
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
-      x: 58
-      y: 50
-      z: 1.18
-    to:
-      x: 42
-      y: 50
-      z: 1.18
-- template: viral_podcast
-  act: 5
-  say: Now look at the timing. In the 1860s, France was rediscovering Joan as a national heroine.
-  photo: b078-scheffer.jpg
-  motion: pan-right
-  text: A heroine *reborn*
-  source: Smithsonian, June 2007; Le Monde, 5 Apr 2007; jeanne-darc.info (Chinon)
-  chapter_title: PART 4 · WHO FAKED JOAN?
-  shot:
-    from:
       x: 50
       y: 45
       z: 1.0
@@ -1270,14 +1262,31 @@ slides:
       x: 50
       y: 45
       z: 1.22
+- template: viral_podcast
+  act: 5
+  say: Now look at the timing. In the 1860s, France was rediscovering Joan as a national heroine.
+  photo: b079-scheffer.jpg
+  motion: pan-right
+  text: A heroine *reborn*
+  source: Smithsonian, June 2007; Le Monde, 5 Apr 2007; jeanne-darc.info (Chinon)
+  chapter_title: PART 4 · WHO FAKED JOAN?
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
 - template: parallax_photo
   act: 5
   say: In 1869, the Bishop of Orléans, Félix Dupanloup, asked Rome to open her cause for sainthood.
   source: 'Wikipedia: Joan of Arc (Dupanloup petitioned Rome in 1869)'
   chapter_title: PART 4 · WHO FAKED JOAN?
-  image: b079-dupanloup.jpg
+  image: b080-dupanloup.jpg
   title: Orléans asks Rome, *1869*
-  move: pan
+  move: rise
 - template: kinetic_words
   act: 5
   say: A relic of Joan, discovered right then, would have been priceless.
@@ -1298,20 +1307,20 @@ slides:
 - template: viral_podcast
   act: 5
   say: And that old handwriting? Charlier believes the label was faked in the nineteenth century too, a clever imitation of an old hand.
-  photo: b082-ailedger.jpg
+  photo: b083-ailedger.jpg
   motion: pan-left
   text: A *faked* old hand
   source: Lefebvre 2007 ('l'écriture cursive du couvercle ayant été habilement contrefaite')
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
-      x: 50
-      y: 55
-      z: 1.25
+      x: 58
+      y: 50
+      z: 1.18
     to:
-      x: 50
-      y: 45
-      z: 1.05
+      x: 42
+      y: 50
+      z: 1.18
 - template: checklist_reveal
   act: 5
   say: 'Now score the believers'' four points. The old label: probably faked. The cat: mummified. The burnt look: embalming resin. Only the plaster still
@@ -1326,7 +1335,7 @@ slides:
     at: burnt
   - text: 'Plaster: still fits'
     at: plaster
-  image: b083-catmummyc.jpg
+  image: b084-catmummyc.jpg
   retention: payoff
   chapter_title: PART 4 · WHO FAKED JOAN?
   cine_slam:
@@ -1334,28 +1343,12 @@ slides:
     text: BELIEVERS.
 - template: viral_podcast
   act: 5
-  say: The suspects are the two pharmacy students and the pharmacist who owned the attic. Nobody has proven who did it.
+  say: 'The suspects are the two pharmacy students and the pharmacist who owned the attic. Whoever it was knew what they were doing: an old jar, an old-style
+    label, bones that looked burnt. Nobody has proven who did it.'
   photo: b027-temple1863.jpg
   motion: drift-up
   text: Three *suspects*
   source: Lefebvre 2007 ('trois suspects'); motive unresolved (BBC 2007)
-  chapter_title: PART 4 · WHO FAKED JOAN?
-  shot:
-    from:
-      x: 58
-      y: 50
-      z: 1.18
-    to:
-      x: 42
-      y: 50
-      z: 1.18
-- template: viral_podcast
-  act: 5
-  say: 'A French historian of pharmacy even titled his 2007 article with a question: Joan of Arc, victim of a pharmacist''s prank?'
-  photo: b028-squaretemple.jpg
-  motion: zoom-in
-  text: A pharmacist's *prank*?
-  source: Lefebvre, 'Jeanne d'Arc victime d'une plaisanterie de potard ?', Rev. Hist. Pharm. 94 (2007)
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
@@ -1366,6 +1359,26 @@ slides:
       x: 50
       y: 45
       z: 1.22
+- template: viral_podcast
+  act: 5
+  say: 'A French historian of pharmacy even titled his 2007 article with a question: Joan of Arc, victim of a pharmacist''s prank?'
+  photo: b028-squaretemple.jpg
+  motion: zoom-in
+  text: A pharmacist's *prank*?
+  source: Lefebvre, 'Jeanne d'Arc victime d'une plaisanterie de potard ?', Rev. Hist. Pharm. 94 (2007)
+  chapter_title: PART 4 · WHO FAKED JOAN?
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: historian
+    text: HISTORIAN.
 - template: annotate_text
   act: 5
   say: And the Church? In April 2007, the Diocese of Tours said the remains were never considered relics, and were never the object of devotion.
@@ -1392,17 +1405,17 @@ slides:
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
-      x: 45
-      y: 50
-      z: 1.2
+      x: 50
+      y: 55
+      z: 1.25
     to:
-      x: 55
-      y: 50
-      z: 1.2
+      x: 50
+      y: 45
+      z: 1.05
 - template: kinetic_text
   act: 5
   say: So even the Church doesn't defend this jar. But the believers still have one fair point.
-  image: b088-benedict.jpg
+  image: b089-benedict.jpg
   text: One *fair* point left
   align: start
   subtext: What did 1909 actually get wrong?
@@ -1411,20 +1424,20 @@ slides:
   act: 5
   say: In 1909, the committee had no carbon dating, no spectrometer and no perfumers. Carbon dating didn't exist until the late 1940s. It did its best with
     what it had.
-  photo: b089-crignier.jpg
+  photo: b090-crignier.jpg
   motion: pan-right
   text: No carbon dating in *1909*
   source: 'Radiocarbon dating developed by Libby, late 1940s (Wikipedia: Radiocarbon dating)'
   chapter_title: PART 4 · WHO FAKED JOAN?
   shot:
     from:
-      x: 50
-      y: 55
-      z: 1.25
+      x: 58
+      y: 50
+      z: 1.18
     to:
-      x: 50
-      y: 45
-      z: 1.05
+      x: 42
+      y: 50
+      z: 1.18
   cine_slam:
   - word: spectrometer
     text: SPECTROMETER.
@@ -1443,7 +1456,7 @@ slides:
   a_sub: A label, a committee, a legend
   b_title: Egyptian mummy
   b_sub: Carbon, chemistry, pollen, smell
-  a_image: b091-patrois.jpg
+  a_image: b092-patrois.jpg
   b_image: b051-louvre322.jpg
   winner: b
   winner_at: agree
@@ -1461,7 +1474,7 @@ slides:
   say: So what does the evidence really say about Joan of Arc's bones?
   question: Relic or *mummy*?
   next: 'Next · Part 5: The verdict'
-  image: b092-ermite.jpg
+  image: b066-ermite.jpg
   at: bones
   retention: re-hook
   chapter_title: PART 4 · WHO FAKED JOAN?
@@ -1472,7 +1485,7 @@ slides:
   total: 5
   title: The *verdict*
   subtitle: What the evidence says
-  image: b093-aiscales.jpg
+  image: b094-aiscales.jpg
   retention: re-hook
   chapter_title: PART 5 · THE VERDICT
 - template: host_cam
@@ -1489,7 +1502,7 @@ slides:
 - template: kinetic_text
   act: 6
   say: The believers were right that something extraordinary happened in Rouen. The witness accounts are real.
-  image: b009-lenepveu.jpg
+  image: b096-lenepveu.jpg
   text: Rouen *happened*
   align: start
   subtext: The 1456 testimonies survive
@@ -1504,13 +1517,13 @@ slides:
   chapter_title: PART 5 · THE VERDICT
   shot:
     from:
-      x: 58
-      y: 50
-      z: 1.18
+      x: 50
+      y: 45
+      z: 1.0
     to:
-      x: 42
-      y: 50
-      z: 1.18
+      x: 50
+      y: 45
+      z: 1.22
   cine_slam:
   - word: testimony
     text: TESTIMONY.
@@ -1541,6 +1554,25 @@ slides:
   photo: b022-airiver.jpg
   writer_note: ON CAMERA (split with the river). Reflective, slower.
   chapter_title: PART 5 · THE VERDICT
+- template: viral_podcast
+  act: 6
+  say: 'So the jar tells us less about Joan, and more about the nineteenth century: its pharmacies, its mummies, and its hunger for her.'
+  photo: b038-chinontown.jpg
+  motion: zoom-out
+  text: A nineteenth-century *story*
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: nineteenth
+    text: NINETEENTH.
 - template: host_cam
   layout: SLIDE
   act: 6
@@ -1563,15 +1595,12 @@ slides:
   shot:
     from:
       x: 50
-      y: 45
-      z: 1.0
+      y: 55
+      z: 1.25
     to:
       x: 50
       y: 45
-      z: 1.22
-  cine_slam:
-  - word: archdiocese
-    text: ARCHDIOCESE.
+      z: 1.05
 - template: viral_podcast
   act: 6
   say: And her sainthood never depended on that jar. The Church made her a saint without it.
@@ -1579,31 +1608,6 @@ slides:
   motion: zoom-out
   text: Sainthood didn't need the *jar*
   source: 'Le Parisien, 14 Feb 2006 (archdiocese: results change nothing about her sainthood)'
-  chapter_title: PART 5 · THE VERDICT
-  shot:
-    from:
-      x: 45
-      y: 50
-      z: 1.2
-    to:
-      x: 55
-      y: 50
-      z: 1.2
-- template: parallax_photo
-  act: 6
-  say: If you want the real Joan, she isn't in a jar. She's in the trial records, where her own answers were written down in 1431.
-  source: Trial of Condemnation transcripts (Benedict XVI, General Audience, 26 Jan 2011)
-  chapter_title: PART 5 · THE VERDICT
-  image: b017-cauchon.jpg
-  title: 'The real Joan: her *own words*'
-  move: rise
-- template: viral_podcast
-  act: 6
-  say: Her feast day is still the thirtieth of May, the day she died in Rouen, almost six hundred years ago.
-  photo: b007-stilke.jpg
-  motion: drift-up
-  text: 30 *May*
-  source: 'Wikipedia: Joan of Arc (feast day 30 May)'
   chapter_title: PART 5 · THE VERDICT
   shot:
     from:
@@ -1615,8 +1619,33 @@ slides:
       y: 50
       z: 1.18
   cine_slam:
-  - word: thirtieth
-    text: THIRTIETH.
+  - word: sainthood
+    text: SAINTHOOD.
+- template: parallax_photo
+  act: 6
+  say: If you want the real Joan, she isn't in a jar. She's in the trial records, where her own answers were written down in 1431.
+  source: Trial of Condemnation transcripts (Benedict XVI, General Audience, 26 Jan 2011)
+  chapter_title: PART 5 · THE VERDICT
+  image: b017-cauchon.jpg
+  title: 'The real Joan: her *own words*'
+  move: push
+- template: viral_podcast
+  act: 6
+  say: Her feast day is still the thirtieth of May, the day she died in Rouen, almost six hundred years ago.
+  photo: b008-stilke.jpg
+  motion: drift-up
+  text: 30 *May*
+  source: 'Wikipedia: Joan of Arc (feast day 30 May)'
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
 - template: host_cam
   layout: SLIDE
   act: 6
@@ -1633,13 +1662,13 @@ slides:
   eyebrow: Pick a side
   videos:
   - title: 'Shroud of Turin: Jesus''s Burial Cloth or a Medieval Fake?'
-    image: b105-endcardshroud.jpg
+    image: b107-endcardshroud.jpg
     label: Watch next
   - title: What Actually Happened Inside a Medieval Monastery
-    image: b105-endcardmonk.jpg
+    image: b107-endcardmonk.jpg
     label: Also on the channel
   subscribe: SUBSCRIBE
   channel: Asho History
-  image: b012-vieuxmarche.jpg
+  image: b010-vieuxmarche.jpg
   retention: comment-question
   chapter_title: PART 5 · THE VERDICT
