@@ -1,21 +1,21 @@
 b002-aiattic.jpg: Cinematic still, 16:9. A dusty 19th-century Paris pharmacy attic under the roof beams, a single old glass apothecary jar with a parchment-covered lid on a wooden shelf, a shaft of pale light, floating dust. No people, no faces, no readable text. Symbolic.
 
-b010-aicourtroom.jpg: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence table with a small glass jar on it. No people, no text. Symbolic.
+b005-aiperfume.jpg: Cinematic still, 16:9. A perfumer's desk: tiers of small glass vials and white paper smelling strips fanned out on dark wood, warm lamp light, shallow depth of field. No people, no faces, no logos, no text. Symbolic.
 
-b020-airiver.jpg: Cinematic still, 16:9. A wide grey river at dusk beside silhouettes of half-timbered medieval houses, faint embers and ash drifting on the dark water, mist. No people, no faces, no text. Symbolic.
+b011-aicourtroom.jpg: Cinematic still, 16:9. An empty stone medieval hall set as a courtroom, a single beam of light on an empty oak evidence table with a small glass jar on it. No people, no text. Symbolic.
 
-b033-ailab.jpg: Cinematic still, 16:9. Forensic laboratory bench: a small blackened bone fragment on a steel tray beside tweezers under a microscope, cold clinical light. No people, no faces, no text. Symbolic.
+b022-airiver.jpg: Cinematic still, 16:9. A wide grey river at dusk beside silhouettes of half-timbered medieval houses, faint embers and ash drifting on the dark water, mist. No people, no faces, no text. Symbolic.
 
-b041-aireliquary.jpg: Cinematic still, 16:9. An empty gilded medieval reliquary casket on a stone altar, lid open, lit by a few candles in a dark chapel. No people, no faces, no text. Symbolic.
+b037-ailab.jpg: Cinematic still, 16:9. Forensic laboratory bench: a small blackened bone fragment on a steel tray beside tweezers under a microscope, cold clinical light. No people, no faces, no text. Symbolic.
 
-b042-aispectro.jpg: Cinematic still, 16:9. Close-up of a laboratory spectrometer sample chamber with a tiny black fragment inside, glowing instrument lights, abstract curves on a blurred monitor. No people, no readable text. Symbolic.
+b046-aireliquary.jpg: Cinematic still, 16:9. An empty gilded medieval reliquary casket on a stone altar, lid open, lit by a few candles in a dark chapel. No people, no faces, no text. Symbolic.
 
-b044-aidna.jpg: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette beside them, a failed blank gel in the background. No people, no text. Symbolic.
+b047-aispectro.jpg: Cinematic still, 16:9. Close-up of a laboratory spectrometer sample chamber with a tiny black fragment inside, glowing instrument lights, abstract curves on a blurred monitor. No people, no readable text. Symbolic.
 
-b047-aiperfume.jpg: Cinematic still, 16:9. A perfumer's desk: tiers of small glass vials and white paper smelling strips fanned out on dark wood, warm lamp light, shallow depth of field. No people, no faces, no logos, no text. Symbolic.
+b049-aidna.jpg: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette beside them, a failed blank gel in the background. No people, no text. Symbolic.
 
-b064-aimumia.jpg: Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powder, ceramic jars behind, candle light. No people, no faces, no readable text. Symbolic.
+b072-aimumia.jpg: Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powder, ceramic jars behind, candle light. No people, no faces, no readable text. Symbolic.
 
-b074-ailedger.jpg: Cinematic still, 16:9. A 19th-century pharmacist's desk by candlelight: an old ledger, a quill, sealing wax and an empty glass jar with a blank parchment label. No people, no faces, no readable text. Symbolic.
+b082-ailedger.jpg: Cinematic still, 16:9. A 19th-century pharmacist's desk by candlelight: an old ledger, a quill, sealing wax and an empty glass jar with a blank parchment label. No people, no faces, no readable text. Symbolic.
 
-b082-aiscales.jpg: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a laboratory vial, dramatic side light. No people, no text. Symbolic.
+b093-aiscales.jpg: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a laboratory vial, dramatic side light. No people, no text. Symbolic.
