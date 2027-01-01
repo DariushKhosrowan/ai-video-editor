@@ -307,6 +307,12 @@
    "selector": "#meter,#meterFill,#meterRms,#meterHold,[data-feature='record.test_mic'],[data-feature='record.devices']"
   },
   {
+   "id": "mic_setup",
+   "before": "(new) — one clean switch for all browser processing; lossy Opus / AAC voice only; a one-sided stereo interface recorded in one ear",
+   "after": "Record → Microphone settings… (Alt+M, or click the footer meter) = Preferences → Recording → 🎙 Microphone: mic picker with a live peak + RMS meter, clip light and level coach (-12…-6 dBFS), ⏺ Test: record 5 s & play back (level, noise, which input), Room noise & sound check, Mic channel Auto (detects a one-sided input and remembers it) / Left / Right, Recording format Lossless (24-bit WAV beside the take, FLAC in the take) / Compressed, noise suppression / echo cancellation / auto gain each on its own (all off by default), remembered per microphone",
+   "selector": "[data-feature='record.mic_settings'],[data-feature='recording.mic_setup'],#micMeter,#micTest5,#pMicFormat,#pMicNs,#pMicEc,#pMicAgc"
+  },
+  {
    "id": "finish",
    "before": "(OBS file)",
    "after": "Export → Recordings… / Finish last take → MP4 (+ crisp re-render)",

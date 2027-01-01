@@ -76,6 +76,7 @@
       <button data-feature="record.camera_test" data-act="cameraTest" title="See the raw camera feed, pick the camera, check its resolution and frame rate, and get a plain message if it fails">Test camera — raw feed, pick camera, resolution / fps…<kbd>Alt+9</kbd></button>
       <label class="check" data-feature="record.cam_lock" title="After the camera settles, exposure and white balance stay where they are: no brightness or colour pumping when you move or the light changes"><input type="checkbox" id="mCamLock"> Lock exposure &amp; white balance (camera)</label>
       <label data-feature="record.anti_flicker" title="Lamps on mains power flicker at twice the mains frequency: the locked exposure uses whole half-cycles, and on Linux the webcam's own power-line filter is set">Anti-flicker <select id="mAntiFlicker"><option value="off">Off</option><option value="50">50 Hz (Europe, Asia, Iran, Africa, Australia)</option><option value="60">60 Hz (Americas, parts of Japan)</option></select></label>
+      <button data-feature="record.mic_settings" data-act="micSettings">Microphone settings — pick, level, test, channel…<kbd>Alt+M</kbd></button>
       <button data-feature="record.test_mic" data-act="testMic">Test microphone (level meter)</button>
       <button data-feature="record.sound_check" data-act="soundCheck">Sound check — room tone + level, noise, hum, echo advice…</button>
       <label class="check" data-feature="record.ready_before_take" title="Before every take you start, Ready to record? opens (framing, focus, light, mic); its ● Record now starts the take. X's automatic retake starts at once"><input type="checkbox" id="mReadyBeforeTake"> Run Ready check before every take</label>
@@ -325,9 +326,27 @@
   </section>
   <section data-pane="recording" hidden>
     <label>Capture source <select id="pSource"><option value="tab">This tab — the stage, cropped (Chrome / Edge)</option><option value="window">Pick a window or screen</option><option value="voice">Voice + beat timings only (render slides later)</option></select></label>
+    <fieldset class="mic-setup" id="micSetup" data-feature="recording.mic_setup"><legend>🎙 Microphone</legend>
     <label>Microphone <select id="pMic"></select></label>
-    <label>Mic channel <select id="pMicChannel"><option value="auto">Auto — the mic as the system gives it (mono mix of a stereo input)</option><option value="left">Left only — mic on input 1 / left of a stereo interface</option><option value="right">Right only — mic on input 2 / right</option></select></label>
-    <label class="check"><input type="checkbox" id="pClean"> Browser noise suppression / echo cancel / auto-gain (keep off: the raw voice is cleaned far better by Podcast voice)</label>
+    <div class="mic-live" title="Live level of the chosen mic: the bright bar is the peak, the dim bar the average (RMS). Aim for your loudest words in the green band (-12 to -6 dBFS)">
+      <div class="mic-meter" id="micMeter"><div class="mm-band"></div><div class="mm-rms" id="mmRms"></div><div class="mm-peak" id="mmPeak"></div><div class="mm-hold" id="mmHold"></div></div>
+      <span class="mm-clip" id="mmClip" title="Lights red when the mic clips (the last 2 s)">CLIP</span>
+      <span class="mm-val" id="mmVal">—</span>
+    </div>
+    <p class="mic-coach hint" id="micCoach" aria-live="polite">Press Listen, then talk as you will on the recording.</p>
+    <p class="mic-btns"><button type="button" class="btn" id="micListen">🎙 Listen</button>
+      <button type="button" class="btn" id="micTest5" title="Records 5 s from this mic exactly as a take would (raw), plays it back and tells you level, noise and which input the voice is on">⏺ Test: record 5 s &amp; play back</button>
+      <button type="button" class="btn" id="micRoom" title="5 s of silence + 10 s of talking: noise floor, hum, echo, level — with advice; the silence is saved as the room tone">Room noise &amp; sound check…</button></p>
+    <p class="hint" id="micTestOut" aria-live="polite"></p>
+    <label>Mic channel <select id="pMicChannel"><option value="auto">Auto — detect a one-sided input (mic on input 1 or 2 of an interface)</option><option value="left">Left only — mic on input 1 / left of a stereo interface</option><option value="right">Right only — mic on input 2 / right</option></select></label>
+    <label>Recording format <select id="pMicFormat"><option value="lossless">Lossless voice — 24-bit WAV beside the take, FLAC in the take (recommended)</option><option value="compressed">Compressed only — Opus / AAC 192 kb/s (smaller)</option></select></label>
+    <fieldset class="mic-proc"><legend>Browser processing (keep all off for narration — Podcast voice cleans the untouched voice far better)</legend>
+    <label class="check"><input type="checkbox" id="pMicNs"> Noise suppression</label>
+    <label class="check"><input type="checkbox" id="pMicEc"> Echo cancellation (only for speakers without headphones)</label>
+    <label class="check"><input type="checkbox" id="pMicAgc"> Auto gain (pumps the room up in pauses)</label>
+    </fieldset>
+    <p class="hint">Remembered for each microphone: channel and browser processing follow the mic you pick. Record → Microphone settings… (Alt+M) opens this.</p>
+    </fieldset>
     <label class="check"><input type="checkbox" id="pMonitor"> Headphone monitoring — hear your mic while testing / recording (headphones only; off by default)</label>
     <fieldset class="sound-out" data-feature="recording.sound_output"><legend>Sound output device (Studio sounds)</legend>
     <label title="Where every Studio sound comes out: pronunciation (🌐 online samples and the offline voice), Word Play sounds, notification and UI sounds, previews. The vibe music and the pronunciation can override it. Saved at once. Recording is not affected — the take is always your microphone alone">Play Studio sounds on <select id="pSoundOut" aria-label="Studio sound output device"><option value="">System default</option></select></label>
@@ -893,7 +912,8 @@
 <script src="/live_ui/best-take-ui.js?v=20261231a"></script>
 <script src="/live_ui/natural-look.js?v=20261231a"></script>
 <script src="/live_ui/timeline-edits.js?v=20270101e"></script>
-<script src="/live_ui/studio.js?v=20270101e"></script>
+<script src="/live_ui/raw-voice.js?v=20270101a"></script>
+<script src="/live_ui/studio.js?v=20270101f"></script>
 <script src="/live_ui/timeline.js?v=20270101e"></script>
 <script src="/live_ui/dictionary.js?v=20261225p"></script>
 <script src="/live_ui/wordplay.js?v=20261224t"></script>

@@ -353,7 +353,7 @@ def process(take: Path, raw: Dict[str, Any], merge_audio: bool = True) -> Dict[s
         pan = pan_for(ch["channel"], info["channels"])
         segs = segments_of(info["frames"], info["rate"], raw.get("pauses") or [])
         total = _audio_seconds(take) or ta["duration"]
-        al = align(take, wav, pan, segs, total, float(raw.get("lead") or 0.0), info["rate"])
+        al = align(take, wav, pan, segs, total, -float(raw.get("lead") or 0.0), info["rate"])  # lead: s the WAV began before the take
         out.update(offset_ms=round(al["positions"][0] * 1000, 2) if al.get("positions") else None, corr=al.get("corr"),
                    drift_ms=al.get("drift_ms"), segments=len(segs))
         if not al["ok"]:

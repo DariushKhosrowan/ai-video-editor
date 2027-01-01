@@ -40,7 +40,7 @@
     fs: 52, mirror: false, nextLine: true, thumb: false, layout: "side", split: 38, topH: 38,
     font: "Inter, 'Segoe UI', Arial, sans-serif", lh: 1.32, fg: "#f4f1ea", bg: "#0b0b0d", acc: "#ffcc4d",
     keys: { next: "", prev: "", blank: "", record: "r, R", pause: "k, K, Pause", flag: "a, A", flagPrev: "[", flagNext: "]", retake: "x, X", timeline: "t, T" },
-    source: "tab", mic: "", micChannel: "auto", monitor: false, clean: false, cam: false, camDev: "", camPos: "br", camSize: 22,
+    source: "tab", mic: "", micLabel: "", micChannel: "auto", monitor: false, clean: false, micEc: false, micNs: false, micAgc: false, micFormat: "lossless", micSides: {}, micDevices: {}, cam: false, camDev: "", camPos: "br", camSize: 22,
     countdown: 3, mbps: 0, prefix: "take", folder: "", sfx: false, flags: true,
     keepLive: true, autoFlag: false, retakeCountdown: 2, preroll: 0, levelWarn: true,
     quality: "1080p30", encoder: "auto", direct: true, perfWarn: true, perfV: 1, labels: false, visualsOff: false, batteryOffer: true, lowPower: false, lowPowerAuto: true, autoUpdate: true,
@@ -122,6 +122,8 @@
       const moved = (k, d) => p[k] !== undefined && p[k] !== null && Math.abs(+p[k] - d) > 0.05;
       if (moved("musicLevel", -14) || moved("musicDuck", 9) || String(p.musicTracks || "").trim().toLowerCase() === "sleep") p.musicAuto = false;
     }
+    // one "clean" switch before the three separate ones: a saved "on" turns all three on, once
+    if (p.clean === true && p.micEc === undefined && p.micNs === undefined && p.micAgc === undefined) Object.assign(p, { micEc: true, micNs: true, micAgc: true });
     // defaults fill only what is missing — a value you set is never replaced
     return Object.assign({}, DEFAULTS, p, { keys: Object.assign({}, DEFAULTS.keys, p.keys || {}), perfV: 1, exportQualityV: 2 });
   }
@@ -413,6 +415,14 @@
     const guard = echo ? echo.createGuard() : null; let micBands = null;
     window.studio.echoGuard = guard;
     const buf = new Float32Array(an.fftSize), fill = $("meterFill"), rmsBar = $("meterRms"), hold = $("meterHold"), box = $("meter");
+    // Auto channel: a stereo input whose side is not known yet — listen to each side until the voice shows where it is
+    const mt = stream.getAudioTracks()[0], mlabel = micLabelOf(stream), two = mt && (mt.getSettings().channelCount || 1) > 1;
+    let sideAn = null, sideFrames = [], sideTick = 0;
+    if (two && prefs.micChannel === "auto" && !autoSideOf(mlabel) && window.KhRawVoice) {
+      const sp = meterCtx.createChannelSplitter(2); meterSrc.connect(sp);
+      sideAn = [0, 1].map((i) => { const a = meterCtx.createAnalyser(); a.fftSize = 1024; sp.connect(a, i); return a; });
+    }
+    const sideBuf = new Float32Array(1024);
     let lastW = "", lastR = "", lastTitleAt = 0;
     Object.assign(meter, { peakDb: -120, holdDb: -120, holdAt: 0, last: performance.now() });
     const tick = () => {
@@ -434,6 +444,12 @@
         vdb = db + off; vpdb = pdb + off; speaking = g.speaking;
       } else if (guard && guard.last && guard.last.music) guard.update(new Float64Array(echo.BANDS), null, db, dt); // music stopped: forget the history
       meter.voiceDb = vdb;
+      if (sideAn && (sideTick += 1) % 2 === 0) {
+        const lv = sideAn.map((a) => { a.getFloatTimeDomainData(sideBuf); let q = 0; for (let i = 0; i < sideBuf.length; i += 1) q += sideBuf[i] * sideBuf[i]; return Math.sqrt(q / sideBuf.length); });
+        sideFrames.push({ l: lv[0], r: lv[1] }); if (sideFrames.length > 300) sideFrames.shift();
+        const sd = window.KhRawVoice.detectSide(sideFrames, 40);
+        if (sd) { sideAn = null; if (rec) rememberSide(mlabel, sd, "heard on the meter; this take's lossless voice uses it too"); else rememberSide(mlabel, sd, "heard on the meter"); }
+      }
       meter.peakDb = Math.max(vpdb, meter.peakDb - 24 * dt);
       if (vpdb >= meter.holdDb || now - meter.holdAt > 1500) { meter.holdDb = vpdb; meter.holdAt = now; }
       if (peak >= 0.985) { meter.clipAt = now; meter.clips += 1; }
@@ -524,18 +540,48 @@
   // far better from the untouched signal), mono, the mic's native sample rate (forcing 48 kHz on a 44.1 kHz mic adds a
   // resampler, a common source of clicks). Mic channel Left/Right: a stereo interface with the mic on one input is read
   // on that side only — no -6 dB downmix and no hiss from the empty input.
-  function micConstraints(channels) {
-    const c = !!prefs.clean;
-    return { deviceId: prefs.mic ? { exact: prefs.mic } : undefined, echoCancellation: c, noiseSuppression: c, autoGainControl: c,
-      channelCount: { ideal: channels } };
+  const micProc = () => ({ ec: !!prefs.micEc, ns: !!prefs.micNs, agc: !!prefs.micAgc });
+  function micConstraints(channels, deviceId) {
+    const pr = micProc(), id = deviceId === undefined ? prefs.mic : deviceId;
+    return { deviceId: id ? { exact: id } : undefined, echoCancellation: pr.ec, noiseSuppression: pr.ns, autoGainControl: pr.agc,
+      voiceIsolation: false, channelCount: { ideal: channels } };
+  }
+  // Auto: which side of a stereo input carries the voice, learned per microphone (meter / test / the take's raw voice)
+  const autoSide = (label) => (prefs.micChannel === "auto" && label && prefs.micSides && prefs.micSides[label]) || "";
+  const chosenSide = (label) => (prefs.micChannel === "left" || prefs.micChannel === "right" ? prefs.micChannel : autoSide(label));
+  // the saved mic by id; an id that is gone (unplugged, renamed by the system) → the same mic by name → the default
+  async function micRaw(channels) {
+    try { return await navigator.mediaDevices.getUserMedia({ audio: micConstraints(channels) }); }
+    catch (e) {
+      if (!prefs.mic || !/Overconstrained|NotFound|NotReadable/.test(e.name || "")) throw e;
+      let id = "";
+      try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.kind === "audioinput" && x.label && x.label === prefs.micLabel); id = d ? d.deviceId : ""; } catch (_) {}
+      const st = await navigator.mediaDevices.getUserMedia({ audio: micConstraints(channels, id) });
+      const lbl = (st.getAudioTracks()[0] || {}).label || "";
+      if (id) { prefs.mic = id; save(); setStatus(`Microphone "${lbl}" found again under a new id — using it`); }
+      else setStatus(`⚠ The saved microphone "${prefs.micLabel || "?"}" is not connected — using the system default (${lbl || "unnamed"}). Preferences → Recording → Microphone`, "warn");
+      return st;
+    }
   }
   async function micStream() {
-    const side = prefs.micChannel === "left" ? 0 : prefs.micChannel === "right" ? 1 : -1;
-    const raw = await navigator.mediaDevices.getUserMedia({ audio: micConstraints(side >= 0 ? 2 : 1) });
+    // Auto asks for both channels: a one-sided interface can only be detected (and the raw voice kept untouched) that way
+    const raw = await micRaw(2);
     const at = raw.getAudioTracks()[0];
     raw.micLabel = at ? at.label : "";
+    raw.rawTrack = at || null;
+    if (at) watchMicEnd(at);
+    const sd = chosenSide(raw.micLabel), side = sd === "left" ? 0 : sd === "right" ? 1 : -1;
     if (side < 0 || !at || (at.getSettings().channelCount || 1) < 2) return raw; // mono device: nothing to pick
     return pickChannel(raw, side);
+  }
+  // a mic unplugged (or taken by the system) during a take: stop and keep what was recorded, never record silence
+  function watchMicEnd(at) {
+    at.addEventListener("ended", () => {
+      if (!rec || !rec.micTrack || rec.micTrack !== at) return;
+      const t = rec.clock();
+      setStatus(`⚠ The microphone stopped at ${mmss(Math.floor(t))} (unplugged?) — the take is saved up to there. Plug it back in and press R${prefs.flags ? " (or continue from a flag)" : ""}`, true);
+      stopRecording(); releaseDevices(true);
+    });
   }
   function pickChannel(raw, side) {
     const at = raw.getAudioTracks()[0], st = at.getSettings();
@@ -547,10 +593,28 @@
     const out = new MediaStream(dst.stream.getAudioTracks()), ot = out.getAudioTracks()[0], stop0 = ot.stop.bind(ot);
     ot.stop = () => { stop0(); raw.getTracks().forEach((t) => t.stop()); ctx.close().catch(() => {}); };
     at.addEventListener("ended", () => ot.stop()); // unplugged: the picked track ends too (devices are re-acquired)
-    out.micLabel = at.label; out.micChannel = side ? "right" : "left";
+    out.micLabel = at.label; out.micChannel = side ? "right" : "left"; out.rawTrack = at;
     return out;
   }
   const micLabelOf = (st) => (st && (st.micLabel || (st.getAudioTracks()[0] || {}).label)) || "";
+  // Auto found the voice on one side of a stereo input: remember it for this mic (the next takes, the meter and the
+  // desktop recorder read that side only). Returns the line for the status bar about the take's raw voice.
+  function rememberSide(label, side, why) {
+    if (!label || prefs.micChannel !== "auto" || !(side === "left" || side === "right")) return false;
+    prefs.micSides = Object.assign({}, prefs.micSides || {}); if (prefs.micSides[label] === side) return false;
+    prefs.micSides[label] = side; save();
+    if (!rec && devs) releaseDevices(true); // the next take opens the mic on that side
+    if (!rec && testStream) { testStream.getTracks().forEach((t) => t.stop()); testStream = null; micStream().then((st) => { testStream = st; meterOn(st); }).catch(() => {}); }
+    setStatus(`🎙 Your voice is on the ${side.toUpperCase()} input only (${why}) — Auto now records the ${side} side of "${label}" (no -6 dB mix, no hiss from the empty input)`, "warn");
+    return true;
+  }
+  function learnSide(label, rv) {
+    if (!rv) return null;
+    if (rv.one_side) rememberSide(label, rv.one_side, "found in the last take");
+    if (rv.pending) return { text: "lossless voice: merging into the take…" };
+    if (rv.merged) return { text: `lossless voice ✓ (${rv.bits || 24}-bit ${Math.round((rv.rate || 48000) / 100) / 10} kHz FLAC, ${rv.channel === "mix" ? "both channels" : rv.channel === "mono" ? "mono" : rv.channel + " channel"})` };
+    return { text: `raw voice kept beside the take (${rv.reason || "not merged"})`, warn: !/webm|compressed/.test(rv.reason || "") };
+  }
   async function testMic() {
     try {
       window.studio.phase = "devices-ok";
@@ -655,12 +719,173 @@
   $("scPodcast").onclick = () => podcastReady();
   $("pSoundCheck").onclick = () => { $("dlgPrefs").close(); openSoundCheck(); };
 
+  // ---------------------------------------------------------------- Microphone settings (Preferences → Recording → 🎙)
+  // Record → Microphone settings… (Alt+M, or a click on the footer meter). The picker, a live peak + RMS meter with a
+  // clip light and a level coach, a 5 s record-and-play-back test, the room-noise sound check, the channel, the format
+  // and each browser processing switch — remembered per microphone (prefs.micDevices[label]).
+  const MIC_TARGET = [-12, -6];
+  // pure (tests): what to tell the speaker about a level. peak / noise in dBFS; clip = clipped recently
+  function micCoach(peak, noise, clip) {
+    if (clip || peak > -1) return { level: "clip", text: "🔴 Clipping — lower the input gain (or move the mic a little further away) until your loudest words peak around -6 dBFS" };
+    if (peak <= -60) return { level: "silent", text: "No sound — is the mic muted, or is it the wrong device?" };
+    const noisy = noise != null && noise > -50, snr = noise != null ? peak - noise : 99;
+    const room = noisy ? ` The room is noisy (floor ${Math.round(noise)} dBFS) — close a window, stop fans, or get the mic closer.` : "";
+    if (peak < -24) return { level: "quiet", text: `🟠 Too quiet (peaks ${Math.round(peak)} dBFS) — raise the mic gain or move the lav closer (one hand below the chin). Target: loudest words -12 to -6 dBFS.${room}` };
+    if (peak < MIC_TARGET[0] - 6) return { level: "low", text: `🟡 A little low (peaks ${Math.round(peak)} dBFS) — usable; a bit more gain gives the cleaner signal.${room}` };
+    if (peak < MIC_TARGET[0]) return { level: "ok", text: `🟢 Good (peaks ${Math.round(peak)} dBFS) — just under the target band.${room}` };
+    if (peak <= MIC_TARGET[1]) return { level: "good", text: `🟢 Perfect level (peaks ${Math.round(peak)} dBFS, in the -12…-6 band).${room || (snr > 45 ? " Quiet room ✓" : "")}` };
+    return { level: "hot", text: `🟠 Hot (peaks ${Math.round(peak)} dBFS) — a laugh or a loud word will clip; lower the gain a little.${room}` };
+  }
+  window.studio.micCoach = micCoach;
+  const micSelLabel = () => { const o = $("pMic").selectedOptions && $("pMic").selectedOptions[0]; return o && o.value ? (o.dataset.label || o.textContent || "") : ""; };
+  function micFillProc(p) { $("pMicEc").checked = !!p.micEc; $("pMicNs").checked = !!p.micNs; $("pMicAgc").checked = !!p.micAgc; }
+  function micProcFromForm() { const ec = $("pMicEc").checked, ns = $("pMicNs").checked, agc = $("pMicAgc").checked; return { micEc: ec, micNs: ns, micAgc: agc, clean: ec || ns || agc }; }
+  // per microphone: channel + processing follow the mic you pick
+  function rememberDevice(label) {
+    if (!label) return;
+    prefs.micDevices = Object.assign({}, prefs.micDevices || {}, { [label]: { channel: prefs.micChannel, ec: !!prefs.micEc, ns: !!prefs.micNs, agc: !!prefs.micAgc } });
+    save();
+  }
+  $("pMic").addEventListener("change", () => {
+    const d = (prefs.micDevices || {})[micSelLabel()];
+    if (d) { $("pMicChannel").value = d.channel || "auto"; micFillProc({ micEc: d.ec, micNs: d.ns, micAgc: d.agc }); $("micCoach").textContent = `Settings remembered for "${micSelLabel()}" loaded.`; }
+    if (micLive) micListen(true);
+  });
+  ["pMicEc", "pMicNs", "pMicAgc", "pMicChannel"].forEach((id) => $(id).addEventListener("change", () => { if (micLive) micListen(true); }));
+  // the dialog's own live meter: the mic picked in the dialog, with the dialog's processing switches
+  let micLive = null;
+  function micLiveStop() {
+    if (!micLive) return;
+    clearInterval(micLive.timer); try { micLive.ctx.close(); } catch (_) {}
+    micLive.stream.getTracks().forEach((t) => t.stop()); micLive = null;
+    $("micListen").textContent = "🎙 Listen"; $("mmPeak").style.width = "0"; $("mmRms").style.width = "0"; $("mmClip").classList.remove("on"); $("mmVal").textContent = "—";
+  }
+  async function micOpen(id) {
+    const pr = micProcFromForm();
+    return navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { exact: id } : undefined, echoCancellation: pr.micEc, noiseSuppression: pr.micNs,
+      autoGainControl: pr.micAgc, voiceIsolation: false, channelCount: { ideal: 2 } } });
+  }
+  async function micListen(restart) {
+    if (micLive && !restart) { micLiveStop(); return; }
+    micLiveStop();
+    if (rec) { $("micCoach").textContent = "Recording — the footer meter shows the level of the take."; return; }
+    let stream;
+    try { stream = await micOpen($("pMic").value); }
+    catch (e) { $("micCoach").textContent = "Microphone: " + (e.message || e.name); return; }
+    fillDevices(true);
+    const at = stream.getAudioTracks()[0], st = at.getSettings(), nc = Math.min(2, st.channelCount || 1);
+    const ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: "playback" });
+    const src = ctx.createMediaStreamSource(stream), split = ctx.createChannelSplitter(2);
+    const an = [0, 1].slice(0, nc).map(() => { const a = ctx.createAnalyser(); a.fftSize = 2048; return a; });
+    src.connect(split); an.forEach((a, i) => split.connect(a, i));
+    if (ctx.state === "suspended") ctx.resume().catch(() => {});
+    const buf = new Float32Array(2048), L = { hold: -120, holdAt: 0, clipAt: 0, frames: [], noise: [], peakWin: [] };
+    micLive = { stream, ctx, timer: 0, label: at.label };
+    $("micListen").textContent = "■ Stop listening";
+    const pos = (db) => Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
+    micLive.timer = setInterval(() => {
+      let peak = 0; const rms = [];
+      for (const a of an) { a.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; s2 += v * v; const av = v < 0 ? -v : v; if (av > peak) peak = av; } rms.push(Math.sqrt(s2 / buf.length)); }
+      const chosen = $("pMicChannel").value, useR = chosen === "right" || (chosen === "auto" && autoSideOf(at.label) === "right");
+      const r = nc > 1 ? (chosen === "left" || (chosen === "auto" && autoSideOf(at.label) === "left") ? rms[0] : useR ? rms[1] : Math.max(rms[0], rms[1])) : rms[0];
+      const pdb = 20 * Math.log10(peak + 1e-9), rdb = 20 * Math.log10(r + 1e-9), now = performance.now();
+      if (pdb > L.hold || now - L.holdAt > 1500) { L.hold = pdb; L.holdAt = now; }
+      if (peak >= 0.985) L.clipAt = now;
+      L.peakWin.push(pdb); if (L.peakWin.length > 60) L.peakWin.shift(); // ~3 s
+      L.noise.push(rdb); if (L.noise.length > 200) L.noise.shift();
+      $("mmPeak").style.width = pos(pdb) + "%"; $("mmRms").style.width = pos(rdb) + "%"; $("mmHold").style.left = `calc(${pos(L.hold)}% - 1px)`;
+      $("mmClip").classList.toggle("on", now - L.clipAt < 2000);
+      $("mmVal").textContent = `peak ${pdb.toFixed(0)} · RMS ${rdb.toFixed(0)} dBFS`;
+      const sorted = L.noise.slice().sort((a, b) => a - b), floor = sorted.length > 40 ? sorted[Math.floor(sorted.length * 0.1)] : null;
+      const top = Math.max(...L.peakWin);
+      $("micCoach").textContent = micCoach(top, floor, now - L.clipAt < 2000).text;
+      if (nc > 1 && chosen === "auto" && !autoSideOf(at.label)) {
+        L.frames.push({ l: rms[0], r: rms[1] }); if (L.frames.length > 400) L.frames.shift();
+        const side = window.KhRawVoice ? window.KhRawVoice.detectSide(L.frames, 30) : "";
+        if (side) rememberSide(at.label, side, "heard while listening");
+      }
+    }, 50);
+  }
+  const autoSideOf = (label) => (label && prefs.micSides && prefs.micSides[label]) || "";
+  $("micListen").onclick = () => micListen();
+  $("dlgPrefs").addEventListener("close", () => { micLiveStop(); micTestStop(); });
+  // ⏺ Test: 5 s exactly as a take records it (raw), then played back, with the level, the noise and the input side
+  let micTest = null;
+  function micTestStop() { if (micTest) { micTest.stop(); micTest = null; } }
+  async function micTest5() {
+    if (rec) { $("micTestOut").textContent = "Stop the recording first."; return; }
+    if (micTest) { micTestStop(); return; }
+    micLiveStop();
+    let stream, ctx, node;
+    const btn = $("micTest5"), out = $("micTestOut"), secs = window.studio.micTestSeconds || 5;
+    try {
+      stream = await micOpen($("pMic").value);
+      const at = stream.getAudioTracks()[0], st = at.getSettings(), nc = Math.min(2, st.channelCount || 1);
+      ctx = new (window.AudioContext || window.webkitAudioContext)(st.sampleRate ? { sampleRate: st.sampleRate } : {});
+      await ctx.audioWorklet.addModule("/live_ui/raw-voice-worklet.js?v=20270101a");
+      const src = ctx.createMediaStreamSource(stream);
+      node = new AudioWorkletNode(ctx, "kh-raw-voice", { channelCount: nc, channelCountMode: "explicit", channelInterpretation: "discrete", outputChannelCount: [1], processorOptions: { channels: nc, batchSec: 0.1 } });
+      const mute = ctx.createGain(); mute.gain.value = 0; src.connect(node); node.connect(mute); mute.connect(ctx.destination);
+      if (ctx.state === "suspended") await ctx.resume().catch(() => {});
+      const want = Math.round(secs * ctx.sampleRate), parts = Array.from({ length: nc }, () => []); let got = 0, cancelled = false;
+      micTest = { stop: () => { cancelled = true; } };
+      btn.textContent = "■ Stop test";
+      await new Promise((resolve) => {
+        node.port.onmessage = (e) => {
+          const d = e.data || {}; if (!d.chs) return;
+          d.chs.forEach((c, i) => parts[i].push(c)); got += d.chs[0].length;
+          out.textContent = `Recording… talk now (${Math.max(0, Math.ceil(secs - got / ctx.sampleRate))} s)`;
+          if (got >= want || cancelled) resolve();
+        };
+        const t = setInterval(() => { if (cancelled) { clearInterval(t); resolve(); } }, 100);
+      });
+      stream.getTracks().forEach((t) => t.stop()); try { src.disconnect(); node.disconnect(); } catch (_) {}
+      if (cancelled && got < ctx.sampleRate) { out.textContent = "Test cancelled."; return; }
+      const chs = parts.map((list) => { const a = new Float32Array(got); let o = 0; for (const c of list) { a.set(c.subarray(0, Math.min(c.length, got - o)), o); o += c.length; } return a; });
+      const fr = Math.round(ctx.sampleRate * 0.02), levels = [], rmsOf = (a, i) => { let s2 = 0; for (let k = i; k < i + fr; k += 1) s2 += a[k] * a[k]; return Math.sqrt(s2 / fr); };
+      for (let i = 0; i + fr <= got; i += fr) levels.push({ l: rmsOf(chs[0], i), r: nc > 1 ? rmsOf(chs[1], i) : 0 });
+      const side = nc > 1 ? ($("pMicChannel").value === "auto" ? window.KhRawVoice.detectSide(levels, 20) : $("pMicChannel").value) : "";
+      const use = side === "right" ? chs[1] : side === "left" || nc < 2 ? chs[0] : chs[0].map((v, i) => (v + chs[1][i]) / 2);
+      let peak = 0, clips = 0; for (const v of use) { const a = Math.abs(v); if (a > peak) peak = a; if (a >= 0.985) clips += 1; }
+      const fdb = levels.map((f) => 20 * Math.log10((side === "right" ? f.r : side === "left" || nc < 2 ? f.l : Math.max(f.l, f.r)) + 1e-9)).sort((a, b) => a - b);
+      const noise = fdb[Math.floor(fdb.length * 0.1)] || -120, pdb = 20 * Math.log10(peak + 1e-9), dc = use.reduce((a, v) => a + v, 0) / use.length;
+      const coach = micCoach(pdb, noise, clips > 3);
+      const onOne = nc > 1 && (side === "left" || side === "right") && $("pMicChannel").value === "auto";
+      out.innerHTML = `<b>${esc(coach.text)}</b><br>peak ${pdb.toFixed(1)} dBFS · noise floor ${noise.toFixed(0)} dBFS · ${Math.round(ctx.sampleRate / 100) / 10} kHz · ${nc === 2 ? (onOne ? `voice on the <b>${side}</b> input only` : "stereo input, voice on both sides") : "mono input"}${Math.abs(dc) > 0.01 ? ` · DC offset ${dc.toFixed(3)} (the export's high-pass removes it)` : ""} — ▶ playing it back…`;
+      window.studio.micTestResult = { peak: +pdb.toFixed(1), noise: +noise.toFixed(1), side, channels: nc, rate: ctx.sampleRate, level: coach.level, clips };
+      if (onOne) rememberSide(stream.getAudioTracks()[0].label, side, "found by the 5 s test");
+      // play back the channel the take will use (headphones or speakers — the mic is closed by now)
+      const ab = ctx.createBuffer(1, got, ctx.sampleRate); ab.copyToChannel(use, 0);
+      const pb = ctx.createBufferSource(); pb.buffer = ab; pb.connect(ctx.destination);
+      await new Promise((resolve) => { pb.onended = resolve; pb.start(); micTest = { stop: () => { try { pb.stop(); } catch (_) {} resolve(); } }; });
+      out.innerHTML = out.innerHTML.replace(" — ▶ playing it back…", " — played back ✓");
+    } catch (e) {
+      out.textContent = "Test failed: " + (e.message || e.name);
+      if (stream) stream.getTracks().forEach((t) => t.stop());
+    } finally {
+      if (ctx) ctx.close().catch(() => {});
+      micTest = null; btn.textContent = "⏺ Test: record 5 s & play back";
+    }
+  }
+  $("micTest5").onclick = () => micTest5();
+  $("micRoom").onclick = () => { $("dlgPrefs").close(); openSoundCheck(); };
+  function micSettings() {
+    openPrefs("recording");
+    setTimeout(() => { const f = $("micSetup"); if (f && f.scrollIntoView) f.scrollIntoView({ block: "start" }); }, 30);
+  }
+  window.studio.micSettings = micSettings;
+  $("meter").addEventListener("click", () => { if (!rec) micSettings(); });
+  if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+    let dt = 0; // a mic plugged in / out: the picker shows it at once
+    navigator.mediaDevices.addEventListener("devicechange", () => { clearTimeout(dt); dt = setTimeout(() => fillDevices(true).catch(() => {}), 500); });
+  }
+
   // ---------------------------------------------------------------- Podcast-ready setup (one click)
   // Everything recommended for a podcast at once — and nothing the user did not ask for: Podcast voice on Finish
   // (Podcast preset, every stage Auto, -16 LUFS, true peak -1 dBTP), raw mic (no browser processing), level warnings
   // on, and if background music is on, its ducking on (≥ 6 dB). Music itself stays as it is (on/off, track, level).
   function podcastSettings(p) {
-    const o = Object.assign({}, voiceBest(), { voice: true, clean: false, levelWarn: true });
+    const o = Object.assign({}, voiceBest(), { voice: true, clean: false, micEc: false, micNs: false, micAgc: false, levelWarn: true });
     if (p.music && !(p.musicDuck >= 6)) o.musicDuck = DEFAULTS.musicDuck;
     return o;
   }
@@ -1002,6 +1227,7 @@
       stopAll() { clearInterval(drawTimer); if (!prefs.keepLive) releaseDevices(true); },
       health: healthWatch(stream),
       level: { maxPeak: -120, clips: 0 },
+      micTrack: nat ? null : (mic.rawTrack || mic.getAudioTracks()[0] || null),
     };
     window.studio.rec = rec;
     // Presenter Studio: the raw camera beside the take (<take>.camera.webm + <take>.presenter.json) so Export can redo
@@ -1043,6 +1269,7 @@
     rec.journalTimer = setInterval(() => rec && rec.journal(), 3000);
     mr.onstop = async () => {
       clearInterval(rec.journalTimer);
+      const rawRes = rec.raw ? await rec.raw.stop().catch((e) => ({ failed: e.message })) : null;
       await chain;
       let duration = +rec.clock().toFixed(3);
       if (rec.mr.fileDuration && Math.abs(duration - rec.mr.fileDuration) < 5) {
@@ -1064,7 +1291,10 @@
         started: new Date(Date.now() - duration * 1000).toISOString(),
         mime: rec.mime, source: src, capture: window.studio.captureSize, webcam: !!cam, width: hasVideo ? QW : 0, height: hasVideo ? QH : 0, fps: QF,
         encoder: enc.label + (enc.hw ? " (hardware)" : enc.hw === false ? " (software)" : ""), direct, health: rec.health.stop(),
-        mic: { label: micLabelOf(mic), channel: prefs.micChannel || "auto", raw: !prefs.clean, peak: +rec.level.maxPeak.toFixed(1), clips: rec.level.clips },
+        mic: { label: micLabelOf(mic), channel: prefs.micChannel || "auto", side: nat ? "" : chosenSide(micLabelOf(mic)), raw: !(prefs.micEc || prefs.micNs || prefs.micAgc), processing: micProc(),
+               format: nat ? "flac (native)" : rawRes && !rawRes.failed && rawRes.frames ? "lossless" : "compressed", peak: +rec.level.maxPeak.toFixed(1), clips: rec.level.clips },
+        ...(rawRes && !rawRes.failed && rawRes.frames ? { raw_voice: { file: rawRes.file ? rawRes.file.split(/[\\/]/).pop() : "", channel: chosenSide(micLabelOf(mic)) || prefs.micChannel || "auto",
+          rate: rawRes.rate, channels: rawRes.channels, frames: rawRes.frames, pauses: rawRes.pauses, lead: +rawRes.lead.toFixed(4), lost: rawRes.lost, merge: true } } : {}),
         ...(lastRoomTone ? { room_tone: lastRoomTone } : {}),
         total: meta.total, duration, events: rec.events, pauses: rec.pauses, ...(rec.vibeLog && rec.vibeLog.length ? { vibe: rec.vibeLog } : {}),
         note: "t = seconds on the recording clock (pauses removed) when the stage showed `beat`." };
@@ -1083,7 +1313,8 @@
         recIdb.drop(idbKey);
       } else {
         recIdb.drop(idbKey);
-        window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes, session: session && session.name };
+        window.studio.lastTake = { name: take.name, file: result.file, sidecar: result.sidecar, bytes: result.bytes, session: session && session.name, rawVoice: result.raw_voice || null };
+        const rawNote = learnSide(micLabelOf(mic), result.raw_voice);
         if (!prefs.flags) setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — Export → Finish last take → MP4`);
         else if (session && session.segments.length > 1) setStatus(`Saved part ${session.segments.length} of the session (${(result.bytes / 1e6).toFixed(1)} MB) — A flags the end as good · R retakes from the last ⚑ · Export → Finish session → MP4`);
         else setStatus(`Saved ${result.file} (${(result.bytes / 1e6).toFixed(1)} MB) + beat sidecar — A flags it as good up to the end · Export → Finish last take → MP4`);
@@ -1092,6 +1323,7 @@
           setStatus(`⚠ The recording did not start properly: ${result.picture.detail || "the recorder failed"} — nothing usable was recorded, press Record again`, true);
         else if (result.picture && result.picture.verdict === "mismatch")
           setStatus(`⚠ This take's picture is NOT this project's slides (${result.picture.otherName || result.picture.detail || "another project"}) — Export re-renders the slides from ${meta.name || "this project"}`, true);
+        else if (rawNote) setStatus($("status").textContent + " · " + rawNote.text, rawNote.warn ? "warn" : false);
       }
       if (rec.seg != null && session && session.segments[rec.seg]) {
         const sg = session.segments[rec.seg];
@@ -1112,7 +1344,14 @@
       if (window.studio.retakeChain) { window.studio.retakeChain = false; setTimeout(() => startRecording({ retake: true }), 30); } // X: record again from the beat's start
       else vibeOnRecord("stop");
     };
+    // the lossless raw voice beside the take (raw-voice.js → <take>.voice.wav → FLAC in the take at Stop); the desktop
+    // app's native recorder already records lossless FLAC itself
+    if (!nat && take && take.id && prefs.micFormat !== "compressed" && window.KhRawVoice && rec.micTrack) {
+      rec.raw = await window.KhRawVoice.start({ track: rec.micTrack, takeId: take.id, onError: (e) => { rec.rawError = e.message; } });
+    }
+    if (!nat && !rec.events.length) t0.at = performance.now(); // the take's clock starts with the file, after any set-up above
     mr.start(1000);
+    if (rec.raw) rec.raw.markStart();
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     vibeOnRecord("rolling", { from });
     document.body.classList.add("recording"); $("recBadge").hidden = false; $("bPause").hidden = false; $("recLabel").textContent = "Stop";
@@ -1120,8 +1359,8 @@
     setStatus(`Recording ${hasVideo ? `${QW}×${QH} ${QF} fps (capture ${window.studio.captureSize}${direct ? ", direct" : ", composed"})` : "voice + beat timings"} · ${enc.label}${enc.hw ? " hardware" : enc.hw === false ? " software" : ""}`);
     rec.togglePause = () => {
       if (window.KhPresenterPanel && window.KhPresenterPanel.rawPause) window.KhPresenterPanel.rawPause(mr.state === "recording");
-      if (mr.state === "recording") { mr.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); vibeOnRecord("pause"); }
-      else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
+      if (mr.state === "recording") { mr.pause(); if (rec.raw) rec.raw.pause(); t0.pausedAt = performance.now(); rec.pauses.push({ at: +rec.clock().toFixed(3) }); $("recBadge").classList.add("paused"); $("bPause").textContent = "▶"; setStatus("Paused — K to resume"); vibeOnRecord("pause"); }
+      else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); if (rec.raw) rec.raw.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
       if (window.KhCamClose) window.KhCamClose.onTake(mr.state === "paused" ? "pause" : "resume"); // the strip's scroll pauses with the take
     };
   }
@@ -1139,7 +1378,7 @@
             try { const d = (await navigator.mediaDevices.enumerateDevices()).find((x) => x.deviceId === prefs.camDev); camLabel = d ? d.label : ""; } catch (_) {}
           }
           // project: the desktop app makes sure its off-screen recording stage shows THIS project's slides
-          const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: micLabelOf(o.mic), micChannel: prefs.micChannel || "auto",
+          const r = await desk.recorder.start({ file: take.file, project: meta.project || "", video: o.hasVideo, stage: o.stage, micLabel: micLabelOf(o.mic), micChannel: chosenSide(micLabelOf(o.mic)) || prefs.micChannel || "auto",
             // with the Presenter Studio cutout on, the off-screen stage films the cutout itself: no ffmpeg PiP on top
             cam: camOn() && !(window.KhPresenterPanel && window.KhPresenterPanel.on()), camLabel, camPos: prefs.camPos, camSize: prefs.camSize, mbps: prefs.mbps });
           if (!r || !r.ok) throw new Error((r && r.error) || "native recorder failed");
@@ -1307,7 +1546,7 @@
   }
   // ---------------------------------------------------------------- devices kept live between takes
   let devs = null; // { key, mic, cam, display }
-  const devKey = () => [recSource(), prefs.mic, prefs.micChannel, prefs.clean, camOn(), prefs.camDev, prefs.quality, nativeRec()].join("|");
+  const devKey = () => [recSource(), prefs.mic, prefs.micChannel, JSON.stringify(micProc()), JSON.stringify(prefs.micSides || {}), camOn(), prefs.camDev, prefs.quality, nativeRec()].join("|");
   const streamAlive = (st) => !st || st.getTracks().every((t) => t.readyState === "live");
   function releaseDevices(quiet) {
     if (devs) [devs.mic, devs.cam, devs.display].forEach((st) => st && st.getTracks().forEach((t) => t.stop()));
@@ -1657,14 +1896,18 @@
   function dl(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 5000); }
 
   // ---------------------------------------------------------------- devices
-  async function fillDevices() {
+  async function fillDevices(keepForm) {
     if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
     const ds = await navigator.mediaDevices.enumerateDevices();
     const fill = (sel, kind, cur) => {
-      sel.innerHTML = '<option value="">System default</option>' + ds.filter((d) => d.kind === kind).map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || kind + " " + (i + 1))}</option>`).join("");
-      sel.value = cur || "";
+      const mine = ds.filter((d) => d.kind === kind && d.deviceId !== "default" && d.deviceId !== "communications");
+      sel.innerHTML = '<option value="">System default</option>' + mine.map((d, i) => `<option value="${esc(d.deviceId)}" data-label="${esc(d.label).replace(/"/g, "&quot;")}">${esc(d.label || (kind === "audioinput" ? "Microphone " : "Camera ") + (i + 1) + " (allow access to see its name)")}</option>`).join("");
+      // the saved device by id, else by name (ids can change), else System default
+      const byId = mine.find((d) => d.deviceId === cur), byName = !byId && kind === "audioinput" && prefs.micLabel ? mine.find((d) => d.label === prefs.micLabel) : null;
+      sel.value = byId ? cur : byName ? byName.deviceId : "";
     };
-    fill($("pMic"), "audioinput", prefs.mic); fill($("pCamDev"), "videoinput", prefs.camDev);
+    const keepMic = keepForm ? $("pMic").value : null, keepCam = keepForm ? $("pCamDev").value : null;
+    fill($("pMic"), "audioinput", keepMic != null ? keepMic : prefs.mic); fill($("pCamDev"), "videoinput", keepCam != null ? keepCam : prefs.camDev);
   }
 
   // ---------------------------------------------------------------- dialogs
@@ -1679,7 +1922,7 @@
     $("pFont").value = p.font; $("pLh").value = p.lh; $("pFg").value = p.fg; $("pBg").value = p.bg; $("pAcc").value = p.acc;
     $("kNext").value = p.keys.next; $("kPrev").value = p.keys.prev; $("kBlank").value = p.keys.blank; $("kRecord").value = p.keys.record; $("kPause").value = p.keys.pause; $("kFlag").value = p.keys.flag; $("kFlagPrev").value = p.keys.flagPrev; $("kFlagNext").value = p.keys.flagNext; $("pFlags").checked = !!p.flags; $("kRetake").value = p.keys.retake; $("kTimeline").value = p.keys.timeline || "t, T";
     $("pKeepLive").checked = !!p.keepLive; $("pAutoFlag").checked = !!p.autoFlag; $("pRetakeCd").value = p.retakeCountdown; $("pPreroll").value = p.preroll; $("pLevelWarn").checked = !!p.levelWarn;
-    $("pSource").value = p.source; $("pClean").checked = p.clean; $("pMicChannel").value = p.micChannel || "auto"; $("pMonitor").checked = !!p.monitor; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
+    $("pSource").value = p.source; micFillProc(p); $("pMicFormat").value = p.micFormat === "compressed" ? "compressed" : "lossless"; $("pMicChannel").value = p.micChannel || "auto"; $("pMonitor").checked = !!p.monitor; $("pCam").checked = p.cam; $("pCamPos").value = p.camPos; $("pCamSize").value = p.camSize;
     $("pCountdown").value = p.countdown; $("pMbps").value = p.mbps || 0;
     $("pQuality").value = p.quality; $("pEncoder").value = p.encoder; $("pDirect").checked = !!p.direct; $("pPerfWarn").checked = !!p.perfWarn; $("pJobAutoClose").checked = p.jobAutoClose !== false; $("perfHint").textContent = ""; $("pPrefix").value = p.prefix; $("pFolder").value = p.folder; $("pSfx").checked = p.sfx;
     logoDraft = { logo: !!p.logo, logoFile: p.logoFile || "", logoOpacity: p.logoOpacity, logoSize: p.logoSize, logoMargin: p.logoMargin, logoPos: p.logoPos || "br" };
@@ -1780,7 +2023,7 @@
   $("pPodcastReady").onclick = () => { // fills the dialog; Save keeps it (like Reset to best)
     const o = podcastSettings(Object.assign({}, prefs, musicSettings()));
     $("pVoice").checked = true; $("pVoicePreset").value = o.voicePreset; $("pVoiceLufs").value = String(o.voiceLufs); voiceFill(o);
-    $("pClean").checked = false; $("pLevelWarn").checked = true;
+    $("pMicEc").checked = false; $("pMicNs").checked = false; $("pMicAgc").checked = false; $("pLevelWarn").checked = true;
     if (o.musicDuck) { $("pMusicDuck").value = o.musicDuck; musicShow(); }
     setStatus("Podcast-ready settings filled in: Podcast voice on, every stage Auto, -16 LUFS, -1 dBTP, raw mic, level warnings — Save to keep them");
   };
@@ -2003,7 +2246,7 @@
       fs: n("pFs", 52), mirror: $("pMirror").checked, nextLine: $("pNextLine").checked, thumb: $("pThumb").checked, layout: $("pLayout").value, split: n("pSplit", 38), topH: topHeight(n("pTopH", 38)),
       font: $("pFont").value, lh: n("pLh", 1.32), fg: $("pFg").value, bg: $("pBg").value, acc: $("pAcc").value,
       keys: { next: $("kNext").value, prev: $("kPrev").value, blank: $("kBlank").value, record: $("kRecord").value || "r, R", pause: $("kPause").value || "k, K, Pause", flag: $("kFlag").value || "a, A", flagPrev: $("kFlagPrev").value || "[", flagNext: $("kFlagNext").value || "]", retake: $("kRetake").value || "x, X", timeline: $("kTimeline").value || "t, T" },
-      source: $("pSource").value, mic: $("pMic").value, micChannel: $("pMicChannel").value || "auto", monitor: $("pMonitor").checked, clean: $("pClean").checked, cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
+      source: $("pSource").value, mic: $("pMic").value, micLabel: micSelLabel(), micChannel: $("pMicChannel").value || "auto", monitor: $("pMonitor").checked, ...micProcFromForm(), micFormat: $("pMicFormat").value === "compressed" ? "compressed" : "lossless", cam: $("pCam").checked, camDev: $("pCamDev").value, camPos: $("pCamPos").value, camSize: n("pCamSize", 22),
       countdown: Math.round(n("pCountdown", 3)), mbps: Math.max(0, n("pMbps", 0)), quality: $("pQuality").value, encoder: $("pEncoder").value, direct: $("pDirect").checked, perfWarn: $("pPerfWarn").checked, jobAutoClose: $("pJobAutoClose").checked, prefix: $("pPrefix").value || "take", folder: $("pFolder").value.trim(), sfx: $("pSfx").checked, flags: $("pFlags").checked,
       keepLive: $("pKeepLive").checked, autoFlag: $("pAutoFlag").checked, retakeCountdown: Math.max(0, Math.round(n("pRetakeCd", 2))),
       preroll: Math.max(0, Math.min(15, n("pPreroll", 0))), levelWarn: $("pLevelWarn").checked,
@@ -2012,6 +2255,7 @@
       ...voiceSettings(),
       ...musicSettings(),
     });
+    rememberDevice(prefs.micLabel);
     if (logoDraft && logoDraft.logoBust) prefs.logoBust = logoDraft.logoBust;
     if (!prefs.keepLive && devs && !rec) releaseDevices(true);
     save(); $("dlgPrefs").close(); setStatus("Preferences saved");
@@ -3967,7 +4211,7 @@ function _bytesRate(r) {
     tool: (b) => runTool(b.dataset.tool), beats: beatsDlg, go: (b) => live && live.go(b.dataset.go), record: toggleRecord,
     pause: () => rec && rec.togglePause(), flag: addFlag, newSession, flagPrev: () => pickFlag(-1), flagNext: () => pickFlag(1), deleteLastFlag, retakeBeat, timeline: () => openTimeline(), releaseDevices: () => (rec ? setStatus("Stop the recording first", true) : releaseDevices(false)),
     toggleFlags: () => { prefs.flags = !prefs.flags; save(); setStatus(prefs.flags ? "Flags on — A marks a good point, R continues from it" : "Flags off — every Record is a fresh, separate take"); },
-    finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
+    micSettings: () => micSettings(), finishSession: (b) => (rec ? setStatus("Stop the recording first", true) : session ? runTool(b.dataset.tool, session.name + ".session.json") : setStatus("No session yet — record, press A to flag, R to continue", true)), testMic, recordings, finishLast: (b) => finishLast(b.dataset.tool), voiceLast: (b) => voiceLast(b.dataset.tool), voiceBest: () => { Object.assign(prefs, voiceBest(), { voice: prefs.voice }); save(); setStatus("Podcast voice reset to best: Auto on every stage, Podcast preset, -16 LUFS, -1 dBTP"); }, font: (b) => { prefs.fs = Math.max(20, Math.min(160, prefs.fs + +b.dataset.d)); save(); },
     fullscreen: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}),
     open: (b) => window.open(b.dataset.href, "_blank"), download: (b) => { const a = document.createElement("a"); a.href = b.dataset.href; a.download = b.dataset.name || b.dataset.href.split("/").pop(); a.click(); },
     phone, help, workflow, soundCheck: openSoundCheck, podcastReady: () => { podcastReady(); }, exportDlg: () => openExport(), uploadOnly: () => powerEnter(""), jobsQueue: () => window.KhJobs && window.KhJobs.openQueue(), jobsWindow: () => window.khordegirJobsPopout && window.khordegirJobsPopout.open(true), openRecent, playlists: playlistsDlg, publishDlg: () => publishDlg(),
@@ -4641,6 +4885,7 @@ function _bytesRate(r) {
     if ((ev.ctrlKey || ev.metaKey) && ev.key === ",") { ev.preventDefault(); openPrefs(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "O" || ev.key === "o")) { ev.preventDefault(); openProject(); return; }
     if ((ev.ctrlKey || ev.metaKey) && ev.shiftKey && (ev.key === "E" || ev.key === "e")) { ev.preventDefault(); openExport(); return; }
+    if (ev.altKey && !ev.ctrlKey && !ev.metaKey && (ev.code === "KeyM" || /^m$/i.test(ev.key))) { ev.preventDefault(); micSettings(); return; }
     if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
     let hit = true;
     if (keyIs(ev, "record")) { if (!ev.repeat) toggleRecord(); }

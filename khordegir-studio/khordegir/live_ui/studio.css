@@ -1021,3 +1021,21 @@ dialog.export.docked .ex-menu #exGo { margin-left: auto; }
 body.kh-dock-r #controls, body.kh-dock-l #controls { gap: 8px; padding: 8px 10px; flex-wrap: wrap; row-gap: 6px; }
 body.kh-dock-r #controls .ctl, body.kh-dock-l #controls .ctl { padding: 9px 13px; font-size: 16px; }
 .ex-sec legend label { flex-wrap: wrap; }
+
+/* Preferences → Recording → 🎙 Microphone: live peak + RMS meter (-60…0 dBFS, target band -12…-6), clip light, coach */
+.mic-setup { border: 1px solid var(--k-line); border-radius: 8px; padding: 8px 12px 10px; margin: 6px 0 10px; }
+.mic-setup legend { font-weight: 700; }
+.mic-live { display: flex; align-items: center; gap: 10px; margin: 6px 0 2px; }
+.mic-meter { position: relative; flex: 1; max-width: 360px; height: 14px; border-radius: 5px; overflow: hidden; background: var(--k-meter-track); box-shadow: inset 0 0 0 1px var(--k-meter-edge); }
+.mic-meter .mm-band { position: absolute; top: 0; bottom: 0; left: 80%; width: 10%; background: var(--k-meter-target); }
+.mic-meter .mm-peak { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: var(--k-ok-fill); opacity: .85; transition: width .05s linear; }
+.mic-meter .mm-rms { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: var(--k-meter-rms); z-index: 1; }
+.mic-meter .mm-hold { position: absolute; top: 0; height: 100%; width: 2px; left: 0; background: var(--k-meter-hold); z-index: 2; }
+.mm-clip { font: 700 11px/1 Inter, sans-serif; padding: 3px 6px; border-radius: 4px; border: 1px solid var(--k-line); color: var(--k-text-dim); }
+.mm-clip.on { background: var(--k-danger); color: var(--k-text-max); border-color: var(--k-danger); }
+.mm-val { font-size: 12px; color: var(--k-text-dim); min-width: 170px; font-variant-numeric: tabular-nums; }
+.mic-coach { min-height: 2.4em; margin: 2px 0; }
+.mic-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0; }
+.mic-proc { border: 0; padding: 0; margin: 4px 0; }
+.mic-proc legend { font-weight: 400; font-size: 12px; color: var(--k-text-dim); }
+#meter { cursor: pointer; }

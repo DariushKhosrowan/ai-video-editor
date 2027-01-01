@@ -116,7 +116,7 @@ def test_process_merges_the_lossless_voice_sample_accurately(tmp_path, video):
     hiss = 0.0003 * np.random.default_rng(2).standard_normal(len(v))
     _raw_wav(rv.wav_path(take), [v, hiss])  # one-sided stereo interface, untouched
     before = rv._take_audio_info(take)
-    rep = rv.process(take, {"channel": "auto", "pauses": [], "lead": -0.1})
+    rep = rv.process(take, {"channel": "auto", "pauses": [], "lead": 0.1})  # the page guessed 100 ms
     assert rep["merged"], rep
     assert rep["channel"] == "left" and rep["one_side"] == "left"
     assert rep["offset_ms"] == pytest.approx(-lead * 1000, abs=0.2), "segment 0 starts 137 ms before the take"

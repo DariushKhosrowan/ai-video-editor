@@ -1571,6 +1571,7 @@ class Recorder:
         self.open: Dict[str, Path] = {}
         self.open_project: Dict[str, Path] = {}  # rid -> the project the take was started for
         self.cameras: Dict[str, Path] = {}  # camera rid -> its take (Presenter Studio: raw camera beside the take)
+        self.voices: Dict[str, Path] = {}  # raw voice rid -> its take (<take>.voice.wav, raw_voice.py)
         self._lock = threading.Lock()
 
     def start(self, ext: str = "webm", name: str = "", folder: str = "", project: str = "") -> Dict[str, Any]:
@@ -1671,8 +1672,65 @@ class Recorder:
         from .steps import atomic_write_text
         atomic_write_text(side, json.dumps(sidecar, ensure_ascii=False, indent=1))
         self.journal_path(path).unlink(missing_ok=True)
+        raw = self._raw_voice(path, sidecar)
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side), "project": str(owner),
-                "picture": sidecar.get("picture") or {}}
+                "picture": sidecar.get("picture") or {}, **({"raw_voice": raw} if raw else {})}
+
+    # ---- lossless raw voice beside the take (<take>.voice.wav): written by the page's AudioWorklet, finished,
+    # aligned and merged into the take as FLAC at Stop (raw_voice.py)
+    def voice_start(self, take_rid: str, rate: Any = 48000, channels: Any = 1) -> Dict[str, Any]:
+        from . import raw_voice
+        try:
+            take = self._resolve(str(take_rid or ""))
+        except KeyError:
+            raise KeyError("unknown take id (start the take first)") from None
+        r, c = int(float(rate or 48000)), int(float(channels or 1))
+        if not (8000 <= r <= 192000) or c not in (1, 2):
+            raise ValueError(f"unsupported raw voice format: {r} Hz, {c} channels")
+        wav = raw_voice.wav_path(take)
+        wav.write_bytes(raw_voice.wav_header(r, c))
+        rid = "voc" + uuid.uuid4().hex[:9]
+        with self._lock:
+            self.open[rid] = wav
+            self.open_project[rid] = self.open_project.get(take_rid, self.project)
+            self.voices[rid] = take
+        return {"id": rid, "file": str(wav), "name": wav.name, "header": raw_voice.HEADER, "rate": r, "channels": c, "bits": raw_voice.BITS}
+
+    def voice_stop(self, rid: str) -> Dict[str, Any]:
+        from . import raw_voice
+        with self._lock:
+            take = self.voices.pop(rid, None)
+            wav = self.open.pop(rid, None)
+            self.open_project.pop(rid, None)
+        if take is None or wav is None:
+            raise KeyError("unknown voice id")
+        return {"file": str(wav), **raw_voice.finalize(wav)}
+
+    def _raw_voice(self, path: Path, sidecar: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        """Stop-time raw voice work (finalize, channel, align, merge). Small takes are done before Stop answers; big
+        video takes in a background thread (the take stays valid throughout: the merge replaces it atomically)."""
+        from . import raw_voice
+        req = sidecar.get("raw_voice")
+        if not isinstance(req, dict) or not raw_voice.wav_path(path).is_file():
+            return None
+        merge = req.get("merge", True) is not False
+        side = path.with_name(path.stem + ".beats.json")
+
+        def run() -> Dict[str, Any]:
+            res = dict(req, **raw_voice.process(path, req, merge_audio=merge))
+            res.pop("merge", None)
+            try:
+                from .steps import atomic_write_text
+                cur = json.loads(side.read_text(encoding="utf-8"))
+                cur["raw_voice"] = res
+                atomic_write_text(side, json.dumps(cur, ensure_ascii=False, indent=1))
+            except (OSError, ValueError):
+                pass
+            return res
+        if path.stat().st_size <= raw_voice.MAX_SYNC_MERGE_BYTES:
+            return run()
+        threading.Thread(target=run, daemon=True, name="raw-voice-merge").start()
+        return dict(req, pending=True)
 
     # ---- Presenter Studio: the raw camera beside the take (<take>.camera.webm|mp4) + <take>.presenter.json (settings,
     # camera offset on the take clock, layout timeline). Chunks go through append() with the camera's own id.
@@ -1755,10 +1813,17 @@ class Recorder:
             if p == take:
                 self.open.pop(rid, None)
                 self.open_project.pop(rid, None)
+        from . import raw_voice as _rv
         if mode == "discard":
             take.unlink(missing_ok=True)
+            _rv.wav_path(take).unlink(missing_ok=True)
             jp.unlink(missing_ok=True)
             return {"discarded": take.name}
+        try:  # the lossless voice of an interrupted take: a valid WAV (its header sizes), kept beside the take
+            if _rv.wav_path(take).is_file():
+                _rv.finalize(_rv.wav_path(take))
+        except (OSError, ValueError):
+            pass
         if not take.is_file() or take.stat().st_size == 0:
             jp.unlink(missing_ok=True)
             raise ValueError(f"{take.name} has no recorded data — nothing to keep")
@@ -3850,6 +3915,20 @@ class LiveApp:
                         out = app.profiles_action(body if isinstance(body, dict) else {})
                         return self._json({"ok": True, **out, **app.profiles_info()})
                     except (ValueError, OSError, KeyError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path in ("/live/rec/voice/start", "/live/rec/voice/stop"):
+                    # the lossless raw voice beside the take (<take>.voice.wav, raw_voice.py): PCM chunks go through
+                    # /live/rec/append with the voice id (offset = 44-byte header + PCM bytes sent before)
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        if url.path.endswith("/start"):
+                            return self._json({"ok": True, **app.recorder.voice_start(str(body.get("take") or ""), body.get("rate"), body.get("channels"))})
+                        return self._json({"ok": True, **app.recorder.voice_stop(qs.get("id", ""))})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e).strip("'\"")}, 404)
+                    except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/camera/start", "/live/rec/camera/stop"):
                     try:
