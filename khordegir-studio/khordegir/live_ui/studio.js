@@ -398,7 +398,7 @@
   const METER_FLOOR = -48;
   const meterPos = (db) => Math.max(0, Math.min(100, (db - METER_FLOOR) / -METER_FLOOR * 100));
   let meterCtx = null, meterSrc = null, meterRaf = 0, testStream = null, meterStream = null;
-  const meter = { peakDb: -120, holdDb: -120, holdAt: 0, clipAt: 0, last: 0, maxDb: -120, clips: 0 };
+  const meter = { peakDb: -120, holdDb: -120, holdAt: 0, clipAt: -1e9, last: 0, maxDb: -120, clips: 0 };
   window.studio.meter = meter;
   window.studio.micStream = () => meterStream; // the live mic (camera-close.js reads its level / words from it, never writes)
   function meterOn(stream) {
@@ -728,6 +728,7 @@
   function micCoach(peak, noise, clip) {
     if (clip || peak > -1) return { level: "clip", text: "🔴 Clipping — lower the input gain (or move the mic a little further away) until your loudest words peak around -6 dBFS" };
     if (peak <= -60) return { level: "silent", text: "No sound — is the mic muted, or is it the wrong device?" };
+    if (peak < -40) return { level: "waiting", text: `Listening — talk as loud as you will on the recording${noise != null ? ` (room now ≈ ${Math.round(noise)} dBFS)` : ""}.` };
     const noisy = noise != null && noise > -50, snr = noise != null ? peak - noise : 99;
     const room = noisy ? ` The room is noisy (floor ${Math.round(noise)} dBFS) — close a window, stop fans, or get the mic closer.` : "";
     if (peak < -24) return { level: "quiet", text: `🟠 Too quiet (peaks ${Math.round(peak)} dBFS) — raise the mic gain or move the lav closer (one hand below the chin). Target: loudest words -12 to -6 dBFS.${room}` };
@@ -779,13 +780,18 @@
     const an = [0, 1].slice(0, nc).map(() => { const a = ctx.createAnalyser(); a.fftSize = 2048; return a; });
     src.connect(split); an.forEach((a, i) => split.connect(a, i));
     if (ctx.state === "suspended") ctx.resume().catch(() => {});
-    const buf = new Float32Array(2048), L = { hold: -120, holdAt: 0, clipAt: 0, frames: [], noise: [], peakWin: [] };
-    micLive = { stream, ctx, timer: 0, label: at.label };
+    const buf = new Float32Array(2048), L = { hold: -120, holdAt: 0, clipAt: -1e9, frames: [], noise: [], peakWin: [] };
+    micLive = { stream, ctx, timer: 0, label: at.label, ticks: 0 };
     $("micListen").textContent = "■ Stop listening";
     const pos = (db) => Math.max(0, Math.min(100, ((db + 60) / 60) * 100));
     micLive.timer = setInterval(() => {
+      if ((micLive.ticks += 1) <= 4) return; // the first 200 ms of a freshly opened mic can hold a start-up burst
       let peak = 0; const rms = [];
-      for (const a of an) { a.getFloatTimeDomainData(buf); let s2 = 0; for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; s2 += v * v; const av = v < 0 ? -v : v; if (av > peak) peak = av; } rms.push(Math.sqrt(s2 / buf.length)); }
+      for (const a of an) { // RMS of the sound only (a DC offset is not noise — the export's high-pass removes it)
+        a.getFloatTimeDomainData(buf); let s1 = 0, s2 = 0;
+        for (let i = 0; i < buf.length; i += 1) { const v = buf[i]; s1 += v; s2 += v * v; const av = v < 0 ? -v : v; if (av > peak) peak = av; }
+        const m = s1 / buf.length; rms.push(Math.sqrt(Math.max(0, s2 / buf.length - m * m)));
+      }
       const chosen = $("pMicChannel").value, useR = chosen === "right" || (chosen === "auto" && autoSideOf(at.label) === "right");
       const r = nc > 1 ? (chosen === "left" || (chosen === "auto" && autoSideOf(at.label) === "left") ? rms[0] : useR ? rms[1] : Math.max(rms[0], rms[1])) : rms[0];
       const pdb = 20 * Math.log10(peak + 1e-9), rdb = 20 * Math.log10(r + 1e-9), now = performance.now();
