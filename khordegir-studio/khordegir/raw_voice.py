@@ -10,7 +10,7 @@ At Stop the server
    from the empty input), identical channels count as one, a real stereo pair is mixed;
 3. lines the WAV up with the take's own (lossy) audio by cross-correlation, segment by segment (a pause in the take
    starts a new segment), sample-accurate, and checks the end for drift (``align``);
-4. replaces the take's audio with that voice as **lossless FLAC (24-bit, mono)** — the same format the desktop app's
+4. replaces the take's audio with that voice as **lossless FLAC (24-bit, mono; only its constant DC offset taken off)** — the same format the desktop app's
    native recorder records — so every later step (Finish, sessions, best takes, Podcast voice, Normalize only, the
    Timeline) works on the untouched voice, not on an Opus / AAC copy (``merge``). The picture is copied, never
    re-encoded; the WAV stays next to the take as the untouched original.
@@ -294,7 +294,8 @@ def segments_of(frames: int, rate: int, pauses: Sequence[Any]) -> List[Tuple[flo
 
 
 # ------------------------------------------------------------------------------------------------ merge
-def concat_graph(segments: Sequence[Tuple[float, float]], positions: Sequence[float], rate: int, total_s: float, pan: str) -> str:
+def concat_graph(segments: Sequence[Tuple[float, float]], positions: Sequence[float], rate: int, total_s: float, pan: str,
+                 dc: float = 0.0) -> str:
     """The ffmpeg filter graph that lays the WAV segments at their take positions (silence in the gaps, an overlap cut
     from the end of the earlier segment) and ends at the take's audio length. Input 0 = the WAV. Output [v]."""
     parts: List[str] = []
@@ -302,7 +303,10 @@ def concat_graph(segments: Sequence[Tuple[float, float]], positions: Sequence[fl
     cur = 0  # output samples so far
     total = int(round(total_s * rate))
     n = len(segments)
-    src = f"[0:a]pan=mono|c0={pan},asplit={n}" + "".join(f"[s{i}]" for i in range(n)) if n > 1 else f"[0:a]pan=mono|c0={pan}[s0]"
+    # the mic's DC offset taken off (one constant — every other sample value untouched): it would eat headroom and
+    # click at every cut between parts; Opus / AAC remove it too. The WAV beside the take stays untouched, DC and all.
+    head = f"[0:a]pan=mono|c0={pan}" + (f",dcshift=shift={-dc:.7f}" if abs(dc) >= 1e-4 else "")
+    src = head + f",asplit={n}" + "".join(f"[s{i}]" for i in range(n)) if n > 1 else head + "[s0]"
     parts.append(src)
     for i, ((s0, ln), p) in enumerate(zip(segments, positions)):
         a = int(round(s0 * rate)); b = a + int(round(ln * rate))
@@ -321,6 +325,18 @@ def concat_graph(segments: Sequence[Tuple[float, float]], positions: Sequence[fl
         parts.append(f"anullsrc=r={rate}:cl=mono,atrim=end_sample={total - cur}[gend]"); labels.append("[gend]")
     parts.append("".join(labels) + f"concat=n={len(labels)}:v=0:a=1[v]")
     return ";".join(parts)
+
+
+def dc_offset(wav: Path, pan: str) -> float:
+    """Mean sample value of the voice channel over the whole WAV (its DC offset)."""
+    import re
+    r = subprocess.run([_ffmpeg(), "-hide_banner", "-nostats", "-i", str(wav), "-af", f"pan=mono|c0={pan},astats=measure_perchannel=DC_offset:measure_overall=none",
+                        "-f", "null", "-"], capture_output=True, text=True)
+    m = re.findall(r"DC offset:\s*(-?[\d.]+(?:e-?\d+)?)", r.stderr)
+    try:
+        return float(m[-1]) if m else 0.0
+    except ValueError:
+        return 0.0
 
 
 def _take_audio_info(take: Path) -> Dict[str, Any]:
@@ -404,7 +420,7 @@ def process(take: Path, raw: Dict[str, Any], merge_audio: bool = True) -> Dict[s
 def merge(take: Path, wav: Path, segments: Sequence[Tuple[float, float]], positions: Sequence[float], rate: int,
           total_s: float, pan: str, ta: Dict[str, Any], tt: Optional["Track"] = None) -> None:
     """Replace the take's audio with the aligned lossless voice (FLAC 24-bit mono), picture copied, atomically."""
-    graph = concat_graph(segments, positions, rate, total_s, pan)
+    graph = concat_graph(segments, positions, rate, total_s, pan, dc_offset(wav, pan))
     tmp = take.with_name(take.stem + ".merging" + take.suffix)
     off = float(ta.get("start") or 0.0)
     itso = ["-itsoffset", f"{off:.6f}"] if abs(off) > 0.0005 else []

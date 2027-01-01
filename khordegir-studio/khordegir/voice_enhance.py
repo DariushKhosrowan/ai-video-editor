@@ -835,6 +835,34 @@ def measure_loudness(path: str | Path, start: float = 0.0, duration: Optional[fl
     return {"lufs": round(m["lufs"], 2), "true_peak": round(m["true_peak"], 2), "lra": round(m["lra"], 1)}
 
 
+ONE_SIDE_DB = 20.0  # a stereo channel this much quieter than the other = the empty input of a one-mic interface
+
+
+def voice_side(path: str | Path, seconds: float = 120.0) -> str:
+    """A stereo take with the voice on ONE side only (a mic on input 1 of a two-input interface, recorded as the
+    system gave it): "c0" / "c1" = read the voice from that channel — a mono mix would lose 3-6 dB and add the empty
+    input's hiss, and a stereo file would play the podcast in one ear. "" = mono, or both sides carry the voice.
+    (Takes recorded with the lossless voice are already mono: the Studio picks the side at Stop — raw_voice.py.)"""
+    r = subprocess.run([_ffprobe(), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=channels", "-of", "csv=p=0", str(path)],
+                       capture_output=True, text=True)
+    try:
+        if int((r.stdout or "1").strip().splitlines()[0]) != 2:
+            return ""
+    except (ValueError, IndexError):
+        return ""
+    r = _run([_ffmpeg(), "-hide_banner", "-nostats", "-t", f"{seconds:g}", "-i", str(path), "-map", "0:a:0", "-vn",
+              "-af", "astats=measure_perchannel=RMS_level:measure_overall=none", "-f", "null", "-"])
+    import re
+    lv = [float(x) if x not in ("-inf", "inf", "nan") else -200.0 for x in re.findall(r"RMS level dB:\s*(-?inf|-?[\d.]+)", r.stderr)]
+    if len(lv) < 2:
+        return ""
+    if lv[0] - lv[1] >= ONE_SIDE_DB:
+        return "c0"
+    if lv[1] - lv[0] >= ONE_SIDE_DB:
+        return "c1"
+    return ""
+
+
 def audio_rate(path: str | Path) -> int:
     """Sample rate of the first audio stream (48000 when ffprobe cannot tell)."""
     r = subprocess.run([_ffprobe(), "-v", "error", "-select_streams", "a:0", "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(path)],
@@ -916,8 +944,18 @@ def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_
         raise ValueError("the output would overwrite the input — pick another -o")
     t0 = time.time()
     cut = (["-ss", f"{start:.3f}"] if start > 0 else []) + (["-t", f"{duration:.3f}"] if duration else [])
+    side = voice_side(s)
+    src_in = s
+    if side:  # a one-sided stereo take: its voiced channel, mono (else the podcast plays in one ear, 3 LU too quiet)
+        say(f"      the voice is on the {'left' if side == 'c0' else 'right'} channel only (empty second input): using that channel, mono")
     say("[1/3] measuring the loudness (EBU R128, true peak) …")
-    m = dict(measured) if measured else measure_loudness(s, start, duration)
+    tmp_side = None
+    if side:
+        tmp_side = Path(tempfile.mkdtemp(prefix="kh-voice-side-"))
+        src_in = tmp_side / "voice.wav"
+        _run([_ffmpeg(), "-y", "-i", str(s), "-map", "0:a:0", "-vn", "-af", f"pan=mono|c0={side}", "-c:a", "pcm_f32le", str(src_in)])
+        measured = None
+    m = dict(measured) if measured else measure_loudness(src_in, start, duration)
     np_ = normalize_plan(m, target_lufs, true_peak)
     for line in describe_normalize(np_):
         say("      " + line)
@@ -926,7 +964,7 @@ def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_
     with tempfile.TemporaryDirectory(prefix="kh-voice-norm-") as tmpd:
         wav = Path(tmpd) / "normalized.wav"
         say("[2/3] applying the gain" + (" + true-peak limiter" if np_["limiter"] else "") + " …")
-        _render_norm(s, wav, np_, sr, cut)
+        _render_norm(src_in, wav, np_, sr, cut)
         after = measure_loudness(wav)
         gain = np_["gain_db"]
         # the limiter takes a hair off the loudness: one or two plain trims put it back on target (gain only, at most
@@ -938,7 +976,7 @@ def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_
             if abs(trial - gain) < 0.05:
                 break
             before_lufs, gain = after["lufs"], trial
-            _render_norm(s, wav, np_, sr, cut, gain)
+            _render_norm(src_in, wav, np_, sr, cut, gain)
             after = measure_loudness(wav)
             if abs(after["lufs"] - before_lufs) < 0.05:
                 break
@@ -954,6 +992,8 @@ def normalize_only(src: str | Path, out: Optional[str | Path] = None, *, target_
         else:
             _run([_ffmpeg(), "-y", "-i", str(wav), *audio_codec_args(dst, audio_bitrate), "-ar", str(sr), str(part)])
         os.replace(part, dst)
+    if tmp_side:
+        shutil.rmtree(tmp_side, ignore_errors=True)
     if dst.suffix.lower() not in (".wav", ".flac"):  # a lossy encode can move the true peak a little: report the file
         after = measure_loudness(dst)
     rep = {"ok": True, "in": str(s), "out": str(dst), "video_copied": has_video, "analysis": a, "plan": np_, "ml": None,
@@ -1289,9 +1329,13 @@ def enhance(src: str | Path, out: Optional[str | Path] = None, *, preset: str = 
     with tempfile.TemporaryDirectory(prefix="kh-voice-") as tmpd:
         tmp = Path(tmpd)
         source = s
-        if piece:  # analyse exactly what is processed
+        side = voice_side(s)
+        if piece or side:  # analyse exactly what is processed (a one-sided stereo take: its voiced channel only)
             source = tmp / "piece.wav"
-            _run([_ffmpeg(), "-y", *cut, "-i", str(s), "-map", "0:a:0", "-vn", "-c:a", "pcm_f32le", str(source)])
+            _run([_ffmpeg(), "-y", *cut, "-i", str(s), "-map", "0:a:0", "-vn", *(["-af", f"pan=mono|c0={side}"] if side else []),
+                  "-c:a", "pcm_f32le", str(source)])
+            if side:
+                say(f"      the voice is on the {'left' if side == 'c0' else 'right'} channel only (empty second input): using that channel")
         say("[1/5] analysing the recording …")
         a = analyze(source)
         for n in a["notes"]:

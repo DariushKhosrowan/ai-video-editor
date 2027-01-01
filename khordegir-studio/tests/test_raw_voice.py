@@ -169,3 +169,37 @@ def test_process_webm_and_missing(tmp_path):
     _raw_wav(rv.wav_path(take), [_voice(SR * 2)])
     rep = rv.process(take, {})
     assert not rep["merged"] and "webm" in rep["reason"] and rep["rate"] == SR
+
+
+@needs_ffmpeg
+def test_merge_takes_off_only_the_dc_offset(tmp_path):
+    n = SR * 12
+    v = _voice(n)
+    take = _take(tmp_path / "take.mp4", v)  # Opus removes a DC offset by itself
+    _raw_wav(rv.wav_path(take), [v + 0.01])  # the mic's ADC adds +0.01 (-40 dBFS) DC
+    rep = rv.process(take, {"channel": "auto"})
+    assert rep["merged"], rep
+    got = rv._decode(take, 0, None, SR, "c0")
+    assert abs(float(np.mean(got))) < 2e-4, "DC taken off in the take"
+    assert _best_shift(got + 0.01, v + 0.01, 0) == (pytest.approx(0, abs=2), True), "nothing else changed"
+    assert abs(rv.dc_offset(rv.wav_path(take), "c0") - 0.01) < 1e-4, "the WAV beside it is untouched"
+
+
+@needs_ffmpeg
+def test_export_reads_a_one_sided_stereo_take_from_its_voiced_channel(tmp_path):
+    """A compressed take (or one from before the lossless voice) with the mic on one input: Normalize only and the
+    Podcast voice chain read the voiced side, mono — not a stereo file with the voice in one ear."""
+    from khordegir import voice_enhance as ve
+    v = _voice(SR * 8)
+    hiss = 0.0003 * np.random.default_rng(4).standard_normal(len(v))
+    raw = tmp_path / "s.f32"
+    np.stack([hiss, v], 1).astype("<f4").tofile(raw)
+    take = tmp_path / "take.m4a"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", str(raw), "-c:a", "aac", "-b:a", "192k", str(take)], check=True)
+    assert ve.voice_side(take) == "c1"
+    mono = tmp_path / "m.wav"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", str(raw), "-ac", "1", str(mono)], check=True)
+    assert ve.voice_side(mono) == ""
+    rep = ve.normalize_only(take, tmp_path / "out.wav", target_lufs=-16)
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=channels", "-of", "csv=p=0", rep["out"]], capture_output=True, text=True)
+    assert r.stdout.strip() == "1" and rep["after"]["lufs"] == pytest.approx(-16, abs=0.3)
