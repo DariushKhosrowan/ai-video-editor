@@ -28,7 +28,7 @@
   const A = window.KhPrompterAlign;
   const $ = (id) => document.getElementById(id);
   const S = () => window.studio || {};
-  const DEF = { ccAuto: true, ccWidth: 50, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: true, ccVoice: true, ccLayout: "reverse", ccPast: 4 };
+  const DEF = { ccAuto: true, ccWidth: 50, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: true, ccVoice: true, ccLayout: "reverse", ccPast: 4, ccMic: "" };
   const MODES = ["follow", "pace", "manual"];
   const LABEL = { follow: "🎙 Voice follow", pace: "〰 Voice pace", manual: "⏵ Manual", starting: "… starting" };
   const cc = {
@@ -147,6 +147,7 @@ body.camclose #ccBtns { display: inline-flex; }
       <label>Speed <input type="range" id="ccS" min="80" max="260" step="5"> <output id="ccSVal"></output></label>
       <label>Scroll <select id="ccM"><option value="auto">Voice follow when a model is installed</option><option value="follow">Voice follow</option><option value="pace">Voice pace (mic level)</option><option value="manual">Manual</option></select></label>
       <label>Layout <select id="ccY"><option value="reverse">Reverse flow — current line on top, spoken lines below</option><option value="classic">Classic scroll</option></select></label>
+      <label>Mic <select id="ccMic"><option value="">Same as the recording</option></select></label>
       <label>Past lines <input type="range" id="ccP" min="3" max="5" step="1"> <output id="ccPVal"></output></label>
       <label class="check"><input type="checkbox" id="ccA"> On automatically while recording</label>
       <label class="check"><input type="checkbox" id="ccFs"> Full screen (hides the window's own bars)</label>
@@ -166,9 +167,10 @@ body.camclose #ccBtns { display: inline-flex; }
     };
     bind("ccW", "ccWidth", Number, layout); bind("ccF", "ccFs", Number, layout); bind("ccL", "ccLines", Number, layout);
     bind("ccS", "ccWpm", Number); bind("ccM", "ccMode", String, () => { if (cc.on) restartEngine(); });
+    bind("ccMic", "ccMic", String, () => { if (cc.on) restartEngine(); });
     bind("ccA", "ccAuto"); bind("ccFs", "ccFullscreen", null, () => { if (cc.on) screen(true); }); bind("ccN", "ccAutoNext");
     bind("ccY", "ccLayout", String, () => { applyLayoutMode(); if (cc.on) measure(); }); bind("ccP", "ccPast", Number, () => paint(true));
-    $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) syncPanel(); });
+    $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) { syncPanel(); micList(); } });
     $("ccExit") && ($("ccExit").onclick = () => exit());
     $("ccVoiceBtn") && ($("ccVoiceBtn").onclick = () => { setPref("ccVoice", !pv("ccVoice")); voiceBtn(); syncPanel(); if (cc.on) restartEngine(); });
     $("ccView").addEventListener("wheel", (e) => {
@@ -197,6 +199,17 @@ body.camclose #ccBtns { display: inline-flex; }
     set("ccY", pv("ccLayout")); set("ccP", pv("ccPast"), String(pv("ccPast")));
     const h = $("ccHint");
     if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓, D / U or wheel: lines · V mode · Esc leave";
+  }
+  /* P7 mic picker: "Same as the recording" (default — the Studio's live take mic, or its chosen input) or any input.
+     The list is filled from enumerateDevices when ⚙ opens; a saved input that disappeared falls back to "same". */
+  async function micList() {
+    const sel = $("ccMic"); if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    let ds = [];
+    try { ds = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audioinput" && d.deviceId && d.deviceId !== "default"); } catch (_) {}
+    const want = pv("ccMic") || "";
+    sel.innerHTML = '<option value="">Same as the recording</option>' + ds.map((d, i) => `<option value="${esc(d.deviceId)}">${esc(d.label || "Microphone " + (i + 1))}</option>`).join("");
+    sel.value = ds.some((d) => d.deviceId === want) ? want : "";
+    cc.micCount = ds.length;
   }
   // the visible 🎙 Voice follow toggle (on by default): off → voice pace (or manual if that was chosen)
   function voiceBtn() {
@@ -392,10 +405,13 @@ body.camclose #ccBtns { display: inline-flex; }
 
   // ------------------------------------------------------------------ audio: the mic tap (VAD level + PCM for the recogniser)
   async function micStream() {
+    const pick = pv("ccMic") || "";               // "" = the same input as the recording
     const s = S().micStream ? S().micStream() : null;
-    if (s && s.getAudioTracks().some((t) => t.readyState === "live")) return { stream: s, own: false };
+    const recId = (t) => (t.getSettings ? t.getSettings().deviceId : "") || "";
+    if (s && s.getAudioTracks().some((t) => t.readyState === "live" && (!pick || recId(t) === pick))) { cc.micUsed = "recording"; return { stream: s, own: false }; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return null;
-    const mic = (prefs() || {}).mic;
+    const mic = pick || (prefs() || {}).mic;
+    cc.micUsed = pick ? "picked" : (mic ? "recording-device" : "default");
     const c = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
     if (mic) c.deviceId = { exact: mic };
     try { return { stream: await navigator.mediaDevices.getUserMedia({ audio: c }), own: true }; }
@@ -711,7 +727,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), stalled: !!cc.stalled, meter: cc.meterPct || 0, heard: document.querySelectorAll("#ccStrip .ccw.heard").length, voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), stalled: !!cc.stalled, micPick: pv("ccMic") || "", micUsed: cc.micUsed || "", micTrack: cc.audio && cc.audio.stream.getAudioTracks()[0] ? (cc.audio.stream.getAudioTracks()[0].getSettings().deviceId || "") : "", meter: cc.meterPct || 0, heard: document.querySelectorAll("#ccStrip .ccw.heard").length, voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };
