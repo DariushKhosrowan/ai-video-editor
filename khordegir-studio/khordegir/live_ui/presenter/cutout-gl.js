@@ -129,7 +129,7 @@
       float k = (1.0 - u_temporal) + u_temporal * ss(0.015 * u_mscale, 0.06 * u_mscale, d);
       a = p.r + k * (a - p.r);
     }
-    o = vec4(a, u_lamp > 0.0 ? yl : y, 0.0, 1.0);
+    o = vec4(a, y, 0.0, 1.0);
   }`;
   const FS_COMP = HEAD + `
   uniform sampler2D u_cam, u_alpha, u_plate, u_bg, u_dnc; uniform vec2 u_px, u_out; uniform vec4 u_rect; uniform float u_dnMix;
@@ -749,7 +749,7 @@
       float held = pv.r + (a - pv.r) * k;
       a = mix(held, min(held, a), moving);
     }
-    o = vec4(a, y, 0.0, 1.0);
+    o = vec4(a, u_lamp > 0.0 ? yl : y, 0.0, 1.0);
   }`;
   // P10 lag mode (slow computer: the mask is older than the picture): where did each part of the picture come from?
   // Block matching at a quarter of the processing size (160×90 at 640): a 3×3 block of camera luma (3 px apart) against

@@ -1167,7 +1167,7 @@
     if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
     info.hidden = false; info.textContent = "Starting the cutout preview…";
     try {
-      await loadScript("/live_ui/presenter/cutout-gl.js?v=20270102c");
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20270102d");
       if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
       PV.eng.setOpacity(1); PV.eng.reset();
       PV.eng.setSource($("cpTestVideo"));
