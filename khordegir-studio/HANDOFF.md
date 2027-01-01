@@ -6,6 +6,18 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
+* **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
+* **Done:** `smart_look.vignette_in_window(win, amount, ow, oh, radius)` (export) and `vig()` in the Smart look shader
+  (`live_ui/presenter/smart-look.js`, live) share one formula: corner falloff `smoothstep(0.55, 1.40, r)` (r = the
+  window-normalised radius, y × 0.9; nothing inside 0.55 → the face is untouched) × a soft inner shadow along the rounded
+  edges (width 7 % of the short side, 0.5 × the strength). Default `look.vignette` **0.4** (was 0.18); Camera panel →
+  Smart camera → **Corner shadow** slider 0…1. Also fixed: the live natural camera drew black with Smart look off
+  (mipmap min filter without mipmaps).
+* **Tests:** `tests/test_smart_camera.py` (visible default, face untouched, smooth, hashed determinism, slider/default in
+  the panel, shader ↔ export parity in Chromium/WebGL2). Before/after: `/workspace/work/vignette-{before,after}.png`.
+* **Left:** general suite run + merge to master, then the Pro camera look phases (see below once started).
+
 ## Status (2027-01-01) — branch `feat/timeline-editing`: trim, split, cut range and crop on the Studio timeline
 * **What the owner asked:** "edit on the timeline … cropping or trimming … cut some part of the last of my video".
   The Studio Timeline (`live_ui/timeline.js`, Record → Timeline / T) now edits the session's video: drag a clip's edge
