@@ -1,0 +1,4756 @@
+{
+ "schema": 1,
+ "steps": {
+  "lic-b001-mug": {
+   "status": "done",
+   "started": 1798831658.6047256,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5e3439ee44ea46c517b1",
+   "outputs": {
+    "json": {
+     "size": 665,
+     "hash": "861756fb8c088f91cd41"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Lee_Harvey_Oswald_colour_mug_shot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831659.3326957,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "62c0cad38e6edaf4a5d7"
+  },
+  "lic-b002-arrestcard": {
+   "status": "done",
+   "started": 1798831658.6099172,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f76af7d678c7511dd0c6",
+   "outputs": {
+    "json": {
+     "size": 691,
+     "hash": "05a0da20bb841e7e9070"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/dd/Lee_Harvey_Oswald_arrest_card_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831659.3275492,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "762c8a4753fb678a6087"
+  },
+  "lic-b003-dailynews": {
+   "status": "done",
+   "started": 1798831658.6197274,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5dd5e1c42400465ebf6c",
+   "outputs": {
+    "json": {
+     "size": 711,
+     "hash": "7b681bd58f2b75e50463"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Daily_News_1963_11_25_front_page.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831659.3627431,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "b6b63b9c020906cef654"
+  },
+  "lic-b005-hscareport": {
+   "status": "done",
+   "started": 1798831658.6295815,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ac02d7e15ee36f9090d3",
+   "outputs": {
+    "json": {
+     "size": 1003,
+     "hash": "c09b3b6cd29f76d95abd"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Final_Report_of_the_House_Select_Committee_on_Assassinations%2C_1979_%28title_page%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831659.3483336,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "785792bc2b34b989c720"
+  },
+  "img-b002-arrestcard": {
+   "status": "done",
+   "started": 1798831659.3413966,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fe68010d2dbf9f17e318",
+   "outputs": {
+    "img": {
+     "size": 262926,
+     "hash": "62cb86309ccb97f2751c"
+    }
+   },
+   "result": {
+    "source_size": [
+     1861,
+     1161
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831660.8379304,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "901cf6aec2420e68057d"
+  },
+  "img-b001-mug": {
+   "status": "done",
+   "started": 1798831659.3553689,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "63434a71c0ba2048c23b",
+   "outputs": {
+    "img": {
+     "size": 212031,
+     "hash": "a9c54cdb3c53c1d2eddb"
+    }
+   },
+   "result": {
+    "source_size": [
+     991,
+     1135
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831660.8670168,
+   "seconds": 1.51,
+   "cached": false,
+   "sig": "d7f481d41b4a4a2bfa12"
+  },
+  "img-b005-hscareport": {
+   "status": "done",
+   "started": 1798831659.367873,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "59b2ebd89d9f43dbd249",
+   "outputs": {
+    "img": {
+     "size": 98759,
+     "hash": "fec4d6fc46f3fb4b0930"
+    }
+   },
+   "result": {
+    "source_size": [
+     3617,
+     5567
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831661.4903312,
+   "seconds": 2.12,
+   "cached": false,
+   "sig": "3c1c044beedcc64d5543"
+  },
+  "img-b003-dailynews": {
+   "status": "done",
+   "started": 1798831659.3743613,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7aa1b02b12afde4a86ec",
+   "outputs": {
+    "img": {
+     "size": 273440,
+     "hash": "77a302f81648bea04fcb"
+    }
+   },
+   "result": {
+    "source_size": [
+     2784,
+     3677
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831663.854631,
+   "seconds": 4.48,
+   "cached": false,
+   "sig": "dec78e3678dec45ec9ec"
+  },
+  "lic-b006-warrenreport": {
+   "status": "done",
+   "started": 1798831660.8448074,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "71ba91e581c9d8e4c80b",
+   "outputs": {
+    "json": {
+     "size": 618,
+     "hash": "a3715af02bc02cc62c8d"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/85/Warren_commission_cover.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831661.549539,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "96d2da12e921c2155b75"
+  },
+  "lic-b006-hscapage": {
+   "status": "done",
+   "started": 1798831660.8744583,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "65b4ad8dfe9e2922c4cc",
+   "outputs": {
+    "json": {
+     "size": 694,
+     "hash": "3d98ca7c926064e5b8f1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/06/HSCA_Report%2C_page_8_%28zoomed_in%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831661.5685644,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "5dd7f142764bf757cc61"
+  },
+  "lic-b008-sixthwindow": {
+   "status": "done",
+   "started": 1798831661.5049915,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "db966bb6dec76ade55d3",
+   "outputs": {
+    "json": {
+     "size": 1127,
+     "hash": "c0d91db00f6b28ded580"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/The_sixth-floor_corner_window_of_the_Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg/3840px-The_sixth-floor_corner_window_of_the_Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831662.1806455,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "fe4bdeabafbb8de7ae59"
+  },
+  "img-b006-warrenreport": {
+   "status": "done",
+   "started": 1798831661.5564647,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "36cfc6500588764eec01",
+   "outputs": {
+    "img": {
+     "size": 135418,
+     "hash": "987da6477a6c9e1c6978"
+    }
+   },
+   "result": {
+    "source_size": [
+     586,
+     753
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831662.52496,
+   "seconds": 0.97,
+   "cached": false,
+   "sig": "978a8d8e9da109918175"
+  },
+  "img-b006-hscapage": {
+   "status": "done",
+   "started": 1798831661.5755627,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "14ae6eda5f78f98f361a",
+   "outputs": {
+    "img": {
+     "size": 481655,
+     "hash": "5586537affaed0d31f6c"
+    }
+   },
+   "result": {
+    "source_size": [
+     2560,
+     1440
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831663.2476275,
+   "seconds": 1.67,
+   "cached": false,
+   "sig": "b12ce42b769634adcde3"
+  },
+  "img-b008-sixthwindow": {
+   "status": "done",
+   "started": 1798831662.187368,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "37a19e1583753689ff19",
+   "outputs": {
+    "img": {
+     "size": 442664,
+     "hash": "8646204585615fff01de"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2563
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831666.3407304,
+   "seconds": 4.15,
+   "cached": false,
+   "sig": "401d0b65b97c3032a697"
+  },
+  "ai-b009-airedacted": {
+   "status": "done",
+   "started": 1798831961.4161835,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "a21b89002473a5712a50",
+   "outputs": {
+    "img": {
+     "size": 288723,
+     "hash": "2a1e059c5b5869e2981f"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.5582297,
+   "cached": false,
+   "sig": "61b9fe058c22776e555a"
+  },
+  "licences": {
+   "status": "done",
+   "started": 1798831961.876375,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "bdf3f340a5d952cb60a4",
+   "outputs": {
+    "md": {
+     "size": 17529,
+     "hash": "f9f3a9291574fd059ffa"
+    }
+   },
+   "result": {
+    "rows": 87,
+    "missing": []
+   },
+   "finished": 1798831961.8970177,
+   "seconds": 0.02,
+   "cached": false,
+   "sig": "2e9b6d42e31ef06f68ab"
+  },
+  "ai-b010-aicourtroom": {
+   "status": "done",
+   "started": 1798831961.4455674,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "dfffa007537a0c6bc474",
+   "outputs": {
+    "img": {
+     "size": 231699,
+     "hash": "c42c1fbea5adc6746db2"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.5867047,
+   "cached": false,
+   "sig": "d5bcec20fb6149255e62"
+  },
+  "lic-b011-dealey2014": {
+   "status": "done",
+   "started": 1798831662.557362,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b898c339675ce07b6123",
+   "outputs": {
+    "json": {
+     "size": 1147,
+     "hash": "34ea639a67ee6e9b513f"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/View%2C_in_2014%2C_of_Dealey_Plaza_and_the_Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg/3840px-View%2C_in_2014%2C_of_Dealey_Plaza_and_the_Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831663.2552536,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "744124cf89e6b235eef9"
+  },
+  "lic-b012-aerial": {
+   "status": "done",
+   "started": 1798831663.266988,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "053126554c0dd772572f",
+   "outputs": {
+    "json": {
+     "size": 759,
+     "hash": "d82ee6b8c5e57f8ead25"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Aerial_view_of_Dealey_Plaza%2C_CE876.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831663.9571567,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "fc0fae5f552a3c52a362"
+  },
+  "img-b011-dealey2014": {
+   "status": "done",
+   "started": 1798831663.272532,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0ec4c338679dffe77c73",
+   "outputs": {
+    "img": {
+     "size": 821470,
+     "hash": "812d370b73b9bc2ed7dc"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2528
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831665.0585744,
+   "seconds": 1.79,
+   "cached": false,
+   "sig": "b0c364d22532932e5440"
+  },
+  "lic-b013-jfk": {
+   "status": "done",
+   "started": 1798831663.8617432,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ac84e2dde9b9eccc6add",
+   "outputs": {
+    "json": {
+     "size": 851,
+     "hash": "b2020efb6582dd5baded"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/John_F._Kennedy%2C_White_House_color_photo_portrait.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831664.5534446,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "c212ce1b4109454cee33"
+  },
+  "img-b012-aerial": {
+   "status": "done",
+   "started": 1798831663.9648008,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b9850f7b4dd3cf28354f",
+   "outputs": {
+    "img": {
+     "size": 306390,
+     "hash": "3b1049addf091a4709f3"
+    }
+   },
+   "result": {
+    "source_size": [
+     514,
+     614
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831665.268665,
+   "seconds": 1.3,
+   "cached": false,
+   "sig": "5f07165b656aa3d98515"
+  },
+  "img-b013-jfk": {
+   "status": "done",
+   "started": 1798831664.5601366,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "66c0a3b8d694fddd6e5a",
+   "outputs": {
+    "img": {
+     "size": 160658,
+     "hash": "f4de1486df2729791395"
+    }
+   },
+   "result": {
+    "source_size": [
+     1419,
+     1840
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831666.2214077,
+   "seconds": 1.66,
+   "cached": false,
+   "sig": "40c336749fc962bdb8ae"
+  },
+  "lic-b014-motorcade": {
+   "status": "done",
+   "started": 1798831665.0664184,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "749063bb5f63846f6bb0",
+   "outputs": {
+    "json": {
+     "size": 956,
+     "hash": "24ce15f14f1b6882ba42"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/99/John_F._Kennedy_motorcade%2C_Dallas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831665.7694697,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "216d19780f7036114bfa"
+  },
+  "lic-b015-tsbd1963": {
+   "status": "done",
+   "started": 1798831665.2758546,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "84b1f966ca12532e9bf9",
+   "outputs": {
+    "json": {
+     "size": 784,
+     "hash": "faacdca1bc2e195a0998"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/77/Texas_School_Book_Depository_22_or_23_November_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831665.9681911,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "818e825115d65c7b895c"
+  },
+  "img-b014-motorcade": {
+   "status": "done",
+   "started": 1798831665.7764678,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4db56c84274178ff2e3a",
+   "outputs": {
+    "img": {
+     "size": 414427,
+     "hash": "7d02b2f707928c823aee"
+    }
+   },
+   "result": {
+    "source_size": [
+     3640,
+     2444
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831667.8564067,
+   "seconds": 2.08,
+   "cached": false,
+   "sig": "9ab2368f66ef2ae633d1"
+  },
+  "img-b015-tsbd1963": {
+   "status": "done",
+   "started": 1798831665.9756627,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7ca298591202b35a23c7",
+   "outputs": {
+    "img": {
+     "size": 242541,
+     "hash": "a3f67d4b58a9b7f60bee"
+    }
+   },
+   "result": {
+    "source_size": [
+     561,
+     840
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831667.1756666,
+   "seconds": 1.2,
+   "cached": false,
+   "sig": "81445bee3fc17dde9a06"
+  },
+  "lic-b016-tsbdhouston": {
+   "status": "done",
+   "started": 1798831666.2336574,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8395f9397a3d622d1cb8",
+   "outputs": {
+    "json": {
+     "size": 836,
+     "hash": "e142091e62e5936119de"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Texas_School_Book_Depository_from_Houston_Street%2C_CE360.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831666.9323003,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "81f41ccb560470356b1e"
+  },
+  "lic-b017-croft": {
+   "status": "done",
+   "started": 1798831666.3486388,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f2f94ca09456da637ab4",
+   "outputs": {
+    "json": {
+     "size": 783,
+     "hash": "93e99bdfa85cb34788c1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Robert_Croft_photo_showing_JFK%27s_car_on_Elm_Street.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831667.0687366,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "a03345ae0b2720aa718e"
+  },
+  "img-b016-tsbdhouston": {
+   "status": "done",
+   "started": 1798831666.9442153,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "da09ef737030bd3d9285",
+   "outputs": {
+    "img": {
+     "size": 327682,
+     "hash": "ae3636c6b24c7014f3a6"
+    }
+   },
+   "result": {
+    "source_size": [
+     613,
+     454
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798831668.0683837,
+   "seconds": 1.12,
+   "cached": false,
+   "sig": "82f79601981fc9011ce9"
+  },
+  "img-b017-croft": {
+   "status": "done",
+   "started": 1798831667.0770686,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "20143c4fde346c50cf23",
+   "outputs": {
+    "img": {
+     "size": 490995,
+     "hash": "b70682199a518b1a4666"
+    }
+   },
+   "result": {
+    "source_size": [
+     1217,
+     786
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831668.1981282,
+   "seconds": 1.12,
+   "cached": false,
+   "sig": "f520c8a779cf296aef0a"
+  },
+  "lic-b018-frontpage": {
+   "status": "done",
+   "started": 1798831667.190054,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f02b904318ad0095d311",
+   "outputs": {
+    "json": {
+     "size": 782,
+     "hash": "56802f1d95c53c37420b"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Front_page_of_Springfield_Daily_News%2C_Nov_22_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831667.8954349,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "10542334aefbefb4fd5d"
+  },
+  "lic-b019-brennan": {
+   "status": "done",
+   "started": 1798831667.8645573,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "038d2bf9ab498c98ae11",
+   "outputs": {
+    "json": {
+     "size": 694,
+     "hash": "03432a4c01aa40e0cbed"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/HowardBrennan.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831668.5661683,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "51876f36830d6db22e28"
+  },
+  "img-b018-frontpage": {
+   "status": "done",
+   "started": 1798831667.9022467,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c588b39a6e93309b6f94",
+   "outputs": {
+    "img": {
+     "size": 417745,
+     "hash": "af4340b418449ea76311"
+    }
+   },
+   "result": {
+    "source_size": [
+     1461,
+     2015
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831669.6868696,
+   "seconds": 1.78,
+   "cached": false,
+   "sig": "ea879b84bb0b1f086362"
+  },
+  "lic-b020-shells": {
+   "status": "done",
+   "started": 1798831668.07571,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e26728f9db5e3888c830",
+   "outputs": {
+    "json": {
+     "size": 760,
+     "hash": "eee04d0ca4e49f1986fb"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Cartridges_found_on_TSBD_6th_floor%2C_CE716.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831668.7747402,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "11725a87cd49df4ffb49"
+  },
+  "lic-b021-riflefound": {
+   "status": "done",
+   "started": 1798831668.205149,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6e32d3fd7e8abf2878f4",
+   "outputs": {
+    "json": {
+     "size": 1132,
+     "hash": "f94d1069394e22a18264"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/Position_of_the_C2766_rifle_when_found_on_the_6th_floor_of_the_Texas_School_Book_Depository_Building_in_Dallas%2C_Texas%2C_CE514.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831668.90572,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "79caa9c056e8dbddf2ec"
+  },
+  "img-b019-brennan": {
+   "status": "done",
+   "started": 1798831668.5723321,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "248eb262d1d2c1b500b0",
+   "outputs": {
+    "img": {
+     "size": 295419,
+     "hash": "cbdffe0352201857714b"
+    }
+   },
+   "result": {
+    "source_size": [
+     532,
+     438
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831669.639202,
+   "seconds": 1.07,
+   "cached": false,
+   "sig": "d86e6d5b0f2f228bb9d6"
+  },
+  "img-b020-shells": {
+   "status": "done",
+   "started": 1798831668.7815597,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "47939366de3ecdc0c441",
+   "outputs": {
+    "img": {
+     "size": 239153,
+     "hash": "2a440d65750ee14eb5ee"
+    }
+   },
+   "result": {
+    "source_size": [
+     624,
+     893
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831670.103477,
+   "seconds": 1.32,
+   "cached": false,
+   "sig": "87948ab78bd65d4272e1"
+  },
+  "img-b021-riflefound": {
+   "status": "done",
+   "started": 1798831668.9123507,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "729c30dbaca5aeef1e03",
+   "outputs": {
+    "img": {
+     "size": 212494,
+     "hash": "80189f078a0bf82d8c4a"
+    }
+   },
+   "result": {
+    "source_size": [
+     600,
+     482
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831669.9579828,
+   "seconds": 1.05,
+   "cached": false,
+   "sig": "235e51444431ad21959b"
+  },
+  "lic-b022-bus": {
+   "status": "done",
+   "started": 1798831669.6466343,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "75f702aa181e622502bd",
+   "outputs": {
+    "json": {
+     "size": 622,
+     "hash": "afcefb4d76d035e580d8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Oswald_onboard_bus_no._1213.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831670.3522148,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "21a70bf28d51a8396c5c"
+  },
+  "lic-b023-tippitsim": {
+   "status": "done",
+   "started": 1798831669.6945603,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "54e92723bd4ce67b0a10",
+   "outputs": {
+    "json": {
+     "size": 874,
+     "hash": "aa32201fc3276585c53d"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Simulated_Positions_of_Lee_Harvey_Oswald_and_JD_Tippit_on_November-22-1963.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831670.397425,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "29f550dbba9a51d46c75"
+  },
+  "lic-b024-tippitx": {
+   "status": "done",
+   "started": 1798831669.9690545,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "589a1b581a141110ee31",
+   "outputs": {
+    "json": {
+     "size": 1143,
+     "hash": "7060281018cd8f1abb96"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/45/X_Marks_Spot_Where_Oswald_Killed_Officer_J.D._Tippit_-_Oak_Cliff_Neighborhood_-_Dallas_-_Texas_-_USA_%2819474820384%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831670.6943688,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "0b6051de267239fb1b6a"
+  },
+  "lic-b025-theater1963": {
+   "status": "done",
+   "started": 1798831670.1104543,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a97da3944ba2316aa1b1",
+   "outputs": {
+    "json": {
+     "size": 676,
+     "hash": "cab5a87ea1adc5249ca6"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e2/Texas_Theater_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831670.8165567,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "4c72e91626201fa58fbf"
+  },
+  "img-b022-bus": {
+   "status": "done",
+   "started": 1798831670.3593144,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6919302d6cd70a986ea5",
+   "outputs": {
+    "img": {
+     "size": 457463,
+     "hash": "12c5302fd11cad765f63"
+    }
+   },
+   "result": {
+    "source_size": [
+     678,
+     470
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831671.8043208,
+   "seconds": 1.44,
+   "cached": false,
+   "sig": "82bc83352eb6353a657a"
+  },
+  "img-b023-tippitsim": {
+   "status": "done",
+   "started": 1798831670.4043288,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0214e84a9c3d9269c056",
+   "outputs": {
+    "img": {
+     "size": 268596,
+     "hash": "13a527c77cd8aeaa60e7"
+    }
+   },
+   "result": {
+    "source_size": [
+     1098,
+     857
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831671.943676,
+   "seconds": 1.54,
+   "cached": false,
+   "sig": "2dd9b94dd335175d57d7"
+  },
+  "img-b024-tippitx": {
+   "status": "done",
+   "started": 1798831670.7007542,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b6669713a457be6c03b5",
+   "outputs": {
+    "img": {
+     "size": 741254,
+     "hash": "64b3f3ca824c22b655be"
+    }
+   },
+   "result": {
+    "source_size": [
+     3648,
+     2736
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831672.9688644,
+   "seconds": 2.27,
+   "cached": false,
+   "sig": "94f4e0b872b7868f9c4b"
+  },
+  "img-b025-theater1963": {
+   "status": "done",
+   "started": 1798831670.8233802,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ae01d6194e0fb5985acb",
+   "outputs": {
+    "img": {
+     "size": 245319,
+     "hash": "3a20ec9b536571df3c26"
+    }
+   },
+   "result": {
+    "source_size": [
+     874,
+     856
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831671.8752518,
+   "seconds": 1.05,
+   "cached": false,
+   "sig": "e989756de28f01244115"
+  },
+  "lic-b026-theater": {
+   "status": "done",
+   "started": 1798831671.818654,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "41c9e6d8b7cadc2b2629",
+   "outputs": {
+    "json": {
+     "size": 666,
+     "hash": "b765a8e9c1d45f13bb23"
+    }
+   },
+   "result": {
+    "licence": "CC BY 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Texas_Theatre_Dallas_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831672.5547268,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "cddc76ead24cd6740cad"
+  },
+  "lic-b027-mugbw": {
+   "status": "done",
+   "started": 1798831671.8832324,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b60e22b1f0ca6aa2bd3b",
+   "outputs": {
+    "json": {
+     "size": 605,
+     "hash": "e9af71218236c0971dcb"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ef/LHO_Dallas_Mugshot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831672.6159272,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "29fea73a4e43fb536729"
+  },
+  "lic-b028-ruby": {
+   "status": "done",
+   "started": 1798831671.95117,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c64026ea45251df9f065",
+   "outputs": {
+    "json": {
+     "size": 687,
+     "hash": "84520617e14aeb9dd106"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Jack_Ruby_1963_Mugshot.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831672.6625836,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "b2e483bd61358e953bb7"
+  },
+  "img-b026-theater": {
+   "status": "done",
+   "started": 1798831672.5628917,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "11a920b97cd5a9c12e73",
+   "outputs": {
+    "img": {
+     "size": 370373,
+     "hash": "e124a6fadffa97af4180"
+    }
+   },
+   "result": {
+    "source_size": [
+     2950,
+     2218
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831674.2855775,
+   "seconds": 1.72,
+   "cached": false,
+   "sig": "c20bc0d6190c1c80eb3c"
+  },
+  "img-b027-mugbw": {
+   "status": "done",
+   "started": 1798831672.626273,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b1ef99c3ee395f6b3774",
+   "outputs": {
+    "img": {
+     "size": 144832,
+     "hash": "83aa8fe71ab775881085"
+    }
+   },
+   "result": {
+    "source_size": [
+     900,
+     1200
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831685.207768,
+   "seconds": 12.58,
+   "cached": false,
+   "sig": "dc12cb78544afb96f8f5"
+  },
+  "img-b028-ruby": {
+   "status": "done",
+   "started": 1798831672.6803524,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "51e7faccd2a410ef6619",
+   "outputs": {
+    "img": {
+     "size": 170657,
+     "hash": "352565727962e80cbe72"
+    }
+   },
+   "result": {
+    "source_size": [
+     1500,
+     1111
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831687.8402166,
+   "seconds": 15.16,
+   "cached": false,
+   "sig": "37e11103d3bc41f9582f"
+  },
+  "lic-b029-dealeyafter": {
+   "status": "done",
+   "started": 1798831672.9764295,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a1d3256de1241e58de7b",
+   "outputs": {
+    "json": {
+     "size": 878,
+     "hash": "22256e3c32089e3ed908"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Dealey_Plaza_on_November_22%2C_1963_after_the_assassination_of_US_president_John_F._Kennedy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831673.6858892,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "fba90ece188773ade8fa"
+  },
+  "img-b029-dealeyafter": {
+   "status": "done",
+   "started": 1798831673.6932697,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e63f33475e0072593755",
+   "outputs": {
+    "img": {
+     "size": 302864,
+     "hash": "3b41ac11cb299948e9b2"
+    }
+   },
+   "result": {
+    "source_size": [
+     1907,
+     1539
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831689.0442169,
+   "seconds": 15.35,
+   "cached": false,
+   "sig": "0a9aa5e9612d9ef5d657"
+  },
+  "lic-b030-warrenlbj": {
+   "status": "done",
+   "started": 1798831674.2924201,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ba025e224ee6c5c84207",
+   "outputs": {
+    "json": {
+     "size": 949,
+     "hash": "1c5cdedb53a618293d2b"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Warren_Commission_presenting_report_on_assassination_of_John_F._Kennedy_to_Lyndon_Johnson.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831674.9760194,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "502f3dc1b7dc0c80dc6b"
+  },
+  "img-b030-warrenlbj": {
+   "status": "done",
+   "started": 1798831674.9833572,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ce73c02131fd9f2102a8",
+   "outputs": {
+    "img": {
+     "size": 472763,
+     "hash": "a00b644a200f577fbccf"
+    }
+   },
+   "result": {
+    "source_size": [
+     2379,
+     1833
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831687.9628549,
+   "seconds": 12.98,
+   "cached": false,
+   "sig": "fb7d6f2a07d96a7a04a9"
+  },
+  "lic-b031-earlwarren": {
+   "status": "done",
+   "started": 1798831685.2150986,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "72d49946737b3de18f5e",
+   "outputs": {
+    "json": {
+     "size": 771,
+     "hash": "534d208fed91fa070e8d"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/04/Earl_Warren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831685.9071589,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "1b97a4b14ebdae85fb20"
+  },
+  "img-b031-earlwarren": {
+   "status": "done",
+   "started": 1798831685.9151835,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "03c0017932c232c1c5f7",
+   "outputs": {
+    "img": {
+     "size": 147684,
+     "hash": "fe02895fee1d0ba2f37a"
+    }
+   },
+   "result": {
+    "source_size": [
+     620,
+     773
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831686.8757594,
+   "seconds": 0.96,
+   "cached": false,
+   "sig": "0186331e837e50c9263e"
+  },
+  "lic-b033-warrenmembers": {
+   "status": "done",
+   "started": 1798831686.8835516,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "06ba06621b2b09c85923",
+   "outputs": {
+    "json": {
+     "size": 1004,
+     "hash": "4252dcf483064e898bd0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Members_of_the_Warren_Commission_gathered_around_a_table.jpg/3840px-Members_of_the_Warren_Commission_gathered_around_a_table.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831687.5779874,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "c73b9cea58352765ffbb"
+  },
+  "img-b033-warrenmembers": {
+   "status": "done",
+   "started": 1798831687.5859592,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "35d67aeaa4c59f38e692",
+   "outputs": {
+    "img": {
+     "size": 397734,
+     "hash": "638d48019af89f8ed87d"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2579
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831689.2346494,
+   "seconds": 1.65,
+   "cached": false,
+   "sig": "0c73ece7e368dfbdbf1e"
+  },
+  "lic-b034-rifle": {
+   "status": "done",
+   "started": 1798831687.8511393,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "523d66c95899178fee3a",
+   "outputs": {
+    "json": {
+     "size": 770,
+     "hash": "d0d3c32a8ff2b4b65752"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Carcano_Rifle_of_Lee_Harvey_Oswald.jpg/3840px-Carcano_Rifle_of_Lee_Harvey_Oswald.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831688.56131,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "a4c1a7fa56f090b9f171"
+  },
+  "lic-b035-kleinsad": {
+   "status": "done",
+   "started": 1798831687.971056,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c3e3c3a25c5ca95aa546",
+   "outputs": {
+    "json": {
+     "size": 604,
+     "hash": "aa7ac3c9c90daa486de6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9c/KleinsAd1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831688.6844735,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "155d7b8f01b6094b4e6e"
+  },
+  "img-b034-rifle": {
+   "status": "done",
+   "started": 1798831688.5682678,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a497909aa56679e43683",
+   "outputs": {
+    "img": {
+     "size": 502511,
+     "hash": "320ba4620d77dae16a8e"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2652
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831690.2265658,
+   "seconds": 1.66,
+   "cached": false,
+   "sig": "bf03eb0ac2a4900595a3"
+  },
+  "img-b035-kleinsad": {
+   "status": "done",
+   "started": 1798831688.6913936,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ee491d144d2276bc6239",
+   "outputs": {
+    "img": {
+     "size": 376992,
+     "hash": "1c333d62605fdd09e6bb"
+    }
+   },
+   "result": {
+    "source_size": [
+     450,
+     617
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831689.9057324,
+   "seconds": 1.21,
+   "cached": false,
+   "sig": "4636da0110259fd18e5c"
+  },
+  "lic-b036-hidell": {
+   "status": "done",
+   "started": 1798831689.057226,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "28f4b9643531f33a9f8c",
+   "outputs": {
+    "json": {
+     "size": 903,
+     "hash": "9db0d054e4dab81b2c81"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Fake_service_card_with_the_name_Alex_J._Hidell%2C_CE795.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831689.7550597,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "d3f67c2e2f41dd7248da"
+  },
+  "lic-b037-backyard": {
+   "status": "done",
+   "started": 1798831689.2454772,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bb1e2a9e00b172504ad5",
+   "outputs": {
+    "json": {
+     "size": 1130,
+     "hash": "d052251ab257ce90d4db"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Lee_Harvey_Oswald_with_rifle%2C_taken_in_Oswald%27s_back_yard%2C_Neely_Street%2C_Dallas_Texas%2C_March_1963%2C_CE133A.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831689.939709,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "c3baf09222718f84f0f6"
+  },
+  "img-b036-hidell": {
+   "status": "done",
+   "started": 1798831689.767654,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6c1a9123261b98c166a5",
+   "outputs": {
+    "img": {
+     "size": 254784,
+     "hash": "90b2579640855dd11823"
+    }
+   },
+   "result": {
+    "source_size": [
+     392,
+     264
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831690.5910301,
+   "seconds": 0.82,
+   "cached": false,
+   "sig": "0c9b7691916484bcb9d7"
+  },
+  "lic-b038-rifle2": {
+   "status": "done",
+   "started": 1798831689.915018,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f78e2270057c87af9304",
+   "outputs": {
+    "json": {
+     "size": 855,
+     "hash": "94ca78f38b071f352700"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Mannlicher-Carcano_rifle_owned_by_Lee_Harvey_Oswald.jpg/3840px-Mannlicher-Carcano_rifle_owned_by_Lee_Harvey_Oswald.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831690.6074529,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "d382d2967c54f1066f94"
+  },
+  "img-b037-backyard": {
+   "status": "done",
+   "started": 1798831689.9472697,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6ef54e1745a118f53846",
+   "outputs": {
+    "img": {
+     "size": 305155,
+     "hash": "6d27b9fb22027f66cac7"
+    }
+   },
+   "result": {
+    "source_size": [
+     2306,
+     2280
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831692.1340797,
+   "seconds": 2.19,
+   "cached": false,
+   "sig": "e8c22e0558334af73545"
+  },
+  "lic-b039-walker": {
+   "status": "done",
+   "started": 1798831690.2369833,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "333456173f3041dffa86",
+   "outputs": {
+    "json": {
+     "size": 707,
+     "hash": "2198e863f42887c15519"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/WC_Vol18_CE1006_Window_Gen_Walker.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831690.9405735,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "14ceeff111baddc6beaa"
+  },
+  "ai-b040-aipackage": {
+   "status": "done",
+   "started": 1798831961.426403,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.15,
+   "version": 1,
+   "fingerprint": "34f7c25d97ad4d3145ba",
+   "outputs": {
+    "img": {
+     "size": 338261,
+     "hash": "77910e7772d0556552ed"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.5788877,
+   "cached": false,
+   "sig": "814500cd80d31a66fd30"
+  },
+  "img-b038-rifle2": {
+   "status": "done",
+   "started": 1798831690.6239505,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1a11bd4bfb09b011a0d3",
+   "outputs": {
+    "img": {
+     "size": 502848,
+     "hash": "ae51ee6f444c325404b2"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     988
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831692.378952,
+   "seconds": 1.75,
+   "cached": false,
+   "sig": "5cf6aa5160811438403c"
+  },
+  "lic-b041-sixthview": {
+   "status": "done",
+   "started": 1798831690.6304002,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bc3225bbb5dcd9362062",
+   "outputs": {
+    "json": {
+     "size": 633,
+     "hash": "54d6ce9daef8c4bb86d6"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/ba/View_Sixth_Floor.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831691.350916,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "59d20ecda13eb2df7a69"
+  },
+  "img-b039-walker": {
+   "status": "done",
+   "started": 1798831690.9485784,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8c6cde77e1696ecab843",
+   "outputs": {
+    "img": {
+     "size": 188502,
+     "hash": "8c52f9e0344095513fe5"
+    }
+   },
+   "result": {
+    "source_size": [
+     603,
+     470
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831702.1101189,
+   "seconds": 11.16,
+   "cached": false,
+   "sig": "e76d35dcebacd64eea74"
+  },
+  "img-b041-sixthview": {
+   "status": "done",
+   "started": 1798831691.3593998,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3f05c45b1b7a2f5254f7",
+   "outputs": {
+    "img": {
+     "size": 563189,
+     "hash": "579aae257b384b7e5dfe"
+    }
+   },
+   "result": {
+    "source_size": [
+     2200,
+     1464
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831705.4364784,
+   "seconds": 14.08,
+   "cached": false,
+   "sig": "3d5ddb5e3aa70bc4f3a2"
+  },
+  "lic-b042-cartridge": {
+   "status": "done",
+   "started": 1798831692.1420484,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a7d0e328864a8d19cb9e",
+   "outputs": {
+    "json": {
+     "size": 1045,
+     "hash": "381f88c345467bf0b659"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/6.5_millimeter_Mannlicher-Carcano_cartridge_from_rifle_-_NARA_-_305136%2C_CE141.jpg/3840px-6.5_millimeter_Mannlicher-Carcano_cartridge_from_rifle_-_NARA_-_305136%2C_CE141.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831692.8378115,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "9f06147fbef288dd6e84"
+  },
+  "lic-b043-fragment": {
+   "status": "done",
+   "started": 1798831692.3869405,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d4487af705413bc63d42",
+   "outputs": {
+    "json": {
+     "size": 1002,
+     "hash": "65fd49428ca4788c9dcb"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Fragment_of_the_Nose_of_a_Bullet_Found_in_the_Front_of_the_Presidential_Limousine%2C_CE567.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831693.0861247,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "9f33cbe0a865334da5c1"
+  },
+  "img-b042-cartridge": {
+   "status": "done",
+   "started": 1798831692.846048,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "681fe8fe4183ee6a14d6",
+   "outputs": {
+    "img": {
+     "size": 213895,
+     "hash": "900d393147ec8d92bfb6"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     3811
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831695.1282697,
+   "seconds": 2.28,
+   "cached": false,
+   "sig": "7a5172deb0ae0526d938"
+  },
+  "img-b043-fragment": {
+   "status": "done",
+   "started": 1798831693.0936007,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "679e16e0ca8b8887daa0",
+   "outputs": {
+    "img": {
+     "size": 281535,
+     "hash": "c496cbe6c7e94d2aa8f4"
+    }
+   },
+   "result": {
+    "source_size": [
+     2912,
+     2840
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831706.339956,
+   "seconds": 13.25,
+   "cached": false,
+   "sig": "e7335ed911a7b86320ec"
+  },
+  "lic-b044-hscaroom": {
+   "status": "done",
+   "started": 1798831695.136496,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "db96d096c568e3ca0859",
+   "outputs": {
+    "json": {
+     "size": 763,
+     "hash": "4a7de0fcf759b67d194a"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/House_Select_Committee_on_Assassinations.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831695.8221083,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "71e856e3ad9afde0b162"
+  },
+  "img-b044-hscaroom": {
+   "status": "done",
+   "started": 1798831695.8302197,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e42ae252a91096ad0a4c",
+   "outputs": {
+    "img": {
+     "size": 267842,
+     "hash": "4794b414db4e52c6e7a1"
+    }
+   },
+   "result": {
+    "source_size": [
+     500,
+     286
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831696.640221,
+   "seconds": 0.81,
+   "cached": false,
+   "sig": "cebf3df459448f896e1b"
+  },
+  "lic-b045-sniperelm": {
+   "status": "done",
+   "started": 1798831696.6487937,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "39531e610dc1afacd7ba",
+   "outputs": {
+    "json": {
+     "size": 797,
+     "hash": "f1164b93b7f697b8afd7"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d2/View_from_Sniper%27s_nest_to_Elm_Street%2C_CE724.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831697.3602986,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "dcf541e883b88d7123c4"
+  },
+  "img-b045-sniperelm": {
+   "status": "done",
+   "started": 1798831697.3683407,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c9d1903768e6ffd96323",
+   "outputs": {
+    "img": {
+     "size": 250256,
+     "hash": "f6692f4e19bfd92a1ec2"
+    }
+   },
+   "result": {
+    "source_size": [
+     569,
+     447
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831698.4088032,
+   "seconds": 1.04,
+   "cached": false,
+   "sig": "0a4cab4e1e2dd3bbb0f6"
+  },
+  "lic-b046-dealeymap": {
+   "status": "done",
+   "started": 1798831698.417033,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "21644d3131305d7db82e",
+   "outputs": {
+    "json": {
+     "size": 894,
+     "hash": "20d981ecb729c46711d1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Dealey-plaza-annotated.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831699.1084855,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "4f6c4b857c2fa355ec9d"
+  },
+  "img-b046-dealeymap": {
+   "status": "done",
+   "started": 1798831699.1166146,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7c1b7d1f38714b21fd39",
+   "outputs": {
+    "img": {
+     "size": 368629,
+     "hash": "5af3f484fb22c8d4ea8e"
+    }
+   },
+   "result": {
+    "source_size": [
+     592,
+     546
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831700.1700096,
+   "seconds": 1.05,
+   "cached": false,
+   "sig": "a62c57d1d88305530146"
+  },
+  "lic-b047-dealeyabove": {
+   "status": "done",
+   "started": 1798831700.1782386,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "cfd448eae03d8cdddfbf",
+   "outputs": {
+    "json": {
+     "size": 637,
+     "hash": "1b017a8ae15f26156d2e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/25/DealeyPlazaAbove.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831700.8645766,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "9c775c3dc1668cf8f627"
+  },
+  "img-b047-dealeyabove": {
+   "status": "done",
+   "started": 1798831700.880889,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c545ce472f2fa2f66e4f",
+   "outputs": {
+    "img": {
+     "size": 405202,
+     "hash": "67d2db1fea8d1b253800"
+    }
+   },
+   "result": {
+    "source_size": [
+     2883,
+     1333
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831704.8386407,
+   "seconds": 3.96,
+   "cached": false,
+   "sig": "c86d733527c9bcb2fb86"
+  },
+  "lic-b048-ce399": {
+   "status": "done",
+   "started": 1798831702.1177285,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "abc34c22c6ead2493068",
+   "outputs": {
+    "json": {
+     "size": 910,
+     "hash": "b4562035dcf65208da74"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Bullet_found_on_stretcher_at_Parkland_Memorial_Hospital%2C_CE399-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831702.8100748,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "e928c606e0eed4cacc5b"
+  },
+  "img-b048-ce399": {
+   "status": "done",
+   "started": 1798831702.8205895,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "23791df514e3abf5fd6d",
+   "outputs": {
+    "img": {
+     "size": 180325,
+     "hash": "711cda69149045ae24f9"
+    }
+   },
+   "result": {
+    "source_size": [
+     3000,
+     2997
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831713.4187903,
+   "seconds": 10.6,
+   "cached": false,
+   "sig": "b67c19bff26d9dc8d14c"
+  },
+  "lic-b049-sbt": {
+   "status": "done",
+   "started": 1798831704.8490002,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b30ade4f28bdcc53d6ec",
+   "outputs": {
+    "json": {
+     "size": 666,
+     "hash": "09fdbcec29bbbfba5012"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/WC_Vol18_CE903_SBT_alignement.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831705.5631607,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "5d71b246b730d0f6b46f"
+  },
+  "lic-b050-magic": {
+   "status": "done",
+   "started": 1798831705.445196,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e62a2fc9d95a894b136f",
+   "outputs": {
+    "json": {
+     "size": 674,
+     "hash": "710b349de72f0a566a24"
+    }
+   },
+   "result": {
+    "licence": "CC BY 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Magicbullettheory.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831706.1407962,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "52187d5d30114ac00b5c"
+  },
+  "img-b049-sbt": {
+   "status": "done",
+   "started": 1798831705.5762715,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c39e7e38134693577899",
+   "outputs": {
+    "img": {
+     "size": 231740,
+     "hash": "8d63131198db5fedaf44"
+    }
+   },
+   "result": {
+    "source_size": [
+     537,
+     378
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831706.7285311,
+   "seconds": 1.15,
+   "cached": false,
+   "sig": "7d58d1c06e02e3f577dd"
+  },
+  "img-b050-magic": {
+   "status": "done",
+   "started": 1798831706.1499863,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3a4d0e2874e0332874d3",
+   "outputs": {
+    "img": {
+     "size": 150111,
+     "hash": "b199535b13dd7291a650"
+    }
+   },
+   "result": {
+    "source_size": [
+     702,
+     743
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831718.816885,
+   "seconds": 12.67,
+   "cached": false,
+   "sig": "108f06d21fc262832a04"
+  },
+  "lic-b052-fbireenact": {
+   "status": "done",
+   "started": 1798831706.3512528,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "65fa9b6b51959d9cbca6",
+   "outputs": {
+    "json": {
+     "size": 656,
+     "hash": "bb59e453583f69df4dd8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/FBI-1964-reenactment.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831707.0461826,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "52473f49148fc92048b9"
+  },
+  "lic-b053-revolver": {
+   "status": "done",
+   "started": 1798831706.7382991,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6e3fcec41324225b755a",
+   "outputs": {
+    "json": {
+     "size": 669,
+     "hash": "1d6391c9d1e65ff0bfe8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c8/OswaldRevolverNARA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831707.4247851,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "df8201caec344a1d9c7c"
+  },
+  "img-b052-fbireenact": {
+   "status": "done",
+   "started": 1798831707.0544524,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d530f6d9dffacb12c12a",
+   "outputs": {
+    "img": {
+     "size": 542623,
+     "hash": "ed093272e8f71ab44eee"
+    }
+   },
+   "result": {
+    "source_size": [
+     1500,
+     1188
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831746.7271128,
+   "seconds": 39.67,
+   "cached": false,
+   "sig": "6655fce205002deddb88"
+  },
+  "img-b053-revolver": {
+   "status": "done",
+   "started": 1798831707.4326546,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d595c38d70e10e590ba3",
+   "outputs": {
+    "img": {
+     "size": 194604,
+     "hash": "ee308664a0b0445f4887"
+    }
+   },
+   "result": {
+    "source_size": [
+     600,
+     478
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831748.549334,
+   "seconds": 41.12,
+   "cached": false,
+   "sig": "ea0ab0c78275bbcff636"
+  },
+  "lic-b055-knoll": {
+   "status": "done",
+   "started": 1798831713.4272432,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bdc3a8bb3aee1120688c",
+   "outputs": {
+    "json": {
+     "size": 773,
+     "hash": "1e6a2e0e9435eff8181e"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Dallas_2011_-_Grassy_Knoll_clearly_labeled.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831714.1287558,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "ec2f3b48c1a5fd14161d"
+  },
+  "img-b055-knoll": {
+   "status": "done",
+   "started": 1798831714.1375215,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "76734dbee3c27bef8f64",
+   "outputs": {
+    "img": {
+     "size": 754220,
+     "hash": "b398d9b19394c4e2ad7c"
+    }
+   },
+   "result": {
+    "source_size": [
+     3648,
+     2736
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831720.80655,
+   "seconds": 6.67,
+   "cached": false,
+   "sig": "c385a7d43c7cc593f88b"
+  },
+  "lic-b056-fence": {
+   "status": "done",
+   "started": 1798831718.8250804,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ac888a590331b205a0db",
+   "outputs": {
+    "json": {
+     "size": 796,
+     "hash": "a248fe034185b8015cdd"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/33/Dealey_Plaza_Infrogmation_Grassy_Knoll_Picket_Fence.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831719.52175,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "85258315c3f04e4c0702"
+  },
+  "img-b056-fence": {
+   "status": "done",
+   "started": 1798831719.5293565,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f2683a8cae57c3bf4d40",
+   "outputs": {
+    "img": {
+     "size": 313448,
+     "hash": "a7e54249519d9d80d7d7"
+    }
+   },
+   "result": {
+    "source_size": [
+     1466,
+     1023
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831734.0714178,
+   "seconds": 14.54,
+   "cached": false,
+   "sig": "6feddbdd04313bc2afdc"
+  },
+  "lic-b058-lbjoath": {
+   "status": "done",
+   "started": 1798831720.8149834,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ef9e8b1d1701425246c1",
+   "outputs": {
+    "json": {
+     "size": 972,
+     "hash": "4177834059aa418c9ca1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Lyndon_B._Johnson_taking_the_oath_of_office%2C_November_1963.jpg/3840px-Lyndon_B._Johnson_taking_the_oath_of_office%2C_November_1963.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831721.5548332,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "c38284d725ac929d4534"
+  },
+  "img-b058-lbjoath": {
+   "status": "done",
+   "started": 1798831721.5626862,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "78ec8344cbabd0381e8b",
+   "outputs": {
+    "img": {
+     "size": 494585,
+     "hash": "d7b649e50064dd01d23d"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     3038
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831723.2461095,
+   "seconds": 1.68,
+   "cached": false,
+   "sig": "58da136cc4627106349a"
+  },
+  "lic-b060-behindfence": {
+   "status": "done",
+   "started": 1798831723.2543683,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "21ab3c9105ac144ce7b9",
+   "outputs": {
+    "json": {
+     "size": 812,
+     "hash": "8d63572dd5940c8bf622"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Dealey_Plaza_View_from_Behind_Grassy_Knoll_Picket_Fence.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831723.9585874,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "30fd4130101c8412e14c"
+  },
+  "img-b060-behindfence": {
+   "status": "done",
+   "started": 1798831723.966546,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0228fb341964852223d3",
+   "outputs": {
+    "img": {
+     "size": 384568,
+     "hash": "e50bb79681f44a29ace5"
+    }
+   },
+   "result": {
+    "source_size": [
+     1470,
+     1041
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831736.1432118,
+   "seconds": 12.18,
+   "cached": false,
+   "sig": "13a50956380872f16d41"
+  },
+  "lic-b061-fd302": {
+   "status": "done",
+   "started": 1798831734.0809186,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e59d1210c783bff1fe5e",
+   "outputs": {
+    "json": {
+     "size": 613,
+     "hash": "c5f7467c09e3a00cb7d8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/FD-302_Warren_Commission.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831734.7699118,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "2eb0725596d47a723b2e"
+  },
+  "img-b061-fd302": {
+   "status": "done",
+   "started": 1798831734.783758,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d3ad18593fff91ea2b45",
+   "outputs": {
+    "img": {
+     "size": 159346,
+     "hash": "cc9062224d1cae589baa"
+    }
+   },
+   "result": {
+    "source_size": [
+     552,
+     819
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831735.8188796,
+   "seconds": 1.04,
+   "cached": false,
+   "sig": "8eecc5f96979327fe7ed"
+  },
+  "lic-b063-minsk": {
+   "status": "done",
+   "started": 1798831735.8307967,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "21a5a3c9e43fac6c8a6b",
+   "outputs": {
+    "json": {
+     "size": 1178,
+     "hash": "78ef36bf2be502b4c0c0"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Apartment_Block_at_4_Kommunisticheskaya_Street_-_Where_Lee_Harvey_Oswald_Lived_in_1960-62_-_Minsk_-_Belarus_%2827270487050%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831736.5291088,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "22df73372627e124e6b7"
+  },
+  "lic-b064-marina": {
+   "status": "done",
+   "started": 1798831736.1521497,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3e8649fca25c70d58b8d",
+   "outputs": {
+    "json": {
+     "size": 803,
+     "hash": "87407676f2f42dc8023e"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Lee_Harvey_Oswald_and_Marina_leaving_Russia%2C_CE2629.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831736.8643415,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "41d64d59d0304a0f8f09"
+  },
+  "img-b063-minsk": {
+   "status": "done",
+   "started": 1798831736.537808,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b88da9b3f96e9fc8033b",
+   "outputs": {
+    "img": {
+     "size": 289829,
+     "hash": "7a70d7cc67b8b69ce265"
+    }
+   },
+   "result": {
+    "source_size": [
+     2736,
+     3648
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831738.7048433,
+   "seconds": 2.16,
+   "cached": false,
+   "sig": "45caa6b1e6f25c2d8d19"
+  },
+  "img-b064-marina": {
+   "status": "done",
+   "started": 1798831736.8733077,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b3f55719fa34b08d97c1",
+   "outputs": {
+    "img": {
+     "size": 195622,
+     "hash": "24124ddf218e036576a9"
+    }
+   },
+   "result": {
+    "source_size": [
+     381,
+     627
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831737.9517336,
+   "seconds": 1.08,
+   "cached": false,
+   "sig": "28f0ed900cfb8fe53bd2"
+  },
+  "lic-b065-leaflets": {
+   "status": "done",
+   "started": 1798831737.9606767,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "cce5109d798b8233dd02",
+   "outputs": {
+    "json": {
+     "size": 993,
+     "hash": "73835c293a8433354a38"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Lee_Harvey_Oswald_deelt_pro-Cuba-pamfletten_uit_in_New-Orleans_TV%2C_Bestanddeelnr_920-1059.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831738.6979725,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "0112576a6b092ce8c33e"
+  },
+  "img-b065-leaflets": {
+   "status": "done",
+   "started": 1798831738.7129495,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bbb7eb9489db64d586dc",
+   "outputs": {
+    "img": {
+     "size": 186379,
+     "hash": "24bae16118aaab50c9b5"
+    }
+   },
+   "result": {
+    "source_size": [
+     2515,
+     2549
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831740.2011297,
+   "seconds": 1.49,
+   "cached": false,
+   "sig": "5d77c2e25b9e8f6685dd"
+  },
+  "lic-b066-leaflet2": {
+   "status": "done",
+   "started": 1798831738.7208776,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "df4b0857e08e7b40e7a0",
+   "outputs": {
+    "json": {
+     "size": 881,
+     "hash": "4e2254f7d8215d63d2c3"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/aa/Pizzo_Exh_B-Oswald_leaflets_FPFC-WH_Vol21_139.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831739.4343185,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "df524839c5dbf307c18c"
+  },
+  "img-b066-leaflet2": {
+   "status": "done",
+   "started": 1798831739.4433932,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "28906e34e578be68e805",
+   "outputs": {
+    "img": {
+     "size": 246297,
+     "hash": "8fec7da1ccd80749ee4f"
+    }
+   },
+   "result": {
+    "source_size": [
+     528,
+     416
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831740.276432,
+   "seconds": 0.83,
+   "cached": false,
+   "sig": "355efbf63a063cde78ad"
+  },
+  "lic-b067-cia": {
+   "status": "done",
+   "started": 1798831740.2109437,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "11972c7b642b84cec947",
+   "outputs": {
+    "json": {
+     "size": 657,
+     "hash": "0cc6dff4a75142082fdb"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/CIA_New_HQ_Entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831740.9092906,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "904853efc21124eb6486"
+  },
+  "ai-b068-aiembassy": {
+   "status": "done",
+   "started": 1798831961.4613833,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.12,
+   "version": 1,
+   "fingerprint": "47c82ced8e8c0e1c19ee",
+   "outputs": {
+    "img": {
+     "size": 462379,
+     "hash": "ed98c04d412407a7d167"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.6039863,
+   "cached": false,
+   "sig": "9ff78b0074be0945781d"
+  },
+  "ai-b069-aisurveillance": {
+   "status": "done",
+   "started": 1798831961.5948424,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.08,
+   "version": 1,
+   "fingerprint": "663a2439d0a6e5841686",
+   "outputs": {
+    "img": {
+     "size": 404827,
+     "hash": "ba3709980d5fdf18fa9c"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.678971,
+   "cached": false,
+   "sig": "467c754cc592df81494a"
+  },
+  "ai-b070-aitornnote": {
+   "status": "done",
+   "started": 1798831961.613119,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.1,
+   "version": 1,
+   "fingerprint": "a728464a42c9971444f2",
+   "outputs": {
+    "img": {
+     "size": 297202,
+     "hash": "aff66b5500485cbaa089"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.7205825,
+   "cached": false,
+   "sig": "2f24db2a64b1e3726a40"
+  },
+  "lic-b072-wade": {
+   "status": "done",
+   "started": 1798831740.3296454,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4b1b9e1faffbb75110de",
+   "outputs": {
+    "json": {
+     "size": 893,
+     "hash": "6026b1c5c82dc0721b65"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/Henry_Wade_1963_press_conference_NYWTS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831741.0164645,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "d070b6f400750cfeb41f"
+  },
+  "img-b067-cia": {
+   "status": "done",
+   "started": 1798831740.9177263,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3fedca208b4dbe7f396e",
+   "outputs": {
+    "img": {
+     "size": 283752,
+     "hash": "44960d7651126342d056"
+    }
+   },
+   "result": {
+    "source_size": [
+     580,
+     505
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831742.1273925,
+   "seconds": 1.21,
+   "cached": false,
+   "sig": "74591569deb36bf015ab"
+  },
+  "img-b072-wade": {
+   "status": "done",
+   "started": 1798831741.0253985,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8015234ba1ded825f000",
+   "outputs": {
+    "img": {
+     "size": 449546,
+     "hash": "b070279101d515d49432"
+    }
+   },
+   "result": {
+    "source_size": [
+     3000,
+     2021
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831742.5235398,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "835011c783559c126356"
+  },
+  "lic-b073-tramps": {
+   "status": "done",
+   "started": 1798831742.1366453,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7524e31917427a289a7c",
+   "outputs": {
+    "json": {
+     "size": 637,
+     "hash": "53a23f55ad3f621e55f2"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/61/The_Three_Tramps.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831742.8262486,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "479f09b3ffeb76abc4d8"
+  },
+  "lic-b074-memorial": {
+   "status": "done",
+   "started": 1798831742.5328813,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "cc2099ace1d2d3f874c3",
+   "outputs": {
+    "json": {
+     "size": 776,
+     "hash": "1bfeb2e818e4582df73d"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Dallas_July_2015_03_%28Kennedy_memorial%29.jpg/3840px-Dallas_July_2015_03_%28Kennedy_memorial%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831743.3369365,
+   "seconds": 0.8,
+   "cached": false,
+   "sig": "acd29388e62afac435d8"
+  },
+  "img-b073-tramps": {
+   "status": "done",
+   "started": 1798831742.8350766,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "183e753ddc86a44b3f6a",
+   "outputs": {
+    "img": {
+     "size": 383881,
+     "hash": "254d1e0eec06eb7acf51"
+    }
+   },
+   "result": {
+    "source_size": [
+     986,
+     682
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831743.8945224,
+   "seconds": 1.06,
+   "cached": false,
+   "sig": "a6349ac2318785dd9c11"
+  },
+  "img-b074-memorial": {
+   "status": "done",
+   "started": 1798831743.3484335,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "2c019a18a6dcc57b4654",
+   "outputs": {
+    "img": {
+     "size": 377606,
+     "hash": "da895cdc7b8a7bb480fc"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831747.058851,
+   "seconds": 3.71,
+   "cached": false,
+   "sig": "8927029ddfe05115fee0"
+  },
+  "ai-b077-airadio": {
+   "status": "done",
+   "started": 1798831961.6264558,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.15,
+   "version": 1,
+   "fingerprint": "7de3ccbb7ec8121d1047",
+   "outputs": {
+    "img": {
+     "size": 389479,
+     "hash": "ac23d7ba9fd0ef6029d8"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.7726052,
+   "cached": false,
+   "sig": "7e9df890fb666be9558a"
+  },
+  "ai-b078-aidictabelt": {
+   "status": "done",
+   "started": 1798831961.6426048,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "8b0b887bc1d406503538",
+   "outputs": {
+    "img": {
+     "size": 324291,
+     "hash": "040889b065cf1b21845d"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.782293,
+   "cached": false,
+   "sig": "1d6e5edb6eedbc604516"
+  },
+  "lic-b079-waveform": {
+   "status": "done",
+   "started": 1798831743.9402134,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e9a64eb9e58038421afa",
+   "outputs": {
+    "json": {
+     "size": 771,
+     "hash": "4f17e48b274c8d576222"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Waveform_of_sounds_in_the_DPD_recording.HSCA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831744.6274407,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "f1f652a8cf0f9ccd009c"
+  },
+  "img-b079-waveform": {
+   "status": "done",
+   "started": 1798831744.637225,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e271a04ce1654969ab04",
+   "outputs": {
+    "img": {
+     "size": 172467,
+     "hash": "210dacf5f7f6f64d0ec7"
+    }
+   },
+   "result": {
+    "source_size": [
+     1343,
+     1013
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831746.0548253,
+   "seconds": 1.42,
+   "cached": false,
+   "sig": "31d3185565952c8b795a"
+  },
+  "lic-b082-sniperhouston": {
+   "status": "done",
+   "started": 1798831746.0644848,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "372d605077d6fddeaad6",
+   "outputs": {
+    "json": {
+     "size": 800,
+     "hash": "47ddf742c2f20d046e09"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8d/View_from_Sniper_nest_to_Houston_Street%2C_CE722.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831746.8495123,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "1f69d5b21be23e1e9383"
+  },
+  "lic-b083-waveform3": {
+   "status": "done",
+   "started": 1798831746.7383313,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4d60c273053962ac21e3",
+   "outputs": {
+    "json": {
+     "size": 856,
+     "hash": "62b3420cd7dea2c75490"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d0/Adobe_Audition_waveform_of_sound_impulses_on_the_police_dictabelt_analyzed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831747.5532303,
+   "seconds": 0.81,
+   "cached": false,
+   "sig": "461721205c340e20111f"
+  },
+  "img-b082-sniperhouston": {
+   "status": "done",
+   "started": 1798831746.8622792,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dfaaa0a97e1eebe74041",
+   "outputs": {
+    "img": {
+     "size": 247577,
+     "hash": "558850d76ef115f75b77"
+    }
+   },
+   "result": {
+    "source_size": [
+     594,
+     480
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831748.1078203,
+   "seconds": 1.25,
+   "cached": false,
+   "sig": "1a16c25a591123fee1c8"
+  },
+  "lic-b084-waveform2": {
+   "status": "done",
+   "started": 1798831747.068737,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f1e4cd2f6614df6d0bc7",
+   "outputs": {
+    "json": {
+     "size": 795,
+     "hash": "ba981b5a859b0b0d70bc"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Waveform_of_sound_impulses_on_the_police_dictabelt_analyzed.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831747.7711,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "f8c9f6d77e7724cedd91"
+  },
+  "img-b083-waveform3": {
+   "status": "done",
+   "started": 1798831747.5628903,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "56882c65107e0faa5f33",
+   "outputs": {
+    "img": {
+     "size": 457250,
+     "hash": "97525f3c9f885266449f"
+    }
+   },
+   "result": {
+    "source_size": [
+     1919,
+     1007
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831748.9451573,
+   "seconds": 1.38,
+   "cached": false,
+   "sig": "eabfd097475e17af5dc8"
+  },
+  "img-b084-waveform2": {
+   "status": "done",
+   "started": 1798831747.7809944,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "181706846434175bd8ef",
+   "outputs": {
+    "img": {
+     "size": 557473,
+     "hash": "780b2e3a249c03700e71"
+    }
+   },
+   "result": {
+    "source_size": [
+     1706,
+     927
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831749.4831457,
+   "seconds": 1.7,
+   "cached": false,
+   "sig": "08811d7c82ed53b2ba71"
+  },
+  "ai-b085-aivinyl": {
+   "status": "done",
+   "started": 1798831961.7038512,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.11,
+   "version": 1,
+   "fingerprint": "0b65a26bc8b1790195e1",
+   "outputs": {
+    "img": {
+     "size": 332501,
+     "hash": "2ac344dfbec5acf7dd85"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.815593,
+   "cached": false,
+   "sig": "a49747c2ed513f187443"
+  },
+  "ai-b088-aiscope": {
+   "status": "done",
+   "started": 1798831961.7365813,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.11,
+   "version": 1,
+   "fingerprint": "22e84ef155c0c693f383",
+   "outputs": {
+    "img": {
+     "size": 321397,
+     "hash": "e7299b8186e17040e74c"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.8528519,
+   "cached": false,
+   "sig": "3c9a3173b85e43178249"
+  },
+  "lic-b093-nara": {
+   "status": "done",
+   "started": 1798831748.1483326,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5bae621a137232d48280",
+   "outputs": {
+    "json": {
+     "size": 758,
+     "hash": "1aec437b9164307f282c"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/NARA_Backstage_Pass_%282011-08%29_-_19.jpg/3840px-NARA_Backstage_Pass_%282011-08%29_-_19.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831748.8457687,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "85982413d1d7c01bc476"
+  },
+  "lic-b095-archives": {
+   "status": "done",
+   "started": 1798831748.5589836,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "44bada2c2ca2746a6b05",
+   "outputs": {
+    "json": {
+     "size": 663,
+     "hash": "f4350d98cf216d806295"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/3/3c/ArchivesCollegeParkAir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831749.2603881,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "1b6b0b75546a5be4e251"
+  },
+  "img-b093-nara": {
+   "status": "done",
+   "started": 1798831748.8562887,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ec4385654775926c0d01",
+   "outputs": {
+    "img": {
+     "size": 420228,
+     "hash": "56bef40f77c3f3d24297"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2571
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831752.5550516,
+   "seconds": 3.7,
+   "cached": false,
+   "sig": "5cc9f98e38467871a4b7"
+  },
+  "ai-b097-aicuba": {
+   "status": "done",
+   "started": 1798831961.7944763,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.07,
+   "version": 1,
+   "fingerprint": "1757117f609a87a526a1",
+   "outputs": {
+    "img": {
+     "size": 301946,
+     "hash": "8be3f02c9b59ef7c5912"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798831961.8681998,
+   "cached": false,
+   "sig": "404f41f34da25f8cbfdc"
+  },
+  "lic-b099-oswaldportrait": {
+   "status": "done",
+   "started": 1798831748.9709432,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c9a8f277db855c2dcd71",
+   "outputs": {
+    "json": {
+     "size": 675,
+     "hash": "8b7113a5a247aea1a5d0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6d/Lee_Harvey_Oswald.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831749.6828194,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "a53866fc199bede62fb0"
+  },
+  "img-b095-archives": {
+   "status": "done",
+   "started": 1798831749.2694101,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bdd64d5c38a9ddd09d8f",
+   "outputs": {
+    "img": {
+     "size": 295496,
+     "hash": "a12cc0a71f1a71308c7d"
+    }
+   },
+   "result": {
+    "source_size": [
+     645,
+     280
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831750.2300184,
+   "seconds": 0.96,
+   "cached": false,
+   "sig": "abed003c4a40918aa864"
+  },
+  "lic-b100-archivesnight": {
+   "status": "done",
+   "started": 1798831749.492463,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "229bc0db561078c199ed",
+   "outputs": {
+    "json": {
+     "size": 1040,
+     "hash": "76d8e543fc64844acbd0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Nighttime_Panorama_Archives_II_-_DPLA_-_1ba6cc19327b7cc2de8143d5ed8ae9a9.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831750.2007952,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "4e54fd58c688432bc0a4"
+  },
+  "img-b099-oswaldportrait": {
+   "status": "done",
+   "started": 1798831749.6925998,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dfc8f2115f503f231103",
+   "outputs": {
+    "img": {
+     "size": 165731,
+     "hash": "7d48f741736fd7145998"
+    }
+   },
+   "result": {
+    "source_size": [
+     2577,
+     3591
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831754.1793308,
+   "seconds": 4.49,
+   "cached": false,
+   "sig": "7583bf9e644344894619"
+  },
+  "img-b100-archivesnight": {
+   "status": "done",
+   "started": 1798831750.2125454,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5051bef83618732509d3",
+   "outputs": {
+    "img": {
+     "size": 235399,
+     "hash": "86f8d3be7028ab68a2c7"
+    }
+   },
+   "result": {
+    "source_size": [
+     960,
+     1440
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831751.7631063,
+   "seconds": 1.55,
+   "cached": false,
+   "sig": "9ce6d335ea9f6f587e2c"
+  },
+  "lic-b103-umbrella": {
+   "status": "done",
+   "started": 1798831750.2406137,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a58cb0095c4d35b90f04",
+   "outputs": {
+    "json": {
+     "size": 590,
+     "hash": "5590f03be5b3b16bef10"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6f/Umbrella_Man.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831750.9406698,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "9722b22ac55be1bb1d7d"
+  },
+  "img-b103-umbrella": {
+   "status": "done",
+   "started": 1798831750.9496384,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bac1e7d1890b17e4a379",
+   "outputs": {
+    "img": {
+     "size": 440943,
+     "hash": "d6e0b408f0c3354c0046"
+    }
+   },
+   "result": {
+    "source_size": [
+     1581,
+     1178
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831766.3051393,
+   "seconds": 15.36,
+   "cached": false,
+   "sig": "55ee8fbe991086f3b0b3"
+  },
+  "lic-b103-riflecopy": {
+   "status": "done",
+   "started": 1798831751.7747,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "2e749c94e7091ebc5bfc",
+   "outputs": {
+    "json": {
+     "size": 1115,
+     "hash": "5a7e0f4d2e4e8fff2f8e"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Exhibit_showing_a_duplicate_copy_of_the_Carcano_rifle%2C_used_by_Lee_Harvey_Oswald.jpg/3840px-Exhibit_showing_a_duplicate_copy_of_the_Carcano_rifle%2C_used_by_Lee_Harvey_Oswald.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831752.475633,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "00ff0010b41c1478bba8"
+  },
+  "img-b103-riflecopy": {
+   "status": "done",
+   "started": 1798831752.4863522,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d0b0f97987731617e228",
+   "outputs": {
+    "img": {
+     "size": 416119,
+     "hash": "f7d2be5d927f676a99ba"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2019
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831755.3769531,
+   "seconds": 2.89,
+   "cached": false,
+   "sig": "8b4e0da915e74dabec7a"
+  },
+  "lic-b107-clip": {
+   "status": "done",
+   "started": 1798831752.564964,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d1596b06f4a633ba5681",
+   "outputs": {
+    "json": {
+     "size": 1027,
+     "hash": "9c1e54ccff727316f740"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Brass_clip_from_Lee_Harvey_Oswald%27s_Mannlicher-Carcano_rifle.jpg/3840px-Brass_clip_from_Lee_Harvey_Oswald%27s_Mannlicher-Carcano_rifle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831753.2918007,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "835a390c89b32a0c5bd0"
+  },
+  "img-b107-clip": {
+   "status": "done",
+   "started": 1798831753.302079,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8864ad63c92d5fea6c9a",
+   "outputs": {
+    "img": {
+     "size": 311094,
+     "hash": "9008171d83fef2f0ac1f"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     4205
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831756.36174,
+   "seconds": 3.06,
+   "cached": false,
+   "sig": "baebcae1085abd1a4a58"
+  },
+  "lic-b108-tsbdloc": {
+   "status": "done",
+   "started": 1798831754.1888535,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f48d69e681f9bd90f431",
+   "outputs": {
+    "json": {
+     "size": 832,
+     "hash": "adbcabfd2596bcf31972"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg/3840px-Texas_School_Book_Depository_in_Dallas%2C_Texas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798831754.9772751,
+   "seconds": 0.79,
+   "cached": false,
+   "sig": "fb43559c81aab1572b10"
+  },
+  "img-b108-tsbdloc": {
+   "status": "done",
+   "started": 1798831754.989386,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e98ef4efbd468d3820ef",
+   "outputs": {
+    "img": {
+     "size": 316001,
+     "hash": "a80100ef55b3c8b8ae06"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     4892
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831757.323857,
+   "seconds": 2.33,
+   "cached": false,
+   "sig": "e1d171b30e55ec3c1b61"
+  },
+  "lic-b110-jfkwarren": {
+   "status": "done",
+   "started": 1798831755.3864977,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "542f98eb3872d2320f71",
+   "outputs": {
+    "json": {
+     "size": 963,
+     "hash": "f28bcb7c4fc2c648b537"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5d/President_%26_First_Lady_Kennedy_with_Chief_Justice_Earl_Warren_%26_Mrs._Warren.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831756.0939825,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "df19d8e847464f4c8b01"
+  },
+  "img-b110-jfkwarren": {
+   "status": "done",
+   "started": 1798831756.1060276,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c0fe0f074f136d74db24",
+   "outputs": {
+    "img": {
+     "size": 302105,
+     "hash": "6ae04ec9a03f74bcfe39"
+    }
+   },
+   "result": {
+    "source_size": [
+     824,
+     834
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798831763.4929311,
+   "seconds": 7.39,
+   "cached": false,
+   "sig": "4d629d3a5f6f185b292b"
+  },
+  "lic-b112-grave": {
+   "status": "done",
+   "started": 1798831756.3718016,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1ab7e098a341f487a259",
+   "outputs": {
+    "json": {
+     "size": 710,
+     "hash": "2e59d70e50ffd32ae028"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Grave_of_Lee_Harvey_Oswald_%282782919748%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798831757.0797913,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "c184e7ed0e0789852100"
+  },
+  "img-b112-grave": {
+   "status": "done",
+   "started": 1798831757.090986,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bc8f4f77cfb6ef4bfc4d",
+   "outputs": {
+    "img": {
+     "size": 1060585,
+     "hash": "286a5a8f45ea19f9d73c"
+    }
+   },
+   "result": {
+    "source_size": [
+     3600,
+     2400
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798831763.5248275,
+   "seconds": 6.43,
+   "cached": false,
+   "sig": "f6551adecdd3c8414c0e"
+  },
+  "img-b115-endcardshroud": {
+   "status": "done",
+   "started": 1798831757.3344474,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "108926afe77a7aea3958",
+   "outputs": {
+    "img": {
+     "size": 458331,
+     "hash": "2ac6c0689ac22ddfa4f4"
+    }
+   },
+   "result": {
+    "source_size": [
+     1280,
+     720
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831757.3973076,
+   "seconds": 0.06,
+   "cached": false,
+   "sig": "707b72c9b19a8b79066e"
+  },
+  "img-b115-endcardalex": {
+   "status": "done",
+   "started": 1798831757.7025027,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "641a2ee36a8ef5212a16",
+   "outputs": {
+    "img": {
+     "size": 357384,
+     "hash": "6aad4b262ab4123402b5"
+    }
+   },
+   "result": {
+    "source_size": [
+     1280,
+     720
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798831757.7719212,
+   "seconds": 0.07,
+   "cached": false,
+   "sig": "966553a8d6869b416c65"
+  }
+ },
+ "created": 1798831658.5888264,
+ "status": "done",
+ "id": "generate-oswald-act-alone-en",
+ "kind": "generate",
+ "title": "Generate · oswald-act-alone-en",
+ "argv": [
+  "generate",
+  "/workspace/work/kh-oswald/khordegir-studio/videos/oswald-act-alone-en"
+ ],
+ "meta": {
+  "project": "/workspace/work/kh-oswald/khordegir-studio/videos/oswald-act-alone-en"
+ },
+ "updated": 1798831961.906011,
+ "order": [
+  "lic-b001-mug",
+  "img-b001-mug",
+  "lic-b002-arrestcard",
+  "img-b002-arrestcard",
+  "lic-b003-dailynews",
+  "img-b003-dailynews",
+  "lic-b005-hscareport",
+  "img-b005-hscareport",
+  "lic-b006-warrenreport",
+  "img-b006-warrenreport",
+  "lic-b006-hscapage",
+  "img-b006-hscapage",
+  "lic-b008-sixthwindow",
+  "img-b008-sixthwindow",
+  "ai-b009-airedacted",
+  "ai-b010-aicourtroom",
+  "lic-b011-dealey2014",
+  "img-b011-dealey2014",
+  "lic-b012-aerial",
+  "img-b012-aerial",
+  "lic-b013-jfk",
+  "img-b013-jfk",
+  "lic-b014-motorcade",
+  "img-b014-motorcade",
+  "lic-b015-tsbd1963",
+  "img-b015-tsbd1963",
+  "lic-b016-tsbdhouston",
+  "img-b016-tsbdhouston",
+  "lic-b017-croft",
+  "img-b017-croft",
+  "lic-b018-frontpage",
+  "img-b018-frontpage",
+  "lic-b019-brennan",
+  "img-b019-brennan",
+  "lic-b020-shells",
+  "img-b020-shells",
+  "lic-b021-riflefound",
+  "img-b021-riflefound",
+  "lic-b022-bus",
+  "img-b022-bus",
+  "lic-b023-tippitsim",
+  "img-b023-tippitsim",
+  "lic-b024-tippitx",
+  "img-b024-tippitx",
+  "lic-b025-theater1963",
+  "img-b025-theater1963",
+  "lic-b026-theater",
+  "img-b026-theater",
+  "lic-b027-mugbw",
+  "img-b027-mugbw",
+  "lic-b028-ruby",
+  "img-b028-ruby",
+  "lic-b029-dealeyafter",
+  "img-b029-dealeyafter",
+  "lic-b030-warrenlbj",
+  "img-b030-warrenlbj",
+  "lic-b031-earlwarren",
+  "img-b031-earlwarren",
+  "lic-b033-warrenmembers",
+  "img-b033-warrenmembers",
+  "lic-b034-rifle",
+  "img-b034-rifle",
+  "lic-b035-kleinsad",
+  "img-b035-kleinsad",
+  "lic-b036-hidell",
+  "img-b036-hidell",
+  "lic-b037-backyard",
+  "img-b037-backyard",
+  "lic-b038-rifle2",
+  "img-b038-rifle2",
+  "lic-b039-walker",
+  "img-b039-walker",
+  "ai-b040-aipackage",
+  "lic-b041-sixthview",
+  "img-b041-sixthview",
+  "lic-b042-cartridge",
+  "img-b042-cartridge",
+  "lic-b043-fragment",
+  "img-b043-fragment",
+  "lic-b044-hscaroom",
+  "img-b044-hscaroom",
+  "lic-b045-sniperelm",
+  "img-b045-sniperelm",
+  "lic-b046-dealeymap",
+  "img-b046-dealeymap",
+  "lic-b047-dealeyabove",
+  "img-b047-dealeyabove",
+  "lic-b048-ce399",
+  "img-b048-ce399",
+  "lic-b049-sbt",
+  "img-b049-sbt",
+  "lic-b050-magic",
+  "img-b050-magic",
+  "lic-b052-fbireenact",
+  "img-b052-fbireenact",
+  "lic-b053-revolver",
+  "img-b053-revolver",
+  "lic-b055-knoll",
+  "img-b055-knoll",
+  "lic-b056-fence",
+  "img-b056-fence",
+  "lic-b058-lbjoath",
+  "img-b058-lbjoath",
+  "lic-b060-behindfence",
+  "img-b060-behindfence",
+  "lic-b061-fd302",
+  "img-b061-fd302",
+  "lic-b063-minsk",
+  "img-b063-minsk",
+  "lic-b064-marina",
+  "img-b064-marina",
+  "lic-b065-leaflets",
+  "img-b065-leaflets",
+  "lic-b066-leaflet2",
+  "img-b066-leaflet2",
+  "lic-b067-cia",
+  "img-b067-cia",
+  "ai-b068-aiembassy",
+  "ai-b069-aisurveillance",
+  "ai-b070-aitornnote",
+  "lic-b072-wade",
+  "img-b072-wade",
+  "lic-b073-tramps",
+  "img-b073-tramps",
+  "lic-b074-memorial",
+  "img-b074-memorial",
+  "ai-b077-airadio",
+  "ai-b078-aidictabelt",
+  "lic-b079-waveform",
+  "img-b079-waveform",
+  "lic-b082-sniperhouston",
+  "img-b082-sniperhouston",
+  "lic-b083-waveform3",
+  "img-b083-waveform3",
+  "lic-b084-waveform2",
+  "img-b084-waveform2",
+  "ai-b085-aivinyl",
+  "ai-b088-aiscope",
+  "lic-b093-nara",
+  "img-b093-nara",
+  "lic-b095-archives",
+  "img-b095-archives",
+  "ai-b097-aicuba",
+  "lic-b099-oswaldportrait",
+  "img-b099-oswaldportrait",
+  "lic-b100-archivesnight",
+  "img-b100-archivesnight",
+  "lic-b103-umbrella",
+  "img-b103-umbrella",
+  "lic-b103-riflecopy",
+  "img-b103-riflecopy",
+  "lic-b107-clip",
+  "img-b107-clip",
+  "lic-b108-tsbdloc",
+  "img-b108-tsbdloc",
+  "lic-b110-jfkwarren",
+  "img-b110-jfkwarren",
+  "lic-b112-grave",
+  "img-b112-grave",
+  "img-b115-endcardshroud",
+  "img-b115-endcardalex",
+  "licences"
+ ],
+ "labels": {
+  "lic-b001-mug": "Licence b001-mug.jpg · beat 1",
+  "img-b001-mug": "Picture b001-mug.jpg · beat 1",
+  "lic-b002-arrestcard": "Licence b002-arrestcard.jpg · beat 2",
+  "img-b002-arrestcard": "Picture b002-arrestcard.jpg · beat 2",
+  "lic-b003-dailynews": "Licence b003-dailynews.jpg · beat 3",
+  "img-b003-dailynews": "Picture b003-dailynews.jpg · beat 3",
+  "lic-b005-hscareport": "Licence b005-hscareport.jpg · beat 5",
+  "img-b005-hscareport": "Picture b005-hscareport.jpg · beat 5",
+  "lic-b006-warrenreport": "Licence b006-warrenreport.jpg · beat 6",
+  "img-b006-warrenreport": "Picture b006-warrenreport.jpg · beat 6",
+  "lic-b006-hscapage": "Licence b006-hscapage.jpg · beat 6",
+  "img-b006-hscapage": "Picture b006-hscapage.jpg · beat 6",
+  "lic-b008-sixthwindow": "Licence b008-sixthwindow.jpg · beat 8",
+  "img-b008-sixthwindow": "Picture b008-sixthwindow.jpg · beat 8",
+  "ai-b009-airedacted": "AI picture b009-airedacted.jpg · beat 9",
+  "ai-b010-aicourtroom": "AI picture b010-aicourtroom.jpg · beat 10",
+  "lic-b011-dealey2014": "Licence b011-dealey2014.jpg · beat 11",
+  "img-b011-dealey2014": "Picture b011-dealey2014.jpg · beat 11",
+  "lic-b012-aerial": "Licence b012-aerial.jpg · beat 12",
+  "img-b012-aerial": "Picture b012-aerial.jpg · beat 12",
+  "lic-b013-jfk": "Licence b013-jfk.jpg · beat 13",
+  "img-b013-jfk": "Picture b013-jfk.jpg · beat 13",
+  "lic-b014-motorcade": "Licence b014-motorcade.jpg · beat 14",
+  "img-b014-motorcade": "Picture b014-motorcade.jpg · beat 14",
+  "lic-b015-tsbd1963": "Licence b015-tsbd1963.jpg · beat 15",
+  "img-b015-tsbd1963": "Picture b015-tsbd1963.jpg · beat 15",
+  "lic-b016-tsbdhouston": "Licence b016-tsbdhouston.jpg · beat 16",
+  "img-b016-tsbdhouston": "Picture b016-tsbdhouston.jpg · beat 16",
+  "lic-b017-croft": "Licence b017-croft.jpg · beat 17",
+  "img-b017-croft": "Picture b017-croft.jpg · beat 17",
+  "lic-b018-frontpage": "Licence b018-frontpage.jpg · beat 18",
+  "img-b018-frontpage": "Picture b018-frontpage.jpg · beat 18",
+  "lic-b019-brennan": "Licence b019-brennan.jpg · beat 19",
+  "img-b019-brennan": "Picture b019-brennan.jpg · beat 19",
+  "lic-b020-shells": "Licence b020-shells.jpg · beat 20",
+  "img-b020-shells": "Picture b020-shells.jpg · beat 20",
+  "lic-b021-riflefound": "Licence b021-riflefound.jpg · beat 21",
+  "img-b021-riflefound": "Picture b021-riflefound.jpg · beat 21",
+  "lic-b022-bus": "Licence b022-bus.jpg · beat 22",
+  "img-b022-bus": "Picture b022-bus.jpg · beat 22",
+  "lic-b023-tippitsim": "Licence b023-tippitsim.jpg · beat 23",
+  "img-b023-tippitsim": "Picture b023-tippitsim.jpg · beat 23",
+  "lic-b024-tippitx": "Licence b024-tippitx.jpg · beat 24",
+  "img-b024-tippitx": "Picture b024-tippitx.jpg · beat 24",
+  "lic-b025-theater1963": "Licence b025-theater1963.jpg · beat 25",
+  "img-b025-theater1963": "Picture b025-theater1963.jpg · beat 25",
+  "lic-b026-theater": "Licence b026-theater.jpg · beat 26",
+  "img-b026-theater": "Picture b026-theater.jpg · beat 26",
+  "lic-b027-mugbw": "Licence b027-mugbw.jpg · beat 27",
+  "img-b027-mugbw": "Picture b027-mugbw.jpg · beat 27",
+  "lic-b028-ruby": "Licence b028-ruby.jpg · beat 28",
+  "img-b028-ruby": "Picture b028-ruby.jpg · beat 28",
+  "lic-b029-dealeyafter": "Licence b029-dealeyafter.jpg · beat 29",
+  "img-b029-dealeyafter": "Picture b029-dealeyafter.jpg · beat 29",
+  "lic-b030-warrenlbj": "Licence b030-warrenlbj.jpg · beat 30",
+  "img-b030-warrenlbj": "Picture b030-warrenlbj.jpg · beat 30",
+  "lic-b031-earlwarren": "Licence b031-earlwarren.jpg · beat 31",
+  "img-b031-earlwarren": "Picture b031-earlwarren.jpg · beat 31",
+  "lic-b033-warrenmembers": "Licence b033-warrenmembers.jpg · beat 33",
+  "img-b033-warrenmembers": "Picture b033-warrenmembers.jpg · beat 33",
+  "lic-b034-rifle": "Licence b034-rifle.jpg · beat 34",
+  "img-b034-rifle": "Picture b034-rifle.jpg · beat 34",
+  "lic-b035-kleinsad": "Licence b035-kleinsad.jpg · beat 35",
+  "img-b035-kleinsad": "Picture b035-kleinsad.jpg · beat 35",
+  "lic-b036-hidell": "Licence b036-hidell.jpg · beat 36",
+  "img-b036-hidell": "Picture b036-hidell.jpg · beat 36",
+  "lic-b037-backyard": "Licence b037-backyard.jpg · beat 37",
+  "img-b037-backyard": "Picture b037-backyard.jpg · beat 37",
+  "lic-b038-rifle2": "Licence b038-rifle2.jpg · beat 38",
+  "img-b038-rifle2": "Picture b038-rifle2.jpg · beat 38",
+  "lic-b039-walker": "Licence b039-walker.jpg · beat 39",
+  "img-b039-walker": "Picture b039-walker.jpg · beat 39",
+  "ai-b040-aipackage": "AI picture b040-aipackage.jpg · beat 40",
+  "lic-b041-sixthview": "Licence b041-sixthview.jpg · beat 41",
+  "img-b041-sixthview": "Picture b041-sixthview.jpg · beat 41",
+  "lic-b042-cartridge": "Licence b042-cartridge.jpg · beat 42",
+  "img-b042-cartridge": "Picture b042-cartridge.jpg · beat 42",
+  "lic-b043-fragment": "Licence b043-fragment.jpg · beat 43",
+  "img-b043-fragment": "Picture b043-fragment.jpg · beat 43",
+  "lic-b044-hscaroom": "Licence b044-hscaroom.jpg · beat 44",
+  "img-b044-hscaroom": "Picture b044-hscaroom.jpg · beat 44",
+  "lic-b045-sniperelm": "Licence b045-sniperelm.jpg · beat 45",
+  "img-b045-sniperelm": "Picture b045-sniperelm.jpg · beat 45",
+  "lic-b046-dealeymap": "Licence b046-dealeymap.jpg · beat 46",
+  "img-b046-dealeymap": "Picture b046-dealeymap.jpg · beat 46",
+  "lic-b047-dealeyabove": "Licence b047-dealeyabove.jpg · beat 47",
+  "img-b047-dealeyabove": "Picture b047-dealeyabove.jpg · beat 47",
+  "lic-b048-ce399": "Licence b048-ce399.jpg · beat 48",
+  "img-b048-ce399": "Picture b048-ce399.jpg · beat 48",
+  "lic-b049-sbt": "Licence b049-sbt.jpg · beat 49",
+  "img-b049-sbt": "Picture b049-sbt.jpg · beat 49",
+  "lic-b050-magic": "Licence b050-magic.jpg · beat 50",
+  "img-b050-magic": "Picture b050-magic.jpg · beat 50",
+  "lic-b052-fbireenact": "Licence b052-fbireenact.jpg · beat 52",
+  "img-b052-fbireenact": "Picture b052-fbireenact.jpg · beat 52",
+  "lic-b053-revolver": "Licence b053-revolver.jpg · beat 53",
+  "img-b053-revolver": "Picture b053-revolver.jpg · beat 53",
+  "lic-b055-knoll": "Licence b055-knoll.jpg · beat 55",
+  "img-b055-knoll": "Picture b055-knoll.jpg · beat 55",
+  "lic-b056-fence": "Licence b056-fence.jpg · beat 56",
+  "img-b056-fence": "Picture b056-fence.jpg · beat 56",
+  "lic-b058-lbjoath": "Licence b058-lbjoath.jpg · beat 58",
+  "img-b058-lbjoath": "Picture b058-lbjoath.jpg · beat 58",
+  "lic-b060-behindfence": "Licence b060-behindfence.jpg · beat 60",
+  "img-b060-behindfence": "Picture b060-behindfence.jpg · beat 60",
+  "lic-b061-fd302": "Licence b061-fd302.jpg · beat 61",
+  "img-b061-fd302": "Picture b061-fd302.jpg · beat 61",
+  "lic-b063-minsk": "Licence b063-minsk.jpg · beat 63",
+  "img-b063-minsk": "Picture b063-minsk.jpg · beat 63",
+  "lic-b064-marina": "Licence b064-marina.jpg · beat 64",
+  "img-b064-marina": "Picture b064-marina.jpg · beat 64",
+  "lic-b065-leaflets": "Licence b065-leaflets.jpg · beat 65",
+  "img-b065-leaflets": "Picture b065-leaflets.jpg · beat 65",
+  "lic-b066-leaflet2": "Licence b066-leaflet2.jpg · beat 66",
+  "img-b066-leaflet2": "Picture b066-leaflet2.jpg · beat 66",
+  "lic-b067-cia": "Licence b067-cia.jpg · beat 67",
+  "img-b067-cia": "Picture b067-cia.jpg · beat 67",
+  "ai-b068-aiembassy": "AI picture b068-aiembassy.jpg · beat 68",
+  "ai-b069-aisurveillance": "AI picture b069-aisurveillance.jpg · beat 69",
+  "ai-b070-aitornnote": "AI picture b070-aitornnote.jpg · beat 70",
+  "lic-b072-wade": "Licence b072-wade.jpg · beat 72",
+  "img-b072-wade": "Picture b072-wade.jpg · beat 72",
+  "lic-b073-tramps": "Licence b073-tramps.jpg · beat 73",
+  "img-b073-tramps": "Picture b073-tramps.jpg · beat 73",
+  "lic-b074-memorial": "Licence b074-memorial.jpg · beat 74",
+  "img-b074-memorial": "Picture b074-memorial.jpg · beat 74",
+  "ai-b077-airadio": "AI picture b077-airadio.jpg · beat 77",
+  "ai-b078-aidictabelt": "AI picture b078-aidictabelt.jpg · beat 78",
+  "lic-b079-waveform": "Licence b079-waveform.jpg · beat 79",
+  "img-b079-waveform": "Picture b079-waveform.jpg · beat 79",
+  "lic-b082-sniperhouston": "Licence b082-sniperhouston.jpg · beat 82",
+  "img-b082-sniperhouston": "Picture b082-sniperhouston.jpg · beat 82",
+  "lic-b083-waveform3": "Licence b083-waveform3.jpg · beat 83",
+  "img-b083-waveform3": "Picture b083-waveform3.jpg · beat 83",
+  "lic-b084-waveform2": "Licence b084-waveform2.jpg · beat 84",
+  "img-b084-waveform2": "Picture b084-waveform2.jpg · beat 84",
+  "ai-b085-aivinyl": "AI picture b085-aivinyl.jpg · beat 85",
+  "ai-b088-aiscope": "AI picture b088-aiscope.jpg · beat 88",
+  "lic-b093-nara": "Licence b093-nara.jpg · beat 93",
+  "img-b093-nara": "Picture b093-nara.jpg · beat 93",
+  "lic-b095-archives": "Licence b095-archives.jpg · beat 95",
+  "img-b095-archives": "Picture b095-archives.jpg · beat 95",
+  "ai-b097-aicuba": "AI picture b097-aicuba.jpg · beat 97",
+  "lic-b099-oswaldportrait": "Licence b099-oswaldportrait.jpg · beat 99",
+  "img-b099-oswaldportrait": "Picture b099-oswaldportrait.jpg · beat 99",
+  "lic-b100-archivesnight": "Licence b100-archivesnight.jpg · beat 100",
+  "img-b100-archivesnight": "Picture b100-archivesnight.jpg · beat 100",
+  "lic-b103-umbrella": "Licence b103-umbrella.jpg · beat 103",
+  "img-b103-umbrella": "Picture b103-umbrella.jpg · beat 103",
+  "lic-b103-riflecopy": "Licence b103-riflecopy.jpg · beat 103",
+  "img-b103-riflecopy": "Picture b103-riflecopy.jpg · beat 103",
+  "lic-b107-clip": "Licence b107-clip.jpg · beat 107",
+  "img-b107-clip": "Picture b107-clip.jpg · beat 107",
+  "lic-b108-tsbdloc": "Licence b108-tsbdloc.jpg · beat 108",
+  "img-b108-tsbdloc": "Picture b108-tsbdloc.jpg · beat 108",
+  "lic-b110-jfkwarren": "Licence b110-jfkwarren.jpg · beat 110",
+  "img-b110-jfkwarren": "Picture b110-jfkwarren.jpg · beat 110",
+  "lic-b112-grave": "Licence b112-grave.jpg · beat 112",
+  "img-b112-grave": "Picture b112-grave.jpg · beat 112",
+  "img-b115-endcardshroud": "Picture b115-endcardshroud.jpg · beat 115",
+  "img-b115-endcardalex": "Picture b115-endcardalex.jpg · beat 115",
+  "licences": "Licences (img/LICENSES.md)"
+ },
+ "finished": 1798831961.9060092
+}
