@@ -12,7 +12,7 @@ Base: master `66102a1` (Presenter Studio PR #84, #85). Files: `khordegir-studio/
 
 - [x] 0. This plan doc pushed
 - [x] 1. Audit — code read end-to-end + headless Chromium runs with a fake camera; findings below
-- [ ] 2. Camera picker & source — picker in the Camera panel (synced with Preferences), per-device thumbnails,
+- [x] 2. Camera picker & source — picker in the Camera panel (synced with Preferences), per-device thumbnails,
       hot-plug, per-project + global memory, clear errors with fix hints, ONE shared MediaStream
 - [ ] 3. Full camera settings — capabilities-driven controls, software fallbacks (live + export), presets,
       reset, white-wall auto-setup with histogram + zebra, recording options
@@ -51,15 +51,30 @@ getUserMedia instrumented with an init script that logs every call and every tra
 
 ## Decisions
 
-_(filled in as they are made)_
+* **Master moved under us (2027-01-02 merge).** While phase 2 was open, master gained the dark-room cutout engine
+  (docs/DARK-ROOM-CUTOUT-PLAN.md: Room = Auto · White wall · Dark room, Calibrate room with a noise map, low-light lift
+  for the person model), the natural camera (background removal off by default), Smart look / Pro camera, Test camera
+  (Alt+9) with its own picker and a red problem box, and `cameraErrorInfo()`. This branch builds ON those: the shared
+  camera (camera-source.js) is what Test camera, the stage, the ready check and the raw recording use; camera errors
+  are shown through master's red box / stage error card (one wording); phase 4b reuses the dark-room engine instead
+  of writing a second one.
+* `track.stop()` (and some drivers dropping a camera) fires no `ended` event → camera-source.js has a 0.7 s watchdog;
+  a lost camera is retried after 0.25 / 1 / 2.5 / 5 / 8 / 12 s, and on every `devicechange`.
+* Device ids differ per page (the Studio, its stage iframe and a stand-alone /stage tab) — the live presenter state
+  carries the camera's **name** too, and every page matches by id, then by name.
+* Bug found on the way: `p.presenter.camera = Object.assign({}, camCfg(), …)` — `camCfg()` calls `prefs()`, which
+  replaces `p.presenter`, so the assignment landed on the old object and the 1080p switch never reached the camera.
 
 ## Commits
 
 | Phase | Commit |
 |---|---|
 | 0 plan | 06a4581 |
-| 1 audit | (this commit) |
+| 1 audit | 7b928fc |
+| 2 WIP | 3215dd4 |
+| merge master | 85424ef |
+| 2 done | (this commit) — A1–A8, A14, A15: stand-alone stage opens the chosen camera, recovery after unplug, 1080p/picker follow, tests/test_camera_source.py (14) |
 
 ## Next steps
 
-Phase 2.
+Phase 3.

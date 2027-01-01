@@ -70,8 +70,9 @@
     return c;
   }
   function saveCam(change) {
+    const next = Object.assign({}, camCfg(), change || {});   // (camCfg() → prefs() replaces p.presenter: compute first)
     const p = prefs();
-    p.presenter.camera = Object.assign({}, camCfg(), change || {});
+    p.presenter.camera = next;
     if (P.projCam) P.projCam = Object.assign({}, P.projCam, change || {});
     if (change && "deviceId" in change) { p.camDev = change.deviceId || ""; p.camLabel = change.label || ""; }
     if (S().savePrefs) S().savePrefs();

@@ -159,7 +159,7 @@
         const st = t.getSettings ? t.getSettings() : {};
         // (not while a fallback camera stands in for the chosen one: that one is re-opened when it comes back)
         if (st.deviceId && !C.warn) { C.config.deviceId = st.deviceId; C.config.label = t.label || C.config.label; }
-        t.addEventListener("ended", () => { if (C.stream === s && !C.released) lost("the camera stopped (unplugged, or taken by another app)"); });
+        t.addEventListener("ended", () => { if (C.stream === s && !C.released) { C.openKey = ""; lost("the camera stopped (unplugged, or taken by another app)"); } });
       }
       if (old && old !== s) old.getTracks().forEach((x) => x.stop());
       if (C.config.hw && Object.keys(C.config.hw).length) await applyHardware(C.config.hw, true).catch(() => {});
@@ -176,7 +176,7 @@
     function scheduleRetry() {
       clearTimeout(C.retryTimer);
       if (C.released || C.retry >= 6) return;
-      const ms = [800, 1500, 3000, 5000, 8000, 12000][C.retry++];
+      const ms = [250, 1000, 2500, 5000, 8000, 12000][C.retry++];
       C.retryTimer = setTimeout(() => { if (!C.released && !live()) open().catch(() => {}); }, ms);
     }
     function open(cfg) {
@@ -254,6 +254,15 @@
       const t = C.stream && C.stream.getVideoTracks()[0];
       const caps = t && t.getCapabilities ? t.getCapabilities() : {}, st = t && t.getSettings ? t.getSettings() : {};
       return { controls: controlsFrom(caps, st), modes: modesFor(caps), fps: fpsFor(caps), caps, settings: st };
+    }
+    // watchdog: track.stop() by the system / another part of the page, or a driver that drops the camera, does not
+    // always fire `ended` — a track found ended while we still want the camera counts as lost (→ re-open with back-off)
+    if (opts.watchdog !== false && typeof setInterval === "function") {
+      C.watchdog = setInterval(() => {
+        if (C.released || C.opening || !C.stream) return;
+        const vt = C.stream.getVideoTracks();
+        if (vt.length && vt.every((t) => t.readyState === "ended")) { const s = C.stream; C.stream = null; C.openKey = ""; if (s) lost("the camera stopped (unplugged, or taken by another app)"); }
+      }, 700);
     }
     const m = md();
     if (m && m.addEventListener && opts.watch !== false) {
