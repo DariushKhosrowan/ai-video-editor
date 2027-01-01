@@ -335,7 +335,7 @@ body.camclose #ccBtns { display: inline-flex; }
     const r = cc.reason || "";
     if (cc.mode === "starting") return ["… starting", ""];
     const inst = cc.install;
-    if (inst && inst.state === "downloading") return ["Model downloading " + Math.round(inst.progress || 0) + "%", "warn"];
+    if (inst && (inst.state === "downloading" || inst.state === "unpacking")) return ["Model downloading " + Math.round(inst.progress || 0) + "%", "warn"];
     if (cc.mode === "follow") return cc.stalled ? ["Recogniser stalled — resyncing", "warn"] : ["Listening ●", "ok"];
     if (/no microphone|mic(rophone)? not/i.test(r)) return ["Mic not found", "bad"];
     if (cc.mode === "pace") return r ? ["Fallback: voice level", "warn"] : ["Voice level", ""];
@@ -622,7 +622,29 @@ body.camclose #ccBtns { display: inline-flex; }
     if (cc.mode === "follow" && !(cc.audio && cc.audio.pcm)) { cc.mode = "pace"; cc.reason = "this browser cannot tap the microphone for voice follow — following your voice level instead"; }
     if (cc.mode === "follow") startAsr();
     else if (cc.audio && cc.audio.node) cc.audio.node.port.postMessage({ pcm: false });
+    if (cc.mode === "pace" && mic && (pref === "auto" || pref === "follow") && asr && !asr.engine && asr.reason && !/switched off/.test(asr.reason)) autoInstall(tok);
     info(); syncPanel(); kick();
+  }
+  /* P8: no model yet → the Studio installs it by itself (POST /live/asr/model/install: the vosk package if missing, then
+     the small en / fa model), the chip shows "Model downloading n%", and voice follow starts the moment it is ready.
+     Offline from then on. An install that fails or is switched off leaves voice pace running, with the reason. */
+  async function autoInstall(tok) {
+    let st = null;
+    try { st = await (await fetch("/live/asr/model/install", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })).json(); } catch (_) { return; }
+    const busy = (x) => x && /^(installing|downloading|unpacking)$/.test(x.state);
+    const poll = async () => {
+      if (tok !== cc.engineTok || !cc.on) { cc.install = null; return; }
+      if (!st || st.state === "off") { cc.install = null; info(); return; }
+      if (st.state === "error") { cc.install = null; cc.reason = "the speech model could not be installed (" + (st.error || "error") + ") — following your voice level instead"; info(); syncPanel(); return; }
+      if (st.state === "done" || st.installed) { cc.install = null; cc.stats.installed = (cc.stats.installed || 0) + 1; restartEngine(); return; }
+      cc.install = { state: st.state === "installing" ? "downloading" : st.state, progress: st.progress || 0 };
+      if (st.state === "unpacking") cc.install.progress = 100;
+      info();
+      await new Promise((r) => setTimeout(r, 600));
+      try { st = await (await fetch("/live/asr/model/status", { cache: "no-store" })).json(); } catch (_) { st = null; }
+      poll();
+    };
+    if (busy(st) || (st && (st.state === "done" || st.installed))) poll();
   }
   function stopEngine() {
     cc.engineTok++;
@@ -727,7 +749,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), stalled: !!cc.stalled, micPick: pv("ccMic") || "", micUsed: cc.micUsed || "", micTrack: cc.audio && cc.audio.stream.getAudioTracks()[0] ? (cc.audio.stream.getAudioTracks()[0].getSettings().deviceId || "") : "", meter: cc.meterPct || 0, heard: document.querySelectorAll("#ccStrip .ccw.heard").length, voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), stalled: !!cc.stalled, micPick: pv("ccMic") || "", micUsed: cc.micUsed || "", micTrack: cc.audio && cc.audio.stream.getAudioTracks()[0] ? (cc.audio.stream.getAudioTracks()[0].getSettings().deviceId || "") : "", meter: cc.meterPct || 0, heard: document.querySelectorAll("#ccStrip .ccw.heard").length, voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), install: cc.install ? Object.assign({}, cc.install) : null, autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };
