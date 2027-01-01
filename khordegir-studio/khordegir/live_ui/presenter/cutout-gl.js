@@ -140,6 +140,25 @@
   float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
     float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
     return 1.0 - u_vignette * pow(clamp(d, 0.0, 1.25), 2.2) / pow(1.25, 2.2); }
+  // camera software settings (Camera panel → Camera settings → Picture; camera_sw.py mirrors it for Export):
+  // u_sw1 = (exposure EV, warmth, tint, brightness), u_sw2 = (contrast, saturation, sharpness, on)
+  uniform vec4 u_sw1, u_sw2;
+  vec3 camSw(vec3 c, vec2 s) {
+    if (u_sw2.w < 0.5) return c;
+    if (u_sw2.z != 0.0) {
+      vec2 tx = 1.0 / vec2(textureSize(u_cam, 0));
+      vec3 nb = 0.25 * (texture(u_cam, s + vec2(tx.x, 0.0)).rgb + texture(u_cam, s - vec2(tx.x, 0.0)).rgb +
+                        texture(u_cam, s + vec2(0.0, tx.y)).rgb + texture(u_cam, s - vec2(0.0, tx.y)).rgb);
+      c += u_sw2.z * (c - nb);
+    }
+    c *= exp2(u_sw1.x);
+    c *= vec3(1.0 + 0.25 * u_sw1.y, 1.0 - 0.15 * u_sw1.z, 1.0 - 0.25 * u_sw1.y);
+    c += 0.25 * u_sw1.w;
+    c = (c - 0.5) * (1.0 + u_sw2.x) + 0.5;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = vec3(l) + (c - vec3(l)) * (1.0 + u_sw2.y);
+    return clamp(c, 0.0, 1.0);
+  }
   vec2 camOff(vec2 d) { return u_mirror == 1 ? vec2(-d.x, d.y) : d; }   // a uv-space offset in camera (q) space
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
@@ -292,6 +311,7 @@
                           texture(u_cam, q + vec2(0.0, 2.0 * u_cpx.y)).rgb + texture(u_cam, q - vec2(0.0, 2.0 * u_cpx.y)).rgb);
       c = mix(c, dn, 0.45 * u_polish) + clamp(dn - ring, -0.06, 0.06) * 0.35 * u_polish;
     }
+    c = camSw(c, q);   // the camera's software settings first (what a better camera would have given)
     // grade: the wall is the white reference, then the look's exposure / warmth / tint / contrast / saturation
     c *= u_wb;
     c *= exp2(u_exposure);
@@ -1389,6 +1409,7 @@
       gl.uniform4fv(P.u.u_rect, [r.x * sc, r.y * sc, r.w * sc, r.h * sc]); gl.uniform2fv(P.u.u_out, [cw, ch]);
       gl.uniform2fv(P.u.u_px, [1 / this.pw, 1 / this.ph]);
       gl.uniform1i(P.u.u_view, this.view); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0); gl.uniform1i(P.u.u_hasBg, this.hasBg ? 1 : 0);
+      { const sw = Array.isArray(p.camSw) ? p.camSw : null; if (P.u.u_sw1) { gl.uniform4f(P.u.u_sw1, sw ? sw[0] : 0, sw ? sw[1] : 0, sw ? sw[2] : 0, sw ? sw[3] : 0); gl.uniform4f(P.u.u_sw2, sw ? sw[4] : 0, sw ? sw[5] : 0, sw ? sw[6] : 0, sw ? 1 : 0); } }
       gl.uniform1f(P.u.u_despill, p.despill); gl.uniform1f(P.u.u_exposure, p.exposure + this.autoExp); gl.uniform1f(P.u.u_warmth, p.warmth);
       gl.uniform1f(P.u.u_tint, p.tint); gl.uniform1f(P.u.u_contrast, p.contrast); gl.uniform1f(P.u.u_sat, p.saturation);
       gl.uniform3fv(P.u.u_wb, this.wb); gl.uniform3fv(P.u.u_lightColor, p.lightColor); gl.uniform3fv(P.u.u_rimColor, p.rimColor); gl.uniform3fv(P.u.u_bgColor, this.bgColor);

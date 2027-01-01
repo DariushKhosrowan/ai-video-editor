@@ -57,6 +57,25 @@
     float e = 1.0 - smoothstep(0.0, 1.0, -sd / max(8.0, 0.07 * min(u_win.z, u_win.w)));
     return (1.0 - u_vig * corner) * (1.0 - 0.5 * u_vig * e * e);
   }
+  // camera software settings (Camera panel → Camera settings → Picture; camera_sw.py mirrors it for Export):
+  // u_sw1 = (exposure EV, warmth, tint, brightness), u_sw2 = (contrast, saturation, sharpness, on)
+  uniform vec4 u_sw1, u_sw2;
+  vec3 camSw(vec3 c, vec2 s) {
+    if (u_sw2.w < 0.5) return c;
+    if (u_sw2.z != 0.0) {
+      vec2 tx = 1.0 / vec2(textureSize(u_cam, 0));
+      vec3 nb = 0.25 * (texture(u_cam, s + vec2(tx.x, 0.0)).rgb + texture(u_cam, s - vec2(tx.x, 0.0)).rgb +
+                        texture(u_cam, s + vec2(0.0, tx.y)).rgb + texture(u_cam, s - vec2(0.0, tx.y)).rgb);
+      c += u_sw2.z * (c - nb);
+    }
+    c *= exp2(u_sw1.x);
+    c *= vec3(1.0 + 0.25 * u_sw1.y, 1.0 - 0.15 * u_sw1.z, 1.0 - 0.25 * u_sw1.y);
+    c += 0.25 * u_sw1.w;
+    c = (c - 0.5) * (1.0 + u_sw2.x) + 0.5;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = vec3(l) + (c - vec3(l)) * (1.0 + u_sw2.y);
+    return clamp(c, 0.0, 1.0);
+  }
   vec3 sampleDn(vec2 s) {
     vec3 c = texture(u_cam, s).rgb;
     if (u_tdn > 0.0) {                       // Pro camera 2: temporal denoise — blend with the last frame where it agrees
@@ -157,7 +176,7 @@
     bool inside = cov > 0.0 && all(greaterThanEqual(uv, vec2(0.0))) && all(lessThanEqual(uv, vec2(1.0)));
     if (!inside) { float a = sh * u_opacity; o = vec4(0.0, 0.0, 0.0, a); return; }
     vec2 s = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
-    vec3 c = u_on == 1 ? look(cleanC(sampleDn(s), s), s) : texture(u_cam, s).rgb;
+    vec3 c = u_on == 1 ? look(camSw(cleanC(sampleDn(s), s), s), s) : camSw(texture(u_cam, s).rgb, s);
     if (u_vig > 0.0) c *= vig(q, sd);                               // corner + edge vignette in the window
     if (u_grain > 0.0) {                                            // Pro camera 4: light film grain (pro_camera.grain_noise)
       uint h = wang(uint(floor(q.x)) + uint(floor(q.y)) * 1931u + uint(u_frameI % 65536) * 7919u);

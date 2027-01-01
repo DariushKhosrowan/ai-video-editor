@@ -58,7 +58,7 @@
   // ---------------------------------------------------------------- camera (camera-source.js: ONE stream for everything)
   // prefs.presenter.camera = {deviceId, label, width, height, fps, aspect, hw, sw, mirrorPreview, rec, presets} (global);
   // <project>/presenter/camera.json (Camera panel → "Remember for this project") wins over it when it exists.
-  const CAM_DEF = { deviceId: "", label: "", width: 1280, height: 720, fps: 30, aspect: "native", hw: {}, sw: {}, antiFlicker: "50", mirrorPreview: true,
+  const CAM_DEF = { deviceId: "", label: "", width: 1280, height: 720, fps: 30, aspect: "native", hw: {}, sw: {}, antiFlicker: "50", mirrorPreview: false,
     rec: { raw: true, codec: "auto", mbps: 0, res: "same" } };
   function camCfg() {
     const p = prefs(), pc = p.presenter;
@@ -94,7 +94,7 @@
       else if (err && (P.state.enabled || P.test)) P.camError = errInfo({ name: "", message: err.raw || err.title });
       P.streamSubs.forEach((fn) => { try { fn(stream, info, err); } catch (e) { console.error(e); } });
       if (P.raw && stream && P.raw.stream !== stream) { P.raw.log.push({ t: +P.raw.clock().toFixed(3), camera: "reopened" }); }
-      renderCam(); fillCams();
+      renderCam(); fillCams(); if (P.cs && stream) P.cs.render();
     });
     return P.cam;
   }
@@ -116,6 +116,30 @@
     if (P.raw || P.test) return; // never while the raw camera is recording or Test camera shows it
     if (P.cam) P.cam.release();
     P.stream = null;
+  }
+  // Camera settings (camera-settings.js): mounted the first time it is opened
+  function setParams(change) {
+    Object.entries(change || {}).forEach(([k, v]) => { if (v === null || v === undefined) delete P.state.params[k]; else P.state.params[k] = v; });
+    persist(); post({ params: P.state.params }); render(); previewRefresh();
+  }
+  function camSettings() {
+    if (!root.KhCamSettings) return null;
+    if (!P.cs) {
+      P.cs = root.KhCamSettings.mount($("cpCamSetBody"), { cam: () => cam(), cfg: camCfg, save: saveCam, setMode, ensureStream: () => ensureStream(),
+        params: () => P.state.params, setParams, say });
+      ensureStream().then(() => P.cs && P.cs.render()).catch(() => {});
+    } else P.cs.render();
+    return P.cs;
+  }
+  // the stored camera's software picture + preview mirror are live params (the stage and Export read params)
+  function syncCamParams() {
+    const c = camCfg(), sw = c.sw && Object.keys(c.sw).length ? c.sw : null;
+    if (JSON.stringify(sw) !== JSON.stringify(P.state.params.camSw || null) || !!c.mirrorPreview !== !!P.state.params.mirrorPreview) {
+      if (sw) P.state.params.camSw = sw; else delete P.state.params.camSw;
+      if (c.mirrorPreview) P.state.params.mirrorPreview = true; else delete P.state.params.mirrorPreview;
+      return true;
+    }
+    return false;
   }
   /** Pick a camera (the Camera panel's list, or Preferences → Recording → Camera). */
   async function useDevice(deviceId, label) {
@@ -219,17 +243,22 @@
     if (!P.state.enabled || !take || !take.id || !root.MediaRecorder) return null;
     if (camCfg().rec.raw === false) return null; // Camera panel → Recording → "Record the raw camera" off
     const s = await ensureStream().catch(() => null); if (!s) return null;
-    const mime = pickMime(), ext = /mp4/.test(mime) ? "mp4" : "webm";
+    const rc = camCfg().rec || {}, st0 = s.getVideoTracks()[0].getSettings();
+    const ro = root.KhCamSettings ? root.KhCamSettings.recOptions(rc, st0, (m) => !!(root.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m))) : { mime: pickMime(), bps: 0, scaleTo: null };
+    const mime = ro.mime, ext = /mp4/.test(mime) ? "mp4" : "webm";
     let side = null;
     try {
       side = await (await fetch("/live/rec/camera/start", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ take: take.id, ext }) })).json();
     } catch (_) { side = null; }
     if (!side || !side.ok) { say("Raw camera not recorded: " + ((side && side.error) || "server unreachable"), "warn"); return null; }
-    const st = s.getVideoTracks()[0].getSettings();
-    // high bitrate: this file is the source of the export's high-quality cutout
-    const bps = Math.round(Math.min(40e6, Math.max(12e6, (st.width || 1280) * (st.height || 720) * (st.frameRate || 30) * 0.4)));
-    const mr = new MediaRecorder(s, Object.assign({ videoBitsPerSecond: bps }, mime ? { mimeType: mime } : {}));
-    const raw = { stream: s, id: side.id, file: side.file, mr, sent: 0, chain: Promise.resolve(), clock, t0: clock(), log: [], failed: false,
+    // Camera settings → Recording: codec / bitrate / an optional smaller size (a scaled clone of the one camera)
+    let rs = s;
+    if (ro.scaleTo) { try { const tr = s.getVideoTracks()[0].clone(); await tr.applyConstraints({ width: { ideal: ro.scaleTo.width }, height: { ideal: ro.scaleTo.height }, resizeMode: "crop-and-scale" }); rs = new MediaStream([tr]); } catch (_) { rs = s; } }
+    const st = rs.getVideoTracks()[0].getSettings();
+    // high bitrate (auto: 0.4 bits a pixel, 12–40 Mbps): this file is the source of the export's high-quality cutout
+    const bps = ro.bps || Math.round(Math.min(40e6, Math.max(12e6, (st.width || 1280) * (st.height || 720) * (st.frameRate || 30) * 0.4)));
+    const mr = new MediaRecorder(rs, Object.assign({ videoBitsPerSecond: bps }, mime ? { mimeType: mime } : {}));
+    const raw = { stream: s, recStream: rs !== s ? rs : null, id: side.id, file: side.file, mr, sent: 0, chain: Promise.resolve(), clock, t0: clock(), log: [], failed: false,
       settings: { width: st.width, height: st.height, fps: st.frameRate, mime: mr.mimeType || mime, bitrate: bps } };
     raw.log.push(Object.assign({ t: +raw.t0.toFixed(3), enabled: true }, P.spec));
     // the Smart camera's zoom when the take starts (Export replays the moves from there)
@@ -254,6 +283,7 @@
     const raw = P.raw; if (!raw) return null;
     P.raw = null;
     await new Promise((r) => { raw.mr.onstop = r; try { raw.mr.stop(); } catch (_) { r(); } });
+    if (raw.recStream) raw.recStream.getTracks().forEach((t) => t.stop());
     await raw.chain;
     const lay = layer(), st = lay ? lay.status() : {};
     const doc = Object.assign({
@@ -313,6 +343,11 @@
     #camPanel button.camthumb b { font-size: 11px; margin-top: 3px; font-weight: 600; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #camPanel .camerr { margin-top: 6px; padding: 8px; border-radius: 8px; background: rgba(255,80,80,.12); border: 1px solid rgba(255,90,90,.45); font-size: 12px; }
     #camPanel .camerr div { margin: 3px 0 6px; opacity: .9; }
+    #camPanel #cpCamSet { margin-top: 6px; } #camPanel #cpCamSet > summary { cursor: pointer; font-weight: 600; }
+    #camPanel #cpCamSetBody h4 { margin: 10px 0 4px; }
+    #camPanel .cs-view canvas { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; display: block; }
+    #camPanel canvas.cs-hist { width: 100%; height: 44px; display: block; margin-top: 4px; background: rgba(127,127,127,.12); border-radius: 6px; }
+    #camPanel #csGot.bad, #camPanel .stat.bad { color: var(--k-danger-text, #ff8a75); }
     #camPanel .cp-err { margin: 8px 12px 0; padding: 8px 10px; border-radius: 8px; background: rgba(255,90,60,.14); border: 1px solid rgba(255,110,80,.7); }
     #camPanel .cp-err b { display: block; margin-bottom: 2px; }
     #camPanel .cp-err button { margin-top: 6px; }
@@ -365,6 +400,7 @@
         <div class="row" style="margin-top:4px"><button type="button" class="chip" id="cpCamTest">Test camera</button>
           <button type="button" class="chip" id="cpCamAllow" hidden title="The browser shows camera names only after you allow the camera once">Allow camera (show names)</button>
           <label class="toggle" style="font-weight:400" title="Keep this camera and its settings for this project only (presenter/camera.json); other projects keep the global choice"><input type="checkbox" id="cpCamProj"> Remember for this project</label></div>
+        <details id="cpCamSet" data-feature="record.camera_settings"><summary>Camera settings — resolution, exposure, white balance, focus, picture, recording</summary><div id="cpCamSetBody"></div></details>
         <div class="stat" id="cpCamNone" hidden>No camera found — plug one in; it appears here by itself.</div>
 </section>
       <section data-feature="presenter.crop"><h4>Camera crop</h4>
@@ -511,10 +547,13 @@
     $("cpCamPrev").onclick = showThumbs;
     $("cpCamAllow").onclick = () => ensureStream().then(() => fillCams()).catch(() => renderCam());
     $("cpCamTest").onclick = () => openTest();
+    $("cpCamSet").ontoggle = () => { if ($("cpCamSet").open) camSettings(); };
     $("cpCamProj").onchange = () => {
       if ($("cpCamProj").checked) { P.projCam = camCfg(); saveCam({}); say("This camera and its settings are kept for this project"); }
       else { P.projCam = null; fetch("/live/presenter/camera", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ forget: true }) }).catch(() => {}); say("This project uses the global camera again"); }
       if (P.cam) P.cam.open(pubCam(camCfg())).catch(() => {});
+      if (syncCamParams()) { persist(); post({ params: P.state.params }); }
+      if (P.cs) P.cs.render();
     };
     $("cpLock").onclick = async () => { P.locked = !P.locked; $("cpCalStat").textContent = await lockExposure(P.locked); render(); };
     // drag by the header
@@ -1090,7 +1129,7 @@
     if (m === "raw") { previewStop(); c.hidden = true; info.hidden = true; return true; }
     info.hidden = false; info.textContent = "Starting the cutout preview…";
     try {
-      await loadScript("/live_ui/presenter/cutout-gl.js?v=20261231p9");
+      await loadScript("/live_ui/presenter/cutout-gl.js?v=20270102c");
       if (!PV.eng) PV.eng = new root.KhCutout(c, { procW: 640, procH: 360 });
       PV.eng.setOpacity(1); PV.eng.reset();
       PV.eng.setSource($("cpTestVideo"));
@@ -1154,6 +1193,7 @@
     // Background removal is OFF unless it was switched on (the natural camera is the default); always explicit, so a
     // take's sidecar says which it was (an old sidecar without the key was a cutout take)
     P.state.params.cutout = P.state.params.cutout === true;
+    if (syncCamParams()) persist();   // Camera settings → Picture / Mirror the preview only (kept with the camera)
     // Pro camera + Smart camera on unless the user switched them off (never background removal)
     { const before = JSON.stringify(P.state.params); P.state.params = withProDefault(P.state.params); if (JSON.stringify(P.state.params) !== before) persist(); }
     if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame })).catch(() => {});
@@ -1165,7 +1205,7 @@
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => (P.cam && P.cam.live() ? P.cam.stream : null), switchTo,
-    camera: () => P.cam, cameraConfig: camCfg, saveCamera: saveCam, useDevice, setMode, releaseStream, loadProjectCamera,
+    camera: () => P.cam, cameraConfig: camCfg, cameraSettings: camSettings, setParams, saveCamera: saveCam, useDevice, setMode, releaseStream, loadProjectCamera,
     onStream(fn) { P.streamSubs.push(fn); return () => { P.streamSubs = P.streamSubs.filter((x) => x !== fn); }; }, setEnabled, rawStart, rawStop, rawPause,
     recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, punchIn, setSmartCam, setLook, smartLine, setPro, proIsOn, proBadge, _SC: SC, _P: P, _PV: () => PV };
 })(window);

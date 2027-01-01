@@ -26,6 +26,7 @@ from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
 
 import numpy as np
 
+from . import camera_sw
 from . import matting as mt
 from . import presenter_integrate as pi
 from . import presenter_ml as pml
@@ -723,7 +724,7 @@ class Renderer:
         y0 = int(max(0, math.floor((win[1] - rect["y"]) / k) - 16)); y1 = int(min(self.ch, math.ceil((win[1] + win[3] - rect["y"]) / k) + 16))
         if self.trans is not None or x1 <= x0 or y1 <= y0:
             x0, y0, x1, y1 = 0, 0, self.cw, self.ch
-        sub = view[y0:y1, x0:x1]
+        sub = camera_sw.apply(view[y0:y1, x0:x1], self.params.get("camSw"))   # Camera settings → Picture (live: camSw)
         if self.lk.get("on"):
             src = {"x": (win[0] - rect["x"]) / k, "y": (win[1] - rect["y"]) / k, "w": win[2] / k, "h": win[3] / k}
             st = self.meter.update(view, src)
@@ -815,6 +816,7 @@ class Renderer:
             a = self.matter.alpha(cam, seg, model=self.engine in ("modnet", "rvm"))
             fgc = self.matter.foreground(self.matter.person_picture(cam, float(self.params.get("personDenoise", 0.7))), a)
             self.grader.update(cam, a, lk)
+        fgc = camera_sw.apply(fgc, self.params.get("camSw"))   # Camera settings → Picture (live: cutout-gl camSw)
         prgb, pa = grade_person(fgc, a, self.matter.lit_plate(), lk, self.grader, self.rng, raw=cam, ml=use_ml)
         # framing (same rules as live), eased across a layout change
         sk = {k: state.get(k) for k in ("look", "layout", "bg", "pos", "size")}

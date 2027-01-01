@@ -253,6 +253,17 @@
   }
 
   // ---------------------------------------------------------------- state → picture
+  // Camera settings → Picture: software camera settings as the shaders' vector (camera_sw.py mirrors it on Export)
+  const SW_KEYS = ["ev", "warmth", "tint", "brightness", "contrast", "saturation", "sharpness"];
+  function swVec(sw) {
+    if (!sw || typeof sw !== "object") return null;
+    const v = SW_KEYS.map((k) => (isFinite(+sw[k]) ? +sw[k] : 0));
+    return v.some((x) => Math.abs(x) > 1e-6) ? v : null;
+  }
+  // the picture shown mirrored: the recording's own mirror, or "Mirror the preview only" — never on the desktop app's
+  // recording stage (capture=1: that picture IS the take)
+  function mirrorNow() { const o = L.params || {}; return !!o.mirror || (!!o.mirrorPreview && !capture); }
+  function natParams() { return { mirror: mirrorNow(), sw: swVec((L.params || {}).camSw) }; }
   function lookParams() {
     const look = PC().resolveLook(L.state.look);
     L.look = look;
@@ -279,7 +290,8 @@
     if (o.room === "auto" || o.room === "wall" || o.room === "dark") p.room = o.room;
     ["sensitivity", "denoise"].forEach((k) => { if (o[k] != null && isFinite(o[k])) p[k] = +o[k]; });
     if (L.seg) L.seg.lowlight = o.lowlight === "off" || o.lowlight === "on" ? o.lowlight : "auto";
-    if (o.mirror != null) p.mirror = !!o.mirror;
+    if (o.mirror != null || o.mirrorPreview) p.mirror = mirrorNow();
+    p.camSw = swVec(o.camSw);
     if (L.seg === null && o.model === false) p.segTrust = 0;
     // integrated looks draw the room in the engine (occlusion, vignette, one grain) — only full screen over a set;
     // the room breathes only in calm episodes
@@ -340,7 +352,7 @@
       if (!ensureNat()) return;
       const cam = await ensureCamera();
       if (!cam) { fade(els.nat, false, 0); retrySoon(); return; }
-      L.nat.setSource(L.video); L.nat.setParams({ mirror: !!(L.params && L.params.mirror) });
+      L.nat.setSource(L.video); L.nat.setParams(natParams());
       L.natFrom = L.natRect ? { rect: Object.assign({}, L.natRect), win: L.natWin.slice() } : null; L.tStart = performance.now(); L.tDur = dur * 1000;
       els.nat.style.opacity = "1"; L.natFadeTo = 1; L.natFadeDur = dur;
       natStart();
@@ -555,7 +567,7 @@
     if (fol && L.meter && L.meter.stats && L.meter.stats.face && !L.natFrom) {
       if (!L.follow) L.follow = new SLk.FaceFollow();
       const f = L.meter.stats.face.slice();
-      if (L.params && L.params.mirror) f[0] = 1 - f[0];                  // the meter reads the camera unmirrored
+      if (mirrorNow()) f[0] = 1 - f[0];                  // the meter reads the camera unmirrored
       const fo = L.follow.update(f, PC().zoomPlacement(rect, win, z, 0, 0), win, dt);
       sdx += fo[0]; sdy += fo[1]; L.face = f;
     } else if (!fol) { L.follow = null; }
@@ -567,7 +579,7 @@
       if (tg.lk.on) {
         if (!L.meter) L.meter = new root.KhSmartLook.Meter();
         const kk = tg.vw / rect.w, src = { x: (win[0] - rect.x) * kk, y: (win[1] - rect.y) * kk, w: win[2] * kk, h: win[3] * kk };
-        if (L.params && L.params.mirror) src.x = tg.vw - src.x - src.w;   // the meter reads the camera unmirrored
+        if (mirrorNow()) src.x = tg.vw - src.x - src.w;   // the meter reads the camera unmirrored
         n.setStats(L.meter.update(v, now, src, tg.vw, tg.vh));
       }
     }
@@ -575,7 +587,7 @@
     if (n.setFace) {
       const SLf = root.KhSmartLook, st = L.meter && L.meter.stats;
       if (SLf && SLf.faceInWindow && tg.lk.on && +tg.lk.subject > 0 && st && st.face) {
-        const f = st.face.slice(); if (L.params && L.params.mirror) f[0] = 1 - f[0];
+        const f = st.face.slice(); if (mirrorNow()) f[0] = 1 - f[0];
         n.setFace(SLf.faceInWindow(f, rect, win));
       } else n.setFace(null);
     }
@@ -632,7 +644,7 @@
       L.liveSeq = p.seq;
       let changed = false;
       if (p.enabled !== undefined && !!p.enabled !== L.enabled) { L.enabled = !!p.enabled; changed = true; }
-      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine && !natural()) ensureSeg(); if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror }); }
+      if (p.params && JSON.stringify(p.params) !== JSON.stringify(L.params)) { L.params = Object.assign({}, p.params); changed = true; if (L.engine && !natural()) ensureSeg(); if (L.nat) L.nat.setParams(natParams()); }
       if (p.view && p.view !== L.view) { L.view = p.view; if (L.engine) L.engine.setView(L.view); }
       if (p.autoFrame !== undefined) L.autoFrame = !!p.autoFrame;
       if (p.camera && typeof p.camera === "object" && JSON.stringify(p.camera) !== JSON.stringify(L.camCfg)) {
@@ -652,7 +664,7 @@
     setParams(p) {
       const was = natural();
       L.params = Object.assign({}, L.params, p || {});
-      if (L.nat) L.nat.setParams({ mirror: !!L.params.mirror });
+      if (L.nat) L.nat.setParams(natParams());
       if (was !== natural()) return applyState(true);   // Background removal switched: the other engine takes over
       if (L.engine && L.state && !natural()) { L.engine.setParams(lookParams()); ensureSeg(); }
     },

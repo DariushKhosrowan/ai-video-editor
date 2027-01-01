@@ -28,6 +28,25 @@
     float sd = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - u_radius;
     return clamp(0.5 - sd, 0.0, 1.0);
   }
+  // camera software settings (Camera panel → Camera settings → Picture; camera_sw.py mirrors it for Export):
+  // u_sw1 = (exposure EV, warmth, tint, brightness), u_sw2 = (contrast, saturation, sharpness, on)
+  uniform vec4 u_sw1, u_sw2;
+  vec3 camSw(vec3 c, vec2 s) {
+    if (u_sw2.w < 0.5) return c;
+    if (u_sw2.z != 0.0) {
+      vec2 tx = 1.0 / vec2(textureSize(u_cam, 0));
+      vec3 nb = 0.25 * (texture(u_cam, s + vec2(tx.x, 0.0)).rgb + texture(u_cam, s - vec2(tx.x, 0.0)).rgb +
+                        texture(u_cam, s + vec2(0.0, tx.y)).rgb + texture(u_cam, s - vec2(0.0, tx.y)).rgb);
+      c += u_sw2.z * (c - nb);
+    }
+    c *= exp2(u_sw1.x);
+    c *= vec3(1.0 + 0.25 * u_sw1.y, 1.0 - 0.15 * u_sw1.z, 1.0 - 0.25 * u_sw1.y);
+    c += 0.25 * u_sw1.w;
+    c = (c - 0.5) * (1.0 + u_sw2.x) + 0.5;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = vec3(l) + (c - vec3(l)) * (1.0 + u_sw2.y);
+    return clamp(c, 0.0, 1.0);
+  }
   vec3 look(vec3 c, vec2 uv) { return c; }   // Smart look hooks in here
   void main() {
     vec2 q = vec2(p.x, 1.0 - p.y) * u_out;             // output pixel, 1920×1080 space, y down
@@ -36,7 +55,7 @@
     vec2 uv = (q - u_rect.xy) / u_rect.zw;
     if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) { o = vec4(0.0); return; }
     vec2 s = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
-    vec3 c = look(texture(u_cam, s).rgb, uv);
+    vec3 c = look(camSw(texture(u_cam, s).rgb, s), uv);
     float a = cov * u_opacity;
     o = vec4(c * a, a);                                // premultiplied
   }`;
@@ -90,6 +109,8 @@
         gl.uniform4f(u.u_win, this.win[0], this.win[1], this.win[2], this.win[3]);
         gl.uniform1f(u.u_radius, this.radius); gl.uniform1f(u.u_opacity, this.opacity);
         gl.uniform1i(u.u_mirror, this.p.mirror ? 1 : 0); gl.uniform2f(u.u_out, W, H);
+        const sw = this.p.sw;   // [ev, warmth, tint, brightness, contrast, saturation, sharpness] or null
+        if (u.u_sw1) { gl.uniform4f(u.u_sw1, sw ? sw[0] : 0, sw ? sw[1] : 0, sw ? sw[2] : 0, sw ? sw[3] : 0); gl.uniform4f(u.u_sw2, sw ? sw[4] : 0, sw ? sw[5] : 0, sw ? sw[6] : 0, sw ? 1 : 0); }
         this._uniforms(gl, u);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
         return true;
@@ -114,7 +135,26 @@
       return { data: this.g.getImageData(0, 0, c.width, c.height).data, w: c.width, h: c.height, flipY: false };
     }
   }
-  KhNaturalCam.W = W; KhNaturalCam.H = H; KhNaturalCam.FS = FS; KhNaturalCam.VS = VS;
+  KhNaturalCam.W = W; KhNaturalCam.H = H; KhNaturalCam.FS = FS; KhNaturalCam.SW_GLSL = `  // camera software settings (Camera panel → Camera settings → Picture; camera_sw.py mirrors it for Export):
+  // u_sw1 = (exposure EV, warmth, tint, brightness), u_sw2 = (contrast, saturation, sharpness, on)
+  uniform vec4 u_sw1, u_sw2;
+  vec3 camSw(vec3 c, vec2 s) {
+    if (u_sw2.w < 0.5) return c;
+    if (u_sw2.z != 0.0) {
+      vec2 tx = 1.0 / vec2(textureSize(u_cam, 0));
+      vec3 nb = 0.25 * (texture(u_cam, s + vec2(tx.x, 0.0)).rgb + texture(u_cam, s - vec2(tx.x, 0.0)).rgb +
+                        texture(u_cam, s + vec2(0.0, tx.y)).rgb + texture(u_cam, s - vec2(0.0, tx.y)).rgb);
+      c += u_sw2.z * (c - nb);
+    }
+    c *= exp2(u_sw1.x);
+    c *= vec3(1.0 + 0.25 * u_sw1.y, 1.0 - 0.15 * u_sw1.z, 1.0 - 0.25 * u_sw1.y);
+    c += 0.25 * u_sw1.w;
+    c = (c - 0.5) * (1.0 + u_sw2.x) + 0.5;
+    float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+    c = vec3(l) + (c - vec3(l)) * (1.0 + u_sw2.y);
+    return clamp(c, 0.0, 1.0);
+  }
+`; KhNaturalCam.VS = VS;
   if (typeof module !== "undefined" && module.exports) module.exports = KhNaturalCam;
   else root.KhNaturalCam = KhNaturalCam;
 })(typeof window !== "undefined" ? window : globalThis);

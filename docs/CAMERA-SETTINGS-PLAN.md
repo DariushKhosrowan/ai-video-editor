@@ -14,7 +14,7 @@ Base: master `66102a1` (Presenter Studio PR #84, #85). Files: `khordegir-studio/
 - [x] 1. Audit — code read end-to-end + headless Chromium runs with a fake camera; findings below
 - [x] 2. Camera picker & source — picker in the Camera panel (synced with Preferences), per-device thumbnails,
       hot-plug, per-project + global memory, clear errors with fix hints, ONE shared MediaStream
-- [ ] 3. Full camera settings — capabilities-driven controls, software fallbacks (live + export), presets,
+- [x] 3. Full camera settings — capabilities-driven controls, software fallbacks (live + export), presets,
       reset, white-wall auto-setup with histogram + zebra, recording options
 - [ ] 4. Cutout fixes — dark-hair rim (live), chair-back retention, segTrust auto-tune
 - [ ] 4b. Dark room + lamp capture mode (`presenter_capture: white-wall|dark-room|auto`)
@@ -64,6 +64,20 @@ getUserMedia instrumented with an init script that logs every call and every tra
   carries the camera's **name** too, and every page matches by id, then by name.
 * Bug found on the way: `p.presenter.camera = Object.assign({}, camCfg(), …)` — `camCfg()` calls `prefs()`, which
   replaces `p.presenter`, so the assignment landed on the old object and the 1080p switch never reached the camera.
+* **Software camera settings = one function in three shaders + numpy** (`camSw`; camera_sw.py). Applied right after the
+  camera is sampled (natural camera: after the Pro-camera cleanup, before Smart look; cutout: after the matte, before
+  the look's grade) — the key / matte still read the untouched camera. Verified pixel-for-pixel: WebGL2 vs numpy
+  within 3 code values. Stored with the camera (`camera.sw`) and sent as `params.camSw`, so each take's sidecar carries
+  what the preview showed and Export repeats it.
+* Hardware values are wishes: a preset applies what the camera has and says what it has not ("the software picture
+  settings carry it"); a manual exposure time is snapped to whole light pulses (1/100 s at 50 Hz) unless Anti-flicker
+  is Off, because Chrome exposes no power-line control on most cameras.
+* `mirrorPreview` mirrors the Studio's stage only, never the desktop app's recording stage (capture=1) and never
+  Export. In the browser's tab-capture recording the stage itself is filmed, so there the Export's re-cut from the raw
+  camera file (default on) is what comes out un-mirrored.
+* Auto-setup for white wall: auto exposure / WB settle 1.8 s → if the wall clips, exposure compensation down → lock
+  exposure + WB at what the camera chose (+ anti-flicker) → meter the wall (top band + side columns) → software EV /
+  warmth / tint so the wall sits at 86 % and neutral.
 
 ## Commits
 
@@ -73,8 +87,10 @@ getUserMedia instrumented with an init script that logs every call and every tra
 | 1 audit | 7b928fc |
 | 2 WIP | 3215dd4 |
 | merge master | 85424ef |
-| 2 done | (this commit) — A1–A8, A14, A15: stand-alone stage opens the chosen camera, recovery after unplug, 1080p/picker follow, tests/test_camera_source.py (14) |
+| 2 done | f0e5ef2 — A1–A8, A14, A15: stand-alone stage opens the chosen camera, recovery after unplug, 1080p/picker follow, tests/test_camera_source.py (14) |
+
+| 3 | (this commit) — camera-settings.js (Camera settings section), camera_sw.py (Export), camSw in natural-cam / smart-look / cutout-gl, presets, Reset, Auto-setup for white wall, zebra + histogram + warnings, anti-flicker, Mirror the preview only, recording codec / bitrate / size; tests/test_camera_settings.py (11) |
 
 ## Next steps
 
-Phase 3.
+Phase 4.
