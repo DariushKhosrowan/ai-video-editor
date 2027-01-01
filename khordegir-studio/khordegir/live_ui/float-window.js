@@ -194,7 +194,7 @@
   // here would only repeat it (and cover the Studio's buttons), so they show only once you close it
   function jobDockOn() {
     const jd = typeof document !== "undefined" && document.getElementById("jobDock");
-    return !!(jd && (!jd.hidden || jd.classList.contains("kh-yield")));
+    return !!(jd && !jd.hidden);  // stepped aside for an open panel (kh-yield) still counts: the pill stands for it
   }
 
   // the panels that show a job (the Export panel for the job it started last, the job's own window); the open one first
