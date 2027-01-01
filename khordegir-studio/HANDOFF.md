@@ -7,14 +7,17 @@ package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python 
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
 
-## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (in progress, not merged)
+## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (usable slice P0–P5 + P11 merged to master; rest in progress)
 
 Owner asks: strip always centred, Voice follow on by default with auto next slide, auto model install + status chip +
 mic meter + mic picker, fa/en, ≤300 ms latency, **reverse flow** (current line on top, spoken lines kept below, dimmed),
 minimal slide preview while recording, in every recording surface (incl. editor `recording-studio-ui.js`, phone /prompter).
 Full plan, checklist, file map and tests: [docs/plans/prompter-voice-v2.md](docs/plans/prompter-voice-v2.md).
-Done: pure logic `live_ui/prompter-flow.js` + `tests/test_prompter_flow_v2.py` (10 passed); centring + v2 defaults in
-`camera-close.js`. Next: P4 reverse-flow render.
+Done in /studio: centred strip (50 % default), reverse flow (current line on top, 4 past lines fading to 40 %, Classic
+option), visible 🎙 Voice follow toggle (on by default), auto next slide on matched last words (0.6 s grace), slide
+preview → 160 px corner thumbnail while recording (not when the take crops the tab to the stage). Tests: camera-close +
+flow + above-stage 30 passed, 2 skipped. Next: P6 status chip / mic meter / word highlight, P7 mic picker, P8 model
+auto-install, P9 fa + stall re-sync, P10 editor recording window + phone, P12–P13. Sandbox test setup: see plan log.
 
 ## Research: small-channel breakouts (2027-01-01) — branch `research/small-channel-breakouts`
 
