@@ -17,12 +17,25 @@
    Browser: window.KhSmartLook / window.KhSmartLookCam · Node: module.exports. */
 (function (root) {
   "use strict";
-  const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true };
+  const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true,
+    // Pro camera look (khordegir/pro_camera.py) — every step off by default; the Pro camera preset turns them on
+    grade: "off", gradeAmt: 1 };
+  // Pro camera 1 — the cinematic grade presets (pro_camera.GRADES): S-curve, lifted blacks, warmth, saturation
+  const GRADES = {
+    natural: { contrast: 0.12, lift: 0.015, warmth: 0.015, sat: 1.03 },
+    "cinematic-warm": { contrast: 0.32, lift: 0.035, warmth: 0.08, sat: 0.95 },
+    moody: { contrast: 0.45, lift: 0.06, warmth: -0.01, sat: 0.78 },
+  };
+  function gradeParams(name, amount) {
+    const g = GRADES[String(name || "off")], a = Math.max(0, Math.min(1, amount == null ? 1 : +amount || 0));
+    if (!g || a <= 0) return [0, 0, 0, 1];
+    return [g.contrast * a, g.lift * a, g.warmth * a, 1 + (g.sat - 1) * a];
+  }
   const FS = `#version 300 es
   precision highp float;
   in vec2 p; out vec4 o;
   uniform sampler2D u_cam; uniform vec4 u_rect, u_win; uniform float u_radius, u_opacity; uniform int u_mirror, u_on; uniform vec2 u_out, u_texel;
-  uniform vec3 u_gain; uniform float u_even, u_skin, u_warm, u_denoise, u_vig, u_shadow, u_lod;
+  uniform vec3 u_gain; uniform float u_even, u_skin, u_warm, u_denoise, u_vig, u_shadow, u_lod; uniform vec4 u_grade;
   const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
   float sdWin(vec2 q) {
     vec2 c = u_win.xy + u_win.zw * 0.5, h = u_win.zw * 0.5 - vec2(u_radius);
@@ -49,6 +62,18 @@
     }
     return mix(c, acc / ws, u_denoise);
   }
+  float skinOf(vec3 c) { return smoothstep(0.02, 0.08, c.r - c.g) * smoothstep(0.0, 0.05, c.g - c.b) * (1.0 - smoothstep(0.25, 0.4, c.r - c.b)); }
+  // Pro camera 1: the cinematic grade (pro_camera.grade) — S-curve, lifted blacks, warmth + saturation with skin protected
+  vec3 gradeC(vec3 c, float sk) {
+    c = clamp(c, 0.0, 1.0);
+    c = mix(c, c * c * (3.0 - 2.0 * c), u_grade.x);
+    c = u_grade.y + c * (1.0 - u_grade.y);
+    float we = u_grade.z * (1.0 - 0.8 * sk), y0 = dot(c, LW);
+    vec3 c2 = c * vec3(1.0 + we, 1.0, 1.0 - we);
+    c = c2 * (y0 / max(dot(c2, LW), 1e-4));
+    float se = u_grade.w + (1.0 - u_grade.w) * 0.8 * sk, y = dot(c, LW);
+    return clamp(vec3(y) + (c - vec3(y)) * se, 0.0, 1.0);
+  }
   vec3 look(vec3 c, vec2 s) {
     c *= u_gain;                                                   // exposure + white balance from the face
     float Lm = dot(textureLod(u_cam, s, u_lod).rgb * u_gain, LW);  // the neighbourhood's brightness
@@ -64,6 +89,7 @@
       w = mix(vec3(dot(w, LW)), w, 0.9) + (1.0 - Y) * vec3(0.02, 0.012, 0.0);
       c = mix(c, w, u_warm);
     }
+    if (u_grade != vec4(0.0, 0.0, 0.0, 1.0)) c = gradeC(c, skinOf(c));
     return clamp(c, 0.0, 1.0);
   }
   void main() {
@@ -165,7 +191,7 @@
   }
   Stabilizer.SW = SW; Stabilizer.SH = SH; Stabilizer.ZOOM = 1.03;
 
-  const API = { FS, LOOK_DEFAULTS, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
+  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
   // the camera with the look (a KhNaturalCam with this shader)
   function makeCam() {
     const Base = root.KhNaturalCam;
@@ -191,6 +217,7 @@
         gl.uniform1f(u.u_even, on ? +L.even : 0); gl.uniform1f(u.u_skin, on ? +L.skin : 0); gl.uniform1f(u.u_warm, on ? +L.warm : 0);
         gl.uniform1f(u.u_denoise, on ? (L.denoise >= 0 ? +L.denoise : st.denoise) : 0);
         gl.uniform1f(u.u_lod, Math.max(0, Math.log2(Math.max(sw, sh) / 24)));
+        gl.uniform4fv(u.u_grade, on ? gradeParams(L.grade, L.gradeAmt) : [0, 0, 0, 1]);
         gl.uniform1f(u.u_vig, +L.vignette || 0); gl.uniform1f(u.u_shadow, this.radius > 0 || this.win[2] < 1919 ? +L.shadow || 0 : 0);
       }
     };

@@ -15,10 +15,14 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 
+from . import pro_camera as pro
+
 F32 = np.float32
 LW = np.array([0.2126, 0.7152, 0.0722], F32)
 LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.4, "shadow": 0.6,
-                                 "stabilize": True}
+                                 "stabilize": True,
+                                 # Pro camera look (pro_camera.py) — every step off by default; the Pro camera preset turns them on
+                                 "grade": "off", "gradeAmt": 1.0}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
@@ -153,6 +157,9 @@ def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any]) -> np
         wy = (wv @ LW)[..., None]
         wv = wy + (wv - wy) * 0.9 + (1 - Y)[..., None] * np.array([0.02, 0.012, 0.0], F32)
         c = c + (wv - c) * warm
+    gp = pro.grade_params(lk.get("grade"), lk.get("gradeAmt"))
+    if gp != (0.0, 0.0, 0.0, 1.0):                                                # Pro camera: the cinematic grade
+        c = pro.grade(np.clip(c, 0, 1), gp, pro.skin_mask(c))
     return np.clip(c, 0, 1).astype(F32)
 
 
