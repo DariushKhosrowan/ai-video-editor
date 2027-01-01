@@ -1209,13 +1209,12 @@
       const st = { bbox: x1 > x0 ? [x0, y0, x1, y1] : null, coverage: sa / (32 * 18), fg: fg.map((v) => v / Math.max(sa, 1e-3)), wall: wall.map((v) => v / Math.max(sw, 1e-3)) };
       if (st.bbox) this.box = [st.bbox[0], st.bbox[1], st.bbox[2] - st.bbox[0], st.bbox[3] - st.bbox[1]];
       // Dark room + lamp: the room's brightness (outside him) and his, for the luminance cue and Auto-detect
-      { const Yf = (c) => 0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2], ry = Yf(st.wall), py = Yf(st.fg);
+      // (KhCutout.lampLevels = presenter_ml.lamp_levels: his LIT level is his brightest 15 % of cells — the lamp-lit face
+      // — not his average, which a dark sweater drags down to the room's level)
+      { const lv = KhCutout.lampLevels(px), ry = lv.room, py = lv.lit;
         this.roomY = this.roomY == null ? ry : this.roomY * 0.7 + ry * 0.3;
-        // auto: a dim room with him clearly brighter than it (hysteresis: on < 0.12 / off > 0.18)
-        const lampish = st.coverage > 0.03 && py > Math.max(0.08, 2.0 * this.roomY);
-        if (!this.lampAuto && this.roomY < 0.12 && lampish) this.lampAuto = true;
-        else if (this.lampAuto && (this.roomY > 0.18 || !lampish)) this.lampAuto = false;
-        st.roomY = +this.roomY.toFixed(3); st.personY = +py.toFixed(3); st.lamp = this.lampOn(); }
+        this.lampAuto = KhCutout.lampAuto(this.roomY, py, lv.coverage, !!this.lampAuto);
+        st.roomY = +this.roomY.toFixed(3); st.personY = +py.toFixed(3); st.lamp = this.lampOn(); this.litY = py; }
       // auto colour match: the wall is white → per-channel gains; the person's brightness → the set's subject level
       const m = this.p.autoMatch;
       if (this.p.matte !== "key") {
@@ -1545,6 +1544,27 @@
       gates it; touched only at its top (the model found just a head) → kept;
       not touched (a chair back, a lamp) → cut when the model agreed with some region, else nothing is cut (the old
       global fallback). → {w: Float32Array (0/1 per cell, row 0 = the texture's bottom row, as read), good, comps} */
+  // Dark room + lamp Auto-detect (presenter_ml.lamp_levels / lamp_auto): px = the 32×18 RGBA stats grid (matte in A).
+  // The room = the matte-weighted mean outside him; his LIT level = the mean of his brightest 15 % of cells (his
+  // lamp-lit face and hair) — his average is useless: a dark sweater fills most of him and sits at the room's level.
+  KhCutout.lampLevels = function (px) {
+    const me = []; let sr = 0, sw = 0, sa = 0; const n = px.length / 4;
+    for (let i = 0; i < n; i++) {
+      const k = i * 4, a = px[k + 3] / 255, y = (0.299 * px[k] + 0.587 * px[k + 1] + 0.114 * px[k + 2]) / 255;
+      sr += y * (1 - a); sw += 1 - a; sa += a; if (a > 0.5) me.push(y);
+    }
+    me.sort((a, b) => b - a);
+    const top = Math.max(3, Math.ceil(0.15 * me.length));
+    const lit = me.length >= 4 ? me.slice(0, top).reduce((s, v) => s + v, 0) / Math.min(top, me.length) : 0;
+    return { room: sr / Math.max(sw, 1e-3), lit, coverage: sa / Math.max(n, 1) };
+  };
+  // on: room < 0.12 and his lit cells > max(0.15, 3 × room); off: room > 0.18 or lit < max(0.10, 2 × room)
+  KhCutout.lampAuto = function (roomY, litY, coverage, on) {
+    if (coverage <= 0.03) return on;
+    if (!on && roomY < 0.12 && litY > Math.max(0.15, 3 * roomY)) return true;
+    if (on && (roomY > 0.18 || litY < Math.max(0.1, 2 * roomY))) return false;
+    return on;
+  };
   KhCutout.regionalGate = function (km, W, H) {
     W = W || 32; H = H || 18;
     const n = W * H, k = new Uint8Array(n), m = new Uint8Array(n), lab = new Int32Array(n).fill(-1), w = new Float32Array(n);

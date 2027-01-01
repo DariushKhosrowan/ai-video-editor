@@ -898,12 +898,40 @@ def _edge_pad_shift(a: np.ndarray, ox: int, oy: int) -> np.ndarray:
     return a[ys][:, xs]
 
 
-def lamp_auto(room_y: float, person_y: float, coverage: float, on: bool) -> bool:
-    """Capture Auto-detect (cutout-gl.js _stats): a dim room with him clearly brighter than it. Hysteresis."""
-    lampish = coverage > 0.03 and person_y > max(0.08, 2.0 * room_y)
-    if not on and room_y < 0.12 and lampish:
+def grid_stats(y: np.ndarray, a: np.ndarray, gw: int = 32, gh: int = 18) -> Tuple[np.ndarray, np.ndarray]:
+    """The live engine's 32×18 stats grid (cutout-gl.js _statsDraw): per-cell mean luma and mean matte."""
+    h, w = y.shape
+    ys = np.minimum((np.arange(h) * gh) // h, gh - 1)
+    xs = np.minimum((np.arange(w) * gw) // w, gw - 1)
+    idx = (ys[:, None] * gw + xs[None, :]).ravel()
+    n = np.bincount(idx, minlength=gw * gh).astype(np.float64)
+    cy = np.bincount(idx, weights=y.ravel().astype(np.float64), minlength=gw * gh) / np.maximum(n, 1)
+    ca = np.bincount(idx, weights=a.ravel().astype(np.float64), minlength=gw * gh) / np.maximum(n, 1)
+    return cy.astype(F32), ca.astype(F32)
+
+
+def lamp_levels(cy: np.ndarray, ca: np.ndarray) -> Tuple[float, float, float]:
+    """(room luma, his LIT luma, coverage) from the stats grid — the mirror of KhCutout.lampLevels. The room is the
+    matte-weighted mean outside him; his level is the mean of his brightest 15 % of cells (the lamp-lit face and
+    hair), NOT his average: a dark sweater fills most of him and dragged the average down to the room's level
+    (the synthetic lamp scene: room 0.042, his average 0.08 → Auto-detect never switched on)."""
+    cy = np.asarray(cy, F32).ravel()
+    ca = np.asarray(ca, F32).ravel()
+    sw = float((1 - ca).sum())
+    room = float((cy * (1 - ca)).sum() / max(sw, 1e-3))
+    me = np.sort(cy[ca > 0.5])[::-1]
+    lit = float(me[:max(3, int(np.ceil(0.15 * me.size)))].mean()) if me.size >= 4 else 0.0
+    return room, lit, float(ca.mean())
+
+
+def lamp_auto(room_y: float, lit_y: float, coverage: float, on: bool) -> bool:
+    """Capture Auto-detect (cutout-gl.js KhCutout.lampAuto): a dim room with his lit face clearly brighter than it.
+    On: room < 0.12 and his lit cells > max(0.15, 3 × room). Off: room > 0.18, or the lit cells < max(0.10, 2 × room)."""
+    if coverage <= 0.03:
+        return on
+    if not on and room_y < 0.12 and lit_y > max(0.15, 3.0 * room_y):
         return True
-    if on and (room_y > 0.18 or not lampish):
+    if on and (room_y > 0.18 or lit_y < max(0.10, 2.0 * room_y)):
         return False
     return on
 
@@ -934,6 +962,7 @@ class MlMatter:
         self.lamp_y: Optional[np.ndarray] = None   # Dark room + lamp: the denoised luma
         self.room_y: Optional[float] = None
         self.lamp_on = False
+        self.lit_y: Optional[float] = None
 
     def _proc(self, frame: np.ndarray) -> Tuple[int, int]:
         h, w = frame.shape[:2]
@@ -1022,13 +1051,13 @@ class MlMatter:
             L = L + (tgt - L) * (kt * wk)
         cap = str(p.get("capture") or "")
         if cap in ("dark-room", "auto") and mask is not None:
-            # the room's and his brightness (outside / inside the model's person), smoothed as live (_stats)
-            far = mt.grey_dilate(m, max(2, pw // 40)) < 0.06
-            ry = float(y[far].mean()) if far.sum() > 50 else 0.06
-            inside = m > 0.5
-            py = float(y[inside].mean()) if inside.sum() > 50 else 0.0
+            # the room's brightness and his LIT level on the live engine's 32×18 grid, weighted by the last matte
+            # (live: _stats reads the matte it drew; the first frame: the person model), smoothed as live
+            prev = self.prev_a if self.prev_a is not None and self.prev_a.shape == y.shape else m
+            ry, py, cov = lamp_levels(*grid_stats(y, prev))
             self.room_y = ry if self.room_y is None else self.room_y * 0.7 + ry * 0.3
-            self.lamp_on = lamp_auto(self.room_y, py, float(inside.mean()), self.lamp_on)
+            self.lit_y = py
+            self.lamp_on = lamp_auto(self.room_y, py, cov, self.lamp_on)
             if cap == "dark-room" or self.lamp_on:
                 L, self.lamp_y = lamp_logit(L, m, y, self.lamp_y, self.room_y, pw)
         a = 1.0 / (1.0 + np.exp(-L))
