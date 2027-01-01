@@ -6,6 +6,24 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/pro-camera-default`: Pro camera ON by default for every recording
+* **Owner's ask:** every recording uses the full Pro camera look and the smart features automatically, no setup; never
+  background removal / segmentation.
+* **Done:** `smart-look.js proDefault` = `pro_camera.pro_default` (+ `PRO_OFF`, `proOn`/`pro_on`, `PRO_DEFAULT_GRADE`
+  "natural"): a `params.look` without `pro` gets `pro_look(0.7)` with the Natural grade (user keys win); `pro: 0` is an
+  explicit off and is kept; `smartCam` → on/Calm unless `on` was set; `cutout` only ever stays as set. The Camera panel
+  applies it at boot (persisted, posted to the stages, lands in the take sidecar → export) and on Reset. Badge
+  `#khProBadge` "🎬 Pro camera: On ✕" (bottom left, natural camera on) and the `#cpPro` button toggle on/off; turning on
+  keeps a picked grade. Cache-busters → `20270101p2`. Doc: `docs/pro-camera-look.md` "On by default".
+* **Tests:** new `tests/test_pro_camera_default.py` (5: defaults, explicit off / user keys / idempotent, JS ↔ Python
+  parity in node, export really applies it, panel wiring). Updated: `test_pro_camera.py` browser flow (default on,
+  badge off, off survives reload, on again), `test_presenter_camera_reset.py` (Reset = defaults),
+  `test_smart_camera.py` (Smart camera on by default, then explicit off). Green: test_pro_camera 26, default 5,
+  camera_reset 3, smart_camera 19, visuals_off 14, presenter_camera 13 (+1 skip), dark_studio + natural_look 24,
+  p13 5, presenter_recording 2, presenter_browser 2 of 3 — `test_live_cutout_still_subject_does_not_flicker` fails
+  (0.019 vs 0.01): it loads only `cutout-gl.js` (background-removal path, untouched here), so it is pre-existing.
+* **Left:** nothing for this ask.
+
 ## Status (2027-01-01) — branch `feat/record-prompter-top`: camera-close prompter with offline voice-following scroll
 * **Owner's ask:** "in the record hide the top menu bar to make the prompter much more closer to the camera to top" — he
   reads from the Studio with a phone webcam (Iriun) on top of the laptop screen; then: auto-scroll with his voice, fully
