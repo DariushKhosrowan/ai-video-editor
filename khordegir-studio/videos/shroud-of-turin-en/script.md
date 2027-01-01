@@ -1,10 +1,10 @@
 # Shroud of Turin: Jesus's Burial Cloth or a Medieval Fake?
 
-_1943 words · about 12:57 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1941 words · about 12:56 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE FACE IN THE NEGATIVE
 
-Turin, 1898. A photographer develops a glass negative, and a dead man's face stares back at him. Millions believe that face is Jesus. [pause] Science says the cloth was made twelve centuries too late. One side calls it a miracle. The other, a medieval fake. I'm Dariush, and this is Asho History. Believers point to an image no one has fully copied.
+Turin, 1898. A photographer develops a glass negative, and a dead man's face stares back at him. Millions believe that face is Jesus. [pause] Science says the cloth was made twelve centuries too late. One side says miracle. The other says medieval fake. I'm Dariush, and this is Asho History. Believers point to an image no one has fully copied.
 
 Skeptics point to a carbon date and a bishop's 1389 memo. Which is it? Stay for my verdict, and a number defenders skip. Five parts. Both sides. One verdict.
 

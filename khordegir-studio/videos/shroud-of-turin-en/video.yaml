@@ -78,15 +78,15 @@ youtube:
 
     0:00 The face in the negative
 
-    0:37 A bishop cries fake
+    0:36 A bishop cries fake
 
     2:57 The case for a miracle
 
     6:11 The case for a forgery
 
-    9:06 The counterattack
+    9:05 The counterattack
 
-    11:15 The verdict
+    11:14 The verdict
 
 
     Sources
@@ -131,11 +131,11 @@ youtube:
     #shroudofturin #history #asho'
   chapters:
   - 0:00 The face in the negative
-  - 0:37 A bishop cries fake
+  - 0:36 A bishop cries fake
   - 2:57 The case for a miracle
   - 6:11 The case for a forgery
-  - 9:06 The counterattack
-  - 11:15 The verdict
+  - 9:05 The counterattack
+  - 11:14 The verdict
   tags:
   - shroud of turin
   - turin shroud
@@ -260,7 +260,7 @@ slides:
       z: 1.05
 - template: split_crack
   act: 1
-  say: One side calls it a miracle. The other, a medieval fake.
+  say: One side says miracle. The other says medieval fake.
   a_image: b006-aicandles.jpg
   b_image: b006-oresme.jpg
   a_label: A MIRACLE
