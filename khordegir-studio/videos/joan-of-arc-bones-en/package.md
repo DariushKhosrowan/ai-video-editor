@@ -82,14 +82,14 @@ Stilke's Joan at the stake vs a museum mummy cracking apart → question card.
 
 ## 5. IMAGES
 
-72 pictures: **59 real public-domain / CC** (Wikimedia Commons: 15th-century miniatures of Joan — Vigiles de Charles VII,
+72 pictures: **58 real public-domain / CC** (Wikimedia Commons: 15th-century miniatures of Joan — Vigiles de Charles VII,
 Champion des Dames, the 1429 Parliament-register sketch, BnF Latin 5969 with Cauchon; Stilke's 1843 *Death at the Stake*;
 Lenepveu's Panthéon cycle; Révoil, Crignier, Patrois, Matejko, Scheffer, Etty, Motte, the Louvre *Ermite*; Rouen's
 Vieux-Marché stake marker and plaque; rue du Temple 1863 and Square du Temple 1881; Chinon fortress, town and Robida's
 Chinon; Pius X, Benedict XV, Dupanloup; London canonisation procession 1920; MET / Wellcome apothecary jars and drug bill;
-Louvre and British Museum mummies, cat mummies; vanilla pods, bitumen, malachite, pine resin, pine pollen; CSIRO C-14 lab),
-**2 channel thumbnails** (end screen) and **11 AI symbolic scenes** (no people, no faces, no text: attic, courtroom, river at
-dusk, lab bench, empty reliquary, spectrometer, DNA tubes, perfumer's desk, apothecary counter, pharmacist's ledger, balance
+Louvre and British Museum mummies, cat mummies; vanilla pods, bitumen, malachite, pine resin, pine pollen),
+**2 channel thumbnails** (end screen) and **12 AI symbolic scenes** (no people, no faces, no text: attic, courtroom, river at
+dusk, lab bench, empty reliquary, spectrometer, DNA tubes, microscope lab, perfumer's desk, apothecary counter, pharmacist's ledger, balance
 scale). No AI likeness of any real person; no real photo of the Chinon jar is available under a free licence, so generic
 apothecary jars stand in and the description says so. Credits: `img/LICENSES.md`; prompts: `image-prompts.txt`. No
 circles/rings on AI images (#22).
