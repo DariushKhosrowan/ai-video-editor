@@ -1,0 +1,713 @@
+# Every channel looked at in this research — included AND rejected, with the reason. Add new ones here.
+pulled: '2027-01-01'
+channels:
+- name: The Curious Stick
+  url: https://www.youtube.com/@theCuriousstick1
+  subs_now: 13500
+  subs_as_of: '2027-01-01'
+  niche: ancient military history (stick-figure explainer)
+  breakout_videos:
+  - title: Why Attacking a Sleeping Roman Army Was a Death Trap
+    url: https://www.youtube.com/watch?v=kiqiQzn12rc
+    views: 4812732
+    case_key: curious-stick-sleeping-roman-army
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 22000
+- name: Pliny
+  url: https://www.youtube.com/@plinymedia
+  subs_now: 170000
+  subs_as_of: '2027-01-01'
+  niche: history / natural history myth-busting
+  breakout_videos:
+  - title: The REAL reason The Dodo Went Extinct
+    url: https://www.youtube.com/watch?v=R-I-9SKLkoc
+    views: 10970961
+    case_key: pliny-dodo
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 81000
+- name: History at its Finest
+  url: https://www.youtube.com/@historyatitsfinest
+  subs_now: 10400
+  subs_as_of: '2027-01-01'
+  niche: modern history explainer
+  breakout_videos:
+  - title: Why Did 9/11 Even Happen?
+    url: https://www.youtube.com/watch?v=BXyq_5Tx80A
+    views: 1209046
+    case_key: history-at-its-finest-911
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 1500
+- name: Zone3 History
+  url: https://www.youtube.com/@zone3history
+  subs_now: 1060
+  subs_as_of: '2027-01-01'
+  niche: modern history explainer
+  breakout_videos:
+  - title: Why Did 9/11 Even Happen?
+    url: https://www.youtube.com/watch?v=rME8WGfLryw
+    views: 218786
+    case_key: zone3-911
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 552
+- name: Accurate History
+  url: https://www.youtube.com/@accuratehistoria
+  subs_now: 1480
+  subs_as_of: '2027-01-01'
+  niche: ancient history myth vs film
+  breakout_videos:
+  - title: What Did the Spartans ACTUALLY Look Like?
+    url: https://www.youtube.com/watch?v=8FelyazyWKU
+    views: 378584
+    case_key: accurate-history-spartans-look
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 830
+- name: Echoes of History
+  url: https://www.youtube.com/@EchoesofHistory-g7n
+  subs_now: 12200
+  subs_as_of: '2027-01-01'
+  niche: national history / identity
+  breakout_videos:
+  - title: 5000 Years History of Iran in 18 Minutes | From Cyrus the Great to Ali Khamenei |
+    url: https://www.youtube.com/watch?v=_cc_sdKBh14
+    views: 2123352
+    case_key: echoes-of-history-iran
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 233000
+- name: TALEON
+  url: https://www.youtube.com/@TALEONYT
+  subs_now: 7390
+  subs_as_of: '2027-01-01'
+  niche: national history / identity
+  breakout_videos:
+  - title: The Entire History of IRAN in 60 Minutes
+    url: https://www.youtube.com/watch?v=3iKmAeo5OcU
+    views: 1076873
+    case_key: taleon-iran-60
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 9600
+- name: StickOrbit
+  url: https://www.youtube.com/@Stick_Orbit
+  subs_now: 15900
+  subs_as_of: '2027-01-01'
+  niche: national history (illustrated)
+  breakout_videos:
+  - title: The Entire History of Japan Explained in 15 Minutes (660 BC – 2026)
+    url: https://www.youtube.com/watch?v=10iDJ1hlvo4
+    views: 2079491
+    case_key: stickorbit-japan
+  - title: History of Iron || The 5,000-Year Civilization That Survived Every Empire
+    url: https://www.youtube.com/watch?v=SKlh6sw60aA
+    views: 1693599
+    case_key: stickorbit-iran
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 7700
+- name: TRUE HAPPENED
+  url: https://www.youtube.com/@truehappened
+  subs_now: 9760
+  subs_as_of: '2027-01-01'
+  niche: ancient battle, myth vs reality
+  breakout_videos:
+  - title: '300 Spartans: The BRUTAL Truth Behind History''s Greatest Last Stand'
+    url: https://www.youtube.com/watch?v=RZ_0uI3DGB0
+    views: 1190641
+    case_key: true-happened-300
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 889
+- name: Tan Media
+  url: https://www.youtube.com/@TanMediayt
+  subs_now: 1270
+  subs_as_of: '2027-01-01'
+  niche: JFK assassination investigation
+  breakout_videos:
+  - title: 'JFK: The Evidence They Destroyed'
+    url: https://www.youtube.com/watch?v=TiBRaiGlqCM
+    views: 125737
+    case_key: tan-media-jfk-evidence
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 51000
+- name: Quency
+  url: https://www.youtube.com/@Quency-w2o
+  subs_now: 3380
+  subs_as_of: '2027-01-01'
+  niche: deep-history daily life (cartoon)
+  breakout_videos:
+  - title: What Did Ancient Humans Do All Day?
+    url: https://www.youtube.com/watch?v=2WAf-9KGvpM
+    views: 321734
+    case_key: quency-ancient-humans-all-day
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 1400
+- name: Ink Explainer
+  url: https://www.youtube.com/@Inkexplainer96
+  subs_now: 194000
+  subs_as_of: '2027-01-01'
+  niche: deep-history daily life (cartoon)
+  breakout_videos:
+  - title: What Did Ancient Humans Actually Do All Day?
+    url: https://www.youtube.com/watch?v=49_Ph2q6uIM
+    views: 19716862
+    case_key: ink-explainer-ancient-humans
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 312000
+- name: Every Timeline
+  url: https://www.youtube.com/@everytimeline
+  subs_now: 3980
+  subs_as_of: '2027-01-01'
+  niche: US history data/list
+  breakout_videos:
+  - title: How Every U.S. President Met Their End
+    url: https://www.youtube.com/watch?v=aFq2rs_CJdw
+    views: 368953
+    case_key: every-timeline-presidents-end
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 924
+- name: The Crooked Explainer
+  url: https://www.youtube.com/@TheCrookedExplainer
+  subs_now: 27900
+  subs_as_of: '2027-01-01'
+  niche: dark-history explainer
+  breakout_videos:
+  - title: Actual Dark Truth Behind Every Nursery Rhymes
+    url: https://www.youtube.com/watch?v=TfEYb9B4ovc
+    views: 2215578
+    case_key: crooked-explainer-nursery-rhymes
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 98000
+- name: Fabulora
+  url: https://www.youtube.com/@fabulora_yt
+  subs_now: 11800
+  subs_as_of: '2027-01-01'
+  niche: history myth-busting list
+  breakout_videos:
+  - title: Famous Historical Lies and Why Entire Societies Believed Them
+    url: https://www.youtube.com/watch?v=wQA-jNjJs7M
+    views: 613828
+    case_key: fabulora-historical-lies
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 1100
+- name: Before Us
+  url: https://www.youtube.com/@BeforeUsDocumentary
+  subs_now: 10800
+  subs_as_of: '2027-01-01'
+  niche: religious history / relics
+  breakout_videos:
+  - title: The Dark Truth Behind Christianity's Sacred Relics
+    url: https://www.youtube.com/watch?v=hhuQC1bT6Rc
+    views: 224959
+    case_key: before-us-sacred-relics
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 3800
+- name: Layers Of History
+  url: https://www.youtube.com/@LayersOfHistoryChannel
+  subs_now: 7270
+  subs_as_of: '2027-01-01'
+  niche: long national history documentary
+  breakout_videos:
+  - title: The ENTIRE History of Japan | Ancient Japan to Modern Superpower
+    url: https://www.youtube.com/watch?v=jMJWQxDkOTQ
+    views: 305059
+    case_key: layers-of-history-japan
+  - title: The ENTIRE History of the Persian Empire | Epic Full Documentary
+    url: https://www.youtube.com/watch?v=syqg8RGNvq8
+    views: 177268
+    case_key: layers-of-history-persian-empire
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 9700
+- name: History Snob
+  url: https://www.youtube.com/@HistorySnob
+  subs_now: 14000
+  subs_as_of: '2027-01-01'
+  niche: ancient mystery
+  breakout_videos:
+  - title: The Mysterious "Sea People" Who Collapsed Civilization
+    url: https://www.youtube.com/watch?v=2lPjnYCDfMg
+    views: 343999
+    case_key: history-snob-sea-peoples
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 435
+- name: will docs
+  url: https://www.youtube.com/@willdocsYT
+  subs_now: 7400
+  subs_as_of: '2027-01-01'
+  niche: history superlative explainer
+  breakout_videos:
+  - title: What's The Worst Day in History?
+    url: https://www.youtube.com/watch?v=BIrrngG_lmA
+    views: 1707604
+    case_key: will-docs-worst-day
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 256000
+- name: 'The History Dude '
+  url: https://www.youtube.com/@The_History_Dude-e
+  subs_now: 1420
+  subs_as_of: '2027-01-01'
+  niche: history facts for sleep
+  breakout_videos:
+  - title: Banned History Facts Schools Refuse to Teach
+    url: https://www.youtube.com/watch?v=mQgQ10SmAqU
+    views: 279280
+    case_key: history-dude-banned-facts
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 281
+- name: Pillar & Step
+  url: https://www.youtube.com/@pillarandstep
+  subs_now: 2770
+  subs_as_of: '2027-01-01'
+  niche: historical-religion debate
+  breakout_videos:
+  - title: Is there evidence for Jesus? | Tom Holland & Peter J. Williams | FULL FILM
+    url: https://www.youtube.com/watch?v=RwAKlbMhF3M
+    views: 386537
+    case_key: pillar-step-evidence-jesus
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 2100
+- name: XED
+  url: https://www.youtube.com/@iamxed
+  subs_now: 753
+  subs_as_of: '2027-01-01'
+  niche: immersive daily life
+  breakout_videos:
+  - title: 'Viking Age: Could You Survive 24 Brutal Hours?'
+    url: https://www.youtube.com/watch?v=X9L-vjrQUL0
+    views: 329990
+    case_key: xed-viking-24-hours
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 300
+- name: Easy History Explained
+  url: https://www.youtube.com/@No.idea26
+  subs_now: 6000
+  subs_as_of: '2027-01-01'
+  niche: myth-busting long list
+  breakout_videos:
+  - title: The History “Facts” You Were Never Supposed to Question
+    url: https://www.youtube.com/watch?v=QCZLbCW3OMs
+    views: 824391
+    case_key: easy-history-facts-never-question
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 621500
+- name: Forgotten Empires
+  url: https://www.youtube.com/@ForgottenEmpiresEN
+  subs_now: 10900
+  subs_as_of: '2027-01-01'
+  niche: Roman history
+  breakout_videos:
+  - title: This Is How the Greatest Empire in History Died
+    url: https://www.youtube.com/watch?v=fY1ZgEW0ooo
+    views: 701225
+    case_key: forgotten-empires-greatest-empire-died
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 1000
+- name: Know Thyself
+  url: https://www.youtube.com/@knowthyselfinstitute
+  subs_now: 36500
+  subs_as_of: '2027-01-01'
+  niche: identity / ancient Egypt ethnicity
+  breakout_videos:
+  - title: Black African Origins of Ancient Egypt | The Debate is Over
+    url: https://www.youtube.com/watch?v=zYnUaRMSM_4
+    views: 442107
+    case_key: know-thyself-egypt-origins
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 6900
+- name: Mamayev Kurgan
+  url: https://www.youtube.com/@mamayevkurgan
+  subs_now: 23000
+  subs_as_of: '2027-01-01'
+  niche: WWII archival footage
+  breakout_videos:
+  - title: REAL FOOTAGE OF OMAHA BEACH | 4K COLORIZED
+    url: https://www.youtube.com/watch?v=pL5-OFpC4lI
+    views: 3088628
+    case_key: mamayev-kurgan-omaha
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 802
+- name: Unlikely Latitudes
+  url: https://www.youtube.com/@UnlikelyLatitudes
+  subs_now: 1660
+  subs_as_of: '2027-01-01'
+  niche: geography/history explainer (adjacent)
+  breakout_videos:
+  - title: Why Almost Nobody Lives in Russia's Far East
+    url: https://www.youtube.com/watch?v=Arq8EOiEYmI
+    views: 785246
+    case_key: unlikely-latitudes-russia-far-east
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 7600
+- name: Ancient Life
+  url: https://www.youtube.com/@ancientlivesHQ
+  subs_now: 17000
+  subs_as_of: '2027-01-01'
+  niche: ancient daily life (cartoon)
+  breakout_videos:
+  - title: What Did People in Ancient Greece Actually Do All Day?
+    url: https://www.youtube.com/watch?v=ffeddpSh9sc
+    views: 533092
+    case_key: ancient-life-greece-all-day
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 8300
+- name: Goshu
+  url: https://www.youtube.com/@Gosshuu
+  subs_now: 17400
+  subs_as_of: '2027-01-01'
+  niche: deep-history technology
+  breakout_videos:
+  - title: How did Ancient Humans Discover Iron?
+    url: https://www.youtube.com/watch?v=0oIi1MgA1yM
+    views: 587072
+    case_key: goshu-discover-iron
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 760
+- name: Hidden Epoch
+  url: https://www.youtube.com/@HiddenEpochOfficial
+  subs_now: 3780
+  subs_as_of: '2027-01-01'
+  niche: US colonial history documentary
+  breakout_videos:
+  - title: 'The Pilgrims & the Mayflower: The Journey That Changed America'
+    url: https://www.youtube.com/watch?v=SNPqK1MAUCc
+    views: 286941
+    case_key: hidden-epoch-mayflower
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 546
+- name: Historia Militum
+  url: https://www.youtube.com/@Historia.Militum
+  subs_now: 42500
+  subs_as_of: '2027-01-01'
+  niche: Roman military daily life
+  breakout_videos:
+  - title: Battlefield Secrets - How did the Romans “Clean up” after battles?
+    url: https://www.youtube.com/watch?v=Jmg-e5VZgc0
+    views: 707739
+    case_key: historia-militum-after-battles
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 178000
+- name: Lost American History
+  url: https://www.youtube.com/@LostAmericanHistory
+  subs_now: 47200
+  subs_as_of: '2027-01-01'
+  niche: US history long list
+  breakout_videos:
+  - title: 101 Dark US History Facts They Never Taught You in School
+    url: https://www.youtube.com/watch?v=DbhONljZsQc
+    views: 1290960
+    case_key: lost-american-history-101-dark
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 14000
+- name: veritas et caritas
+  url: https://www.youtube.com/@veritasetcaritas
+  subs_now: 27200
+  subs_as_of: '2027-01-01'
+  niche: 'meta: critiquing history YouTubers'
+  breakout_videos:
+  - title: Nine r/badhistory Youtube history channels
+    url: https://www.youtube.com/watch?v=V7qV7QBxmTE
+    views: 316624
+    case_key: veritas-badhistory-tier-list
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 4300
+- name: Dose Of History
+  url: https://www.youtube.com/@DoseOfHistory_0x
+  subs_now: 46800
+  subs_as_of: '2027-01-01'
+  niche: ancient battle, myth vs film
+  breakout_videos:
+  - title: The BRUTAL Way Alexanders Army Actually Fought at Gaugamela (Not Like the Movies)
+    url: https://www.youtube.com/watch?v=EDGm3821yE8
+    views: 467271
+    case_key: dose-of-history-gaugamela
+  status: included
+  reason: ≥10x views-per-subscriber on a channel under ~50K subs (verified on YouTube 2027-01-01)
+  recent_median_views: 1600
+- name: Beghast
+  url: https://www.youtube.com/@Beghast-tv
+  subs_now: 158000
+  niche: null
+  breakout_videos:
+  - title: The Sandworm Paradox - Dune
+    url: https://www.youtube.com/watch?v=TKVgmV1FyNM
+    views: 4.68M
+  status: rejected
+  reason: 'Adjacent niche (film/fiction lore, not history). Kept as a packaging reference only: first video, 0 subs at upload, ''X vs Y'' shape-match
+    thumbnail.'
+  sources:
+  - https://www.reddit.com/r/NewTubers/comments/17s7bna/800k_views_on_first_video_20k_subs_within_2_weeks
+  subs_as_of: '2027-01-01'
+  recent_median_views: 313000
+- name: Liam Stevens
+  url: https://www.youtube.com/@LiamStevens
+  subs_now: 41600
+  niche: null
+  breakout_videos:
+  - title: '(Paddy Galloway case: 930 subs → 7.1M views)'
+    url: https://www.youtube.com/watch?v=tdiEglPYItI
+    views: n/a
+  status: rejected
+  reason: 'Off-niche (snowboarding). Lesson kept in patterns.md: a viral hit does not carry the next videos (Core/Casual/New audience framework).'
+  sources:
+  - https://x.com/PaddyG96/status/1912937662928789549
+  subs_as_of: '2027-01-01'
+  recent_median_views: 128000
+- name: FORGOTTEN DOMINIONS
+  url: https://www.youtube.com/@Forgottendominions
+  subs_now: 1340
+  niche: null
+  breakout_videos:
+  - title: Why Attacking a Sleeping Roman Army Was a Death Trap
+    url: https://www.youtube.com/watch?v=Xf00aGlC8aE
+    views: 1,091
+  status: rejected
+  reason: 'Exact title clone of The Curious Stick''s 4.8M video (and a near-copy thumbnail): 1.5x its median. Evidence that copying packaging
+    verbatim fails.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 720
+- name: The Ink Explainer (copycat)
+  url: https://www.youtube.com/@TheInkExplainer-i8r
+  subs_now: 3
+  niche: null
+  breakout_videos:
+  - title: What Did Ancient Humans Actually Do All Day?
+    url: https://www.youtube.com/watch?v=HDRIlqwKzjk
+    views: '25'
+  status: rejected
+  reason: 'Verbatim title + thumbnail clone of Ink Explainer''s 19.7M video: 25 views. Same lesson.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 11
+- name: Gone Medieval (History Hit)
+  url: https://www.youtube.com/@GoneMedievalPodcast
+  subs_now: 31700
+  niche: null
+  breakout_videos:
+  - title: 10 Medieval myths you probably still believe
+    url: https://www.youtube.com/watch?v=5yChEV-_HzU
+    views: 290K
+  status: rejected
+  reason: Under 10x subs (9.1x) and backed by the History Hit network — not a small independent channel.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 130000
+- name: Not Just the Tudors (History Hit)
+  url: https://www.youtube.com/@NJTTPodcast
+  subs_now: 10300
+  niche: null
+  breakout_videos:
+  - title: When Did The Medieval Era End?
+    url: https://www.youtube.com/watch?v=av4YwF4F8Vo
+    views: 173K
+  status: rejected
+  reason: Big-brand podcast (History Hit / Suzannah Lipscomb) on a small YouTube channel; 1.5x its median — not an outlier.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 112000
+- name: Phantom Expedition
+  url: https://www.youtube.com/@PhantomExpeditionyt
+  subs_now: 52400
+  niche: null
+  breakout_videos:
+  - title: AI Took Another Look at the Pyramids — And Its Findings Stunned Everyone
+    url: https://www.youtube.com/watch?v=Sxfu8qkdQeE
+    views: 657K
+  status: rejected
+  reason: 'Over 50K subs (52.4K) and pseudo-archaeology clickbait; conflicts with PRINCIPLES #36 ''no clickbait lie''.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 10000
+- name: Blundera
+  url: https://www.youtube.com/@Blundera33
+  subs_now: 53600
+  niche: null
+  breakout_videos:
+  - title: 33 Biggest Lies in History That Everyone Just Believed
+    url: https://www.youtube.com/watch?v=y_YHuAgSkVg
+    views: 1.24M
+  status: rejected
+  reason: 53.6K subs (just over the 50K limit). Used only as format validation for myth lists.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 6900
+- name: Genius History
+  url: https://www.youtube.com/@genius_history01
+  subs_now: 55800
+  niche: null
+  breakout_videos:
+  - title: The ENTIRE History of Iran in 11 Minutes
+    url: https://www.youtube.com/watch?v=XO1-4FH1X1I
+    views: 1.15M
+  status: rejected
+  reason: 55.8K subs, 13x its median — over the size limit. Used only as validation for the 'entire history of Iran' demand.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 86000
+- name: First Humans
+  url: https://www.youtube.com/@FirstHumans
+  subs_now: 51200
+  niche: null
+  breakout_videos:
+  - title: Scientists Finally Solved The Roanoke Colony Mystery - After 400 Years
+    url: https://www.youtube.com/watch?v=cUc3uz9RmCA
+    views: 2.51M
+  status: rejected
+  reason: 51.2K subs and a 'finally solved' claim the video cannot support (clickbait).
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 195000
+- name: Dumb History
+  url: https://www.youtube.com/@DumbHistoryUs
+  subs_now: 49900
+  niche: null
+  breakout_videos:
+  - title: 111 Lies Your Childhood Teachers Confidently Sold You As History
+    url: https://www.youtube.com/watch?v=JLcYg-yN38k
+    views: 423K
+  status: rejected
+  reason: 8.5x subs and 7.7x median — below the 10x bar.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 55000
+- name: Frontier Explorers
+  url: https://www.youtube.com/@FrontierExplorers
+  subs_now: 15400
+  niche: null
+  breakout_videos:
+  - title: King Richard III DNA Reveal Was So Shocking They Tried To Hide It, Now In 2025 The Truth Comes Out
+    url: https://www.youtube.com/watch?v=LU9nflClrEE
+    views: 904K
+  status: rejected
+  reason: '58.7x subs but a fake-news-style thumbnail (''INSANE UPDATE: FINALLY REVEALED!'' over a news ticker) and a cover-up claim — clickbait
+    we must not copy. Kept as a DEMAND signal for Richard III.'
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: null
+- name: ChristianCookie
+  url: https://www.youtube.com/@firstjohnoneeight
+  subs_now: 16500
+  niche: null
+  breakout_videos:
+  - title: Archaeology can't stop PROVING the Bible right / Major Discoveries SHAKING the Christian world...
+    url: https://www.youtube.com/watch?v=n_3Ocz2HS2k
+    views: 363K
+  status: rejected
+  reason: Uploaded 2026-12-31 (one day before the pull) and at its channel's own median (1.0x); title was changing between fetches (A/B test).
+    Apologetics (one-sided). Revisit later as an Exodus demand signal.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 362000
+- name: The Jay Smith Teachings
+  url: https://www.youtube.com/@TheJaySmithTeachings
+  subs_now: 8670
+  niche: null
+  breakout_videos:
+  - title: Who Really Wrote Muhammad's Story?
+    url: https://www.youtube.com/watch?v=6Qoh8LbY-CQ
+    views: 161K
+  status: rejected
+  reason: Religious polemic (one side only); 37x median but not a model for a both-sides debate channel.
+  sources: []
+  subs_as_of: '2027-01-01'
+  recent_median_views: 4300
+- name: JRE Diary
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: Joe Rogan & Mel Gibson talk about the Shroud of Turin
+    url: https://www.youtube.com/watch?v=OQWc-CZq0-o
+    views: 446K
+  status: rejected
+  reason: Clip channel re-uploading a celebrity podcast — views come from the celebrities, not the channel.
+  sources: []
+- name: Micah Shippee / Shell 子皮 / film-scene uploads (Standish, Matías Miranda, TylerBatesOfficial…)
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: 300 movie scenes, music, remixes
+    url: ''
+    views: various
+  status: rejected
+  reason: 'Search noise: film clips, music, remixes — not explainers.'
+  sources: []
+- name: KPop Demon Hunters fan channels (The Alpha Library, BunniBee, Lali Dolls, Aegon)
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: '''Rumi'' results'
+    url: ''
+    views: various
+  status: rejected
+  reason: 'Search noise: ''Rumi'' is also a 2025 animated character — a real packaging hazard for the Rumi episode (search results for ''Rumi''
+    are crowded by the cartoon).'
+  sources: []
+- name: HowTheyFought / Masticka / Timeline History Shorts
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: Shorts
+    url: ''
+    views: 4–17M
+  status: rejected
+  reason: Shorts — this research is about long-form breakouts. Logged in sources.md only.
+  sources:
+  - https://virallab.io/en/v/shorts/qYK52PPhRV8
+  - https://socialcounts.org/youtube-video-analytics/KV6_uW6JMFA
+- name: Echoes of Iran-type sleep-history channels (Bedtime Republic)
+  url: ''
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: calm US history for sleep
+    url: ''
+    views: ~482K total
+  status: rejected
+  reason: Not verified on YouTube this run (only in a third-party report). Open question in HANDOFF.md.
+  sources:
+  - https://vidnexus.app/blog/history-documentary-niche-report
+- name: Agent Flappy
+  url: https://youtube.com/@agentflappy
+  subs_now: null
+  niche: null
+  breakout_videos:
+  - title: Every US President's Death Explained in 21 Minutes
+    url: ''
+    views: 7.1M (reported)
+  status: rejected
+  reason: Not verified on YouTube this run and now 138K subs; subs at upload unknown. Used only as validation for the 'every president's death'
+    list (see Every Timeline).
+  sources:
+  - https://falconvid.ai/blog/history-youtube-channels-that-make-money
