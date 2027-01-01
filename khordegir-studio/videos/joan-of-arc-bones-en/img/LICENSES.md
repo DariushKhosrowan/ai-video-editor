@@ -2,7 +2,7 @@
 
 <!-- khordegir generate: begin (managed block — edit generate.yaml, not this table) -->
 
-## Pictures made by `khordegir generate` (73)
+## Pictures made by `khordegir generate` (72)
 
 | File | Beat | Subject | Author / credit | Licence | Source |
 |---|---|---|---|---|---|
@@ -38,12 +38,13 @@
 | img/b032-lettre.jpg | 32 | lettre (low resolution source) | This file was provided to Wikimedia Commons by the Archives Nationales as part of a cooperation project with Wikimédia France. | Public domain | https://commons.wikimedia.org/wiki/File:Lettre_de_Jeanne_d%27Arc_-_Archives_nationales_(France)_-_AB-XIX-3556.jpg |
 | img/b034-catmummyb.jpg | 34 | catmummyb | Hannes Grobe/AWI | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Mummy-cat-senkenberg_hg.jpg |
 | img/b035-champion.jpg | 35 | champion | AnonymousUnknown author | Public domain | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_-_Martin_le_Franc_-_le_champion_des_dames.jpg |
-| img/b036-matejko.jpg | 36 | matejko | Jan Matejko | Public domain | https://commons.wikimedia.org/wiki/File:Jan_Matejko_-_The_Maid_of_Orleans_-_MNK_II-a-383_-_National_Museum_Krak%C3%B3w.jpg |
+| img/b036-lenepveu.jpg | 36 | lenepveu | AgathaNi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Miniature_panth%C3%A9on_lenepveu.jpg |
 | img/b037-ailab.jpg | 37 | ai_lab | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. Forensic laboratory bench: a small blackened bone fragment on a steel tray beside tweezers under |
 | img/b038-chinontown.jpg | 38 | chinontown | Daniel Jolivet | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Chinon_(Indre-et-Loire)_(23579377924).jpg |
 | img/b039-robida.jpg | 39 | robida | Albert Robida | Public domain | https://commons.wikimedia.org/wiki/File:Albert_Robida_-_Chinon_au_XVe_si%C3%A8cle.jpg |
 | img/b040-piusx.jpg | 40 | piusx | one or more third parties have made copyright claims against Wikimedia Commons in relation to the work from which this is sourced or a purely mechanical reproduction thereof. This may be due to recogn | Public domain | https://commons.wikimedia.org/wiki/File:Pius_X,_by_Ernest_Walter_Histed_(retouched).jpg |
 | img/b041-fremiet.jpg | 41 | fremiet | Marie-Lan Nguyen | CC BY 2.0 fr | https://commons.wikimedia.org/wiki/File:Jeanne_dArc_Fremiet_bureau_directeur_ENC.jpg |
+| img/b042-matejko.jpg | 42 | matejko | Jan Matejko | Public domain | https://commons.wikimedia.org/wiki/File:Jan_Matejko_-_The_Maid_of_Orleans_-_MNK_II-a-383_-_National_Museum_Krak%C3%B3w.jpg |
 | img/b043-chinoncastle.jpg | 43 | chinoncastle | GO69 | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Chinon_(37)_Forteresse_royale_-_01.jpg |
 | img/b044-chinonriver.jpg | 44 | chinonriver | xorge | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:13_Chinon_(32)_(13014833755).jpg |
 | img/b045-stjoanchurch.jpg | 45 | stjoanchurch | Andy Li | CC0 | https://commons.wikimedia.org/wiki/File:Church_of_St_Joan_of_Arc,_Rouen_2025-03-22.jpg |
@@ -52,8 +53,7 @@
 | img/b048-louvre318.jpg | 48 | louvre318 | Vania Teofilo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Egyptian_antiquities_in_the_Louvre,_display_case_in_room_318_(643).jpg |
 | img/b049-aidna.jpg | 49 | ai_dna | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette bes |
 | img/b051-louvre322.jpg | 51 | louvre322 | Vania Teofilo | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Egyptian_antiquities_in_the_Louvre,_Room_322,_display_case_2_(645).jpg |
-| img/b052-c14labb.jpg | 52 | c14labb | division, CSIRO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10606_High_vacuum_apparatus.jpg |
-| img/b053-c14lab.jpg | 53 | c14lab | division, CSIRO | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:CSIRO_ScienceImage_10468_High_vacuum_apparatus_carbon_14.jpg |
+| img/b052-aisem.jpg | 52 | ai_sem | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. A modern laboratory with a scanning electron microscope and a pollen-analysis microscope on a ben |
 | img/b054-etty.jpg | 54 | etty (low resolution source) | William Etty | Public domain | https://commons.wikimedia.org/wiki/File:William_Etty_-_Jeanne_dArc.jpg |
 | img/b056-vanillab.jpg | 56 | vanillab | jlggb | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Vanille.jpg |
 | img/b059-vanillac.jpg | 59 | vanillac | Unknown authorUnknown author | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Photo_Vanilla_pods_1963_-_Touring_Club_Italiano_2.2632.jpg |
@@ -76,7 +76,6 @@
 | img/b090-crignier.jpg | 90 | crignier | Louis Crignier | CC0 | https://commons.wikimedia.org/wiki/File:Jeanne_d%27Arc_en_prison_by_Louis_Crignier,_1824.jpg |
 | img/b092-patrois.jpg | 92 | patrois (low resolution source) | Isidore Patrois | Public domain | https://commons.wikimedia.org/wiki/File:Isidore_Patrois,_Jeanne_d%27Arc_prisonni%C3%A8re_%C3%A0_Compi%C3%A8gne,_1864_(Mus%C3%A9e_des_beaux-arts_d%27Orl%C3%A9ans).jpg |
 | img/b094-aiscales.jpg | 94 | ai_scales | AI illustration (drop-in) | AI-generated (no copyright claimed) | prompt: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a labo |
-| img/b096-lenepveu.jpg | 96 | lenepveu | AgathaNi | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Miniature_panth%C3%A9on_lenepveu.jpg |
 | img/b107-endcardshroud.jpg | 107 | endcard_shroud | Asho History | Asho History's own thumbnail | videos/shroud-of-turin-en/thumbnail.jpg |
 | img/b107-endcardmonk.jpg | 107 | endcard_monk | Asho History | Asho History's own thumbnail | videos/medieval-monastery-day-en/thumbnails/thumb-A-medieval-monastery.jpg |
 

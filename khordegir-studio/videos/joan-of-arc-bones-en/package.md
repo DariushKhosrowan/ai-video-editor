@@ -1,7 +1,7 @@
 # Package · Joan of Arc's Bones: Holy Relic or Egyptian Mummy?
 
 Asho History · debate format (PRINCIPLES.md #26, #36, #37, #38) · playlist **Truth or Legend** (position 1) · slug `joan-of-arc-bones-en`
-107 beats · 1,855 words · ~12:21 at 150 wpm · publish slot: owner's choice (not set) · not Iran-related (no stance, #35 n/a).
+107 beats · 1,849 words · ~12:21 at 150 wpm · publish slot: owner's choice (not set) · not Iran-related (no stance, #35 n/a).
 
 ## 0. TOPIC CHOICE (strategist notes)
 

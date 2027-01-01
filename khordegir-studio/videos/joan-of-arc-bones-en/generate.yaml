@@ -155,10 +155,11 @@ images:
   subject: champion
   commons: File:Jeanne d'Arc - Martin le Franc - le champion des dames.jpg
   crop: blur
-- file: b036-matejko.jpg
+- file: b036-lenepveu.jpg
   beat: 36
-  subject: matejko
-  commons: File:Jan Matejko - The Maid of Orleans - MNK II-a-383 - National Museum Kraków.jpg
+  subject: lenepveu
+  commons: File:Miniature panthéon lenepveu.jpg
+  crop: 0.5
 - file: b037-ailab.jpg
   beat: 37
   subject: ai_lab
@@ -182,6 +183,10 @@ images:
   subject: fremiet
   commons: File:Jeanne dArc Fremiet bureau directeur ENC.jpg
   crop: blur
+- file: b042-matejko.jpg
+  beat: 42
+  subject: matejko
+  commons: File:Jan Matejko - The Maid of Orleans - MNK II-a-383 - National Museum Kraków.jpg
 - file: b043-chinoncastle.jpg
   beat: 43
   subject: chinoncastle
@@ -217,14 +222,11 @@ images:
   beat: 51
   subject: louvre322
   commons: File:Egyptian antiquities in the Louvre, Room 322, display case 2 (645).jpg
-- file: b052-c14labb.jpg
+- file: b052-aisem.jpg
   beat: 52
-  subject: c14labb
-  commons: File:CSIRO ScienceImage 10606 High vacuum apparatus.jpg
-- file: b053-c14lab.jpg
-  beat: 53
-  subject: c14lab
-  commons: File:CSIRO ScienceImage 10468 High vacuum apparatus carbon 14.jpg
+  subject: ai_sem
+  ai: Cinematic still, 16:9. A modern laboratory with a scanning electron microscope and a pollen-analysis microscope on a bench, a monitor showing a grainy
+    micrograph of round pollen grains, cool blue light. No people, no faces, no readable text. Symbolic.
 - file: b054-etty.jpg
   beat: 54
   subject: etty
@@ -321,11 +323,6 @@ images:
   subject: ai_scales
   ai: Cinematic still, 16:9. An antique brass balance scale on a dark table; on one pan a small glass jar, on the other a laboratory vial, dramatic side
     light. No people, no text. Symbolic.
-- file: b096-lenepveu.jpg
-  beat: 96
-  subject: lenepveu
-  commons: File:Miniature panthéon lenepveu.jpg
-  crop: 0.5
 - file: b107-endcardshroud.jpg
   beat: 107
   subject: endcard_shroud

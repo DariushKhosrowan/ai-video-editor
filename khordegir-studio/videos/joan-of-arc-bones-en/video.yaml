@@ -664,7 +664,7 @@ slides:
 - template: viral_podcast
   act: 3
   say: Charlier himself said witch trials were still rare in Joan's century, so real traces of a cat in her fire would not be a coincidence.
-  photo: b036-matejko.jpg
+  photo: b036-lenepveu.jpg
   motion: zoom-in
   text: Not a *coincidence*?
   source: 'NPR, 6 Jan 2007 (Charlier: few witches in the 15th century)'
@@ -763,7 +763,7 @@ slides:
 - template: viral_podcast
   act: 3
   say: That April, Pope Pius the Tenth beatified her, the last step before sainthood.
-  photo: b036-matejko.jpg
+  photo: b042-matejko.jpg
   motion: pan-left
   text: Beatified, *1909*
   source: 'Wikipedia: Joan of Arc (beatified by Pius X in 1909)'
@@ -888,7 +888,7 @@ slides:
 - template: viral_podcast
   act: 4
   say: They used electron microscopes, three kinds of spectrometry and pollen analysis.
-  photo: b052-c14labb.jpg
+  photo: b052-aisem.jpg
   motion: pan-right
   text: Microscopes, spectra, *pollen*
   source: AFP via Daily News Egypt / ABC Science, 5–6 Apr 2007
@@ -905,7 +905,7 @@ slides:
 - template: viral_podcast
   act: 4
   say: First, DNA. It failed. Charlier said the embalming products had destroyed it.
-  photo: b053-c14lab.jpg
+  photo: b049-aidna.jpg
   motion: pan-left
   text: 'DNA: *failed*'
   writer_note: Don't say 'embalming' yet as a reveal; it's his later explanation.
@@ -1238,10 +1238,10 @@ slides:
 - template: stat_counter
   act: 5
   say: The German firm Merck still listed Egyptian mummy in its price list in 1924. Twelve gold marks a kilo.
-  value: '1924'
-  suffix: ''
-  label: Mummy powder still on a price list
-  context: 'E. Merck, Darmstadt: 12 gold marks per kilo'
+  value: '12'
+  suffix: ' gold marks'
+  label: Per kilo of mummy powder, Merck's 1924 price list
+  context: E. Merck, Darmstadt
   image: b069-drugbill.jpg
   source: Merck KGaA corporate history, 'Powdered Mummies Used as Medicine'
   chapter_title: PART 4 · WHO FAKED JOAN?
@@ -1502,7 +1502,7 @@ slides:
 - template: kinetic_text
   act: 6
   say: The believers were right that something extraordinary happened in Rouen. The witness accounts are real.
-  image: b096-lenepveu.jpg
+  image: b036-lenepveu.jpg
   text: Rouen *happened*
   align: start
   subtext: The 1456 testimonies survive

@@ -3,12 +3,12 @@
  "steps": {
   "lic-b001-jarmet": {
    "status": "done",
-   "started": 1798832917.4933243,
+   "started": 1798833452.490841,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "425e5431e4a7ee3aacb1",
    "outputs": {
@@ -21,8 +21,8 @@
     "licence": "CC0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Apothecary_Jar_MET_DP245577.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.5694146,
-   "seconds": 0.05,
+   "finished": 1798833452.5635576,
+   "seconds": 0.03,
    "cached": true,
    "sig": "a1ae21f47c05cd06a309"
   },
@@ -58,12 +58,12 @@
   },
   "lic-b003-vigilesrouen": {
    "status": "done",
-   "started": 1798832917.5197527,
+   "started": 1798833452.504465,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "03fc2bc81c3c34a9a39d",
    "outputs": {
@@ -76,8 +76,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Jeanne_d%27Arc_sur_la_place_du_Vieux-March%C3%A9_%C3%A0_Rouen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.601896,
-   "seconds": 0.04,
+   "finished": 1798833452.5773654,
+   "seconds": 0.07,
    "cached": true,
    "sig": "88ea27c75a90e844ce37"
   },
@@ -3288,28 +3288,28 @@
   },
   "licences": {
    "status": "done",
-   "started": 1798832922.9825633,
+   "started": 1798833454.7049873,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "09a3a676b0c11496ff01",
+   "fingerprint": "d9216b9752bdcc6b8755",
    "outputs": {
     "md": {
-     "size": 14900,
-     "hash": "3c31697a81f25d6859c1"
+     "size": 14800,
+     "hash": "6f1f16c90191fac585b1"
     }
    },
    "result": {
-    "rows": 73,
+    "rows": 72,
     "missing": []
    },
-   "finished": 1798832923.018427,
-   "seconds": 0.04,
+   "finished": 1798833454.7355182,
+   "seconds": 0.03,
    "cached": false,
-   "sig": "a787f406367328258053"
+   "sig": "fac23c922d5fecffc4cc"
   },
   "lic-b081-ermite": {
    "status": "done",
@@ -3397,12 +3397,12 @@
   },
   "lic-b006-vanilla": {
    "status": "done",
-   "started": 1798832917.5368445,
+   "started": 1798833452.5220165,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f0cd1dbddc4f8ba8ae40",
    "outputs": {
@@ -3415,8 +3415,8 @@
     "licence": "CC BY-SA 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Vanilla_beans.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.614375,
-   "seconds": 0.03,
+   "finished": 1798833452.5919554,
+   "seconds": 0.05,
    "cached": true,
    "sig": "170a37f0643b9a89917d"
   },
@@ -3772,12 +3772,12 @@
   },
   "lic-b015-coronation": {
    "status": "done",
-   "started": 1798832917.7995226,
+   "started": 1798833452.801394,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "1f2e22a268813ede83a3",
    "outputs": {
@@ -3790,8 +3790,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/05/BNF_NAF_4811%2C_folio_55_verso_-_couronnement_de_Charles_VII.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.8569598,
-   "seconds": 0.02,
+   "finished": 1798833452.870888,
+   "seconds": 0.04,
    "cached": true,
    "sig": "e642f3e45d2557372287"
   },
@@ -3884,12 +3884,12 @@
   },
   "lic-b016-compiegne": {
    "status": "done",
-   "started": 1798832917.8123145,
+   "started": 1798833452.8428876,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "2c19cbd4a647a008da3e",
    "outputs": {
@@ -3902,7 +3902,7 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Vigiles_de_Charles_VII%2C_fol._70r%2C_prise_de_Jeanne_d%27Arc_%C3%A0_Compi%C3%A8gne.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.0005822,
+   "finished": 1798833452.9004529,
    "seconds": 0.04,
    "cached": true,
    "sig": "6a559d132963f198aa17"
@@ -3938,12 +3938,12 @@
   },
   "lic-b017-cauchon": {
    "status": "done",
-   "started": 1798832917.871705,
+   "started": 1798833452.8561723,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "812da22ae0b4f8029d61",
    "outputs": {
@@ -3956,8 +3956,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/17/BNF_Latin_5969%2C_folio_1_-_Jeanne_d%27Arc_et_Cauchon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.0571342,
-   "seconds": 0.15,
+   "finished": 1798833452.9170923,
+   "seconds": 0.03,
    "cached": true,
    "sig": "f3040eb9aa1a5eebfb40"
   },
@@ -3992,12 +3992,12 @@
   },
   "lic-b018-bucher": {
    "status": "done",
-   "started": 1798832918.0129979,
+   "started": 1798833452.8874056,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "c1bc21fee3d14ac4fb76",
    "outputs": {
@@ -4010,19 +4010,19 @@
     "licence": "CC BY-SA 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Le_bucher_-_place_du_vieux_march%C3%A9%2C_Rouen_2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.086684,
-   "seconds": 0.05,
+   "finished": 1798833452.9433553,
+   "seconds": 0.03,
    "cached": true,
    "sig": "ecd08544d8ffba401ede"
   },
   "lic-b019-stilkeb": {
    "status": "done",
-   "started": 1798832918.0255876,
+   "started": 1798833452.9303453,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "8d24bfd3bc14e079a7be",
    "outputs": {
@@ -4035,8 +4035,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/f/f1/Hermann_Anton_Stilke_oan_of_Arc.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.1142771,
-   "seconds": 0.06,
+   "finished": 1798833453.0127335,
+   "seconds": 0.04,
    "cached": true,
    "sig": "6113f32d9902adf41d7b"
   },
@@ -4071,12 +4071,12 @@
   },
   "lic-b020-revoil": {
    "status": "done",
-   "started": 1798832918.0730395,
+   "started": 1798833452.9572153,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "006bedcaaa2e8390da02",
    "outputs": {
@@ -4089,8 +4089,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/8/81/Jeanne_d%27arc_prisonni%C3%A8re_%C3%A0_Rouen-Pierre_R%C3%A9voil-MBA_Lyon_2014.jpeg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.1387627,
-   "seconds": 0.04,
+   "finished": 1798833453.0245328,
+   "seconds": 0.05,
    "cached": true,
    "sig": "38ad3d726647638f6669"
   },
@@ -4125,12 +4125,12 @@
   },
   "lic-b021-motte": {
    "status": "done",
-   "started": 1798832918.0998735,
+   "started": 1798833452.9858303,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ac3b73a54e9f02f98382",
    "outputs": {
@@ -4143,7 +4143,7 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/7/79/Henri-Paul_Motte_-_Les_yeux_de_Cauchon_1907.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.1706398,
+   "finished": 1798833453.0468726,
    "seconds": 0.04,
    "cached": true,
    "sig": "e2c6deff3742ca3eb5c6"
@@ -4209,12 +4209,12 @@
   },
   "lic-b023-plaque": {
    "status": "done",
-   "started": 1798832918.126376,
+   "started": 1798833452.9998527,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "276f57cbf4bc2f195128",
    "outputs": {
@@ -4227,8 +4227,8 @@
     "licence": "CC BY-SA 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Plaque_Jeanne_Arc_Place_Vieux_March%C3%A9_-_Rouen_%28FR76%29_-_2021-11-14_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.1826603,
-   "seconds": 0.03,
+   "finished": 1798833453.07276,
+   "seconds": 0.04,
    "cached": true,
    "sig": "0f4b331c4ecfb58a65cd"
   },
@@ -4263,12 +4263,12 @@
   },
   "lic-b024-canon1920": {
    "status": "done",
-   "started": 1798832918.1516004,
+   "started": 1798833453.0606868,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f4e67e4709d5ab2781d2",
    "outputs": {
@@ -4281,8 +4281,8 @@
     "licence": "Public domain",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/16-5-20%2C_f%C3%AAte_de_Jeanne_d%27Arc_%C3%A0_Londres_%28procession_en_l%27honneur_de_sa_canonisation%29_-_btv1b53037140k.jpg/3840px-16-5-20%2C_f%C3%AAte_de_Jeanne_d%27Arc_%C3%A0_Londres_%28procession_en_l%27honneur_de_sa_canonisation%29_-_btv1b53037140k.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.2208152,
-   "seconds": 0.04,
+   "finished": 1798833453.1442158,
+   "seconds": 0.05,
    "cached": true,
    "sig": "c47e1763225299cc6d94"
   },
@@ -4317,12 +4317,12 @@
   },
   "lic-b025-vitraux": {
    "status": "done",
-   "started": 1798832918.1974304,
+   "started": 1798833453.1014116,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f22f1e61a53738a47281",
    "outputs": {
@@ -4335,8 +4335,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/Projets_de_vitraux_repr%C3%A9sentant_la_vie_de_Jeanne_d%27Arc_pour_la_cath%C3%A9drale_d%27Orl%C3%A9ans_-_Archives_nationales_%28France%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.2519832,
-   "seconds": 0.04,
+   "finished": 1798833453.1709116,
+   "seconds": 0.05,
    "cached": true,
    "sig": "f9d732e44e154c4f0d1a"
   },
@@ -4429,12 +4429,12 @@
   },
   "lic-b026-rogo": {
    "status": "done",
-   "started": 1798832918.208649,
+   "started": 1798833453.115024,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "31eaa978d82489cc747f",
    "outputs": {
@@ -4447,19 +4447,19 @@
     "licence": "CC BY 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Punto_del_rogo_di_Giovanna_d%27Arco_-_30_maggio_1431_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.2990365,
-   "seconds": 0.04,
+   "finished": 1798833453.19823,
+   "seconds": 0.05,
    "cached": true,
    "sig": "0ab7b0368153be1b43f9"
   },
   "lic-b027-temple1863": {
    "status": "done",
-   "started": 1798832918.2391052,
+   "started": 1798833453.1570373,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "22eaab477e551cdbdc65",
    "outputs": {
@@ -4472,19 +4472,19 @@
     "licence": "Public domain",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Boulevart_%28sic%29_du_Temple_-_Entr%C3%A9e_de_la_rue_du_Temple%2C_1863_-_estampe_-_APM_%28Pot%C3%A9mont%29_-_btv1b8457538s.jpg/3840px-Boulevart_%28sic%29_du_Temple_-_Entr%C3%A9e_de_la_rue_du_Temple%2C_1863_-_estampe_-_APM_%28Pot%C3%A9mont%29_-_btv1b8457538s.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.3244872,
-   "seconds": 0.06,
+   "finished": 1798833453.2246835,
+   "seconds": 0.04,
    "cached": true,
    "sig": "d3782b56841b0ea7977e"
   },
   "lic-b028-squaretemple": {
    "status": "done",
-   "started": 1798832918.285074,
+   "started": 1798833453.1845396,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f1a2e0ca53b8172bd38b",
    "outputs": {
@@ -4497,8 +4497,8 @@
     "licence": "Public domain",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Square_du_Temple%2C_1881.jpg/3840px-Square_du_Temple%2C_1881.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.3497047,
-   "seconds": 0.03,
+   "finished": 1798833453.2633822,
+   "seconds": 0.04,
    "cached": true,
    "sig": "e66394a082196ee9eb09"
   },
@@ -4533,12 +4533,12 @@
   },
   "lic-b030-albarello": {
    "status": "done",
-   "started": 1798832918.313083,
+   "started": 1798833453.2107615,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f051827b7d2a6c4215f9",
    "outputs": {
@@ -4551,19 +4551,19 @@
     "licence": "CC BY 4.0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Albarello_drug_jar_used_to_store_badger_fat%2C_Italy%2C_1585_Wellcome_L0057151.jpg/3840px-Albarello_drug_jar_used_to_store_badger_fat%2C_Italy%2C_1585_Wellcome_L0057151.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.377971,
-   "seconds": 0.02,
+   "finished": 1798833453.3052826,
+   "seconds": 0.04,
    "cached": true,
    "sig": "dc40c06d59fea961b040"
   },
   "lic-b031-signature": {
    "status": "done",
-   "started": 1798832918.3663328,
+   "started": 1798833453.2384126,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "5fc3791e829a7f331ccc",
    "outputs": {
@@ -4576,7 +4576,7 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Jeanne_d%27arc_signature_28_mars_1430.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.4333735,
+   "finished": 1798833453.3195345,
    "seconds": 0.05,
    "cached": true,
    "sig": "d6f651eb8d1e60e63cbe"
@@ -4641,12 +4641,12 @@
   },
   "lic-b032-lettre": {
    "status": "done",
-   "started": 1798832918.406671,
+   "started": 1798833453.2777383,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ad77dc2995ea47e9f26c",
    "outputs": {
@@ -4659,8 +4659,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Lettre_de_Jeanne_d%27Arc_-_Archives_nationales_%28France%29_-_AB-XIX-3556.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.4652498,
-   "seconds": 0.04,
+   "finished": 1798833453.3604734,
+   "seconds": 0.05,
    "cached": true,
    "sig": "70fed63d6c44b2b49f05"
   },
@@ -4724,12 +4724,12 @@
   },
   "lic-b034-catmummyb": {
    "status": "done",
-   "started": 1798832918.4188912,
+   "started": 1798833453.3472927,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "457f3b5e130e369dcd3b",
    "outputs": {
@@ -4742,19 +4742,19 @@
     "licence": "CC BY 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/9/98/Mummy-cat-senkenberg_hg.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.5102997,
+   "finished": 1798833453.4355881,
    "seconds": 0.04,
    "cached": true,
    "sig": "4b066ef14bd6e356191f"
   },
   "lic-b035-champion": {
    "status": "done",
-   "started": 1798832918.4528515,
+   "started": 1798833453.3743703,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "785fb76e75b3bbe571b9",
    "outputs": {
@@ -4767,8 +4767,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Jeanne_d%27Arc_-_Martin_le_Franc_-_le_champion_des_dames.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.5380151,
-   "seconds": 0.05,
+   "finished": 1798833453.4560025,
+   "seconds": 0.07,
    "cached": true,
    "sig": "3b4f2564d062d6616290"
   },
@@ -4858,12 +4858,12 @@
   },
   "lic-b038-chinontown": {
    "status": "done",
-   "started": 1798832918.5246596,
+   "started": 1798833453.4204156,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "5d4ce1739a79429e1544",
    "outputs": {
@@ -4876,8 +4876,8 @@
     "licence": "CC BY 2.0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Chinon_%28Indre-et-Loire%29_%2823579377924%29.jpg/3840px-Chinon_%28Indre-et-Loire%29_%2823579377924%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.598794,
-   "seconds": 0.04,
+   "finished": 1798833453.4712274,
+   "seconds": 0.03,
    "cached": true,
    "sig": "1ad76c81f2a29f271eff"
   },
@@ -4970,12 +4970,12 @@
   },
   "lic-b039-robida": {
    "status": "done",
-   "started": 1798832918.5537045,
+   "started": 1798833453.4846706,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "73f31e68a5fdc4dfbad2",
    "outputs": {
@@ -4988,19 +4988,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/3/32/Albert_Robida_-_Chinon_au_XVe_si%C3%A8cle.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.615542,
-   "seconds": 0.03,
+   "finished": 1798833453.5277681,
+   "seconds": 0.04,
    "cached": true,
    "sig": "a679ee773b6d179a1364"
   },
   "lic-b040-piusx": {
    "status": "done",
-   "started": 1798832918.5856578,
+   "started": 1798833453.498731,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "7ed4056bc5263d7513da",
    "outputs": {
@@ -5013,8 +5013,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/Pius_X%2C_by_Ernest_Walter_Histed_%28retouched%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.6661365,
-   "seconds": 0.05,
+   "finished": 1798833453.544032,
+   "seconds": 0.04,
    "cached": true,
    "sig": "ec7509a7b82c0ec037de"
   },
@@ -5049,12 +5049,12 @@
   },
   "lic-b041-fremiet": {
    "status": "done",
-   "started": 1798832918.6352127,
+   "started": 1798833453.5130777,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "02a3ed799a0956fe4d9d",
    "outputs": {
@@ -5067,19 +5067,19 @@
     "licence": "CC BY 2.0 fr",
     "url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Jeanne_dArc_Fremiet_bureau_directeur_ENC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.702145,
+   "finished": 1798833453.574129,
    "seconds": 0.04,
    "cached": true,
    "sig": "08dafa2e60a90aa7ccf9"
   },
   "lic-b043-chinoncastle": {
    "status": "done",
-   "started": 1798832918.6501281,
+   "started": 1798833453.5889106,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "24b7bb46c227f4d14221",
    "outputs": {
@@ -5092,8 +5092,8 @@
     "licence": "CC BY 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Chinon_%2837%29_Forteresse_royale_-_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.7303145,
-   "seconds": 0.04,
+   "finished": 1798833453.6232762,
+   "seconds": 0.03,
    "cached": true,
    "sig": "fca4a3ad0410d05a9c97"
   },
@@ -5157,12 +5157,12 @@
   },
   "lic-b044-chinonriver": {
    "status": "done",
-   "started": 1798832918.680075,
+   "started": 1798833453.6029713,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "67c8f5b328df920ca976",
    "outputs": {
@@ -5175,8 +5175,8 @@
     "licence": "CC BY-SA 2.0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/13_Chinon_%2832%29_%2813014833755%29.jpg/3840px-13_Chinon_%2832%29_%2813014833755%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.763432,
-   "seconds": 0.05,
+   "finished": 1798833453.6489918,
+   "seconds": 0.04,
    "cached": true,
    "sig": "ec5f48b9a65aea0f35f7"
   },
@@ -5240,12 +5240,12 @@
   },
   "lic-b045-stjoanchurch": {
    "status": "done",
-   "started": 1798832918.7168202,
+   "started": 1798833453.6627746,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "5d1b64368f73e7ecc0e4",
    "outputs": {
@@ -5258,7 +5258,7 @@
     "licence": "CC0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Church_of_St_Joan_of_Arc%2C_Rouen_2025-03-22.jpg/3840px-Church_of_St_Joan_of_Arc%2C_Rouen_2025-03-22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832918.8000224,
+   "finished": 1798833453.6994343,
    "seconds": 0.04,
    "cached": true,
    "sig": "9d7199d626cce1dafe71"
@@ -5325,12 +5325,12 @@
   },
   "lic-b048-louvre318": {
    "status": "done",
-   "started": 1798832918.7500188,
+   "started": 1798833453.6812236,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ebab9a68f6b6986a3b97",
    "outputs": {
@@ -5343,8 +5343,8 @@
     "licence": "CC BY-SA 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Egyptian_antiquities_in_the_Louvre%2C_display_case_in_room_318_%28643%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.815104,
-   "seconds": 0.04,
+   "finished": 1798833453.7176185,
+   "seconds": 0.03,
    "cached": true,
    "sig": "da56591cb66c238082fc"
   },
@@ -5380,12 +5380,12 @@
   },
   "lic-b051-louvre322": {
    "status": "done",
-   "started": 1798832918.7836418,
+   "started": 1798833453.7308896,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ceb90e6820a8abfbfe58",
    "outputs": {
@@ -5398,7 +5398,7 @@
     "licence": "CC BY-SA 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Egyptian_antiquities_in_the_Louvre%2C_Room_322%2C_display_case_2_%28645%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.8577907,
+   "finished": 1798833453.775593,
    "seconds": 0.04,
    "cached": true,
    "sig": "fa50d7749cc7f334e05b"
@@ -5546,12 +5546,12 @@
   },
   "lic-b054-etty": {
    "status": "done",
-   "started": 1798832918.87271,
+   "started": 1798833453.7970273,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "4c5242f95029cf1666bc",
    "outputs": {
@@ -5564,19 +5564,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/William_Etty_-_Jeanne_dArc.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832918.9590983,
-   "seconds": 0.04,
+   "finished": 1798833453.8129547,
+   "seconds": 0.02,
    "cached": true,
    "sig": "f5467d2da2eed60ca9d2"
   },
   "lic-b056-vanillab": {
    "status": "done",
-   "started": 1798832919.0628734,
+   "started": 1798833453.8295429,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "401857ef2944ca617df8",
    "outputs": {
@@ -5589,8 +5589,8 @@
     "licence": "CC BY-SA 2.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Vanille.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.121186,
-   "seconds": 0.06,
+   "finished": 1798833453.8537402,
+   "seconds": 0.02,
    "cached": true,
    "sig": "49931953ae852600217e"
   },
@@ -5683,12 +5683,12 @@
   },
   "lic-b059-vanillac": {
    "status": "done",
-   "started": 1798832919.0860386,
+   "started": 1798833453.888917,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "e73456eca65ed51703e9",
    "outputs": {
@@ -5701,19 +5701,19 @@
     "licence": "CC BY-SA 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/Photo_Vanilla_pods_1963_-_Touring_Club_Italiano_2.2632.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.1550164,
-   "seconds": 0.05,
+   "finished": 1798833453.920274,
+   "seconds": 0.03,
    "cached": true,
    "sig": "edc9f38da331396fa4d9"
   },
   "lic-b062-animalmummiesb": {
    "status": "done",
-   "started": 1798832919.1363416,
+   "started": 1798833453.9044569,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "b17c4e8d852377024763",
    "outputs": {
@@ -5726,7 +5726,7 @@
     "licence": "CC0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Ancient_Egypt_Animal_Mummies_%2828137884180%29.jpg/3840px-Ancient_Egypt_Animal_Mummies_%2828137884180%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832919.1868777,
+   "finished": 1798833453.933536,
    "seconds": 0.03,
    "cached": true,
    "sig": "c9f4fab418a8c511bc0e"
@@ -5762,12 +5762,12 @@
   },
   "lic-b063-resin": {
    "status": "done",
-   "started": 1798832919.2844863,
+   "started": 1798833453.9455826,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "627b5d66260484fb7a89",
    "outputs": {
@@ -5780,8 +5780,8 @@
     "licence": "CC BY 2.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/Pine_resin.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.34809,
-   "seconds": 0.05,
+   "finished": 1798833453.9733558,
+   "seconds": 0.03,
    "cached": true,
    "sig": "aba71b5816e5f632eced"
   },
@@ -5816,12 +5816,12 @@
   },
   "lic-b063-bitumen": {
    "status": "done",
-   "started": 1798832919.3349447,
+   "started": 1798833453.9590364,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f50e26f313aa4e268a7d",
    "outputs": {
@@ -5834,19 +5834,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/28/Bitumen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.4286044,
-   "seconds": 0.04,
+   "finished": 1798833453.9896655,
+   "seconds": 0.03,
    "cached": true,
    "sig": "cecfef11c87f826cef68"
   },
   "lic-b063-malachite": {
    "status": "done",
-   "started": 1798832919.384878,
+   "started": 1798833454.0016742,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "1f9716d90016422b2772",
    "outputs": {
@@ -5859,8 +5859,8 @@
     "licence": "CC BY-SA 3.0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Malachite_Kolwezi_Katanga_Congo.jpg/3840px-Malachite_Kolwezi_Katanga_Congo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832919.457474,
-   "seconds": 0.04,
+   "finished": 1798833454.0514002,
+   "seconds": 0.05,
    "cached": true,
    "sig": "ec13bdaca7b6beba94ca"
   },
@@ -5924,12 +5924,12 @@
   },
   "lic-b064-pollen": {
    "status": "done",
-   "started": 1798832919.4416122,
+   "started": 1798833454.0150921,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "af8914336b606d737013",
    "outputs": {
@@ -5942,19 +5942,19 @@
     "licence": "CC BY 2.5",
     "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Pinus_pollen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.5313785,
-   "seconds": 0.06,
+   "finished": 1798833454.0798495,
+   "seconds": 0.05,
    "cached": true,
    "sig": "9657e623166b09d5c23d"
   },
   "lic-b065-animalmummies": {
    "status": "done",
-   "started": 1798832919.546194,
+   "started": 1798833454.1044765,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "98e54712f2ef948283ec",
    "outputs": {
@@ -5967,7 +5967,7 @@
     "licence": "CC0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Ancient_Egypt_Animal_Mummies_%2827803888264%29.jpg/3840px-Ancient_Egypt_Animal_Mummies_%2827803888264%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832919.6378586,
+   "finished": 1798833454.1398876,
    "seconds": 0.04,
    "cached": true,
    "sig": "9333865c4fad2726003e"
@@ -6057,12 +6057,12 @@
   },
   "lic-b067-catmummy": {
    "status": "done",
-   "started": 1798832919.6511767,
+   "started": 1798833454.1817493,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "404ccb53acac23526ba4",
    "outputs": {
@@ -6075,7 +6075,7 @@
     "licence": "CC BY-SA 3.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Cat_mummy.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832919.710491,
+   "finished": 1798833454.2394469,
    "seconds": 0.04,
    "cached": true,
    "sig": "cceab09be1d4fa888743"
@@ -6911,12 +6911,12 @@
   },
   "lic-b008-stilke": {
    "status": "done",
-   "started": 1798832917.5530882,
+   "started": 1798833452.536721,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "66e61a806c834fb9849b",
    "outputs": {
@@ -6929,19 +6929,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/7/76/Stilke_Hermann_Anton_-_Joan_of_Arc%27s_Death_at_the_Stake.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.6324177,
-   "seconds": 0.03,
+   "finished": 1798833452.6223984,
+   "seconds": 0.05,
    "cached": true,
    "sig": "ab98b111cab84b30bc01"
   },
   "lic-b008-bmmummy": {
    "status": "done",
-   "started": 1798832917.6600645,
+   "started": 1798833452.6053267,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "2646e0ca754fd1be6680",
    "outputs": {
@@ -6954,8 +6954,8 @@
     "licence": "CC BY-SA 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Mummy_in_the_British_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.7210045,
-   "seconds": 0.05,
+   "finished": 1798833452.666635,
+   "seconds": 0.04,
    "cached": true,
    "sig": "56a60a6fb5ee7941c34b"
   },
@@ -6991,12 +6991,12 @@
   },
   "lic-b010-vieuxmarche": {
    "status": "done",
-   "started": 1798832917.679016,
+   "started": 1798833452.636978,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "56f02d6f779ab03353f1",
    "outputs": {
@@ -7009,19 +7009,19 @@
     "licence": "CC BY-SA 4.0",
     "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Place_du_Vieux-March%C3%A9%2C_Rouen.jpg/3840px-Place_du_Vieux-March%C3%A9%2C_Rouen.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
    },
-   "finished": 1798832917.7340293,
+   "finished": 1798833452.710266,
    "seconds": 0.04,
    "cached": true,
    "sig": "5db4a79a37cec2231a56"
   },
   "lic-b011-joanmini": {
    "status": "done",
-   "started": 1798832917.6933742,
+   "started": 1798833452.6513069,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "beb599cafe19ef442191",
    "outputs": {
@@ -7034,8 +7034,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Joan_of_Arc_miniature_graded.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.746863,
-   "seconds": 0.04,
+   "finished": 1798833452.7434764,
+   "seconds": 0.05,
    "cached": true,
    "sig": "f334739f8deb0e76d640"
   },
@@ -7157,12 +7157,12 @@
   },
   "lic-b012-fauquembergue": {
    "status": "done",
-   "started": 1798832917.707032,
+   "started": 1798833452.694393,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "e14019afa3737b6686f8",
    "outputs": {
@@ -7175,19 +7175,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Joan_Parliament_of_Paris.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.7740116,
-   "seconds": 0.04,
+   "finished": 1798833452.7874563,
+   "seconds": 0.05,
    "cached": true,
    "sig": "ae92eb58aa91e1549b22"
   },
   "lic-b013-chinonled": {
    "status": "done",
-   "started": 1798832917.7623498,
+   "started": 1798833452.730156,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "0b53df701c85a0122e55",
    "outputs": {
@@ -7200,8 +7200,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Vigiles_de_Charles_VII%2C_fol._55v%2C_Jeanne_d%27Arc_conduite_%C3%A0_Chinon.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.8260674,
-   "seconds": 0.03,
+   "finished": 1798833452.8148088,
+   "seconds": 0.04,
    "cached": true,
    "sig": "4d591a7edee931451895"
   },
@@ -10317,12 +10317,12 @@
   },
   "lic-b014-horseback": {
    "status": "done",
-   "started": 1798832917.7875576,
+   "started": 1798833452.7581832,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "f674a616bcdd7f70458b",
    "outputs": {
@@ -10335,8 +10335,8 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Joan_of_Arc_on_horseback.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832917.8397267,
-   "seconds": 0.03,
+   "finished": 1798833452.8305035,
+   "seconds": 0.05,
    "cached": true,
    "sig": "8b39ad28c2a2756119d0"
   },
@@ -10425,12 +10425,12 @@
   },
   "lic-b066-ermite": {
    "status": "done",
-   "started": 1798832919.6086032,
+   "started": 1798833454.1209524,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "8a772940eb6e79732408",
    "outputs": {
@@ -10443,19 +10443,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Jeanne_d%27Arc_consultant_l%27ermite_de_Vaucouleurs_sur_la_mission_qu%27elle_doit_accomplir_%28Louvre%2C_INV_7479%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832920.259308,
-   "seconds": 0.65,
-   "cached": false,
+   "finished": 1798833454.1624424,
+   "seconds": 0.03,
+   "cached": true,
    "sig": "f4d552870c4499183cb0"
   },
   "lic-b069-drugbill": {
    "status": "done",
-   "started": 1798832919.6968853,
+   "started": 1798833454.2021525,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ff2c6c69f6405ce97b19",
    "outputs": {
@@ -10468,19 +10468,19 @@
     "licence": "CC BY 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/a/a2/A_bill_from_Maison_Centrale_de_Droguerie%2C_Paris_Wellcome_L0040450.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832920.3940265,
-   "seconds": 0.6,
-   "cached": false,
+   "finished": 1798833454.2911375,
+   "seconds": 0.05,
+   "cached": true,
    "sig": "ab2b892ef51d417bfbf7"
   },
   "lic-b072-jarwall": {
    "status": "done",
-   "started": 1798832919.7652073,
+   "started": 1798833454.3172503,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "9d6141a76f36067ebca5",
    "outputs": {
@@ -10493,9 +10493,9 @@
     "licence": "CC BY 4.0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/A_long_wall_in_a_room_with_decorated_pharmacy_jars_on_shelve_Wellcome_V0029792.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832920.4158354,
-   "seconds": 0.58,
-   "cached": false,
+   "finished": 1798833454.375152,
+   "seconds": 0.06,
+   "cached": true,
    "sig": "bc3bb24fd789f568fcaa"
   },
   "ai-b073-aimumia": {
@@ -10530,12 +10530,12 @@
   },
   "lic-b079-scheffer": {
    "status": "done",
-   "started": 1798832919.9363213,
+   "started": 1798833454.33099,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "03ed6c6cbc8169df57f4",
    "outputs": {
@@ -10548,9 +10548,9 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Ary_Scheffer_-_De_intocht_van_Jeanne_d%27_Arc_en_Karel_VII_in_Reims_-_DM-S-78_-_Dordrechts_Museum.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832920.5396001,
-   "seconds": 0.6,
-   "cached": false,
+   "finished": 1798833454.4059145,
+   "seconds": 0.07,
+   "cached": true,
    "sig": "4dfb3f0c5286f3300ffe"
   },
   "img-b066-ermite": {
@@ -10671,12 +10671,12 @@
   },
   "lic-b080-dupanloup": {
    "status": "done",
-   "started": 1798832920.6761131,
+   "started": 1798833454.4441102,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "a33901beb02240954dd7",
    "outputs": {
@@ -10689,9 +10689,9 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/0/00/Portrait_of_Bishop_F%C3%A9lix_Dupanloup.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832921.2712975,
-   "seconds": 0.6,
-   "cached": false,
+   "finished": 1798833454.5128179,
+   "seconds": 0.06,
+   "cached": true,
    "sig": "9efaaf0e7c35ec4674c0"
   },
   "ai-b083-ailedger": {
@@ -10726,12 +10726,12 @@
   },
   "lic-b084-catmummyc": {
    "status": "done",
-   "started": 1798832920.9052095,
+   "started": 1798833454.4617496,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "4a17427c17e43aab2497",
    "outputs": {
@@ -10744,19 +10744,19 @@
     "licence": "CC0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Cloppenburg_Katzenmumie.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832921.50866,
-   "seconds": 0.6,
-   "cached": false,
+   "finished": 1798833454.496518,
+   "seconds": 0.03,
+   "cached": true,
    "sig": "0df6703e11f5ed91eb19"
   },
   "lic-b089-benedict": {
    "status": "done",
-   "started": 1798832920.9245927,
+   "started": 1798833454.5546772,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "1d64040c47277a0e278b",
    "outputs": {
@@ -10769,19 +10769,19 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Pope_Benedict_XV.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832921.5225382,
-   "seconds": 0.6,
-   "cached": false,
+   "finished": 1798833454.5993042,
+   "seconds": 0.04,
+   "cached": true,
    "sig": "f12925731d96da3c3df4"
   },
   "lic-b090-crignier": {
    "status": "done",
-   "started": 1798832920.9940042,
+   "started": 1798833454.5691302,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "ff0fd28f441c0cb2cd95",
    "outputs": {
@@ -10794,9 +10794,9 @@
     "licence": "CC0",
     "url": "https://upload.wikimedia.org/wikipedia/commons/6/65/Jeanne_d%27Arc_en_prison_by_Louis_Crignier%2C_1824.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832921.6034532,
-   "seconds": 0.61,
-   "cached": false,
+   "finished": 1798833454.6145787,
+   "seconds": 0.04,
+   "cached": true,
    "sig": "daa44b3d4959896655f3"
   },
   "img-b080-dupanloup": {
@@ -10888,12 +10888,12 @@
   },
   "lic-b092-patrois": {
    "status": "done",
-   "started": 1798832921.6428633,
+   "started": 1798833454.584116,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
    "fingerprint": "651c0dcbbf79510d4610",
    "outputs": {
@@ -10906,9 +10906,9 @@
     "licence": "Public domain",
     "url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Isidore_Patrois%2C_Jeanne_d%27Arc_prisonni%C3%A8re_%C3%A0_Compi%C3%A8gne%2C_1864_%28Mus%C3%A9e_des_beaux-arts_d%27Orl%C3%A9ans%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
    },
-   "finished": 1798832922.2915986,
-   "seconds": 0.64,
-   "cached": false,
+   "finished": 1798833454.629911,
+   "seconds": 0.04,
+   "cached": true,
    "sig": "1753835f001f179e5997"
   },
   "img-b090-crignier": {
@@ -11110,6 +11110,144 @@
    "seconds": 0.2,
    "cached": false,
    "sig": "d393e9df0da5bb2f416d"
+  },
+  "lic-b036-lenepveu": {
+   "status": "done",
+   "started": 1798833453.3899047,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "c4ba607907aa755ea5f9",
+   "outputs": {
+    "json": {
+     "size": 684,
+     "hash": "a9585effd1792b1e44da"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Miniature_panth%C3%A9on_lenepveu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798833454.036013,
+   "seconds": 0.65,
+   "cached": false,
+   "sig": "327d9c31aa7bb5781e14"
+  },
+  "lic-b042-matejko": {
+   "status": "done",
+   "started": 1798833453.559328,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "abdd6d19b327b842b5e4",
+   "outputs": {
+    "json": {
+     "size": 1019,
+     "hash": "73ed5e7641cd09cf6e80"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Jan_Matejko_-_The_Maid_of_Orleans_-_MNK_II-a-383_-_National_Museum_Krak%C3%B3w.jpg/3840px-Jan_Matejko_-_The_Maid_of_Orleans_-_MNK_II-a-383_-_National_Museum_Krak%C3%B3w.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798833454.2227793,
+   "seconds": 0.64,
+   "cached": false,
+   "sig": "1a84b12d7b8dc01d7aa3"
+  },
+  "ai-b052-aisem": {
+   "status": "done",
+   "started": 1798833453.7458725,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "3870a41db4dd1ee98abd",
+   "outputs": {
+    "img": {
+     "size": 406604,
+     "hash": "8c1f4aa751d6e9ab370e"
+    }
+   },
+   "result": {
+    "source_size": [
+     1376,
+     768
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798833453.8741162,
+   "seconds": 0.13,
+   "cached": false,
+   "sig": "4259bf4052d5c17b2b9d"
+  },
+  "img-b036-lenepveu": {
+   "status": "done",
+   "started": 1798833454.091755,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "89a0186ee70a0da4e951",
+   "outputs": {
+    "img": {
+     "size": 452172,
+     "hash": "532177efcd91de7c7d56"
+    }
+   },
+   "result": {
+    "source_size": [
+     3429,
+     2261
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798833454.4773898,
+   "seconds": 0.37,
+   "cached": false,
+   "sig": "8a3377f4b37f0295a234"
+  },
+  "img-b042-matejko": {
+   "status": "done",
+   "started": 1798833454.2759376,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "05609841e1c96b49d7b8",
+   "outputs": {
+    "img": {
+     "size": 727674,
+     "hash": "f1fc12cd88bcbb0b1bd7"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2502
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798833454.6883662,
+   "seconds": 0.41,
+   "cached": false,
+   "sig": "d12385f35c42e42d857a"
   }
  },
  "created": 1798832553.6371243,
@@ -11124,7 +11262,7 @@
  "meta": {
   "project": "/workspace/work/kh-joan/khordegir-studio/videos/joan-of-arc-bones-en"
  },
- "updated": 1798833002.6583695,
+ "updated": 1798833454.7501688,
  "order": [
   "lic-b001-jarmet",
   "img-b001-jarmet",
@@ -11186,8 +11324,8 @@
   "img-b034-catmummyb",
   "lic-b035-champion",
   "img-b035-champion",
-  "lic-b036-matejko",
-  "img-b036-matejko",
+  "lic-b036-lenepveu",
+  "img-b036-lenepveu",
   "ai-b037-ailab",
   "lic-b038-chinontown",
   "img-b038-chinontown",
@@ -11197,6 +11335,8 @@
   "img-b040-piusx",
   "lic-b041-fremiet",
   "img-b041-fremiet",
+  "lic-b042-matejko",
+  "img-b042-matejko",
   "lic-b043-chinoncastle",
   "img-b043-chinoncastle",
   "lic-b044-chinonriver",
@@ -11210,10 +11350,7 @@
   "ai-b049-aidna",
   "lic-b051-louvre322",
   "img-b051-louvre322",
-  "lic-b052-c14labb",
-  "img-b052-c14labb",
-  "lic-b053-c14lab",
-  "img-b053-c14lab",
+  "ai-b052-aisem",
   "lic-b054-etty",
   "img-b054-etty",
   "lic-b056-vanillab",
@@ -11255,8 +11392,6 @@
   "lic-b092-patrois",
   "img-b092-patrois",
   "ai-b094-aiscales",
-  "lic-b096-lenepveu",
-  "img-b096-lenepveu",
   "img-b107-endcardshroud",
   "img-b107-endcardmonk",
   "licences"
@@ -11322,8 +11457,8 @@
   "img-b034-catmummyb": "Picture b034-catmummyb.jpg · beat 34",
   "lic-b035-champion": "Licence b035-champion.jpg · beat 35",
   "img-b035-champion": "Picture b035-champion.jpg · beat 35",
-  "lic-b036-matejko": "Licence b036-matejko.jpg · beat 36",
-  "img-b036-matejko": "Picture b036-matejko.jpg · beat 36",
+  "lic-b036-lenepveu": "Licence b036-lenepveu.jpg · beat 36",
+  "img-b036-lenepveu": "Picture b036-lenepveu.jpg · beat 36",
   "ai-b037-ailab": "AI picture b037-ailab.jpg · beat 37",
   "lic-b038-chinontown": "Licence b038-chinontown.jpg · beat 38",
   "img-b038-chinontown": "Picture b038-chinontown.jpg · beat 38",
@@ -11333,6 +11468,8 @@
   "img-b040-piusx": "Picture b040-piusx.jpg · beat 40",
   "lic-b041-fremiet": "Licence b041-fremiet.jpg · beat 41",
   "img-b041-fremiet": "Picture b041-fremiet.jpg · beat 41",
+  "lic-b042-matejko": "Licence b042-matejko.jpg · beat 42",
+  "img-b042-matejko": "Picture b042-matejko.jpg · beat 42",
   "lic-b043-chinoncastle": "Licence b043-chinoncastle.jpg · beat 43",
   "img-b043-chinoncastle": "Picture b043-chinoncastle.jpg · beat 43",
   "lic-b044-chinonriver": "Licence b044-chinonriver.jpg · beat 44",
@@ -11346,10 +11483,7 @@
   "ai-b049-aidna": "AI picture b049-aidna.jpg · beat 49",
   "lic-b051-louvre322": "Licence b051-louvre322.jpg · beat 51",
   "img-b051-louvre322": "Picture b051-louvre322.jpg · beat 51",
-  "lic-b052-c14labb": "Licence b052-c14labb.jpg · beat 52",
-  "img-b052-c14labb": "Picture b052-c14labb.jpg · beat 52",
-  "lic-b053-c14lab": "Licence b053-c14lab.jpg · beat 53",
-  "img-b053-c14lab": "Picture b053-c14lab.jpg · beat 53",
+  "ai-b052-aisem": "AI picture b052-aisem.jpg · beat 52",
   "lic-b054-etty": "Licence b054-etty.jpg · beat 54",
   "img-b054-etty": "Picture b054-etty.jpg · beat 54",
   "lic-b056-vanillab": "Licence b056-vanillab.jpg · beat 56",
@@ -11391,11 +11525,9 @@
   "lic-b092-patrois": "Licence b092-patrois.jpg · beat 92",
   "img-b092-patrois": "Picture b092-patrois.jpg · beat 92",
   "ai-b094-aiscales": "AI picture b094-aiscales.jpg · beat 94",
-  "lic-b096-lenepveu": "Licence b096-lenepveu.jpg · beat 96",
-  "img-b096-lenepveu": "Picture b096-lenepveu.jpg · beat 96",
   "img-b107-endcardshroud": "Picture b107-endcardshroud.jpg · beat 107",
   "img-b107-endcardmonk": "Picture b107-endcardmonk.jpg · beat 107",
   "licences": "Licences (img/LICENSES.md)"
  },
- "finished": 1798833002.658367
+ "finished": 1798833454.7501664
 }

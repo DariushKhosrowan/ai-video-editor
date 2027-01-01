@@ -14,6 +14,8 @@ b047-aispectro.jpg: Cinematic still, 16:9. Close-up of a laboratory spectrometer
 
 b049-aidna.jpg: Cinematic still, 16:9. A row of small laboratory test tubes with dark sediment in a rack under blue light, a pipette beside them, a failed blank gel in the background. No people, no text. Symbolic.
 
+b052-aisem.jpg: Cinematic still, 16:9. A modern laboratory with a scanning electron microscope and a pollen-analysis microscope on a bench, a monitor showing a grainy micrograph of round pollen grains, cool blue light. No people, no faces, no readable text. Symbolic.
+
 b073-aimumia.jpg: Cinematic still, 16:9. A 17th-century apothecary counter: a brass balance scale, a bronze mortar holding dark brown powder, ceramic jars behind, candle light. No people, no faces, no readable text. Symbolic.
 
 b083-ailedger.jpg: Cinematic still, 16:9. A 19th-century pharmacist's desk by candlelight: an old ledger, a quill, sealing wax and an empty glass jar with a blank parchment label. No people, no faces, no readable text. Symbolic.
