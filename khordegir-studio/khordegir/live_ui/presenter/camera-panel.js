@@ -530,6 +530,8 @@
   function proPreset(s) { const lk = lookCfg(); return root.KhSmartLook ? root.KhSmartLook.proLook(s, lk.wash, +lk.grain > 0, lk.washSide) : null; }
   function applyPro(s, announce, soon) {
     const pr = proPreset(s); if (!pr) return;
+    // keep the grade the user picked; from off (or never picked) the default grade (Natural, as at boot)
+    { const g = lookCfg().grade; pr.look.grade = g && g !== "off" ? g : (root.KhSmartLook.PRO_DEFAULT_GRADE || "natural"); }
     P.state.params.look = Object.assign({}, P.state.params.look || {}, pr.look); persist();
     if (announce) setSmartCam(pr.smartCam);
     if (soon) sendSoon({ params: P.state.params }, 80); else post({ params: P.state.params });
