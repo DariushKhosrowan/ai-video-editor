@@ -516,13 +516,25 @@
     }
     L.natRect = rect; L.natWin = win;
     // the Smart camera's punch-in (a cut stays a cut: applied after the glide) and the stabilizer's 3 % margin
-    const z = smartZoom(now) * (tg.stab ? root.KhSmartLook.Stabilizer.ZOOM : 1);
+    let z = smartZoom(now) * (tg.stab ? root.KhSmartLook.Stabilizer.ZOOM : 1);
     let sdx = 0, sdy = 0;
     if (tg.stab) {
       if (!L.stab) L.stab = new root.KhSmartLook.Stabilizer();
       const c = L.stab.update(v, dt), S = root.KhSmartLook.Stabilizer, k = rect.w * z / tg.vw;
       L.stabCor = [c[0] * tg.vw / S.SW, c[1] * tg.vh / S.SH]; sdx = L.stabCor[0] * k; sdy = L.stabCor[1] * k;
     } else if (L.stab) { L.stab = null; L.stabCor = [0, 0]; }
+    // Pro camera 3: the virtual operator — a little zoom for room, the face followed (spring + dead-zone, headroom),
+    // the zoom kept in the source's resolution budget (pro_camera.py, the export does the same)
+    const SLk = root.KhSmartLook, fol = !!(SLk && SLk.FaceFollow && tg.lk.on && tg.lk.follow);
+    if (fol) z *= Math.max(1, +tg.lk.followZoom || 1.08);
+    if (SLk && SLk.zoomBudget && tg.lk.zoomCap) z = Math.min(z, SLk.zoomBudget(tg.vw, rect.w));
+    if (fol && L.meter && L.meter.stats && L.meter.stats.face && !L.natFrom) {
+      if (!L.follow) L.follow = new SLk.FaceFollow();
+      const f = L.meter.stats.face.slice();
+      if (L.params && L.params.mirror) f[0] = 1 - f[0];                  // the meter reads the camera unmirrored
+      const fo = L.follow.update(f, PC().zoomPlacement(rect, win, z, 0, 0), win, dt);
+      sdx += fo[0]; sdy += fo[1]; L.face = f;
+    } else if (!fol) { L.follow = null; }
     if (z > 1.0001 || sdx || sdy) rect = PC().zoomPlacement(rect, win, z, sdx, sdy);
     L.natRect = rect;
     // Smart look: exposure / white balance from the face in the crop's head area (smoothed)
@@ -534,6 +546,14 @@
         if (L.params && L.params.mirror) src.x = tg.vw - src.x - src.w;   // the meter reads the camera unmirrored
         n.setStats(L.meter.update(v, now, src, tg.vw, tg.vh));
       }
+    }
+    // Pro camera 4: the face box (the meter's) in window fractions for the subject light
+    if (n.setFace) {
+      const SLf = root.KhSmartLook, st = L.meter && L.meter.stats;
+      if (SLf && SLf.faceInWindow && tg.lk.on && +tg.lk.subject > 0 && st && st.face) {
+        const f = st.face.slice(); if (L.params && L.params.mirror) f[0] = 1 - f[0];
+        n.setFace(SLf.faceInWindow(f, rect, win));
+      } else n.setFace(null);
     }
     n.setPlacement(rect, win, tg.radius);
     n.render();
