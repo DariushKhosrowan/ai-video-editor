@@ -164,6 +164,35 @@
     return { pos: best.pos, score: best.score, moved: best.pos !== cur };
   }
 
+  /* Re-sync after a stall (or when the windowed matcher finds nothing): the newest run of ≥ minRun heard words that
+     match CONSECUTIVE script words, anywhere in the beat (not only the window). A run needs at least one content word
+     (not only "the / of / و"), and when the same run occurs more than once in the beat the one nearest `near` wins
+     (ties → later). Returns { pos, score, run } (pos = index after the last matched script word) or null. */
+  function resyncStep(spoken, heard, opts) {
+    const o = Object.assign({ minRun: 3, tail: 8, near: null }, opts || {});
+    const H = (heard || []).map(normWord).filter((w) => w && w !== "unk" && w !== "[unk]").slice(-o.tail);
+    if (H.length < o.minRun || !spoken || !spoken.length) return null;
+    let best = null;
+    // the run must end at the newest heard word (or the one before it): that is where he is now
+    for (let endH = H.length - 1; endH >= Math.max(o.minRun - 1, H.length - 2); endH--) {
+      for (let j = spoken.length - 1; j >= 0; j--) {
+        let k = 0, content = 0, sc = 0;
+        while (endH - k >= 0 && j - k >= 0) {
+          const s = similarity(H[endH - k], spoken[j - k]);
+          if (!s) break;
+          if (!STOP.has(spoken[j - k])) content++;
+          sc += s * weight(spoken[j - k]); k++;
+        }
+        if (k < o.minRun || !content) continue;
+        const pos = j + 1, dist = o.near == null ? 0 : Math.abs(pos - o.near);
+        const cand = { pos, score: sc - (H.length - 1 - endH) * 0.75, run: k, dist };
+        if (!best || cand.score > best.score + 1e-9 || (Math.abs(cand.score - best.score) < 1e-9 && cand.dist < best.dist)) best = cand;
+      }
+      if (best) break;
+    }
+    return best ? { pos: best.pos, score: best.score, run: best.run } : null;
+  }
+
   // ------------------------------------------------------------------ layer 1: voice-activity pacer
   const PDEF = { wpm: 150, minWpm: 80, maxWpm: 260, calibSec: 1.2, onDb: 10, offDb: 6, hangSec: 0.35, peakGapSec: 1.0, floorRise: 0.8, absMin: -70, silenceDb: -100 };
   function createPacer(opts) {
@@ -244,7 +273,7 @@
     return { mode: "pace", reason: `${why} — following your voice level instead` };
   }
 
-  const API = { normWord, numberWords, spokenForms, tokenize, cleanText, langOf, similarity, weight, lev, alignStep,
+  const API = { normWord, numberWords, spokenForms, tokenize, cleanText, langOf, similarity, weight, lev, alignStep, resyncStep,
     createPacer, pacerStep, pacerLearn, smoothTo, groupLines, lineIndexOf, chooseMode, STOP, DEF, PDEF };
   if (typeof module !== "undefined" && module.exports) module.exports = API;
   else root.KhPrompterAlign = API;
