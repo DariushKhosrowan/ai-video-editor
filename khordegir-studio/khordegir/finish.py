@@ -290,11 +290,22 @@ def render_presenter(rec: Path, pdir: Optional[Path], visuals: Path, out: Path, 
 
 
 def mux_visuals(video: Path, rec: Path, out: Path, crf: int = 18, watermark: Optional[Dict[str, Any]] = None,
-                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: Any = False) -> Path:
+                audio: Optional[Path] = None, progress: Optional[Callable[..., None]] = None, upload: Any = False,
+                crop: Optional[Dict[str, Any]] = None) -> Path:
     """Crisp visuals + the take's sound (or ``audio``), logo burned in when given. ``upload``: the Upload quality level
-    (True) or Smallest upload ("smallest")."""
+    (True) or Smallest upload ("smallest"). ``crop``: the Timeline's crop (timeline_edits) on the 1920×1080 visuals."""
     from .perf import audio_args, cpu_args
-    if watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
+    from . import timeline_edits
+    if crop:  # cropped (and then the logo on the cropped picture): a re-encode
+        graph = f"[0:v:0]{timeline_edits.crop_filter(crop)},setsar=1[c]"
+        lin = []
+        if watermark:
+            lin = ["-i", watermark["file"]]
+            graph += ";" + _wm.overlay_filter("[c]", 2, "[v]", watermark, crop["w"])
+        else:
+            graph += ";[c]format=yuv420p[v]"
+        vmap = [*lin, "-filter_complex", graph, "-map", "[v]", "-map", "1:a:0?", *cpu_args(crf, "medium", upload), "-pix_fmt", "yuv420p"]
+    elif watermark:  # the logo needs a re-encode of the crisp visuals; without it they are copied as rendered
         vmap = ["-i", watermark["file"], "-filter_complex", _wm.overlay_filter("[0:v:0]", 2, "[v]", watermark, _wm.video_width(video)),
                 "-map", "[v]", "-map", "1:a:0?", *cpu_args(crf, "medium", upload), "-pix_fmt", "yuv420p"]
     else:
@@ -348,7 +359,14 @@ def session_plan(session: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The parts that survive, in order: [{name, start=0, keep (seconds or None = whole part), offset}].
 
     A part's ``keep`` is the flag time the next part was recorded from; a part with keep <= 0 is dropped.
-    ``offset`` is where the part starts on the stitched clock."""
+    ``offset`` is where the part starts on the stitched clock.
+
+    Timeline edits (``session["edits"]``, timeline_edits.py): the edited program instead — [{name, start, keep,
+    offset}], one entry per clip (a part may appear more than once, or not at all)."""
+    from . import timeline_edits
+    edited = timeline_edits.stitch_plan(session)
+    if edited is not None:
+        return edited
     out: List[Dict[str, Any]] = []
     offset = 0.0
     for seg in session.get("segments") or []:
@@ -396,15 +414,45 @@ def session_has_video(session_file: str | Path) -> bool:
     return bool(plan) and has_video(sf.parent / Path(plan[0]["name"]).name)
 
 
+def picks_plan(session_file: str | Path, picks: Any = "auto", log: Optional[Callable[[str], None]] = None) -> Optional[List[Dict[str, Any]]]:
+    """The best-take plan the stitch uses (best_take.py): ``picks`` "auto" = the session's saved picks when switched on
+    and up to date, a list = that plan, None / False = none (stitched at the flags)."""
+    if isinstance(picks, list):
+        return picks or None
+    if picks != "auto":
+        return None
+    from . import timeline_edits
+    try:
+        edited = timeline_edits.stitch_plan(json.loads(Path(session_file).read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        edited = None
+    if edited is not None:  # the Timeline's trim / split / cut is the newer, explicit choice: it wins over best takes
+        if log:
+            log("timeline edits found: the session is joined as edited on the Timeline (best takes not used)")
+        return None
+    from . import best_take
+    return best_take.plan(session_file, log=log)
+
+
 def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, crf: int = 18,
-                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False, upload: Any = False) -> Dict[str, Any]:
-    """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar."""
+                   watermark: Optional[Dict[str, Any]] = None, audio_only: bool = False, upload: Any = False,
+                   picks: Any = "auto", log: Optional[Callable[[str], None]] = None) -> Dict[str, Any]:
+    """Cut every part of a flagged session at its flag and join them into one normalised MP4 + merged beat sidecar.
+    With best takes (``picks``, see ``picks_plan``) the picked take of every beat is joined instead, in beat order."""
     sf = Path(session_file).resolve()
     session = json.loads(sf.read_text(encoding="utf-8"))
     folder = sf.parent
     from . import provenance as prov
     owner, _where = prov.recorded_project(sf)  # refuses a session whose parts were recorded for different projects
-    plan = session_plan(session)
+    best = picks_plan(sf, picks, log)
+    if best:  # [{name, start, dur, beat}] → the same shape as the flag plan, with a start
+        plan, off = [], 0.0
+        for b in best:
+            plan.append({"name": b["name"], "start": round(float(b["start"]), 3), "keep": round(float(b["dur"]), 3),
+                         "offset": round(off, 3), "beat": b.get("beat")})
+            off += float(b["dur"])
+    else:
+        plan = session_plan(session)
     if not plan:
         raise ValueError("the session has no recorded parts")
     files = []
@@ -418,19 +466,26 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     video = has_video(files[0]) and not audio_only
     args: List[str] = [_ffmpeg(), "-y"]
     for p, f in zip(plan, files):
+        if p.get("start"):
+            args += ["-ss", f"{p['start']:.3f}"]
         if p["keep"] is not None:
             args += ["-t", f"{p['keep']:.3f}"]
         args += ["-i", str(f)]
     n = len(files)
+    from . import timeline_edits
+    crop = timeline_edits.session_crop(session) if video else None  # the Timeline's crop, on the 1920×1080 frame
+    if log and session.get("edits") is not None:
+        log(timeline_edits.summary(session))
     if video:
-        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1,format=yuv420p"
+        vf = "scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,setsar=1"
+        vf += ("," + timeline_edits.crop_filter(crop) if crop else "") + ",format=yuv420p"
         chains = [f"[{i}:v:0]{vf},setpts=PTS-STARTPTS[v{i}];[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,asetpts=PTS-STARTPTS[a{i}]" for i in range(n)]
         graph = ";".join(chains) + ";" + "".join(f"[v{i}][a{i}]" for i in range(n)) + f"concat=n={n}:v=1:a=1[v][a]"
         from .perf import cpu_args
         vout = "[v]"
         if watermark:
             args += ["-i", watermark["file"]]
-            graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, 1920)
+            graph += ";" + _wm.overlay_filter("[v]", n, "[vw]", watermark, crop["w"] if crop else 1920)
             vout = "[vw]"
         args += ["-filter_complex", graph, "-map", vout, "-map", "[a]", *cpu_args(crf, "medium", upload),
                  "-pix_fmt", "yuv420p", "-r", "30"]
@@ -446,15 +501,38 @@ def stitch_session(session_file: str | Path, out: Optional[str | Path] = None, c
     for p, f in zip(plan, files):
         sp = sidecar_path(f)
         side = json.loads(sp.read_text(encoding="utf-8")) if sp.is_file() else {"events": [], "duration": p["keep"] or 0}
+        if p.get("start"):  # a best take / a Timeline clip from inside the part: its own clock starts there
+            st = float(p["start"])
+            on = [e for e in side.get("events") or [] if isinstance(e, dict) and e.get("beat") and float(e.get("t") or 0) <= st + 1e-3]
+            lead = dict(max(on, key=lambda e: float(e.get("t") or 0)), t=st) if on and not best else None
+            side = dict(side, duration=max(0.0, float(side.get("duration") or 0) - st),
+                        events=[dict(e, t=round(float(e.get("t") or 0) - st, 3)) for e in side.get("events") or []
+                                if isinstance(e, dict) and float(e.get("t") or 0) >= st - 1e-3],
+                        pauses=[dict(z, at=round(float(z.get("at") or 0) - st, 3)) for z in side.get("pauses") or []
+                                if isinstance(z, dict) and float(z.get("at") or 0) >= st])
+            if lead and not any(float(e.get("t") or 0) <= 1e-3 and e.get("beat") for e in side["events"]):
+                side["events"] = [dict(lead, t=0.0)] + side["events"]  # the beat on screen where the clip starts
+        if best and p.get("beat") and not any(float(e.get("t") or 0) <= 1e-3 and e.get("beat") for e in side.get("events") or []):
+            side = dict(side, events=[{"t": 0.0, "beat": p["beat"]}] + list(side.get("events") or []))
         sides.append((side, p["keep"], p["offset"]))
     merged = merge_sidecars(sides)
-    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"]} for p in plan]
+    edited = not best and any("start" in p for p in plan)  # the Timeline's edited program (timeline_edits.stitch_plan)
+    merged["parts"] = [{"name": p["name"], "keep": p["keep"], "offset": p["offset"],
+                        **({"start": p["start"], "beat": p.get("beat")} if best else {"start": p["start"]} if edited else {})}
+                       for p in plan]
+    if best:
+        merged["bestTakes"] = True
+    if edited:
+        merged["timelineEdits"] = True
+    if crop:
+        merged["crop"] = crop
     merged["flags"] = session.get("flags") or []
     if owner is not None:  # the stitched file carries the session's project like any take
         merged["project"] = str(owner)
         merged["projectId"] = prov.project_id(owner) if prov.is_project(owner) else merged.get("projectId", "")
     sidecar_path(dst).write_text(json.dumps(merged, ensure_ascii=False, indent=1), encoding="utf-8")
-    return {"out": str(dst), "parts": len(plan), "video": video}
+    return {"out": str(dst), "parts": len(plan), "video": video, **({"best_takes": len(plan)} if best else {}),
+            **({"timeline_clips": len(plan)} if edited else {}), **({"crop": crop} if crop else {})}
 
 
 def _enhanced_voice(src: Path, voice: Dict[str, Any], tmp: Path, log: Optional[Callable[[str], None]]) -> Tuple[Path, Dict[str, Any]]:
@@ -471,8 +549,13 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
            voice_file: Optional[str] = None, voice_file_lufs: Optional[float] = -16.0, auto_crisp: bool = False,
            check_picture: bool = True, resume: bool = True, only: Optional[str] = None,
            progress: Optional[Callable[[Dict[str, Any]], None]] = None, argv: Optional[List[str]] = None,
-           upload: Any = False) -> Dict[str, Any]:
-    """``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
+           upload: Any = False, branding: Optional[Dict[str, Any]] = None, picks: Any = "auto",
+           room: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """``room``: gentle room & echo reduction on the finished audio (natural_look.make; None = off).
+    ``picks`` (sessions): "auto" = the session's best takes when switched on (best_take.py), None = stitched at the
+    flags. ``branding``: a spec from ``branding.make`` / ``branding.from_prefs`` (None = no crest intro, lower-third or end
+    screen); added to the finished file as the last step.
+    ``upload``: the Upload quality level (perf.QUALITY: CRF 21 + tuning + a peak cap — a much smaller file that looks
     the same; ``crf`` is then its CRF). ``watermark``: a spec from ``watermark.make`` / ``watermark.from_prefs`` (None = no logo); applied to the final file only.
     ``voice``: a spec from ``voice_enhance.make`` / ``voice_enhance.from_prefs`` (None = the voice as recorded); the
     audio is enhanced before the video is finished.
@@ -509,7 +592,8 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
     voice = with_room_tone(rec, voice)
     job = finish_job(rec, out=out, rerender_slides=rerender_slides, pdir=pdir, crf=crf, watermark=watermark, voice=voice,
                      log=log, music=music, vf=vf, vf_lufs=voice_file_lufs, auto_crisp=auto_crisp,
-                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload)
+                     check_picture=check_picture, has_pic=has_pic, progress=progress, argv=argv, upload=upload,
+                     branding=branding, picks=picks, room=room)
     res = run_finish_job(job, resume=resume, only=only)
     try:  # remember the export with how it was made (Studio → the episode's Exports / Publish file picker)
         from . import exports as _ex
@@ -517,7 +601,7 @@ def finish(recording: str, *, out: Optional[str] = None, rerender_slides: bool =
                                 "crf": crf, "quality": _quality_label(crf, upload),
                                 "voice": ("voice file " + vf.name) if vf else ((voice or {}).get("preset") or ("Podcast voice" if voice else "")),
                                 "music": ", ".join(map(str, (music or {}).get("tracks") or [])) or bool(music),
-                                "logo": bool(watermark)}, folder=pdir)
+                                "logo": bool(watermark), "branding": (branding or {}).get("parts") or []}, folder=pdir)
     except Exception:  # noqa: BLE001 — the registry never blocks a finished export
         pass
     return res
@@ -579,7 +663,9 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                watermark: Optional[Dict[str, Any]], voice: Optional[Dict[str, Any]], log: Optional[Callable[[str], None]],
                music: Optional[Dict[str, Any]], vf: Optional[Path], vf_lufs: Optional[float], auto_crisp: bool,
                check_picture: bool, has_pic: bool, progress: Optional[Callable[[Dict[str, Any]], None]] = None,
-               argv: Optional[List[str]] = None, upload: Any = False) -> "_FinishJob":
+               argv: Optional[List[str]] = None, upload: Any = False,
+               branding: Optional[Dict[str, Any]] = None, picks: Any = "auto",
+               room: Optional[Dict[str, Any]] = None) -> "_FinishJob":
     """Build the resumable Finish job (see steps.py). Steps, in order (only those the options need):
 
     picture  check the recorded picture shows this project's slides (as-recorded exports)
@@ -587,7 +673,9 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
     voice    Podcast voice clean-up / your own enhanced voice file
     visuals  re-render the slides crisp (per-beat checkpoints inside)
     encode   / mux / swap: the finished MP4 (logo burned in)
+    room     gentle room & echo reduction on the audio (natural_look.py), when switched on
     music    background music under the voice
+    branding crest intro / lower-third / end screen (branding.py), when switched on
     provenance  the .provenance.json report next to the MP4
     """
     from . import provenance as prov
@@ -602,7 +690,13 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
         job.manifest["title"] = job.title
         job.manifest.setdefault("meta", {})["out"] = str(dst)
         session = is_session(rec)
-        body_out = (lambda j: j.work / f"body{dst.suffix}") if music else dst
+        from . import timeline_edits
+        try:  # the Timeline's crop: applied where the finished picture is made (stitch as recorded, mux crisp)
+            crop = timeline_edits.session_crop(json.loads(rec.read_text(encoding="utf-8"))) if session else None
+        except (OSError, ValueError):
+            crop = None
+        post = bool(music or branding or room)  # a later step (room & echo, music, channel branding) writes the finished file
+        body_out = (lambda j: j.work / f"body{dst.suffix}") if post else dst
         last = ""
         session_pic = session and session_has_video(rec)
 
@@ -618,17 +712,21 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
             st_out = body_out if plain else (rec.with_name(sbase + (".stitched.mp4" if session_pic else ".stitched.m4a")) if not as_rec
                                              else (lambda j: j.work / "stitched.mp4"))
 
-            def do_stitch(ctx, as_rec=as_rec):
+            best = picks_plan(rec, picks, say)  # best takes (best_take.py): the picked take of every beat, in beat order
+
+            def do_stitch(ctx, as_rec=as_rec, best=best):
                 tmp = ctx.out("out")
-                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload if as_rec else False)
+                r = stitch_session(rec, tmp, crf, watermark if as_rec else None, audio_only=not session_pic, upload=upload if as_rec else False,
+                                   picks=best or None, log=say)
                 fin = ctx.final_path("out")
                 _move(sidecar_path(tmp), sidecar_path(fin))
                 if as_rec and fin != dst:
                     shutil.copy2(sidecar_path(fin), sidecar_path(dst))
                 return {k: v for k, v in r.items() if k != "out"}
-            job.add(Step("stitch", do_stitch, label="Join the session's parts", outputs={"out": st_out},
-                         final=("out",) if plain and not music else (), inputs=[rec],
+            job.add(Step("stitch", do_stitch, label="Join the best takes" if best else "Join the session's parts", outputs={"out": st_out},
+                         final=("out",) if plain and not post else (), inputs=[rec],
                          options={"crf": crf, "wm": _wm_opts(watermark) if as_rec else None, "parts": session_plan(json.loads(rec.read_text(encoding="utf-8"))),
+                                  **({"picks": best} if best else {}), **({"crop": crop} if crop and session_pic else {}),
                                   "audio_only": not session_pic, **_q(upload if as_rec else False)}, weight=2))
             src_step = last = "stitch"
             if plain:
@@ -640,7 +738,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                                  inputs=[vf], options={"lufs": vf_lufs}, cache=True, weight=2))
                     job.add(Step("swap", lambda ctx: (swap_audio(ctx.output("stitch", "out"), ctx.output("voice", "wav"), ctx.out("out"), prog(ctx), upload), {})[1],
                                  label="Put the voice under the picture", deps=["stitch", "voice"], outputs={"out": body_out},
-                                 final=() if music else ("out",), weight=1))
+                                 final=() if post else ("out",), weight=1))
                     last = "swap"
                 else:
                     def do_voice_video(ctx):
@@ -650,7 +748,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                         return ve.enhance(ctx.output("stitch", "out"), ctx.out("out"), log=say, **ve.enhance_kwargs(voice),
                                           **({"audio_bitrate": SMALLEST_AUDIO} if upload == "smallest" else {}))
                     job.add(Step("voice", do_voice_video, label="Podcast voice clean-up", deps=["stitch"], outputs={"out": body_out},
-                                 final=() if music else ("out",), options={"voice": voice, **({"q": "smallest"} if upload == "smallest" else {})}, cache=True, weight=4))
+                                 final=() if post else ("out",), options={"voice": voice, **({"q": "smallest"} if upload == "smallest" else {})}, cache=True, weight=4))
                     last = "voice"
         # ---- voice (single takes, and crisp sessions)
         take_src = (lambda: Path(job.output_path(job.steps["stitch"], "out"))) if session else (lambda: rec)
@@ -695,15 +793,15 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
                 def do_mux(ctx):
                     mux_visuals(ctx.output(pic_step, "video"), take_src(), ctx.out("out"), crf, watermark,
-                                ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload)
+                                ctx.output("voice", "wav") if has_voice else None, prog(ctx), upload=upload, crop=crop)
                     v = ctx.result("visuals") or {}
                     return {"visuals": v.get("visuals"), "beats": v.get("beats"), "note": v.get("note"), "project": v.get("project"),
                             "picture": {"verdict": "rendered", "by": "rerender",
                                         "detail": f"slides rendered from {Path(v.get('project') or (pdir or '')).name}"}}
                 job.add(Step("mux", do_mux, label="Combine slides + voice" + (" + logo" if watermark else ""),
                              deps=(["voice"] if has_voice else []) + ["visuals"] + (["presenter"] if pres else []) + ([src_step] if src_step else []),
-                             outputs={"out": body_out}, final=() if music else ("out",), inputs=[] if session else [rec],
-                             options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=3))
+                             outputs={"out": body_out}, final=() if post else ("out",), inputs=[] if session else [rec],
+                             options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload), **({"crop": crop} if crop else {})}, weight=3))
                 last = "mux"
             else:
                 def do_encode(ctx):
@@ -711,9 +809,21 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                               upload=upload)
                     return {"logo": watermark["file"]} if watermark else {}
                 job.add(Step("encode", do_encode, label="Encode the MP4" + (" + logo" if watermark else ""),
-                             deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if music else ("out",),
+                             deps=["voice"] if has_voice else [], outputs={"out": body_out}, final=() if post else ("out",),
                              inputs=[rec], options={"crf": crf, "wm": _wm_opts(watermark), **_q(upload)}, weight=6))
                 last = "encode"
+        # ---- room & echo reduction on the finished audio (natural_look.py): before music, so the bed is untouched
+        if room:
+            from . import natural_look as _nl
+            rbase = last
+            later = bool(music or branding)
+
+            def do_room(ctx):
+                return _nl.apply(ctx.output(rbase, "out"), ctx.out("out"), room, upload=upload, log=say, progress=prog(ctx))
+            job.add(Step("room", do_room, label="Room & echo reduction (" + room["amount"] + ")", deps=[rbase],
+                         outputs={"out": (lambda j: j.work / f"room{dst.suffix}") if later else dst}, final=() if later else ("out",),
+                         options={"room": room, **_q(upload)}, version=1, weight=1))
+            last = "room"
         # ---- music
         if music:
             from . import music as _music
@@ -736,7 +846,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
 
             def do_music(ctx):
                 r = _music.mix(ctx.output(base, "out"), ctx.out("out"), spec, log=say, progress=prog(ctx))
-                tmp, fin = ctx.out("out"), ctx.final_path("out")
+                tmp, fin = ctx.out("out"), dst  # credits / report sit beside the finished MP4 (also when branding follows)
                 if r.get("credits"):
                     c = Path(r["credits"])
                     cf = fin.with_name(fin.stem + ".music-credits.txt")
@@ -749,7 +859,7 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     if c.is_file() and c != sf:
                         os.replace(c, sf)
                     r["smart_report"] = str(sf)
-                r["out"] = str(fin)
+                r["out"] = str(dst)
                 return r
             tracks = []
             for t in spec.get("tracks") or []:
@@ -757,9 +867,21 @@ def finish_job(rec: Path, *, out: Optional[str], rerender_slides: bool, pdir: Op
                     tracks.append(_music.resolve(t, spec.get("project"))["path"])
                 except Exception:
                     pass
-            job.add(Step("music", do_music, label="Background music", deps=[base], outputs={"out": dst}, final=("out",),
+            job.add(Step("music", do_music, label="Background music", deps=[base], outputs={"out": (lambda j: j.work / f"music{dst.suffix}") if branding else dst},
+                         final=() if branding else ("out",),
                          inputs=tracks, options={k: v for k, v in spec.items()}, version=1, weight=2))
             last = "music"
+        # ---- channel branding: crest intro, lower-third, end screen (branding.py) — the very last picture step
+        if branding:
+            from . import branding as _brand
+            bbase = last
+
+            def do_brand(ctx):
+                return _brand.apply(ctx.output(bbase, "out"), ctx.out("out"), branding, crf=crf, upload=upload, log=say, progress=prog(ctx))
+            job.add(Step("branding", do_brand, label="Channel branding (" + " + ".join(branding["parts"]) + ")", deps=[bbase],
+                         outputs={"out": dst}, final=("out",), options={"brand": _brand.options(branding), "crf": crf, **_q(upload)},
+                         version=1, weight=3))
+            last = "branding"
         # ---- provenance
         slides = "re-rendered" if crisp else "as recorded"
 
@@ -795,7 +917,7 @@ def _adopt_legacy(fj: "_FinishJob") -> None:
     """A take finished by Studio before resumable jobs (no manifest): when its MP4 was written but a later step (the
     music mix) crashed, keep that MP4 as the finished picture + voice and only run what is left."""
     job, dst = fj.job, fj.dst
-    if job.exists() or "music" not in job.steps or not dst.is_file():
+    if job.exists() or "music" not in job.steps or "branding" in job.steps or not dst.is_file():
         return
     from .steps import output_ok, move_into_place
     if dst.stat().st_mtime < fj.rec.stat().st_mtime or not output_ok(dst):
@@ -852,9 +974,13 @@ def run_finish_job(fj: "_FinishJob", *, resume: bool = True, only: Optional[str]
         res["voice_file" if job.steps["voice"].outputs.get("wav") == "voice-file.wav" else "voice"] = r["voice"]
     if "music" in job.steps:
         res["music"] = r["music"]
+    if "branding" in job.steps:
+        res["branding"] = {k: v for k, v in (r.get("branding") or {}).items() if k != "out"}
+    if "room" in job.steps:
+        res["room"] = (r.get("room") or {}).get("amount")
     if "presenter" in job.steps:
         pr = r.get("presenter") or {}
-        res["presenter"] = {k: pr.get(k) for k in ("matte", "camera", "timeline", "fallback") if pr.get(k) is not None}
+        res["presenter"] = {k: pr.get(k) for k in ("matte", "engine", "camera", "timeline", "fallback") if pr.get(k) is not None}
     res.update(project=str(fj.pdir) if fj.pdir else "", provenance=str(job.output_path(job.steps["provenance"], "json")),
                picture=(r.get("provenance") or {}).get("picture"), job=job.id, manifest=str(job.path))
     if fj.crisp and "picture" not in res:

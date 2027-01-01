@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room \u2014 photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops.",
+  "note": "Presenter Studio looks. One file drives the live engine (live_ui/presenter/*.js) and the export compositor (khordegir/presenter_composite.py). Units: positions in 0..1 of the 1920x1080 frame, colours sRGB 0..1. The Dark studio looks (a real, dimly lit room — photographic CC0 plates, presenter_plates.py) are at the top and Dark studio is the default background whenever the layout becomes full without a background of its own; Black and Neutral are the plain backdrops. · 2026-12-30: person-model matte (defaults.matte), Blur background / Dim & blur looks (real room, defaults.room), Presenter polish (defaults.polish); calm (Asho History) default = blur-room, full layout default background = room-blur (docs/camera-cutout.md).",
   "defaults": {
     "key": {
       "chroma": 0.05,
@@ -57,13 +57,95 @@
       "tau": 1.2,
       "tauCalm": 3.0,
       "deadzone": 0.03
+    },
+    "matte": {
+      "mode": "ml",
+      "model": "auto",
+      "temporal": 0.5,
+      "plateFuse": 1.0,
+      "gfRadius": 4,
+      "gfEps": 0.0012,
+      "edgeLo": 0.03,
+      "edgeHi": 0.97,
+      "mlLo": 0.2,
+      "mlHi": 0.8
+    },
+    "room": {
+      "blur": 0.6,
+      "dim": 0.45,
+      "desat": 0.55,
+      "still": 0.2
+    },
+    "polish": {
+      "on": true,
+      "strength": 0.6
     }
   },
   "presets": [
     {
+      "id": "blur-room",
+      "name": "Blur background",
+      "for": "talking to camera, the Asho History — your real room, softly blurred (like Google Meet)",
+      "layout": "full",
+      "pos": "center",
+      "bg": "room-blur",
+      "grade": {
+        "exposure": 0.0,
+        "warmth": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "strength": 0.0,
+        "rim": 0.0,
+        "wrap": 0.18
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.44
+    },
+    {
+      "id": "dim-room",
+      "name": "Dim & blur",
+      "for": "your real room blurred, darkened and quieted so all eyes are on you",
+      "layout": "full",
+      "pos": "center",
+      "bg": "room-dim",
+      "grade": {
+        "exposure": 0.0,
+        "warmth": 0.0,
+        "contrast": 1.0,
+        "saturation": 1.0,
+        "autoMatch": 0.7
+      },
+      "light": {
+        "strength": 0.0,
+        "rim": 0.0,
+        "wrap": 0.18
+      },
+      "shadow": {
+        "contact": 0.0,
+        "drop": 0.0
+      },
+      "grain": 0.0,
+      "scale": 1.0,
+      "subjectLuma": 0.44,
+      "room": {
+        "blur": 0.75,
+        "dim": 0.5,
+        "desat": 0.6,
+        "still": 0.15
+      }
+    },
+    {
       "id": "dark-studio",
       "name": "Dark studio",
-      "for": "a dark natural room you record in \u2014 default for the full layout",
+      "for": "a dark natural room you record in — default for the full layout",
       "layout": "full",
       "pos": "center",
       "bg": "set:dark-studio",
@@ -124,8 +206,8 @@
     },
     {
       "id": "dark-studio-warm",
-      "name": "Dark studio \u2013 warm lamp",
-      "for": "night, warm practical bulbs behind \u2014 calm & cosy",
+      "name": "Dark studio – warm lamp",
+      "for": "night, warm practical bulbs behind — calm & cosy",
       "layout": "full",
       "pos": "center",
       "bg": "set:dark-studio-warm",
@@ -186,8 +268,8 @@
     },
     {
       "id": "dark-studio-cool",
-      "name": "Dark studio \u2013 cool",
-      "for": "blue hour, cool window light \u2014 explainers & tech",
+      "name": "Dark studio – cool",
+      "for": "blue hour, cool window light — explainers & tech",
       "layout": "full",
       "pos": "center",
       "bg": "set:dark-studio-cool",
@@ -249,7 +331,7 @@
     {
       "id": "black",
       "name": "Black",
-      "for": "simple & natural \u2014 any episode",
+      "for": "simple & natural — any episode",
       "layout": "full",
       "pos": "center",
       "bg": "set:black",
@@ -295,7 +377,7 @@
     {
       "id": "neutral",
       "name": "Neutral",
-      "for": "portrait-studio paper backdrop \u2014 default for the full layout",
+      "for": "portrait-studio paper backdrop — default for the full layout",
       "layout": "full",
       "pos": "center",
       "bg": "set:neutral",
@@ -337,7 +419,7 @@
     {
       "id": "calm-study",
       "name": "Calm study",
-      "for": "Mazda Media \u00b7 calm history",
+      "for": "Asho History · calm history",
       "layout": "full",
       "pos": "right",
       "bg": "set:calm-study",
@@ -376,7 +458,7 @@
     {
       "id": "library-window",
       "name": "Library by window",
-      "for": "calm history \u00b7 daytime chapters",
+      "for": "calm history · daytime chapters",
       "layout": "full",
       "pos": "left",
       "bg": "set:library-window",
@@ -493,8 +575,9 @@
     }
   ],
   "channelDefaults": {
-    "calm": "calm-study",
+    "calm": "blur-room",
     "default": "corner-bubble",
-    "full": "dark-studio"
+    "full": "dark-studio",
+    "fullBg": "room-blur"
   }
 }

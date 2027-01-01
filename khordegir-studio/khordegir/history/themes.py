@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 from ..index import STUDIO_PKG_DIR, load_theme_files
 from . import contract as C
@@ -38,6 +38,16 @@ class ThemeInfo:
         return sorted(k for k in C.ATLAS_TOKENS if k not in self.atlas_tokens)
 
 
+# Aliases (2027-01-01 rename to Asho History): the ids mazda-media / mazda-media-fa are kept (projects, tests, file paths);
+# the new names resolve to them. Mirrored in stage/core.js S.THEME_ALIASES.
+THEME_ALIASES: Dict[str, str] = {"asho-history": "mazda-media", "asho-history-fa": "mazda-media-fa"}
+
+
+def resolve_theme(name: Any) -> Any:
+    """The registered theme id for ``name`` (an alias such as ``asho-history`` → ``mazda-media``); other values unchanged."""
+    return THEME_ALIASES.get(str(name).strip(), name) if isinstance(name, str) else name
+
+
 def registered_themes(pkg_dir: Path = STUDIO_PKG_DIR) -> Dict[str, ThemeInfo]:
     out: Dict[str, ThemeInfo] = {}
     for fname in load_theme_files(pkg_dir):
@@ -56,6 +66,9 @@ def registered_themes(pkg_dir: Path = STUDIO_PKG_DIR) -> Dict[str, ThemeInfo]:
             version=ver.group(1) if ver else "",
             atlas_tokens={k: v for k, v in _TOKEN.findall(src)},
         )
+    for alias, target in THEME_ALIASES.items():
+        if target in out and alias not in out:
+            out[alias] = out[target]
     return dict(sorted(out.items()))
 
 

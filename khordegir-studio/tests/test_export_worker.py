@@ -110,10 +110,14 @@ def _spec(*steps):
     return {"steps": [dict(s) for s in steps], "cwd": str(ROOT), "title": "Export ep", "extra": {"export": {"projectName": "ep"}}}
 
 
-def test_the_worker_queues_the_next_chain_step_itself(monkeypatch):
-    # only the queueing is tested here: no worker may pick a job up meanwhile (it would run "lint p" and end it — a race)
+def _no_worker(monkeypatch):
+    """Only the queueing is tested: no worker may pick a job up meanwhile (it would run it and change its state — a race)."""
     for q in (ew.Q, uw.Q):
         monkeypatch.setattr(q, "ensure_worker", lambda *a, **k: {"alive": False})
+
+
+def test_the_worker_queues_the_next_chain_step_itself(monkeypatch):
+    _no_worker(monkeypatch)  # it would run "lint p" and end it
     spec = _spec({"label": "Finish → MP4", "args": ["finish", "t.mp4"], "required": True},
                  {"label": "Lint", "args": ["lint", "p"]},
                  {"label": "Upload + schedule on YouTube", "args": ["publish", "ep", "--video", "o.mp4"]})
@@ -132,7 +136,8 @@ def test_the_worker_queues_the_next_chain_step_itself(monkeypatch):
     assert up and up["state"] == "queued" and up["args"][0] == "publish" and up["meta"]["chain"] == "studio-abc"
 
 
-def test_a_failed_required_step_a_cancel_or_retry_this_step_only_end_the_chain_there():
+def test_a_failed_required_step_a_cancel_or_retry_this_step_only_end_the_chain_there(monkeypatch):
+    _no_worker(monkeypatch)
     spec = _spec({"label": "Finish", "args": ["finish", "a"], "required": True}, {"label": "Lint", "args": ["lint", "p"]})
     j = ew.queue_step("c-req", 1, spec)
     ew._after_end(ew.Q, ew.update(j["id"], lambda x: x.update(state="failed") and None))
@@ -145,7 +150,8 @@ def test_a_failed_required_step_a_cancel_or_retry_this_step_only_end_the_chain_t
     assert ew.find("c-only:c2") is None
 
 
-def test_a_finished_export_whose_result_was_taken_runs_again_but_an_upload_never():
+def test_a_finished_export_whose_result_was_taken_runs_again_but_an_upload_never(monkeypatch):
+    _no_worker(monkeypatch)  # a real worker started the queued "finish a" and set it running over the test's "done"
     spec = _spec({"label": "Finish", "args": ["finish", "a"]})
     j = ew.queue_step("c-re", 1, spec)
     ew.update(j["id"], lambda x: x.update(state="done") and None)

@@ -212,7 +212,7 @@ Warnings:
 
 Schema validation proves structure only; it does not prove that the facts are true or assets are licensed.
 
-## 11. Implemented contract — HSD 1.12.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2, 5.1)
+## 11. Implemented contract — HSD 1.13.0 (Phases 1.1–1.3, 2.1–2.4, 3.1, 3.2, 4.1, 4.2, 5.1, 5.2)
 
 Everything above is the design. This section states what the code enforces today. The single machine-readable
 source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror it for external tools.
@@ -221,9 +221,9 @@ source is `khordegir/history/contract.py`; the JSON Schemas in `schemas/` mirror
 
 | Version | Value | Where | Rule |
 |---|---|---|---|
-| HSD contract | `1.12.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels; 1.12 = scene collection `evidence` + slide key `evidence_view`, Phase 5.1) | `video.yaml → history.contract` (`hsd/1.12.0`, `hsd/1.12` or `1.12`; `1.0`–`1.11` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
+| HSD contract | `1.13.0` (1.1 = dates, Phase 1.2; 1.2 = map frame / features / layers / legend, Phase 2.1; 1.3 = timeline lanes + `timeline`, Phase 4.1; 1.4 = route animation events, `segments`, `waypoints`, Phase 2.2; 1.5 = `sides`, `units`, `unit_pack`, Phase 3.1; 1.6 = `polities`, territory-state fields `polity` / `valid` / `status` / `boundary`, territory events and their fields, Phase 2.3; 1.7 = battle `phases` + `move_unit` / `unit_state` / `unit_strength` / `engage` events and their fields, Phase 3.2; 1.8 = `network`, `hubs`, `links`, event `order`, actions `reveal_network` / `highlight_path` (the event key `path` is 1.7, shared with `move_unit`), Phase 4.2; 1.9 = slide key `map_transition` + project key `history.formats`, Phase 2.4; 1.10 = slide key `camera_formats`, Phase 2.4 9:16 framing; 1.11 = slide key `label_formats`, Phase 2.4 9:16 labels; 1.12 = scene collection `evidence` + slide key `evidence_view`, Phase 5.1; 1.13 = scene collection `evidence_annotations` + actions `reveal_annotation` / `hide_annotation`, Phase 5.2) | `video.yaml → history.contract` (`hsd/1.13.0`, `hsd/1.13` or `1.13`; `1.0`–`1.12` still accepted) | same MAJOR, MINOR not newer than the Studio's; anything else is a blocking lint error, never reinterpreted. A field added in a later minor (`contract.FIELD_SINCE`) is an ERROR in data that declares an older minor |
 | Asset registry format | `1.0.0` | `registry.json → registry_version` | same rule |
-| Engine | `1.13.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`; 1.13.0 = Phase 5.1 template `history_evidence`) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
+| Engine | `1.14.0` (1.1.0 = Phase 1.1; 1.2.0 = Phase 1.3 Stage core; 1.3.0 = Phase 2.1 cartographic layers; 1.4.0 = Phase 4.1 timeline; 1.5.0 = Phase 2.2 camera choreography + route animation; 1.6.0 = Phase 3.1 units drawn in `history_map`; 1.7.0 = Phase 2.3 territory states + transitions; 1.8.0 = Phase 3.2 battle movements, states, engagements, phase card; 1.9.0 = Phase 4.2 networks drawn in `history_map`; 1.10.0 = Phase 2.4 vertical layouts, engagement-label placer, map transitions, pinned x264 threads; 1.11.0 = Phase 2.4 per-format cameras, camera `min_zoom` (inset map + paper mat), `inset: boxes` views, framing lint; 1.12.0 = Phase 2.4 per-format labels `label_formats`; 1.13.0 = Phase 5.1 template `history_evidence`; 1.14.0 = Phase 5.2 annotations drawn on `history_evidence` stills) | `contract.ENGINE_VERSION` | part of every fingerprint; bump on any behaviour change that can alter output |
 | Theme | `mazda-living-atlas` `1.0.0` | `version:` in `Stage.defineTheme({...})` | bump on any token/type/motion change; the theme file's sha256 is part of the fingerprint |
 
 ### 11.2 Project block (`video.yaml`, schema `schemas/history-project.schema.json`)
@@ -680,9 +680,13 @@ New fields, **HSD 1.6 / engine 1.7.0** (dated at the Phase 2.3 merge in `contrac
   `mode`: `crossfade` (default; old states fade out while new ones fade in, no in-between border is drawn) |
   `morph` (from 1 → to 1, same polity, outlines of identical structure — same polygon / ring / vertex counts; the
   in-between shape is drawn dashed with the legend row "Outline interpolated between dates", the only case where a
-  border no source dates is shown).
+  border no source dates is shown). The moving fill eases from the old state's fill opacity to the new one's (a
+  claim has none), and a morph's gain / loss highlight follows the moving outline (gained so far = moving shape minus
+  the old outline; lost so far = old outline minus the moving shape) — never the end state ahead of the border
+  (render-coverage round, engine drawing only).
 - Date chip: the `date_label` of the latest reveal / transition, in a fixed box under the title cartouche (an
-  obstacle for the label placer). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
+  obstacle for the label placer). The old date fades out just before the middle of the next event and the new one
+  in just after it, each over half the event, at most 1.3 s (`territories.CHIP_FADE_MAX_S`). Lint WARNs when a `date_label` disagrees with the `valid` start of the states it
   shows, or shows an uncertain date as exact.
 
 Validation (`territories.territory_issues` from `validate_scene`, `territories.timing_issues` per slide). ERROR:
@@ -754,7 +758,9 @@ events:
   event with the same id wins). `choreo.build_track(…, pos_at, extra_windows)`, twin `Cc.choreo.buildTrack`.
 - **Labels (3.1 open item)**: every unit token (symbol, state tag, label, every strength / losses line;
   `battle.token_box`) is an obstacle for map labels at each place the unit rests (anchor + every move end), and the
-  phase card is a fixed obstacle. Tokens in motion are not sampled.
+  phase card is a fixed obstacle. Tokens in motion are not sampled. A unit with a `place` event is no obstacle at a
+  camera sample whose whole time span ends before that event (`choreo.track_sample_windows`; camera choreography
+  only — a static camera keeps every sample).
 - **Drawing**: dynamic units keep a fixed pool of block paths / front lines (`max_blocks`), rewritten every frame;
   opacities only on leaves. A scene with any battle motion (moves, states, strength versions, engagements, phases)
   puts the unit layer and everything above it in the per-frame `<svg>` (as animated routes do) so frames do not
@@ -1131,3 +1137,94 @@ Registry: `illus.synthetic.caravanserai` (illustration, reconstruction `illustra
 at 1920×1080, 1080×1920 and 1080×1080 (`tests/test_history_evidence.py`). Example `examples/history-evidence`
 (illustration + synthetic fixture, 16:9 and 9:16).
 
+
+### 11.20 Annotations on images and documents (HSD 1.13, engine 1.14.0, Phase 5.2, `khordegir/history/annotate.py`, template `history_evidence`)
+
+An annotation is a sourced claim drawn in **image space** on the evidence record a `history_evidence` slide shows.
+Coordinates are fractions of the image (u of its width, v of its height), so one set of data fits every format.
+
+```yaml
+evidence_annotations:                       # scene collection (not `annotations`: that slide key is the core fx callouts)
+  - id: an.line2
+    record: ev.letter                       # the evidence record it is drawn on (not `on:` — YAML 1.1 reads it as true)
+    shape: underline                        # point | circle | box | polygon | underline | detail
+    box: [0.125, 0.2863, 0.6164, 0.0354]    # box / underline / detail: [u, v, w, h]
+    # point: [u, v]  (point, circle) · r: 0.105 (circle, fraction of the image WIDTH) · points: [[u, v] …] (polygon, ≥ 3)
+    label: "Line 2: the goods received"     # required: the callout (detail: the inset's caption)
+    reading: observation                    # observation (default) | interpretation
+    transcription: "Reçu dix ballots de soie grège"   # optional strip inside the image's bottom edge
+    translation: "Received ten bales of raw silk"
+    credit: "Editorial transcription and translation of the fixture's own text"
+    # zoom: 2                               # detail only, 1.25 … 4 (shrinks to fit, see below)
+    # callout: near                         # near (default) | paper: always prefer the paper around the image
+    certainty: medium
+    source_refs: [src.editorial.annotations]
+events:
+  - {id: e.line2, action: reveal_annotation, target: an.line2, at_s: 1.2, duration_s: 1.2}   # targets + stagger_s too
+  - {id: e.line2.off, action: hide_annotation, target: an.line2, at_s: 4.2, duration_s: 0.6}
+```
+
+**On screen.** Observations are drawn solid in sea, interpretations dashed in rust. A callout label is a paper box
+with a leader line from the mark's edge; its text is the label, plus — in rust — " · interpretation" (", uncertain"
+/ ", disputed" / ", unverified" with low / disputed / unknown certainty), or for an observation " · uncertain" /
+" · disputed" / " · unverified". A `detail` draws its region and a magnified inset (a crop of the same registry
+image, never a different picture) with a band "label · ×zoom" and the qualifier on a second line. A transcription /
+translation strip sits inside the image's bottom edge: "“transcription”", "Translation: …", the credit. Everything is
+a child of the image group (it fades with the image) and is inserted **before the provenance tag**, so the tag is
+always drawn on top. A slide without annotations builds exactly the 5.1 DOM. Every frame, the template removes and
+re-inserts its paper, its image group (annotation layer and tag included) and its caption, so each frame gets new
+layout objects / paint clients and is rasterised like a first, cold frame: a frame's PNG is a pure function of its
+seek time (an annotated frame at 16:9 came out differently after the 20 frames before it had been painted; the same
+cure as `history_map`'s map box in `fix/history-network-determinism`; `tests/test_history_annotations_render.py`).
+
+**Timing.** An annotation no event targets is shown with the image. `reveal_annotation` draws the mark over the first
+60 % of `duration_s` (solid strokes draw on along their perimeter; dashed ones fade) and the leader + label / inset /
+strip over the last 60 %; `hide_annotation` fades it all. Start = `at_s`, else a cue's `fallback_s`, else `at` × the
+slide duration; `targets` + `stagger_s`. Eased with `soft_out` in the template (the plan compares the raw progress).
+
+**Placement** (`annotate.plan`, twin `Stage.history.annotations.plan` in `templates/history_evidence/template.js`,
+bit-identical at 1920×1080, 1080×1920, 1080×1080). Image, tag and caption boxes come from `evidence.plan`
+(unchanged). Every placed thing carries the time span it is on screen; only things on screen at the same time block
+each other (the tag and caption always). Order: strips; detail insets (first free of: beside the image, above it,
+below it, then inside its corners; the zoom is capped to 85 % of the frame width / 25 % of its height and shrinks ×0.8
+up to three times until it fits); callout labels (the label placer's measuring `labels.text_width`, safe frame
+`labels.MARGIN`, collision rule `labels._hit` and list order as rank: first the two rings of 8 slots around the mark
+that are off the image, then the paper beside / above / below the image (three rows; only with a leader ≤ 360 px
+unless `callout: paper`), then the image itself — content-aware, below). A candidate is refused when it overlaps the
+tag, the caption, a mark, a strip, an inset or a label, when its leader would cross a text box (tag, caption, strip,
+label, inset — Liang–Barsky), or when an earlier leader crosses it. A callout or inset with no free place is
+**dropped with its mark** (never an unexplained mark).
+
+**Content-aware placement on the image.** Every still image asset of the registry has a **content map**
+(`khordegir/history/data/content-maps.json`, built by `docs/historical-visual-system/tools/build_content_maps.py`,
+`--check`): a grid of 32 columns × round(32 × h / w) rows, each cell 0 (flat paper / sky) … 9 (text, figures, edges),
+measured once on the image rasterised by Chromium (luminance gradient + spread per cell) and stored with the asset's
+sha256 — a map whose asset changed is ignored. `annotate.busy(map, image box, box)` = Σ cell × overlap area / (9 ×
+box area): 0 off the image or over flat paper, 1 over dense detail. When a callout cannot go on the paper, the placer
+(1) takes the ring slot on the image covering the least content if that is ≤ `QUIET` (0.25); (2) otherwise searches
+a grid of label places around the mark (step ½ label height, leaders ≤ 360 px × k) for the lowest busy + 0.2 ×
+leader / 360 px, again only if ≤ `QUIET`; (3) otherwise the paper with a long leader (`callout: near`) rather than
+busy content; (4) only then the least busy place found, with a lint WARN. Detail insets that must sit inside the image
+take the quietest free corner (≤ `QUIET`, else after the zoom has shrunk, else the least busy one, WARN). Ties keep
+list order. With no (current) map every cost is 0 and placement is the list order above — exactly the earlier plans.
+The maps reach the JS twin through `HISTORY_CONTRACT.annotations.content`; `busy` and the plans are bit-identical.
+
+**Lint** (`annotate.annotation_issues`, `annotate.slide_issues` per `history.formats`; ERROR unless noted):
+* `record` must be an evidence id of the scene — no annotation on an image without an evidence record;
+* the shape's geometry keys (and no others); every point / box / polygon vertex / circle inside the image (the circle's
+  vertical extent uses the asset's aspect); `zoom` only on a detail, in [1.25, 4];
+* **uncited claim**: a label, transcription or translation with no `source_refs`; a translation without `credit` is a
+  WARN; `credit` without a strip is a WARN;
+* events: `reveal_annotation` / `hide_annotation` target annotations only (and annotations are timed only by them),
+  one of each per annotation, a hide not before its reveal ends, both ending within the slide;
+* per format: a mark over the provenance tag (ERROR); a dropped callout / inset, cut text, two strips on screen
+  together, a mark under a visible strip, a raster detail magnified > 2× its source resolution, a callout or inset
+  left over busy image content (busy > 0.25) (WARN);
+* a missing or stale content map for an annotated image (WARN: placement falls back to list order);
+  an annotation on a record the slide does not show, or on another template (WARN).
+
+Also: `density.shot_count` counts each `reveal_annotation` target of a `history_evidence` slide as a shot (a new
+mark / callout / inset changes the picture). Registry: `illus.synthetic.letter` (illustration, `synthetic`): a made-up
+French merchant's note as Inter glyph outlines (`tools/build_annotation_fixture.py`, `--check`). Example
+`examples/history-annotations` (courtyard illustration: box, polygon, point, interpretive detail; synthetic letter:
+underline + strip, interpretive box, circle, detail; 16:9 and 9:16).

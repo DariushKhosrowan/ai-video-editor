@@ -89,7 +89,10 @@ def test_every_registered_theme_has_a_unique_name_and_existing_themes_are_untouc
     for must in ("khordegir-dark", "mazda-media", "mazda-media-fa", "english-convey"):
         assert must in themes
         assert themes[must].atlas_tokens == {}  # Phase 1.1 adds nothing to existing themes
-    assert len({t.file for t in themes.values()}) == len(themes)
+    from khordegir.history.themes import THEME_ALIASES
+    real = {k: t for k, t in themes.items() if k not in THEME_ALIASES}   # asho-history(-fa) alias mazda-media(-fa)
+    assert len({t.file for t in real.values()}) == len(real)
+    assert themes["asho-history"] is themes["mazda-media"] and themes["asho-history-fa"] is themes["mazda-media-fa"]
 
 
 def test_every_checked_in_project_names_a_registered_theme():
@@ -213,7 +216,7 @@ def test_project_registry_merges_but_never_overrides(tmp_path):
     assert any("defined in both" in m for _, m in reg.issues)
     p = _write_registry(tmp_path, [_asset(id="map.project.b")])
     reg = load_for_project(tmp_path, {"asset_registry": p.name})
-    assert reg.issues == [] and reg.ids() == ["geo.ne50m.east_med", "illus.synthetic.caravanserai", "illus.synthetic.tablet",
+    assert reg.issues == [] and reg.ids() == ["geo.ne50m.east_med", "illus.synthetic.caravanserai", "illus.synthetic.letter", "illus.synthetic.tablet",
                                                 "map.project.b", "map.synthetic.open_valley",
                                                 "units.app6.neutral", "units.classical.achaemenid_greek"]
 

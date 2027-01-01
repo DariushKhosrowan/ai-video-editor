@@ -101,6 +101,7 @@ LEGEND_TEXT = {
     "morph": "Outline interpolated between dates",
 }
 LEGEND_ORDER = ("claimed", "approximate", "conjectural", "gain", "loss", "new_border", "old_border", "morph")
+CHIP_FADE_MAX_S = 1.3   # longest date-chip text fade (twin: history-territories.js CHIP_FADE_MAX_S)
 CHIP = {"size": 30.0, "weight": 600, "pad_x": 18.0, "pad_y": 10.0, "gap": 14.0}
 
 Issue3 = Tuple[str, str, str]
@@ -300,16 +301,25 @@ def polity_alpha(tp: Mapping[str, Any], polity: str, t: float) -> float:
     return total if total < 1.0 else 1.0
 
 
+def _chip_half(c: Mapping[str, Any]) -> float:
+    h = c["d"] / 2
+    return h if h < CHIP_FADE_MAX_S else CHIP_FADE_MAX_S
+
+
 def chip_alphas(tp: Mapping[str, Any], t: float) -> List[float]:
-    """Opacity of each date-chip text: the old date fades out over the first half of the next event, the new one in
-    over the second half (never two dates over each other)."""
+    """Opacity of each date-chip text: the old date fades out just before the middle of the next event, the new one in
+    just after it (never two dates over each other). Each fade lasts half the event, at most CHIP_FADE_MAX_S, so a long
+    transition does not leave an empty chip for seconds (render-coverage round: a 6.5 s morph in history-showcase)."""
     out = []
     ch = tp["chip"]
     for k, c in enumerate(ch):
-        a = alpha_at({"t0": c["t0"] + c["d"] / 2, "d": c["d"] / 2, "ease": c["ease"]}, t)
+        h = _chip_half(c)
+        a = alpha_at({"t0": c["t0"] + c["d"] / 2, "d": h, "ease": c["ease"]}, t)
         if k + 1 < len(ch):
             n = ch[k + 1]
-            a = a * (1.0 - alpha_at({"t0": n["t0"], "d": n["d"] / 2, "ease": n["ease"]}, t))
+            hn = _chip_half(n)
+            a = a * (1.0 - alpha_at({"t0": n["t0"] if hn == n["d"] / 2 else n["t0"] + n["d"] / 2 - hn, "d": hn,
+                                     "ease": n["ease"]}, t))
         out.append(a)
     return out
 

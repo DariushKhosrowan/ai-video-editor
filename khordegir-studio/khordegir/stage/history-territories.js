@@ -153,11 +153,16 @@
     });
     return total < 1.0 ? total : 1.0;
   };
+  const CHIP_FADE_MAX_S = 1.3;   // = territories.py CHIP_FADE_MAX_S (each date fade: half its event, at most this)
+  const chipHalf = (c) => (c.d / 2 < CHIP_FADE_MAX_S ? c.d / 2 : CHIP_FADE_MAX_S);
   T.chipAlphas = function (tp, t) {
     const ch = tp.chip;
     return ch.map((c, k) => {
-      let a = T.alphaAt({ t0: c.t0 + c.d / 2, d: c.d / 2, ease: c.ease }, t);
-      if (k + 1 < ch.length) { const n = ch[k + 1]; a = a * (1.0 - T.alphaAt({ t0: n.t0, d: n.d / 2, ease: n.ease }, t)); }
+      let a = T.alphaAt({ t0: c.t0 + c.d / 2, d: chipHalf(c), ease: c.ease }, t);
+      if (k + 1 < ch.length) {
+        const n = ch[k + 1], hn = chipHalf(n);
+        a = a * (1.0 - T.alphaAt({ t0: hn === n.d / 2 ? n.t0 : n.t0 + n.d / 2 - hn, d: hn, ease: n.ease }, t));
+      }
       return a;
     });
   };
@@ -306,7 +311,15 @@
         if (ctx.clipLand) wrap.setAttribute("clip-path", "url(#hm-land)");
         const inner = cut.length ? svgEl("g", { mask: mask(ringsOf(cut)) }, wrap) : wrap;
         const p = svgEl("path", { d: pathD(ringsOf(shown)), "fill-rule": "evenodd", fill: col(hl === "gain" ? D.gain_color : D.loss_color), stroke: "none" }, inner);
-        highlights.push({ tr, el: p, attr: "fill-opacity", base: hl === "gain" ? D.gain_opacity : D.loss_opacity });
+        // a morph moves one outline onto the other: the highlight follows the moving outline (the area gained so far =
+        // moving shape minus the old outline; lost so far = old outline minus the moving shape) instead of showing the
+        // end state before the border reaches it (render-coverage round, history-showcase)
+        let follow = null;
+        if (tr.mode === "morph" && cut.length) {
+          const moving = hl === "gain" ? p : defs.querySelector(`#ht-mask-${mk - 1} path`);
+          follow = { el: moving, rest: pathD(ringsOf(hl === "gain" ? shown : cut)) };
+        }
+        highlights.push({ tr, el: p, attr: "fill-opacity", base: hl === "gain" ? D.gain_opacity : D.loss_opacity, follow });
       } else if (hl === "new_border" || hl === "old_border") {
         const list = hl === "new_border" ? tr.to : tr.from;
         const wrap = svgEl("g", { "data-highlight": hl, "data-transition": tr.id }, g);
@@ -320,7 +333,10 @@
         if (ctx.clipLand) wrap.setAttribute("clip-path", "url(#hm-land)");
         const fill = svgEl("path", { d: pathD(a.rings), "fill-rule": "evenodd", fill: col(a.color), stroke: "none", visibility: "hidden" }, wrap);
         const line = stroke(wrap, { d: pathD(a.rings), stroke: col("atlasInk"), visibility: "hidden" }, D.morph_width, D.morph_dash);
-        morphs.push({ tr, a, b, fill, line, fillBase: D.fill_opacity * (a.uncertain ? K.uncertain_fill_factor : 1) });
+        // the moving fill runs from the old state's fill opacity to the new one's (a claim has none), so neither end of
+        // the morph steps in opacity
+        const base = (st) => (st.status === "claimed" ? 0 : D.fill_opacity * (st.uncertain ? K.uncertain_fill_factor : 1));
+        morphs.push({ tr, a, b, fill, line, fillA: base(a), fillB: base(b) });
       }
     });
     // date chip (viewport space, fixed box from the plan)
@@ -380,7 +396,17 @@
           v.outer.setAttribute("visibility", a > 0 ? "visible" : "hidden");
           api.state.push([v.st.id, a]);
         });
-        highlights.forEach((h) => h.el.setAttribute(h.attr, (h.base * T.envelope(h.tr, t)).toFixed(4)));
+        highlights.forEach((h) => {
+          h.el.setAttribute(h.attr, (h.base * T.envelope(h.tr, t)).toFixed(4));
+          if (h.follow) {
+            const p = T.morphProgress(h.tr, t);
+            if (p === null) h.follow.el.setAttribute("d", h.follow.rest);
+            else {
+              const a = byId[h.tr.from[0]], b = byId[h.tr.to[0]];
+              h.follow.el.setAttribute("d", pathD(T.morphRings(a.rings, b.rings, p)));
+            }
+          }
+        });
         morphs.forEach((x) => {
           const p = T.morphProgress(x.tr, t);
           if (p === null) {
@@ -390,7 +416,7 @@
           }
           const d = pathD(T.morphRings(x.a.rings, x.b.rings, p));
           x.fill.setAttribute("d", d); x.line.setAttribute("d", d);
-          x.fill.setAttribute("fill-opacity", x.fillBase.toFixed(4));
+          x.fill.setAttribute("fill-opacity", (x.fillA + (x.fillB - x.fillA) * p).toFixed(4));
           x.fill.setAttribute("visibility", "visible"); x.line.setAttribute("visibility", "visible");
         });
         Object.keys(labelEls).forEach((id) => labelEls[id].setAttribute("opacity", T.polityAlpha(tp, id, t).toFixed(4)));

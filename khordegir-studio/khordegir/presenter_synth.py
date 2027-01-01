@@ -32,6 +32,12 @@ class Synth:
     shadow_dx: float = 0.07       # shadow offset (fraction of the width): the light is to the left
     motion: float = 1.0           # 0 = perfectly still subject (flicker test)
     strands: int = 26             # fine hair strands at the top / sides of the head
+    # palette (class attributes so a subclass can dress the scene differently)
+    WALL = WALL
+    SHIRT = SHIRT
+    JACKET = JACKET
+    SKIN = SKIN
+    HAIR = HAIR
 
     def __post_init__(self) -> None:
         self.rng = np.random.default_rng(self.seed)
@@ -46,7 +52,7 @@ class Synth:
         for _ in range(5):
             cx, cy, s, a = lr.uniform(0, 1), lr.uniform(0, 1), lr.uniform(0.2, 0.5), lr.uniform(-0.012, 0.012)
             blob += a * np.exp(-((xx / self.w - cx) ** 2 + (yy / self.h - cy) ** 2) / (2 * s * s))
-        self.wall = np.clip(WALL[None, None, :] * (vig * fall + blob)[..., None], 0, 1).astype(F32)
+        self.wall = np.clip(self.WALL[None, None, :] * (vig * fall + blob)[..., None], 0, 1).astype(F32)
         sr = np.random.default_rng(self.seed + 2)
         self._strands = [(sr.uniform(-1.0, 1.0), sr.uniform(0.6, 1.25), sr.uniform(-0.5, 0.5), sr.uniform(0.6, 1.4))
                          for _ in range(self.strands)]
@@ -105,11 +111,11 @@ class Synth:
         skin = np.maximum(self._cov(d_head), self._cov(d_neck)) * (1 - shirt)
         # colours: jacket by default, then shirt, skin, hair; soft key light from the left
         shade = np.clip(1.0 + 0.18 * (-(X - hx) / (rx * 3)) - 0.05 * ((Y - hy) / (ry * 4)), 0.75, 1.15)[..., None]
-        fg = np.broadcast_to(JACKET, alpha.shape + (3,)).copy()
-        fg = fg * (1 - shirt[..., None]) + SHIRT * shirt[..., None]
+        fg = np.broadcast_to(self.JACKET, alpha.shape + (3,)).copy()
+        fg = fg * (1 - shirt[..., None]) + self.SHIRT * shirt[..., None]
         skin_m = np.clip(skin - hair_a, 0, 1)[..., None]
-        fg = fg * (1 - skin_m) + SKIN * skin_m * shade
-        fg = fg * (1 - hair_a[..., None]) + HAIR * hair_a[..., None]
+        fg = fg * (1 - skin_m) + self.SKIN * skin_m * shade
+        fg = fg * (1 - hair_a[..., None]) + self.HAIR * hair_a[..., None]
         # shirt folds: a faint darker crease so it is not a flat patch
         crease = 0.985 - 0.02 * np.exp(-((X - nx) ** 2) / (2 * (5 * s) ** 2))
         fg = np.where(shirt[..., None] > 0, fg * crease[..., None], fg)
@@ -154,6 +160,106 @@ class Synth:
     def frames(self, n: int, fps: float = 30.0) -> Iterator[Dict[str, np.ndarray]]:
         for i in range(n):
             yield self.frame(i / fps)
+
+
+@dataclass
+class DarkRoomSynth(Synth):
+    """The phone lamp switched off: a **dark room** (charcoal wall, a bookshelf with dark books, a sofa back, a faint
+    lamp glow far away), the presenter lit only by the monitor in front (a dim, cool face), a **dark hoodie and dark
+    hair** that are a few code values from the shelf behind them, **ISO noise** (luma + chroma, stronger in the
+    shadows), and the camera's **auto exposure / white balance drifting** when he sits down. Exact ground truth."""
+    noise: float = 0.028          # high-ISO sensor noise (σ at mid grey)
+    shadow: float = 0.06          # the monitor is in front: hardly any cast shadow
+    exposure_drift: float = 0.18  # ± auto exposure swing over the clip (fraction)
+    wb_drift: float = 0.06        # ± auto white balance swing (red vs blue)
+    noise_corr: float = 0.0       # > 0: spatially correlated noise like a real webcam (demosaic + denoise + compression), px
+    WALL = np.array([0.085, 0.080, 0.078], F32)
+    SHIRT = np.array([0.20, 0.20, 0.215], F32)     # a dark grey tee under the hoodie
+    JACKET = np.array([0.055, 0.058, 0.066], F32)  # black hoodie — almost the shelf's colour
+    SKIN = np.array([0.36, 0.30, 0.29], F32)       # monitor-lit: dim and a little cool
+    HAIR = np.array([0.035, 0.030, 0.028], F32)
+
+    def __post_init__(self) -> None:
+        super().__post_init__()
+        X, Y, w, h = self.xx, self.yy, self.w, self.h
+        room = self.wall.copy()
+        # a bookshelf on the left third: dark wood frame, rows of books in muted dark colours
+        lr = np.random.default_rng(self.seed + 5)
+        shelf = (X < 0.30 * w) & (Y > 0.08 * h)
+        room[shelf] = np.array([0.050, 0.040, 0.032], F32)
+        for row in range(5):
+            y0 = (0.12 + row * 0.17) * h
+            x = 0.02 * w
+            while x < 0.28 * w:
+                bw = lr.uniform(0.010, 0.025) * w
+                col = np.array([lr.uniform(0.03, 0.14), lr.uniform(0.03, 0.11), lr.uniform(0.03, 0.12)], F32)
+                m = (X >= x) & (X < x + bw) & (Y >= y0) & (Y < y0 + lr.uniform(0.10, 0.14) * h)
+                room[m] = col
+                x += bw + 1
+        # a sofa back across the bottom right, very dark fabric
+        sofa = (Y > 0.78 * h) & (X > 0.55 * w)
+        room[sofa] = np.array([0.045, 0.042, 0.050], F32)
+        # a faint warm lamp glow in the far right corner and the window's last light top right
+        glow = np.exp(-(((X / w - 0.93) ** 2) / 0.004 + ((Y / h - 0.35) ** 2) / 0.02))[..., None]
+        room = room + glow * np.array([0.30, 0.20, 0.10], F32)
+        self.wall = np.clip(room, 0, 1).astype(F32)
+
+    def _noise(self, r: np.random.Generator, shape) -> np.ndarray:
+        """Unit-σ sensor noise; with ``noise_corr`` blurred (then renormalised) — neighbouring pixels share their noise."""
+        n = r.normal(0, 1, shape).astype(F32)
+        if self.noise_corr > 0:
+            from .matting import gauss
+            n = gauss(n, self.noise_corr)
+            n = n / max(1e-6, float(n.std()))
+        return n
+
+    def _cam(self, t: float) -> np.ndarray:
+        """Auto exposure + white balance at time t: per-channel gains (the drift starts once he is in the picture)."""
+        e = 1.0 + self.exposure_drift * math.sin(t * 0.8)
+        wb = self.wb_drift * math.sin(t * 0.5 + 1.0)
+        return np.array([e * (1 + wb), e, e * (1 - wb)], F32)
+
+    def frame(self, t: float, rng: Optional[np.random.Generator] = None) -> Dict[str, np.ndarray]:
+        L = self.layers(t)
+        a = L["alpha"][..., None]
+        # the monitor light falls on him from the front: a cool, soft wash, brighter on the face than the body
+        lit = np.clip(1.15 - 0.6 * (self.yy / self.h), 0.55, 1.15)[..., None]
+        fg = L["fg"] * lit * np.array([0.96, 1.0, 1.08], F32)
+        wall = self.wall * self.shadow_map(L["alpha"])[..., None]
+        img = (fg * a + wall * (1 - a)) * self._cam(t)
+        r = rng or self.rng
+        y = img.mean(-1, keepdims=True)
+        sig = self.noise * (0.35 + np.sqrt(np.clip(y, 0, 1)))          # shot noise: √signal, plus a read-noise floor
+        img = img + self._noise(r, img.shape[:2] + (1,)) * sig + self._noise(r, img.shape) * sig * 0.6
+        L["image"] = np.clip(img, 0, 1).astype(F32)
+        L["seg"] = self.fake_segmentation(L["alpha"], t, dark=True)
+        return L
+
+    def plate(self, n: int = 24) -> np.ndarray:
+        return self.plate_frames(n)[0]
+
+    def plate_frames(self, n: int = 24) -> Tuple[np.ndarray, list]:
+        """Calibrate room: n noisy frames of the empty room at the camera's exposure before he sat down."""
+        r = np.random.default_rng(self.seed + 99)
+        cam = self._cam(-math.pi / 1.6)   # the exposure while the room was empty (brighter than when he is in)
+        out = []
+        for _ in range(n):
+            img = self.wall * cam
+            y = img.mean(-1, keepdims=True)
+            sig = self.noise * (0.35 + np.sqrt(np.clip(y, 0, 1)))
+            img = img + self._noise(r, img.shape[:2] + (1,)) * sig + self._noise(r, img.shape) * sig * 0.6
+            out.append(np.clip(img, 0, 1).astype(F32))
+        from .matting import clean_plate
+        return clean_plate(out), out
+
+    def fake_segmentation(self, alpha: np.ndarray, t: float, size: Tuple[int, int] = (256, 144), dark: bool = False) -> np.ndarray:
+        """In the dark the small model is less sure: softer edges, and it shaves a little off the dark shoulders."""
+        m = super().fake_segmentation(alpha, t, size)
+        if dark:
+            from .matting import gauss
+            yy = np.linspace(0, 1, size[1], dtype=F32)[:, None]
+            m = gauss(m, 1.2) * np.clip(1.08 - 0.25 * np.clip(yy - 0.6, 0, 1) * 2.5, 0.6, 1.0)
+        return np.clip(m, 0, 1).astype(F32)
 
 
 def person_like_rgba(w: int = 1280, h: int = 720, t: float = 1.0, seed: int = 7) -> Tuple[np.ndarray, np.ndarray]:

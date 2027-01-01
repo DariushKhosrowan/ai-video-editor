@@ -79,7 +79,9 @@ def find_preset(v: Any) -> Optional[Dict[str, Any]]:
                "charcoal": "neutral", "backdrop": "neutral", "study": "calm-study", "candle": "calm-study", "scriptorium": "calm-study", "library": "library-window",
                "window": "library-window", "studio": "modern-studio", "modern": "modern-studio",
                "in-front-of-the-slide": "slide", "stage": "slide", "slide-behind": "slide", "bubble": "corner-bubble",
-               "corner": "corner-bubble"}
+               "corner": "corner-bubble", "blur-background": "blur-room", "background-blur": "blur-room", "meet": "blur-room",
+               "real-room": "blur-room", "my-room": "blur-room", "dim-blur": "dim-room", "dim-and-blur": "dim-room",
+               "dim": "dim-room", "background-dimmer": "dim-room", "dimmer": "dim-room"}
     k = aliases.get(k, k)
     for p in _presets_doc()["presets"]:
         if k in (p["id"], _slug(p["name"])):
@@ -137,8 +139,13 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
     if low in ("none", "off", "transparent"):
         return {"kind": "none"}
     ds = _slug(s)
-    if ds in ("room", "natural-room", "keep-room", "real-room", "camera-room", "my-room"):  # dark-room capture: his own room, dimmed
-        return {"kind": "room"}
+    # his real room behind him (the person-model matte): blurred, or blurred + dimmed + desaturated
+    if ds in ("room-blur", "room", "blur-room", "blur-background", "background-blur", "real-room", "my-room"):
+        return {"kind": "room", "ref": "blur"}
+    if ds in ("room-dim", "dim-room", "dim-blur", "dim-and-blur", "background-dimmer", "dimmer"):
+        return {"kind": "room", "ref": "dim"}
+    if ds in ("natural-room", "keep-room", "camera-room", "room-natural"):  # dark-room capture: his own room, dimmed
+        return {"kind": "room", "ref": "dim"}
     if ds in ("dark-studio", "studio-dark", "dark-room", "darkstudio"):  # the photographic dark rooms
         return {"kind": "set", "ref": "dark-studio"}
     if ds in ("dark-studio-warm", "dark-studio-warm-lamp", "warm-lamp", "dark-warm", "warm-studio"):
@@ -149,7 +156,9 @@ def parse_bg(v: Any) -> Optional[Dict[str, str]]:
         return {"kind": "set", "ref": "black" if low == "black" else "neutral"}
     if re.fullmatch(r"#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?", s):
         return {"kind": "color", "ref": s}
-    m = re.match(r"(set|image|video|color|img|clip|loop)\s*:\s*(.+)$", s, re.I)
+    m = re.match(r"(set|image|video|color|img|clip|loop|room)\s*:\s*(.+)$", s, re.I)
+    if m and m.group(1).lower() == "room":
+        return {"kind": "room", "ref": "dim" if m.group(2).strip().lower().startswith("dim") else "blur"}
     if m:
         kind = {"img": "image", "clip": "video", "loop": "video"}.get(m.group(1).lower(), m.group(1).lower())
         return {"kind": kind, "ref": m.group(2).strip()}
@@ -223,7 +232,8 @@ def apply_spec(state: Dict[str, Any], spec: Dict[str, Any]) -> Dict[str, Any]:
             st[k] = spec[k]
     # going full screen from a look with no backdrop of its own (the corner bubble): the Neutral backdrop by default
     if st.get("layout") == "full" and not spec.get("bg") and st.get("bg") in (None, "", "none"):
-        st["bg"] = "set:" + str(_presets_doc()["channelDefaults"].get("full", "dark-studio"))
+        cd = _presets_doc()["channelDefaults"]
+        st["bg"] = str(cd["fullBg"]) if cd.get("fullBg") else "set:" + str(cd.get("full", "dark-studio"))
     if st.get("layout") == "corner" and st.get("pos") not in CORNER_POS:
         st["pos"] = "br"
     if st.get("layout") in ("full", "side") and st.get("pos") not in FULL_POS:
@@ -361,6 +371,105 @@ def corner_box(pos: str, size: float) -> Tuple[float, float, float, float]:
     return (x, y, w, h)
 
 
+# ---------------------------------------------------------------------------------------------------- camera crop
+# Same maths as presenter-core.js (normalizeCrop / cameraWindow / cropSource / cropPlacement); tests check both agree.
+CROP_PRESETS: Dict[str, Dict[str, float]] = {"wide": {"zoom": 1.0, "cx": 0.5, "cy": 0.5},
+                                             "medium": {"zoom": 1.35, "cx": 0.5, "cy": 0.45},
+                                             "tight": {"zoom": 1.9, "cx": 0.5, "cy": 0.4}}
+ZOOM_MIN, ZOOM_MAX = 1.0, 4.0
+
+
+def _num(v: Any) -> Optional[float]:
+    try:
+        if v is None or v == "" or isinstance(v, bool):
+            return None
+        f = float(v)
+        return f if math.isfinite(f) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_crop(c: Any) -> Dict[str, Any]:
+    """{preset: wide|medium|tight|custom, zoom 1…4, cx, cy 0…1}; a preset name alone works too; nothing = Wide."""
+    if isinstance(c, str):
+        c = {"preset": c}
+    c = c if isinstance(c, dict) else {}
+    pk = _slug(c.get("preset"))
+    base = CROP_PRESETS.get(pk, CROP_PRESETS["wide"])
+    z = _num(c.get("zoom"))
+    zoom = max(ZOOM_MIN, min(ZOOM_MAX, z)) if z is not None else base["zoom"]
+    def c01(k: str) -> float:
+        v = _num(c.get(k))
+        return max(0.0, min(1.0, v)) if v is not None else base[k]
+    custom = any(c.get(k) is not None for k in ("zoom", "cx", "cy"))
+    return {"preset": pk if pk in CROP_PRESETS else ("custom" if custom else "wide"), "zoom": zoom, "cx": c01("cx"), "cy": c01("cy")}
+
+
+def camera_window(state: Optional[Dict[str, Any]]) -> Tuple[float, float, float, float]:
+    """The window the camera picture fills for a layout (x, y, w, h) in the 1920×1080 frame."""
+    state = state or {}
+    lay, pos = state.get("layout") or "full", state.get("pos")
+    if lay == "corner":
+        p = pos if pos in CORNER_POS else "br"
+        b = corner_box(p, float(state.get("size") or 0.24))
+        return (b[0], H - b[3] - 36.0, b[2], b[3]) if p in ("bl", "br") else b
+    if lay == "side":
+        return side_panel(pos if pos in FULL_POS else "right")
+    return (0.0, 0.0, float(W), float(H))
+
+
+def window_radius(state: Optional[Dict[str, Any]]) -> float:
+    return float(round(camera_window(state)[2] * 0.14)) if (state or {}).get("layout") == "corner" else 0.0
+
+
+def crop_source(crop: Any, cam_w: float, cam_h: float, win_aspect: float) -> Dict[str, float]:
+    """The crop's source rectangle in camera pixels (window aspect; zoom 1 = the largest such rectangle)."""
+    c = normalize_crop(crop)
+    cam_w, cam_h, win_aspect = float(cam_w or 1280), float(cam_h or 720), float(win_aspect or 16 / 9)
+    bw, bh = cam_w, cam_w / win_aspect
+    if bh > cam_h:
+        bh, bw = cam_h, cam_h * win_aspect
+    w, h = bw / c["zoom"], bh / c["zoom"]
+    x = max(0.0, min(cam_w - w, c["cx"] * cam_w - w / 2))
+    y = max(0.0, min(cam_h - h, c["cy"] * cam_h - h / 2))
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+def crop_placement(crop: Any, cam_w: float, cam_h: float, win: Optional[Sequence[float]] = None) -> Dict[str, float]:
+    """Where the whole camera picture goes so the crop's source rectangle fills the window exactly."""
+    win = tuple(win) if win else (0.0, 0.0, float(W), float(H))
+    cam_w, cam_h = float(cam_w or 1280), float(cam_h or 720)
+    s = crop_source(crop, cam_w, cam_h, win[2] / win[3])
+    k = win[2] / s["w"]
+    return {"x": win[0] - s["x"] * k, "y": win[1] - s["y"] * k, "w": cam_w * k, "h": cam_h * k}
+
+
+def zoom_placement(rect: Dict[str, float], win: Sequence[float], z: float, dx: float = 0.0, dy: float = 0.0) -> Dict[str, float]:
+    """presenter-core.js zoomPlacement: zoomed by z about the window's centre, shifted, kept covering the window."""
+    z = max(1.0, float(z or 1))
+    cx, cy = win[0] + win[2] / 2, win[1] + win[3] / 2
+    ux, uy = (cx - rect["x"]) / rect["w"], (cy - rect["y"]) / rect["h"]
+    w, h = rect["w"] * z, rect["h"] * z
+    x, y = cx - ux * w + dx, cy - uy * h + dy
+    x = min(win[0], max(win[0] + win[2] - w, x))
+    y = min(win[1], max(win[1] + win[3] - h, y))
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+MIN_PERSON_H, MIN_PERSON_W = 0.15, 0.05
+
+
+def plausible_person(bbox: Sequence[float]) -> bool:
+    """A matte box that can be a person: at least 15 % of the camera's height and 5 % of its width. A speck of matte
+    noise used to be framed like a person (scaled ×2.4 around it), pushing the real person off the frame.
+    Mirrored by ``plausiblePerson`` in presenter-core.js."""
+    try:
+        x0, y0, x1, y1 = [float(v) for v in bbox]
+    except (TypeError, ValueError):
+        return False
+    return abs(y1 - y0) >= MIN_PERSON_H and abs(x1 - x0) >= MIN_PERSON_W
+
+
 def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str, Any], look: Optional[Dict[str, Any]] = None) -> Dict[str, float]:
     """Where to draw the camera frame so the person is composed: returns ``{x, y, w, h}`` of the whole camera picture
     in 1920×1080 output pixels. ``bbox`` = (x0, y0, x1, y1) of the matte in 0..1 camera coordinates.
@@ -374,7 +483,7 @@ def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str,
     x0, y0, x1, y1 = [float(v) for v in bbox]
     x0, x1 = max(0.0, min(x0, x1)), min(1.0, max(x0, x1))
     y0, y1 = max(0.0, min(y0, y1)), min(1.0, max(y0, y1))
-    if x1 - x0 < 0.02 or y1 - y0 < 0.02:  # nobody in frame: keep the camera centred as it is
+    if not plausible_person((x0, y0, x1, y1)):  # nobody (or a speck of matte noise): keep the camera centred as it is
         x0, y0, x1, y1 = 0.3, 0.15, 0.7, 1.0
     aspect = cam_w / float(cam_h or 1)
     layout = state.get("layout", "full")
@@ -405,6 +514,22 @@ def frame_target(bbox: Sequence[float], cam_w: int, cam_h: int, state: Dict[str,
     cx = (x0 + x1) / 2
     x = tx - cx * cw
     y = H * headroom - y0 * ch if cut else H * 0.97 - y1 * ch
+    eye_line = fr.get("eyeLine")
+    if cut and eye_line:
+        # eyes on the upper third: the eyes sit about half a head below the head top, a head ≈ 0.45 × the shoulder
+        # width (the matte box of a seated talking head); headroom kept between 4 % and 14 % of the frame
+        eye = y0 + 0.5 * 0.45 * (x1 - x0) * aspect
+        y = H * float(eye_line) - eye * ch
+        y = min(H * 0.14 - y0 * ch, max(H * 0.04 - y0 * ch, y))
+    if look.get("cover") or (parse_bg(state.get("bg")) or {}).get("kind") == "room":
+        # his own room behind him: the camera picture always covers the whole frame (no empty edge)
+        if ch < H or cw < (px + pw) - px:
+            k = max(H / ch, pw / cw)
+            ch, cw = ch * k, cw * k
+            x = tx - cx * cw
+            y = H * float(eye_line or 0.33) - (y0 + 0.5 * 0.45 * (x1 - x0) * aspect) * ch if cut else y * k
+        x = min(px, max(px + pw - cw, x))
+        y = min(0.0, max(H - ch, y))
     return {"x": x, "y": y, "w": cw, "h": ch}
 
 

@@ -29,7 +29,7 @@ SCHEMA = 2
 STATE_SCHEMA = 1
 PROJECT_SCHEMA = 1
 # Settings a project may keep for itself (View menu + prompter speed/font): ~/.khordegir/project-prefs.json
-PROJECT_KEYS = ("layout", "split", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff",
+PROJECT_KEYS = ("layout", "split", "topH", "mirror", "nextLine", "thumb", "dictTap", "dictLine", "labels", "visualsOff",
                 "fs", "font", "lh", "readRate", "readGap", "readStop")
 RECENT_MAX = 10
 ENV = "KHORDEGIR_CONFIG_DIR"
@@ -43,9 +43,12 @@ def config_dir() -> Path:
 
 def server_defaults() -> Dict[str, Any]:
     """The defaults the server-side tools rely on (the page has the rest — fonts, keys, layout …)."""
-    from . import music, voice_enhance, watermark
+    from . import branding, music, natural_look, voice_enhance, watermark
     d: Dict[str, Any] = {}
     d.update(watermark.DEFAULTS)
+    d["readyBeforeTake"] = False  # Record → Run Ready check before every take (ready-check.js)
+    d.update(natural_look.DEFAULTS)  # framing guide, camera lock, anti-flicker, room & echo reduction — all off
+    d.update(branding.DEFAULTS)  # Channel branding (crest intro / lower-third / end screen), all off by default
     d.update(voice_enhance.PREFS_DEFAULTS)
     d.update(music.PREFS_DEFAULTS)
     d.update(music.VIBE_DEFAULTS)  # Vibe music while recording: the Studio's own setting, kept with the rest

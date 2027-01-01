@@ -18,6 +18,7 @@ tags:
 - history documentary
 youtube_playlist_id: ''
 privacy: public
+series_type: calm   # the calm night-time format (channel.yaml series_types.calm); the channel default is the debate format since 2027-01-01
 episodes:
 - slug: day-ancient-rome-en
   title: What Was a Normal Day Like in Ancient Rome? | Calm History

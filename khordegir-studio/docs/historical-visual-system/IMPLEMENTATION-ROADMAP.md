@@ -14,6 +14,25 @@ stranded on a side branch. Each next phase branches from the updated PR #77 head
 was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then branches off `origin/master`
 (`fix/history-<topic>`) and is merged back into `master` once tested.
 
+**Owner rule (2026-12-29): never wait for the owner's approval between phases.** When a phase or sub-phase is done
+(tests green, HANDOFF checkpoint committed), always merge it `--no-ff` into `feat/historical-visual-system-spec-v1`
+(PR #77), push, and immediately start the next phase from the updated head. Roadmap rows never say "for review; not
+merged": a finished row says where it was merged.
+
+**Owner rule (2026-12-29): master merges are automatic.** After each finished phase is merged into `feat/historical-visual-system-spec-v1` (PR #77) and pushed, merge that
+branch `--no-ff` into `master` and push `master` too, automatically — after the full test suite passes on the merge
+result (`KHORDEGIR_SKIP_BROWSER=1` for the general suite, plus the history tests with browser; the known pre-existing
+failure `test_channel_yaml_defaults_and_rules_in_sync_with_principles` may be ignored — fixed on 2026-12-31 by
+`fix/master-test-failures`: the whole suite is green on master now, so no failure is ignored any more). Then start the next phase.
+
+**Owner rule (2026-12-29): never leave anything unpushed locally.** Commit and push the working branch after every
+meaningful step (at minimum every commit is pushed right away); before any session ends nothing may be uncommitted or
+unpushed.
+
+**How the rules apply now that PR #77 is merged (2026-12-31).** PR #77 is closed (merged into `master` as `cc7d7cf`),
+so "merge into PR #77" now means: merge the finished `feat/history-<n>` / `fix/history-<topic>` branch `--no-ff` into
+`master` (after the full suite passes on the merge result), push `master`, and start the next phase off `origin/master`.
+
 | Phase | Scope | Status | Older plan (§3) |
 |---|---|---|---|
 | 0 (spec) | Theme `mazda-living-atlas`, spec, contract draft, proposal schemas, examples | **Done** — PR #76, merged into master (ee6cc52) | Phase 0 (theme part) |
@@ -29,7 +48,7 @@ was merged into `master` as `cc7d7cf` (2026-12-29); polish/fix work since then b
 | **4.1** | Timeline engine: one template `history_timeline` rendering `chronology` on a BCE/CE axis — parallel `lanes`, period bars + point events, adaptive ticks (never a year 0), uncertain ends drawn honestly (circa feather, decade/century band, open chevron, unknown "?" stub), certainty styling, deterministic stacking, playhead, camera over time, explicit reveals; `timeline_math.py` ↔ JS twin parity; validation; real example | **Done** — merged into the feature branch (contract `hsd/1.3.0`, engine `1.4.0`) | Phase 2 |
 | **4.2** | Historical networks: trade and migration — scene `network` settings, `hubs` at sites (importance, kind), `links` between hubs (goods / migrating groups, direction, ordinal volume claim with its own certainty — never an invented number; via / curve geometry on the 2.2 arc-length code), `reveal_network` (listed / date order, stagger) and `highlight_path` events, deterministic flow marks, hub pulses, legend rows; JS twin `stage/history-network.js` with node parity; drawn in `history_map` map mode; example `history-trade-network` (Red Sea and caravan trade of the Roman Near East) | **Done** — merged into the feature branch after 2.3 and 3.2 (contract `hsd/1.8.0`: `network`, `hubs`, `links`, event `order` in `FIELD_SINCE`, event `path` shared with 3.2 at 1.7; engine `1.9.0`; SCENE-DATA-CONTRACT §11.15) | Phase 3 |
 | **5.1** | Evidence / reconstruction provenance + on-screen labels: a scene's `evidence` records (what each still / document / object is — authentic, replica, restoration, reconstruction, illustrative, synthetic — its asset, sources, the date of the thing (not of the image), where it is held or what it is based on), an honest on-screen provenance label drawn by a new `history_evidence` template (never by the frozen `evidence_doc` / `parallax_photo`), lint that no reconstruction is presented as evidence | **Done** — branch `feat/history-5.1-evidence`, merged into the feature branch (86a4fd1): contract `hsd/1.12.0` (`evidence`, `evidence_view` in `FIELD_SINCE`), engine `1.13.0`, template `history_evidence`, SCENE-DATA-CONTRACT §11.19, example `history-evidence` | Phase 5 |
-| **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | Planned | Phase 5 |
+| **5.2** | Annotations on images and documents: points, boxes, underlines and callouts in image space on a `history_evidence` still, sourced, timed by events, collision-checked | **Done** — branch `feat/history-5.2-annotations`, merged `--no-ff` into `master` (2026-12-31; PR #77 was already merged, see HANDOFF "Phase 5.2 checkpoint"): contract `hsd/1.13.0` (`evidence_annotations`, actions `reveal_annotation` / `hide_annotation`), engine `1.14.0`, `khordegir/history/annotate.py` + JS twin in `history_evidence`, content-aware placement on per-asset content maps, SCENE-DATA-CONTRACT §11.20, example `history-annotations` | Phase 5 |
 | **5.3** | Documentary scene transitions: map ↔ evidence ↔ timeline hand-overs (match cut on a place, push into a document, carry the paper), lint for continuity | Planned | Phase 5 |
 | **5.4** | Living-scene template reuse: everyday-life beats from the existing layers / parallax / photo templates through additive `history_*` wrappers (no edits to viral-v1/v2-locked templates), with reconstruction labels | Planned | Phase 5 |
 | **5.5** | Five demo projects mixing maps, timeline, evidence, reconstruction and living scenes, each sourced, linted and rendered twice | Planned | Phase 5 |
@@ -52,6 +71,32 @@ above). Constraint for every Phase 5 step: `evidence_doc`, `parallax_photo` and 
 templates are not edited — new behaviour goes into new `history_*` code, or a lock is re-frozen additively (as 2.4
 did for `stage/core.js`).
 
+### Phase 5.2 acceptance (verified 2026-12-31 on the merge with master, branch `feat/history-5.2-annotations`)
+
+- [x] Scene collection `evidence_annotations` (shape point / circle / box / polygon / underline / detail in image
+      fractions, label, reading observation / interpretation, transcription / translation / credit strip, zoom,
+      callout, certainty, sources) and events `reveal_annotation` / `hide_annotation`; contract `hsd/1.13.0`,
+      engine `1.14.0`.
+- [x] Drawn by `history_evidence` (no viral-v1/v2-locked file edited; `catalog --check` lock OK): marks, leaders,
+      callout labels, detail insets (crop of the same image, zoom shrinks to fit), strips, all in the image group
+      and under the provenance tag; interpretations dashed and labelled "interpretation" (+ uncertain / disputed).
+- [x] Placement reuses the label placer's measuring, safe frame and collision rule; time-span aware; leaders never
+      cross a text box; a callout with no free place is dropped with its mark (WARN).
+- [x] Lint: geometry outside the image; annotation on an image without an evidence record; uncited claim (label,
+      transcription, translation); a mark over the provenance tag; event targets / duplicates / order / slide end;
+      strips together, marks under a strip, raster over-magnification, cut text (WARN).
+- [x] Python ↔ JS plan and progress bit-identical (3 sizes, 4 variants, every shape); real stage draws the planned
+      boxes at 16:9 and 9:16, nothing wraps; the 5.1 example renders the same bytes as before.
+- [x] Example `history-annotations` lints clean and renders the same bytes twice per format (HANDOFF "Phase 5.2
+      checkpoint", hashes there).
+- [x] Content-aware callout placement: per-asset content maps (`data/content-maps.json`, `tools/build_content_maps.py
+      --check`, pinned by sha256); on the image a callout / inset takes the quietest free place (ring slots, grid
+      search, long-leader paper before busy content), Python ↔ JS `busy` and plans bit-identical; lint WARNs for a
+      callout left over busy content and for a missing / stale map. The 9:16 arcade callout now sits on quiet floor.
+- [x] Render checks: a frame's PNG is independent of the frames painted before it (history_evidence re-inserts its
+      whole slide box every frame — an annotated frame used to depend on seek history); `render --format-type
+      png-seq` = the stage at the same time, 16:9 and 9:16, tolerance 0 (`tests/test_history_annotations_render.py`).
+
 ### Polish: map overlay layout (2026-12-29, branch `fix/history-legend-layout`)
 - [x] Legend + sides key placed collision-aware around cartouche / date chip / phase card (`layout.arrange_boxes`,
       twin `H.carto.arrangeBoxes`, bit-identical): key stacked below a top legend instead of off the top, beside it /
@@ -60,6 +105,16 @@ did for `stage/core.js`).
 - [x] Map labels and engagement labels avoid the sides key.
 - [x] Tests `tests/test_history_legend_layout.py` (plan math, twins, real stage across a zoom at 16:9 / 9:16);
       example 16:9 layouts unchanged (render hashes kept).
+
+### Polish: render coverage (2026-12-29, branch `fix/history-render-coverage`)
+- [x] Example `history-showcase` (generated by `tools/build_showcase_example.py`): territory morph + cross-fade + route
+      + units (Alexander 334–333 BCE) and network + battle (Tyre 332 BCE) rendered in full through the real pipeline.
+- [x] Fixed from the frames: morph highlight follows the moving outline; morph fill opacity eases; date-chip fades
+      capped at 1.3 s; unit tokens are label obstacles only from their `place` event (Python ↔ JS twins, parity).
+- [x] Merged with the legend/key layout and determinism rounds; showcase framing adjusted for the key obstacle
+      (Macedon label) and the title cartouche (Rhodes hub). Tests `tests/test_history_render_coverage.py` (11).
+- [x] Renders the same bytes on every run (HANDOFF "Render coverage", hashes there).
+- [ ] Open: framing lint does not report a key site under a fixed box within the reference format (HANDOFF).
 
 ### Phase 5.1 acceptance (verified 2026-12-29, branch `feat/history-5.1-evidence`)
 

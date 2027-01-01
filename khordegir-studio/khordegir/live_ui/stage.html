@@ -5,7 +5,18 @@
 <title>Khordegir live stage</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<!-- Web fonts never block this page: a <link rel=stylesheet> to an unreachable fonts.googleapis.com (filtered networks,
+     offline) held the parser on it, so no script below ran — no slides, no Presenter Studio camera (issue: "Full shows no
+     camera"). The stylesheet is added from script instead; the stage starts when it arrives or after 3 s, whichever is first. -->
+<script>
+  window.khFontsCss = new Promise(function (done) {
+    var l = document.createElement("link"); l.rel = "stylesheet";
+    l.href = "https://fonts.googleapis.com/css2?family=Anton&family=Bebas+Neue&family=Instrument+Serif:ital@0;1&family=Montserrat:wght@700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap";
+    l.onload = function () { done("loaded"); }; l.onerror = function () { done("failed"); };
+    setTimeout(function () { done("timeout"); }, 3000);
+    document.head.appendChild(l);
+  });
+</script>
 <link rel="stylesheet" href="/stage/stage.css?v=20261215a">
 <script src="/vendor/gsap.min.js"></script>
 <script src="/stage/sfx.js?v=20261215a"></script>
@@ -25,11 +36,15 @@
 <script>Stage.writeIncludes();</script>
 <script src="/live_ui/live-sync.js?v=20261215a"></script>
 <!-- Presenter Studio: the camera cutout lives in the stage, so every recording of the stage films it (docs/PRESENTER-STUDIO-PLAN.md) -->
-<script src="/live_ui/presenter/presenter-core.js?v=20261230a"></script>
-<script src="/live_ui/presenter/camera-source.js?v=20261230a"></script>
-<script src="/live_ui/presenter/cutout-gl.js?v=20261230a"></script>
-<script src="/live_ui/presenter/segmenter.js?v=20261229a"></script>
-<script src="/live_ui/presenter/presenter-layer.js?v=20261230a"></script>
+<script src="/live_ui/presenter/presenter-core.js?v=20270102c"></script>
+<script src="/live_ui/presenter/camera-source.js?v=20270102c"></script>
+<script src="/live_ui/presenter/cutout-gl.js?v=20261231p9"></script>
+<script src="/live_ui/presenter/natural-cam.js?v=20261231n1"></script>
+<script src="/live_ui/presenter/smart-look.js?v=20270101p2"></script>
+<script src="/live_ui/presenter/lowlight.js?v=20261231p9"></script>
+<script src="/live_ui/presenter/hand-roi.js?v=20261231p9"></script>
+<script src="/live_ui/presenter/segmenter.js?v=20261231p9"></script>
+<script src="/live_ui/presenter/presenter-layer.js?v=20270102c"></script>
 <style>
   html, body { margin: 0; background: #000; overflow: hidden; }
   #blank { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; transition: opacity .35s ease; z-index: 99999; }
@@ -91,7 +106,11 @@
     return s.project === meta.project;
   }
 
-  window.addEventListener("load", async () => {
+  // started on DOMContentLoaded (+ the web fonts or 3 s), never on window "load": "load" waits for every request,
+  // including a font stylesheet that never answers
+  const whenReady = () => new Promise((res) => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", res, { once: true }) : res()))
+    .then(() => Promise.race([window.khFontsCss || Promise.resolve(), new Promise((r) => setTimeout(r, 3000))]));
+  whenReady().then(async () => {
     await loadBeats();
     // lite=1 (the Studio while recording voice only: this picture is never recorded, Export rebuilds it): frosted-glass
     // backdrops are swapped for a solid tint, so the preview stays smooth on a busy laptop
