@@ -1,0 +1,5487 @@
+{
+ "schema": 1,
+ "steps": {
+  "lic-b001-pipe1194": {
+   "status": "done",
+   "started": 1798835220.3795166,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "12d674e65573ca5c565d",
+   "outputs": {
+    "json": {
+     "size": 616,
+     "hash": "e6b9112d7014b43b4b0f"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Pipe_roll_1194.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835221.1067536,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "fbeb0a9edf9bae9c9fa7"
+  },
+  "ai-b002-aiquill": {
+   "status": "done",
+   "started": 1798835528.1362443,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "94c6aa56ed98a5b155fa",
+   "outputs": {
+    "img": {
+     "size": 316806,
+     "hash": "df6fca6117fed2974823"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.2918465,
+   "cached": false,
+   "sig": "608578377b27485536bf"
+  },
+  "lic-b003-pipe1174": {
+   "status": "done",
+   "started": 1798835220.3922915,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1d8426530473a6b6a8bc",
+   "outputs": {
+    "json": {
+     "size": 771,
+     "hash": "90c2dd04d568248c4937"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7b/Pipe_roll_1174_record_type.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835221.1109612,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "511cb27a66f546e05119"
+  },
+  "lic-b005-statue": {
+   "status": "done",
+   "started": 1798835220.4006126,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "44de4cee855291ac193e",
+   "outputs": {
+    "json": {
+     "size": 751,
+     "hash": "67768b607f1b903168eb"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Robin_Hood_statue%2C_Nottingham_Castle_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835221.1421478,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "7ccfd209505049ac9c00"
+  },
+  "licences": {
+   "status": "done",
+   "started": 1798835528.6170008,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "version": 1,
+   "fingerprint": "727d200791a34ea80866",
+   "outputs": {
+    "md": {
+     "size": 19884,
+     "hash": "536d78871388d099ec99"
+    }
+   },
+   "result": {
+    "rows": 100,
+    "missing": []
+   },
+   "finished": 1798835528.647449,
+   "seconds": 0.03,
+   "cached": false,
+   "sig": "b010378e8ed33630d55d"
+  },
+  "lic-b007-yorkminsterwest": {
+   "status": "done",
+   "started": 1798835220.421698,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bd29c30ce9888008c4c2",
+   "outputs": {
+    "json": {
+     "size": 669,
+     "hash": "4ea6f603975bbe513693"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/York_-_Minster_-_20.jpg/3840px-York_-_Minster_-_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835221.1354353,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "45b465cca77e43899e76"
+  },
+  "img-b001-pipe1194": {
+   "status": "done",
+   "started": 1798835221.1177275,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "947551e510a4d7a9f126",
+   "outputs": {
+    "img": {
+     "size": 581541,
+     "hash": "a2a4dfb5b9ff03c7456f"
+    }
+   },
+   "result": {
+    "source_size": [
+     1139,
+     717
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835222.286043,
+   "seconds": 1.17,
+   "cached": false,
+   "sig": "ac28b871b59dc88982be"
+  },
+  "img-b003-pipe1174": {
+   "status": "done",
+   "started": 1798835221.126049,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3effb07c73698488b872",
+   "outputs": {
+    "img": {
+     "size": 373171,
+     "hash": "cfb8fa6b538ffb533090"
+    }
+   },
+   "result": {
+    "source_size": [
+     1809,
+     1000
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835222.5207882,
+   "seconds": 1.39,
+   "cached": false,
+   "sig": "389ae5518128c9cdc63a"
+  },
+  "img-b007-yorkminsterwest": {
+   "status": "done",
+   "started": 1798835221.1501331,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "751fc6a52d8bf68c2c1b",
+   "outputs": {
+    "img": {
+     "size": 518294,
+     "hash": "ff353ca0955ae8326f59"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     3839
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835223.0816395,
+   "seconds": 1.93,
+   "cached": false,
+   "sig": "5f6ffd121e09e63da97a"
+  },
+  "img-b005-statue": {
+   "status": "done",
+   "started": 1798835221.1561337,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a793f5f9e98d59f64846",
+   "outputs": {
+    "img": {
+     "size": 342821,
+     "hash": "40913361f361095883a3"
+    }
+   },
+   "result": {
+    "source_size": [
+     2592,
+     3888
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835223.3944914,
+   "seconds": 2.24,
+   "cached": false,
+   "sig": "4b510a73162b3c2e353b"
+  },
+  "lic-b008-gestwoodcut": {
+   "status": "done",
+   "started": 1798835222.292659,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "17054e864cf9078f2c6c",
+   "outputs": {
+    "json": {
+     "size": 727,
+     "hash": "37f74d05fb3aed9f01da"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/Here_begynneth_a_gest_of_Robyn_Hode.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835223.0044796,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "1e9d664725ed94f428a0"
+  },
+  "lic-b009-fairbanksmarian": {
+   "status": "done",
+   "started": 1798835222.5274055,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "279902f0f1bd09de0ea1",
+   "outputs": {
+    "json": {
+     "size": 747,
+     "hash": "a7505e4d5d89089ca94e"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Fairbanks_Robin_Hood_giving_Marian_a_dagger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835223.219459,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "7d9fb925cb2138976f28"
+  },
+  "img-b008-gestwoodcut": {
+   "status": "done",
+   "started": 1798835223.0194693,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f5d2232259bca8d4f7e1",
+   "outputs": {
+    "img": {
+     "size": 354928,
+     "hash": "58896d5be9dc2dbc708e"
+    }
+   },
+   "result": {
+    "source_size": [
+     350,
+     581
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835224.143501,
+   "seconds": 1.12,
+   "cached": false,
+   "sig": "60957dc3617d57958d65"
+  },
+  "ai-b010-aicourt": {
+   "status": "done",
+   "started": 1798835528.1523407,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.13,
+   "version": 1,
+   "fingerprint": "a473f1de152e0311dc31",
+   "outputs": {
+    "img": {
+     "size": 392752,
+     "hash": "41475e262c6a25472682"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.3049393,
+   "cached": false,
+   "sig": "ef12b7a3de928e099540"
+  },
+  "lic-b011-sherwood2017": {
+   "status": "done",
+   "started": 1798835223.101642,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b6f6a3ae276b8ad0342b",
+   "outputs": {
+    "json": {
+     "size": 726,
+     "hash": "eb374982e4748bca7e72"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Sherwood_Forest%2C_May%2C_2017-5.jpg/3840px-Sherwood_Forest%2C_May%2C_2017-5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835223.823065,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "9fbad1eee79f285fe55a"
+  },
+  "img-b009-fairbanksmarian": {
+   "status": "done",
+   "started": 1798835223.2266133,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e334e651f10841ff901f",
+   "outputs": {
+    "img": {
+     "size": 263725,
+     "hash": "a2fa23460c49e376d2d7"
+    }
+   },
+   "result": {
+    "source_size": [
+     1223,
+     1530
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835225.2011712,
+   "seconds": 1.97,
+   "cached": false,
+   "sig": "c9ab45521472a2379a85"
+  },
+  "lic-b012-flynnposter": {
+   "status": "done",
+   "started": 1798835223.400499,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f2589e7bd6a7191cfdc2",
+   "outputs": {
+    "json": {
+     "size": 783,
+     "hash": "871e5a2d3a1baabf1628"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f7/The_Adventures_of_Robin_Hood_%281938_poster%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835224.120107,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "b160121b4366139c3548"
+  },
+  "img-b011-sherwood2017": {
+   "status": "done",
+   "started": 1798835223.8293495,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "91f4587ec269d5217c6c",
+   "outputs": {
+    "img": {
+     "size": 1069437,
+     "hash": "837900446363b78016fb"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835225.5514917,
+   "seconds": 1.72,
+   "cached": false,
+   "sig": "1a98fe430d718fdccb63"
+  },
+  "img-b012-flynnposter": {
+   "status": "done",
+   "started": 1798835224.1278973,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "12f15eae6367430ebcac",
+   "outputs": {
+    "img": {
+     "size": 302584,
+     "hash": "4a2dee023b6d1cd5201e"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     2935
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835225.971173,
+   "seconds": 1.84,
+   "cached": false,
+   "sig": "3a27573d2ad399223d34"
+  },
+  "lic-b014-maclise": {
+   "status": "done",
+   "started": 1798835224.1505454,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8d079b1c869ba3ac99fe",
+   "outputs": {
+    "json": {
+     "size": 1114,
+     "hash": "e666e7d310e5f9a91db7"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1a/Daniel_Maclise_%281806-1870%29_-_Robin_Hood_and_His_Merry_Men_Entertaining_Richard_the_Lionheart_in_Sherwood_Forest_-_NCM_1984-400_-_Nottingham_Museums.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835224.8420064,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "b13981a02b138d3f2082"
+  },
+  "img-b014-maclise": {
+   "status": "done",
+   "started": 1798835224.8474987,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d1bf82810b4a48ac372e",
+   "outputs": {
+    "img": {
+     "size": 510175,
+     "hash": "7a7489e345c105633fc1"
+    }
+   },
+   "result": {
+    "source_size": [
+     1000,
+     728
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835225.9497206,
+   "seconds": 1.1,
+   "cached": false,
+   "sig": "ab0d45c803a43d3933aa"
+  },
+  "ai-b015-aimask": {
+   "status": "done",
+   "started": 1798835528.1198347,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "b2e6c5602d915d2001c6",
+   "outputs": {
+    "img": {
+     "size": 449162,
+     "hash": "fa761a85ff014e3b972c"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.2632513,
+   "cached": false,
+   "sig": "5bd2ca08176704ab4da4"
+  },
+  "lic-b016-scott": {
+   "status": "done",
+   "started": 1798835225.2200615,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a2ea02d46e252c69e59b",
+   "outputs": {
+    "json": {
+     "size": 993,
+     "hash": "8c6f7aab99ada718051b"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Sir_William_Allan_-_Sir_Walter_Scott%2C_1771_-_1832._Novelist_and_poet_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835225.9554002,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "ee43abb5ceabcf401c5f"
+  },
+  "lic-b017-ritson": {
+   "status": "done",
+   "started": 1798835225.5662556,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d862905e6ecc0e38c945",
+   "outputs": {
+    "json": {
+     "size": 675,
+     "hash": "8eaafb0d6738f6b5ec7a"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6c/Joseph_Ritson_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835226.2637756,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "443a4ad29d257346a53f"
+  },
+  "lic-b018-rhead": {
+   "status": "done",
+   "started": 1798835225.9651744,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "71a15d8ce91bb71feb65",
+   "outputs": {
+    "json": {
+     "size": 660,
+     "hash": "eeef963cb571baf80607"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Louis_Rhead_Robin_Hood.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835226.6774666,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "736c9c6780ad41cc0122"
+  },
+  "img-b016-scott": {
+   "status": "done",
+   "started": 1798835225.977576,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7e60714b0698704caace",
+   "outputs": {
+    "img": {
+     "size": 229151,
+     "hash": "836f0d070671ca04b12b"
+    }
+   },
+   "result": {
+    "source_size": [
+     3041,
+     4001
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835228.1704354,
+   "seconds": 2.19,
+   "cached": false,
+   "sig": "9b0873fb9d9289493eb2"
+  },
+  "lic-b019-richardseal": {
+   "status": "done",
+   "started": 1798835225.9836867,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "614fc714ccaac2afdd7f",
+   "outputs": {
+    "json": {
+     "size": 623,
+     "hash": "8da70b6194f1545fb4ac"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Seal_-_Richard_I_of_England.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835226.6927211,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "3cee370851f0481e6606"
+  },
+  "img-b017-ritson": {
+   "status": "done",
+   "started": 1798835226.2712648,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "098c24a9d93b200c52e8",
+   "outputs": {
+    "img": {
+     "size": 592438,
+     "hash": "5ca6efe624f6f9fa7fde"
+    }
+   },
+   "result": {
+    "source_size": [
+     1045,
+     1366
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835227.7741876,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "67e3d283fffaa10f29fc"
+  },
+  "img-b018-rhead": {
+   "status": "done",
+   "started": 1798835226.6858902,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "eab71b96c364e4a28d81",
+   "outputs": {
+    "img": {
+     "size": 240395,
+     "hash": "30270cd01d05f1b34912"
+    }
+   },
+   "result": {
+    "source_size": [
+     1032,
+     2619
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835228.1654596,
+   "seconds": 1.48,
+   "cached": false,
+   "sig": "442ad603789a2471d019"
+  },
+  "img-b019-richardseal": {
+   "status": "done",
+   "started": 1798835226.7023337,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a5f399f46ca34dd4ff56",
+   "outputs": {
+    "img": {
+     "size": 321600,
+     "hash": "d4859df625ba6f8e8269"
+    }
+   },
+   "result": {
+    "source_size": [
+     2990,
+     2867
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835228.6626346,
+   "seconds": 1.96,
+   "cached": false,
+   "sig": "0ffe0895365d6fa9af32"
+  },
+  "lic-b020-maypole": {
+   "status": "done",
+   "started": 1798835227.7847707,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "efff1ceef8f15b2ddaf8",
+   "outputs": {
+    "json": {
+     "size": 877,
+     "hash": "ee1b704dd878ad04db77"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/St._George%27s_Kermis_with_the_Dance_around_the_Maypole_by_Pieter_Brueghel_the_Younger.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835228.4772274,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "19e19c453fc269f8676d"
+  },
+  "lic-b021-rheadmarian": {
+   "status": "done",
+   "started": 1798835228.1753788,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fb61a55737d5a590dc70",
+   "outputs": {
+    "json": {
+     "size": 654,
+     "hash": "0bd51dba4d64d9dde85d"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d7/RobinandMaidMarion.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835228.8836558,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "d48fe52009a064c5de82"
+  },
+  "lic-b022-bewick": {
+   "status": "done",
+   "started": 1798835228.1825852,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d0844513ab92e775f9e9",
+   "outputs": {
+    "json": {
+     "size": 730,
+     "hash": "28c98aca892a3c2d1de6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Robin_Hood_and_guy_of_Gisborne_Bewick_1832.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835228.8706791,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "3daf0e9de51157533f64"
+  },
+  "img-b020-maypole": {
+   "status": "done",
+   "started": 1798835228.4838154,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8ae6823bc2ecf861d606",
+   "outputs": {
+    "img": {
+     "size": 593779,
+     "hash": "28d4eb6072a985db4961"
+    }
+   },
+   "result": {
+    "source_size": [
+     1995,
+     1356
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835230.1538823,
+   "seconds": 1.67,
+   "cached": false,
+   "sig": "9837d88a2438f4cf081e"
+  },
+  "lic-b023-nottcastle1840": {
+   "status": "done",
+   "started": 1798835228.669763,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "eb5f605f91aa588ceef3",
+   "outputs": {
+    "json": {
+     "size": 696,
+     "hash": "6243139130f4e74a6c28"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Nottingham_Castle_%281840%29.jpg/960px-Nottingham_Castle_%281840%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835229.3840115,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "00d328ff442790e0e49e"
+  },
+  "img-b022-bewick": {
+   "status": "done",
+   "started": 1798835228.8779798,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "865b408809f50443980f",
+   "outputs": {
+    "img": {
+     "size": 505989,
+     "hash": "d9d841d91f397e73a310"
+    }
+   },
+   "result": {
+    "source_size": [
+     1053,
+     759
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835230.3382974,
+   "seconds": 1.46,
+   "cached": false,
+   "sig": "f096f2b1c3429eff056e"
+  },
+  "img-b021-rheadmarian": {
+   "status": "done",
+   "started": 1798835228.8925154,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dca9811ce0a305a78231",
+   "outputs": {
+    "img": {
+     "size": 465526,
+     "hash": "083ecc254409ec157f47"
+    }
+   },
+   "result": {
+    "source_size": [
+     880,
+     1337
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835230.3770714,
+   "seconds": 1.48,
+   "cached": false,
+   "sig": "a551b7cb59ffd457f846"
+  },
+  "img-b023-nottcastle1840": {
+   "status": "done",
+   "started": 1798835229.3901432,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "974f45a9a627e9b353f3",
+   "outputs": {
+    "img": {
+     "size": 535215,
+     "hash": "27866c082d2a0958472c"
+    }
+   },
+   "result": {
+    "source_size": [
+     960,
+     706
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835230.4902139,
+   "seconds": 1.1,
+   "cached": false,
+   "sig": "174937b5456213c8daf9"
+  },
+  "lic-b024-majoroak": {
+   "status": "done",
+   "started": 1798835230.1611142,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a15543f324677be49aae",
+   "outputs": {
+    "json": {
+     "size": 665,
+     "hash": "88ea704fc6e06c76cabb"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Major_Oak_%289492%29.jpg/3840px-Major_Oak_%289492%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835230.9821098,
+   "seconds": 0.82,
+   "cached": false,
+   "sig": "9b7a7b91c27dbc08e30c"
+  },
+  "lic-b025-majoroak1890": {
+   "status": "done",
+   "started": 1798835230.3463542,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a3be5ea9380992928dc7",
+   "outputs": {
+    "json": {
+     "size": 716,
+     "hash": "db1977e5349dd492b35e"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/The_Major_Oak_c._1890.jpg/3840px-The_Major_Oak_c._1890.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835231.033343,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "5feb3c27c276fc192ec9"
+  },
+  "lic-b026-majoroak2013": {
+   "status": "done",
+   "started": 1798835230.383743,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "80e59892b0aaed3a20d5",
+   "outputs": {
+    "json": {
+     "size": 810,
+     "hash": "30210df0bea7bcf63226"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/The_Major_Oak%2C_January_2013_-_geograph.org.uk_-_3290581.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835231.177942,
+   "seconds": 0.79,
+   "cached": false,
+   "sig": "d6d6b0fe6b088ed15a5f"
+  },
+  "lic-b027-piersms": {
+   "status": "done",
+   "started": 1798835230.4976404,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e676c4e25dd86e643f93",
+   "outputs": {
+    "json": {
+     "size": 1689,
+     "hash": "21bb803849bbc8921cd5"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/12/THE_VISION_of_William_concerning_Piers_the_Plowman%2C_together_with_Dowell%2C_Dobet_and_Dobest._The_latest_version%2C_called_the_%22C%22_text_by_Skeat%2C_Early_English_Text_Society_ed.%2C_-1873._Begins-_%22_-_Upper_cover_%28Add_Ms_35157%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835231.2093425,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "84a214f92d83512428d5"
+  },
+  "img-b024-majoroak": {
+   "status": "done",
+   "started": 1798835230.988831,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c6d5125af9addd4a21c5",
+   "outputs": {
+    "img": {
+     "size": 812832,
+     "hash": "f1d95bec3505d34b8797"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2550
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835232.6392288,
+   "seconds": 1.65,
+   "cached": false,
+   "sig": "90c004e3542758dd5fbd"
+  },
+  "img-b025-majoroak1890": {
+   "status": "done",
+   "started": 1798835231.039931,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "2aabe898d76f4be6e6f4",
+   "outputs": {
+    "img": {
+     "size": 783927,
+     "hash": "f2f5d211a13b7e60c7ec"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2694
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835232.7282548,
+   "seconds": 1.69,
+   "cached": false,
+   "sig": "2843a78593c89768b06c"
+  },
+  "img-b026-majoroak2013": {
+   "status": "done",
+   "started": 1798835231.1851845,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0b0b723258b4eac81fde",
+   "outputs": {
+    "img": {
+     "size": 928348,
+     "hash": "10e25862144cf15050a5"
+    }
+   },
+   "result": {
+    "source_size": [
+     1600,
+     849
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835232.7866764,
+   "seconds": 1.6,
+   "cached": false,
+   "sig": "e90c7208f2b9925e1c03"
+  },
+  "img-b027-piersms": {
+   "status": "done",
+   "started": 1798835231.2169647,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "32deabf3f2c5332efaf4",
+   "outputs": {
+    "img": {
+     "size": 338264,
+     "hash": "12a44b98e8642b6e5091"
+    }
+   },
+   "result": {
+    "source_size": [
+     1500,
+     1909
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835233.0283728,
+   "seconds": 1.81,
+   "cached": false,
+   "sig": "c576d2a8f280828c6bb5"
+  },
+  "lic-b028-piers": {
+   "status": "done",
+   "started": 1798835232.6590211,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "26458b453e46a625ba80",
+   "outputs": {
+    "json": {
+     "size": 869,
+     "hash": "c5f23665afdd8522fc61"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/80/Piers_Ploughman._Middle_English_Poetry_%28f.169%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835233.3687942,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "c1b2256a91bb1c44b1f8"
+  },
+  "lic-b029-piers2": {
+   "status": "done",
+   "started": 1798835232.7373672,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ca83f8b1378c90a9ecf5",
+   "outputs": {
+    "json": {
+     "size": 660,
+     "hash": "e0af38f5f4265d8d6608"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/70/Piers_Plowman.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835233.4595919,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "4a3cd4de493bca7e8e94"
+  },
+  "lic-b030-greenwood1909": {
+   "status": "done",
+   "started": 1798835232.8009603,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4c66b2ba777eb7c03caf",
+   "outputs": {
+    "json": {
+     "size": 926,
+     "hash": "34c9b7593be0a69c6e7d"
+    }
+   },
+   "result": {
+    "licence": "No restrictions",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Life_in_the_greenwood_%281909%29_%2814730021856%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835233.4966173,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "c234b890e13fbe4cc9de"
+  },
+  "lic-b031-kingjohnhunt": {
+   "status": "done",
+   "started": 1798835233.0366774,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e65185af711e4aae774f",
+   "outputs": {
+    "json": {
+     "size": 1093,
+     "hash": "f183ed8e72b0a57adefe"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/78/King_John_hunting_-_Statutes_of_England_%2814th_C%29%2C_f.116_-_BL_Cotton_MS_Claudius_D_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835233.740621,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "d2bd9e47ba0b01d32a66"
+  },
+  "img-b028-piers": {
+   "status": "done",
+   "started": 1798835233.378206,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d569abb8a0701dd668a5",
+   "outputs": {
+    "img": {
+     "size": 305366,
+     "hash": "fd2015869918de573c46"
+    }
+   },
+   "result": {
+    "source_size": [
+     707,
+     900
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835234.6045227,
+   "seconds": 1.23,
+   "cached": false,
+   "sig": "ea172f81573bcc86e275"
+  },
+  "img-b029-piers2": {
+   "status": "done",
+   "started": 1798835233.4669209,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fb0bd23b4e803e8f4584",
+   "outputs": {
+    "img": {
+     "size": 243303,
+     "hash": "7116ed946ec9b133ed33"
+    }
+   },
+   "result": {
+    "source_size": [
+     523,
+     831
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835234.4445767,
+   "seconds": 0.98,
+   "cached": false,
+   "sig": "a97c9ac3f8bb42c6aea3"
+  },
+  "img-b030-greenwood1909": {
+   "status": "done",
+   "started": 1798835233.5038695,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3e19f66b76d08c8a77d7",
+   "outputs": {
+    "img": {
+     "size": 342733,
+     "hash": "19ab77a171d72ff87e2b"
+    }
+   },
+   "result": {
+    "source_size": [
+     1536,
+     2250
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835234.9995518,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "facc8938ba79661b3be6"
+  },
+  "img-b031-kingjohnhunt": {
+   "status": "done",
+   "started": 1798835233.747376,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7bbdfe94b2a0a8c2c445",
+   "outputs": {
+    "img": {
+     "size": 644374,
+     "hash": "33d103a63d44b9237eed"
+    }
+   },
+   "result": {
+    "source_size": [
+     1364,
+     1435
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835235.1245496,
+   "seconds": 1.38,
+   "cached": false,
+   "sig": "70b7c4561a3507f03463"
+  },
+  "lic-b032-huntscene": {
+   "status": "done",
+   "started": 1798835234.4552293,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8a0e99bc05f0faa7a120",
+   "outputs": {
+    "json": {
+     "size": 1352,
+     "hash": "f39225831e11cd77efe6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Deer_hunting_scene._Miniature_from_the_Le_Livre_de_chasse_de_Gaston_Ph%C3%A9bus_%28original_work_written_in_1387-89%29%2C_1405-1410%2C_Mus%C3%A9e_national_du_Moyen_%C3%82ge%2C_Mus%C3%A9e_de_Cluny%2C_Paris.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835235.194556,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "cb5f827847413c9a0aff"
+  },
+  "ai-b033-aiforest": {
+   "status": "done",
+   "started": 1798835528.1109345,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.14,
+   "version": 1,
+   "fingerprint": "160f7867ac5432f10981",
+   "outputs": {
+    "img": {
+     "size": 589192,
+     "hash": "bc0fff1b0031f578c7ef"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.2479014,
+   "cached": false,
+   "sig": "c14a23d7c2b2977496c5"
+  },
+  "lic-b034-nottcastle": {
+   "status": "done",
+   "started": 1798835234.625237,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e6a4695001aa59b1c88e",
+   "outputs": {
+    "json": {
+     "size": 695,
+     "hash": "bac656e3c5c075ce3ad6"
+    }
+   },
+   "result": {
+    "licence": "CC BY 3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Nottingham_Castle_Entrance.jpg/3840px-Nottingham_Castle_Entrance.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835235.3418164,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "1ff41fffdafc3cb39912"
+  },
+  "lic-b035-gesthorse": {
+   "status": "done",
+   "started": 1798835235.006962,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "595978fd166684ee7084",
+   "outputs": {
+    "json": {
+     "size": 729,
+     "hash": "6e680ed75a9358095e43"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/90/Robin_Hood_on_a_Horse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835235.691945,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "07faaedb3b02ba924d54"
+  },
+  "lic-b036-pyletitle": {
+   "status": "done",
+   "started": 1798835235.133441,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a7bf9d6dcc08bd56427d",
+   "outputs": {
+    "json": {
+     "size": 744,
+     "hash": "97b65e14077e4d1765e8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/26/The_Merry_Adventures_of_Robin_Hood%2C_1_Title_page.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835235.8292956,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "b86bc251281a8c3560b3"
+  },
+  "img-b032-huntscene": {
+   "status": "done",
+   "started": 1798835235.2029486,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6df7e11dc8228ae4fe18",
+   "outputs": {
+    "img": {
+     "size": 371069,
+     "hash": "0ce76f7da96cb04ab816"
+    }
+   },
+   "result": {
+    "source_size": [
+     569,
+     523
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835236.5160828,
+   "seconds": 1.31,
+   "cached": false,
+   "sig": "5b9b86a462429716c637"
+  },
+  "img-b034-nottcastle": {
+   "status": "done",
+   "started": 1798835235.3491757,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bef0e8346cdaea9335ba",
+   "outputs": {
+    "img": {
+     "size": 496926,
+     "hash": "d61d041d34469c41613c"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     1378
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835236.8491683,
+   "seconds": 1.5,
+   "cached": false,
+   "sig": "d7413a422082c9a2847d"
+  },
+  "img-b035-gesthorse": {
+   "status": "done",
+   "started": 1798835235.6994812,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7833d7dd78b615fb0623",
+   "outputs": {
+    "img": {
+     "size": 332197,
+     "hash": "848bb3705aa98dfb29b4"
+    }
+   },
+   "result": {
+    "source_size": [
+     530,
+     448
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835236.7799633,
+   "seconds": 1.08,
+   "cached": false,
+   "sig": "f81bfccc838444a9847a"
+  },
+  "img-b036-pyletitle": {
+   "status": "done",
+   "started": 1798835235.8368356,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "bd2a617074179e83752a",
+   "outputs": {
+    "img": {
+     "size": 186465,
+     "hash": "51eab6ddbd069c20ed29"
+    }
+   },
+   "result": {
+    "source_size": [
+     591,
+     777
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835237.6109347,
+   "seconds": 1.77,
+   "cached": false,
+   "sig": "672c2d53a4f47d382f7d"
+  },
+  "lic-b037-rooker": {
+   "status": "done",
+   "started": 1798835236.5251927,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "2ba6974326f17f2a5fa4",
+   "outputs": {
+    "json": {
+     "size": 967,
+     "hash": "fc221b04eb8638aee8a6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Michael_%22Angelo%22_Rooker_-_St._Mary%27s_Abbey%2C_York_-_Google_Art_Project.jpg/3840px-Michael_%22Angelo%22_Rooker_-_St._Mary%27s_Abbey%2C_York_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835237.2243958,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "a793967550336f7453e0"
+  },
+  "lic-b038-edward2": {
+   "status": "done",
+   "started": 1798835236.7939281,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8b3e3ddf567582b97441",
+   "outputs": {
+    "json": {
+     "size": 921,
+     "hash": "ae80b9d268cdbc050fae"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Edward_II_-_British_Library_Royal_20_A_ii_f10_%28detail%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835237.5018358,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "98c96329adc5f6240048"
+  },
+  "lic-b039-edward1": {
+   "status": "done",
+   "started": 1798835236.8567033,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "293d98a3957062a754e0",
+   "outputs": {
+    "json": {
+     "size": 750,
+     "hash": "9fa963df411a7993e5d6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Edward_I_-_Westminster_Abbey_Sedilia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835237.540651,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "cf81ddc3ed106fb4f9ae"
+  },
+  "img-b037-rooker": {
+   "status": "done",
+   "started": 1798835237.232973,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f8f21436367b0e368d8e",
+   "outputs": {
+    "img": {
+     "size": 488475,
+     "hash": "47f1e54f1aa39f6d810b"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     3006
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835243.493041,
+   "seconds": 6.26,
+   "cached": false,
+   "sig": "a4da3d1d7ed0e4b34183"
+  },
+  "img-b038-edward2": {
+   "status": "done",
+   "started": 1798835237.51104,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7171fe003454671799d2",
+   "outputs": {
+    "img": {
+     "size": 497445,
+     "hash": "b2264120692f0d2deb49"
+    }
+   },
+   "result": {
+    "source_size": [
+     957,
+     944
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835239.2009604,
+   "seconds": 1.69,
+   "cached": false,
+   "sig": "c77dc464570ee34536db"
+  },
+  "img-b039-edward1": {
+   "status": "done",
+   "started": 1798835237.547598,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "51addf33bce519c213cc",
+   "outputs": {
+    "img": {
+     "size": 358805,
+     "hash": "065cdc303950c570464f"
+    }
+   },
+   "result": {
+    "source_size": [
+     1000,
+     1333
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835238.8950663,
+   "seconds": 1.35,
+   "cached": false,
+   "sig": "238503d6d8b57fa77ff6"
+  },
+  "lic-b040-wentbridge": {
+   "status": "done",
+   "started": 1798835237.6183307,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a8d32f5aed9b54a2862a",
+   "outputs": {
+    "json": {
+     "size": 846,
+     "hash": "c83ada94a0e8c13f1b91"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Wentbridge_-_River_Went_-_geograph.org.uk_-_7858364.jpg/3840px-Wentbridge_-_River_Went_-_geograph.org.uk_-_7858364.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835238.3059464,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "be42fe366c6cbbb9eae8"
+  },
+  "img-b040-wentbridge": {
+   "status": "done",
+   "started": 1798835238.3146596,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f63fe02a6f2ba6f80199",
+   "outputs": {
+    "img": {
+     "size": 716777,
+     "hash": "0a60e603bb5121bdda57"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2252
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835245.7951877,
+   "seconds": 7.48,
+   "cached": false,
+   "sig": "2f1ec9d8a1eebbd50156"
+  },
+  "lic-b041-wentbridge2": {
+   "status": "done",
+   "started": 1798835238.9029067,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4f05458134708f3ff4d0",
+   "outputs": {
+    "json": {
+     "size": 675,
+     "hash": "ebcb45bb72ff87e199d7"
+    }
+   },
+   "result": {
+    "licence": "CC BY 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Wentbridge_%2828378809621%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835239.6106448,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "e224563d2c450b43e31c"
+  },
+  "lic-b042-sayles": {
+   "status": "done",
+   "started": 1798835239.2100952,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "d5f3260aab2685033337",
+   "outputs": {
+    "json": {
+     "size": 715,
+     "hash": "b7646d9c2ccabccbd000"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/d4/The_site_of_the_Saylis_at_Wentbridge.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835239.911309,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "c7b5a4d0d81464c37026"
+  },
+  "img-b041-wentbridge2": {
+   "status": "done",
+   "started": 1798835239.6180468,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4f466c34d0bab7cdd248",
+   "outputs": {
+    "img": {
+     "size": 624328,
+     "hash": "c8ace724653796ea90b8"
+    }
+   },
+   "result": {
+    "source_size": [
+     2308,
+     1983
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835241.4664881,
+   "seconds": 1.85,
+   "cached": false,
+   "sig": "0ed316631d9be842c0ab"
+  },
+  "img-b042-sayles": {
+   "status": "done",
+   "started": 1798835239.9193218,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "eeca5ff00d177b88b8a3",
+   "outputs": {
+    "img": {
+     "size": 359976,
+     "hash": "4f4d24eb30913cadf82f"
+    }
+   },
+   "result": {
+    "source_size": [
+     640,
+     480
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835240.9935477,
+   "seconds": 1.07,
+   "cached": false,
+   "sig": "804449b722a8968168b5"
+  },
+  "lic-b043-yorkshireman": {
+   "status": "done",
+   "started": 1798835241.0025249,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "de35f07e0468c9575b8d",
+   "outputs": {
+    "json": {
+     "size": 811,
+     "hash": "8691c3a13d19f95db4ff"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Robin_Hood_was_a_Yorkshireman_-_geograph.org.uk_-_7951455.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835241.7166016,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "8bb18abb9562125508ca"
+  },
+  "lic-b044-yorkminster": {
+   "status": "done",
+   "started": 1798835241.4748526,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "917cd4059ea9ec523b8d",
+   "outputs": {
+    "json": {
+     "size": 799,
+     "hash": "4fdab896cc8e0bbede8a"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/York_-_Minster_viewed_from_the_city_walls_-_1.jpg/3840px-York_-_Minster_viewed_from_the_city_walls_-_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835242.1974943,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "adaf5f487f072b13fd0a"
+  },
+  "img-b043-yorkshireman": {
+   "status": "done",
+   "started": 1798835241.726012,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5c41dadb1e755adb90b4",
+   "outputs": {
+    "img": {
+     "size": 536655,
+     "hash": "ce9a74517d25fa48b3d5"
+    }
+   },
+   "result": {
+    "source_size": [
+     1024,
+     682
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835243.2206075,
+   "seconds": 1.49,
+   "cached": false,
+   "sig": "f10a157cf9b4cd610d87"
+  },
+  "img-b044-yorkminster": {
+   "status": "done",
+   "started": 1798835242.20658,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "29ba368ceb42b5c495ca",
+   "outputs": {
+    "img": {
+     "size": 663233,
+     "hash": "149c2cd76d9e212c1b76"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2880
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835244.0999494,
+   "seconds": 1.89,
+   "cached": false,
+   "sig": "7c0830ea9f2829bbd599"
+  },
+  "lic-b045-yorkchoir": {
+   "status": "done",
+   "started": 1798835243.2298875,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "81cfd67961cdbdc90fd4",
+   "outputs": {
+    "json": {
+     "size": 809,
+     "hash": "a966177ee9802c86c5ee"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/York_Minster_Choir%2C_Nth_Yorkshire%2C_UK_-_Diliff.jpg/3840px-York_Minster_Choir%2C_Nth_Yorkshire%2C_UK_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835243.9710994,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "571d8c43130ab3853a55"
+  },
+  "lic-b046-magna1225": {
+   "status": "done",
+   "started": 1798835243.5014913,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "66a1e34ed34b2f6694df",
+   "outputs": {
+    "json": {
+     "size": 848,
+     "hash": "ae8535c756b4a744b606"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Magna_Carta_%281225_version%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835244.2245712,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "39330ecd2671e768ddcd"
+  },
+  "img-b045-yorkchoir": {
+   "status": "done",
+   "started": 1798835243.981477,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5dc2811308e200d1bad6",
+   "outputs": {
+    "img": {
+     "size": 862815,
+     "hash": "590c7edc8d59c2062c40"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2682
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835247.5390685,
+   "seconds": 3.56,
+   "cached": false,
+   "sig": "80170e02e5534c2cece2"
+  },
+  "lic-b047-yorkminstereast": {
+   "status": "done",
+   "started": 1798835244.109798,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b22f0c42d3b9a0f14a5e",
+   "outputs": {
+    "json": {
+     "size": 669,
+     "hash": "3dc230ee563c79af08b3"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/York_-_Minster_-_08.jpg/3840px-York_-_Minster_-_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835244.7922163,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "d7b889ba3912c6f598c4"
+  },
+  "img-b046-magna1225": {
+   "status": "done",
+   "started": 1798835244.232867,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b9bbbc09c8d90e833ed4",
+   "outputs": {
+    "img": {
+     "size": 387134,
+     "hash": "c94cc71d265393e5aeea"
+    }
+   },
+   "result": {
+    "source_size": [
+     498,
+     900
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835245.5809088,
+   "seconds": 1.35,
+   "cached": false,
+   "sig": "0c563712b58ccaf5941c"
+  },
+  "img-b047-yorkminstereast": {
+   "status": "done",
+   "started": 1798835244.8013992,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7cf655863daade673a48",
+   "outputs": {
+    "img": {
+     "size": 355262,
+     "hash": "433201534a3c28410210"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     4621
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835247.1951895,
+   "seconds": 2.39,
+   "cached": false,
+   "sig": "459dec2479d0bcb51e5f"
+  },
+  "lic-b048-yorkminster3": {
+   "status": "done",
+   "started": 1798835245.5906012,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fb0ff3d8df85ab958fdf",
+   "outputs": {
+    "json": {
+     "size": 719,
+     "hash": "15df748eb677da0240c7"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/14/York_Minster_%282797690%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835246.285183,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "856b80d3fd03eca2bbd0"
+  },
+  "ai-b049-aiquill2": {
+   "status": "done",
+   "started": 1798835528.2818892,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.08,
+   "version": 1,
+   "fingerprint": "c23fc59108d7228550b4",
+   "outputs": {
+    "img": {
+     "size": 362755,
+     "hash": "3b036581b9ae9fc492c2"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.3611908,
+   "cached": false,
+   "sig": "5e0333e0293fc0b84878"
+  },
+  "lic-b050-tna": {
+   "status": "done",
+   "started": 1798835245.8185062,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "619449db34d7bccdf7e1",
+   "outputs": {
+    "json": {
+     "size": 665,
+     "hash": "763fd75b55cfeb08bf8d"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/8f/The_National_Archives_2026.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835246.5274103,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "899b73396262bce1543c"
+  },
+  "img-b048-yorkminster3": {
+   "status": "done",
+   "started": 1798835246.2930017,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ba61e97361e5a6386fda",
+   "outputs": {
+    "img": {
+     "size": 461368,
+     "hash": "ef6b9109e1ce493c3165"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     1536
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835247.562848,
+   "seconds": 1.27,
+   "cached": false,
+   "sig": "8f498a2a540c850f3f9c"
+  },
+  "img-b050-tna": {
+   "status": "done",
+   "started": 1798835246.5366495,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3e422798416c378c1ce5",
+   "outputs": {
+    "img": {
+     "size": 557731,
+     "hash": "a03a7b34a5980d6be848"
+    }
+   },
+   "result": {
+    "source_size": [
+     2791,
+     1994
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835248.213428,
+   "seconds": 1.68,
+   "cached": false,
+   "sig": "9de3854efbfa7e98046c"
+  },
+  "lic-b051-lincoln": {
+   "status": "done",
+   "started": 1798835247.2038429,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "58fb2994fdc49d70a8e5",
+   "outputs": {
+    "json": {
+     "size": 889,
+     "hash": "783428a6cf5d1a0be7d0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6b/Wenceslas_Hollar_-_Lincoln_Cathedral_from_the_west.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835247.9389584,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "97de074d671cbe852658"
+  },
+  "lic-b052-kjpalace": {
+   "status": "done",
+   "started": 1798835247.5507755,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c42434987fb58594d568",
+   "outputs": {
+    "json": {
+     "size": 772,
+     "hash": "23ba7b3c5c71507ce529"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/King_John%27s_Palace_-_geograph.org.uk_-_3515217.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835248.2498412,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "62b110822bb33f6536bb"
+  },
+  "ai-b053-aiarchive": {
+   "status": "done",
+   "started": 1798835528.3155656,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.12,
+   "version": 1,
+   "fingerprint": "28cc8814857c5c609d09",
+   "outputs": {
+    "img": {
+     "size": 446208,
+     "hash": "de09c300be8328305d5f"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.4346476,
+   "cached": false,
+   "sig": "1efd195214b7b40a7f73"
+  },
+  "lic-b054-inchcolm": {
+   "status": "done",
+   "started": 1798835247.588479,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dcf3c1e28d80f1ef76e3",
+   "outputs": {
+    "json": {
+     "size": 822,
+     "hash": "949b659491ac015c0497"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/2016_-_Trip_to_Inchcolm_%2826008626346%29.jpg/3840px-2016_-_Trip_to_Inchcolm_%2826008626346%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835248.2925172,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "9cf986f55ebc49bbea40"
+  },
+  "img-b051-lincoln": {
+   "status": "done",
+   "started": 1798835247.9478679,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "457d0d3490ebbdbe1fc4",
+   "outputs": {
+    "img": {
+     "size": 687197,
+     "hash": "0d350a130b180f5643c0"
+    }
+   },
+   "result": {
+    "source_size": [
+     3184,
+     2688
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835249.528068,
+   "seconds": 1.58,
+   "cached": false,
+   "sig": "372d736887154c21984c"
+  },
+  "lic-b055-montfortdeath": {
+   "status": "done",
+   "started": 1798835248.222286,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3dfadd169ec27eb223e2",
+   "outputs": {
+    "json": {
+     "size": 954,
+     "hash": "6c579860ae0c2c3baa8b"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/A_Chronicle_of_England_-_Page_251_-_Death_of_de_Montfort.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835248.945692,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "0f1f096e531106a7c006"
+  },
+  "img-b052-kjpalace": {
+   "status": "done",
+   "started": 1798835248.2574854,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a15190258ea177586b78",
+   "outputs": {
+    "img": {
+     "size": 527101,
+     "hash": "caff297332ac77373a38"
+    }
+   },
+   "result": {
+    "source_size": [
+     3776,
+     2520
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835250.166205,
+   "seconds": 1.91,
+   "cached": false,
+   "sig": "f4012f5640a37563c6d5"
+  },
+  "img-b054-inchcolm": {
+   "status": "done",
+   "started": 1798835248.3008351,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7bb97a52c155f388c9b7",
+   "outputs": {
+    "img": {
+     "size": 692456,
+     "hash": "abf6eb70d9cb263b3e1e"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     1634
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835250.2868028,
+   "seconds": 1.98,
+   "cached": false,
+   "sig": "3428b276b37598a46e6a"
+  },
+  "img-b055-montfortdeath": {
+   "status": "done",
+   "started": 1798835248.9537685,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7e1de03938a94f8b6b48",
+   "outputs": {
+    "img": {
+     "size": 443908,
+     "hash": "38efff1d1c97e3ee1803"
+    }
+   },
+   "result": {
+    "source_size": [
+     1280,
+     1049
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835250.2216957,
+   "seconds": 1.27,
+   "cached": false,
+   "sig": "b06b9c72c23120900247"
+  },
+  "lic-b056-sherwoodheath": {
+   "status": "done",
+   "started": 1798835249.5366015,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "438915932513c2118b61",
+   "outputs": {
+    "json": {
+     "size": 948,
+     "hash": "5fadfdcd763b30870ddc"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/An_area_of_heathland_within_Sherwood_Forest_-_geograph.org.uk_-_6357738.jpg/3840px-An_area_of_heathland_within_Sherwood_Forest_-_geograph.org.uk_-_6357738.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835250.266394,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "b4640555544d8d7116d8"
+  },
+  "lic-b057-edward2tomb": {
+   "status": "done",
+   "started": 1798835250.1931953,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "eea6c86c0d19b481da83",
+   "outputs": {
+    "json": {
+     "size": 1236,
+     "hash": "7f78672d86551c642818"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Cathedral_Church_of_St_Peter_and_the_Holy_and_Indivisible_Trinity%2C_Monument_to_Edward_II_of_England_Gloucester_1245952_20230819_0030.jpg/3840px-Cathedral_Church_of_St_Peter_and_the_Holy_and_Indivisible_Trinity%2C_Monument_to_Edward_II_of_England_Gloucester_1245952_20230819_0030.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835250.9145434,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "50d79371eb5197a935c3"
+  },
+  "lic-b059-sherwoodpano": {
+   "status": "done",
+   "started": 1798835250.2366555,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f928c20d2340268e7102",
+   "outputs": {
+    "json": {
+     "size": 761,
+     "hash": "2d8d7395d9997c883d81"
+    }
+   },
+   "result": {
+    "licence": "CC BY 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/7c/Sherwood_Forest_-_panoramio_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835250.9617608,
+   "seconds": 0.73,
+   "cached": false,
+   "sig": "11e1946b0b8baeaa3597"
+  },
+  "img-b056-sherwoodheath": {
+   "status": "done",
+   "started": 1798835250.278491,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "14dbe2b664fd731c14a5",
+   "outputs": {
+    "img": {
+     "size": 627636,
+     "hash": "8c7201af0f7b25c9cf0b"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2880
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835252.0772526,
+   "seconds": 1.8,
+   "cached": false,
+   "sig": "5a99f5f9fb7f65d01002"
+  },
+  "lic-b060-kirkleesgate": {
+   "status": "done",
+   "started": 1798835250.300891,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ee40134a16f671b2ab3f",
+   "outputs": {
+    "json": {
+     "size": 861,
+     "hash": "e43c611693d1bd98ff24"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Kirklees_Priory_Gatehouse_-_geograph.org.uk_-_7166103.jpg/3840px-Kirklees_Priory_Gatehouse_-_geograph.org.uk_-_7166103.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835251.0779414,
+   "seconds": 0.77,
+   "cached": false,
+   "sig": "5965a2918e3b4c0e67ba"
+  },
+  "img-b057-edward2tomb": {
+   "status": "done",
+   "started": 1798835250.9230626,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a2690ac9dd86e5e0624a",
+   "outputs": {
+    "img": {
+     "size": 466237,
+     "hash": "a303c2745c2e0a1f75c2"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835254.8972163,
+   "seconds": 3.97,
+   "cached": false,
+   "sig": "f7a5511248f86c9a1016"
+  },
+  "img-b059-sherwoodpano": {
+   "status": "done",
+   "started": 1798835250.9705322,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fbdd02ec51e654e3b3d0",
+   "outputs": {
+    "img": {
+     "size": 659831,
+     "hash": "5fcdba45c59f48225345"
+    }
+   },
+   "result": {
+    "source_size": [
+     1100,
+     488
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835252.3340704,
+   "seconds": 1.36,
+   "cached": false,
+   "sig": "8cb8f0c1e55574e1b666"
+  },
+  "img-b060-kirkleesgate": {
+   "status": "done",
+   "started": 1798835251.088431,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0c7770d067e8ae9d4a7e",
+   "outputs": {
+    "img": {
+     "size": 684161,
+     "hash": "be6947e017a90c72f50f"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2561
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835252.8559804,
+   "seconds": 1.77,
+   "cached": false,
+   "sig": "d6761e50c66e5e002545"
+  },
+  "lic-b061-rhbay": {
+   "status": "done",
+   "started": 1798835252.0867014,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "47264a794a3a02f29861",
+   "outputs": {
+    "json": {
+     "size": 782,
+     "hash": "4d63fec0efb68d413698"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Robin_Hoods_Bay_1_%28Nigel_Coates%29.jpg/3840px-Robin_Hoods_Bay_1_%28Nigel_Coates%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835253.3736181,
+   "seconds": 1.29,
+   "cached": false,
+   "sig": "9220aefce5aa90402ca7"
+  },
+  "lic-b063-peerscommoners": {
+   "status": "done",
+   "started": 1798835252.3427238,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "5e885a1d8af9945266e3",
+   "outputs": {
+    "json": {
+     "size": 1153,
+     "hash": "1424e2b078ff1136575e"
+    }
+   },
+   "result": {
+    "licence": "CC0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/18/Peers_and_commoners_fighting_-_The_Holkham_Bible_Picture_Book_%28c.1320-1330%29%2C_f.40_-_BL_Add_MS_47682.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835253.0512197,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "6e49ea003a6581f84f6b"
+  },
+  "ai-b064-aimask2": {
+   "status": "done",
+   "started": 1798835528.3272426,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.15,
+   "version": 1,
+   "fingerprint": "e5812cbf36d04b1631f3",
+   "outputs": {
+    "img": {
+     "size": 443696,
+     "hash": "54d20b373a80576c0c63"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.4871125,
+   "cached": false,
+   "sig": "b71c3b944387443f7fbc"
+  },
+  "lic-b065-englandmap": {
+   "status": "done",
+   "started": 1798835252.8792028,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1b9e6fa4cfcb81c2baf3",
+   "outputs": {
+    "json": {
+     "size": 861,
+     "hash": "3342e16b1fda825b1db4"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/52/England_relief_location_map.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835253.5669627,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "27e14eb09121a39dd922"
+  },
+  "img-b063-peerscommoners": {
+   "status": "done",
+   "started": 1798835253.0604203,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0348525549c2b8b65011",
+   "outputs": {
+    "img": {
+     "size": 647210,
+     "hash": "757a95523f53be5646ea"
+    }
+   },
+   "result": {
+    "source_size": [
+     1157,
+     1574
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835254.4488077,
+   "seconds": 1.39,
+   "cached": false,
+   "sig": "1c31a5f6c8dce05b9423"
+  },
+  "img-b061-rhbay": {
+   "status": "done",
+   "started": 1798835253.3823593,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a23480ed1c06d0abde3a",
+   "outputs": {
+    "img": {
+     "size": 512093,
+     "hash": "8e4b6cead0342cb34677"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2560
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835256.4248507,
+   "seconds": 3.04,
+   "cached": false,
+   "sig": "32323d4c1a1029a8fc7f"
+  },
+  "img-b065-englandmap": {
+   "status": "done",
+   "started": 1798835253.5751567,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "9ccf1c97c8316162ece0",
+   "outputs": {
+    "img": {
+     "size": 335948,
+     "hash": "6eb6b3f4cb4e30d21275"
+    }
+   },
+   "result": {
+    "source_size": [
+     2002,
+     2431
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835254.9640672,
+   "seconds": 1.39,
+   "cached": false,
+   "sig": "c3ea33318ec1f9bbe6d6"
+  },
+  "lic-b066-bewick2": {
+   "status": "done",
+   "started": 1798835254.45836,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "cc17418305cc5bbef7a2",
+   "outputs": {
+    "json": {
+     "size": 700,
+     "hash": "c6e5ec59124dcbc66e3d"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/b/b7/Robin_Hood_and_Guy_of_Gisborne.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835255.1645133,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "7fc94248ae0be372ff01"
+  },
+  "lic-b067-crecy": {
+   "status": "done",
+   "started": 1798835254.9127262,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e450181fef4f87c127eb",
+   "outputs": {
+    "json": {
+     "size": 714,
+     "hash": "18c14e0c1eb40b3daaf2"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/24/Battle_of_crecy_froissart.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835255.6308544,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "4e04d241f45146e6bcd8"
+  },
+  "lic-b068-tutbury": {
+   "status": "done",
+   "started": 1798835254.973123,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4cb8a5f1d22715ec4336",
+   "outputs": {
+    "json": {
+     "size": 661,
+     "hash": "f494a8817efc5df0e8b6"
+    }
+   },
+   "result": {
+    "licence": "CC BY 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Tutbury_Castle_North_Tower.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835255.67288,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "a0d58faf49e8cfb745f6"
+  },
+  "img-b066-bewick2": {
+   "status": "done",
+   "started": 1798835255.1850882,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "70c2278c3ecbe4606543",
+   "outputs": {
+    "img": {
+     "size": 391625,
+     "hash": "281c1d331539e9b019ad"
+    }
+   },
+   "result": {
+    "source_size": [
+     721,
+     1000
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835256.4319122,
+   "seconds": 1.24,
+   "cached": false,
+   "sig": "5eb0fc9bc4e1cedde5c3"
+  },
+  "img-b067-crecy": {
+   "status": "done",
+   "started": 1798835255.6402864,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8f91542e26630b81be1e",
+   "outputs": {
+    "img": {
+     "size": 699262,
+     "hash": "809f63c046c724b81217"
+    }
+   },
+   "result": {
+    "source_size": [
+     1998,
+     1755
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835257.218692,
+   "seconds": 1.58,
+   "cached": false,
+   "sig": "c62cda3c6b931fbfe4e2"
+  },
+  "img-b068-tutbury": {
+   "status": "done",
+   "started": 1798835255.6815517,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "df3b4f3a0e9bba651dbe",
+   "outputs": {
+    "img": {
+     "size": 490586,
+     "hash": "3eea5607582a2827a688"
+    }
+   },
+   "result": {
+    "source_size": [
+     3648,
+     2736
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835257.4238198,
+   "seconds": 1.74,
+   "cached": false,
+   "sig": "92a32ab9166a07e199fd"
+  },
+  "lic-b069-kemp": {
+   "status": "done",
+   "started": 1798835256.440386,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ffd1995bce9657424b93",
+   "outputs": {
+    "json": {
+     "size": 675,
+     "hash": "0e31715ac35579952160"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/de/Will_Kemp_Elizabethan_Clown_Jig.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835257.1317422,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "9722439706ddeaf7082b"
+  },
+  "lic-b070-gunpowder": {
+   "status": "done",
+   "started": 1798835256.4520497,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4157d025c8821285ce39",
+   "outputs": {
+    "json": {
+     "size": 915,
+     "hash": "f32b35db7d12d54afff3"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/5/57/The_Gunpowder_Plot_Conspirators%2C_1605_from_NPG.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835257.164435,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "3d403d96e77ef5baea24"
+  },
+  "img-b069-kemp": {
+   "status": "done",
+   "started": 1798835257.1461644,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "27b9c04432905121106e",
+   "outputs": {
+    "img": {
+     "size": 407519,
+     "hash": "f97a6185992c7e148d82"
+    }
+   },
+   "result": {
+    "source_size": [
+     2912,
+     2144
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835259.0423865,
+   "seconds": 1.9,
+   "cached": false,
+   "sig": "db2303fad977c6847ea6"
+  },
+  "img-b070-gunpowder": {
+   "status": "done",
+   "started": 1798835257.1822307,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dd4a108dae24ecf93f98",
+   "outputs": {
+    "img": {
+     "size": 989362,
+     "hash": "6275cc25189b542742be"
+    }
+   },
+   "result": {
+    "source_size": [
+     2400,
+     2136
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835258.7354338,
+   "seconds": 1.55,
+   "cached": false,
+   "sig": "8247346ab19ccc21c18f"
+  },
+  "ai-b071-aiscales": {
+   "status": "done",
+   "started": 1798835528.343844,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.11,
+   "version": 1,
+   "fingerprint": "08ddb41d7538de2a5762",
+   "outputs": {
+    "img": {
+     "size": 325135,
+     "hash": "892b173a222812ece3e7"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.45281,
+   "cached": false,
+   "sig": "eabe3f56d6b592a7ba36"
+  },
+  "lic-b072-yorknave": {
+   "status": "done",
+   "started": 1798835257.2544258,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "735f1ee5c3910c9bf60e",
+   "outputs": {
+    "json": {
+     "size": 719,
+     "hash": "8f7ae739c1c6206c303a"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/York_-_Minster-_Interior_-_22.jpg/3840px-York_-_Minster-_Interior_-_22.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835257.9545882,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "a97a0f4822af4f0aae13"
+  },
+  "lic-b073-simonglass": {
+   "status": "done",
+   "started": 1798835257.433777,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b21230d96bd3ae3f84d0",
+   "outputs": {
+    "json": {
+     "size": 683,
+     "hash": "c6e9044ef3f5989e60ff"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Simon_Leicester.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835258.2374194,
+   "seconds": 0.8,
+   "cached": false,
+   "sig": "b6c68d8548d949692999"
+  },
+  "img-b072-yorknave": {
+   "status": "done",
+   "started": 1798835257.965913,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fa121773904fffd61bb4",
+   "outputs": {
+    "img": {
+     "size": 593204,
+     "hash": "5bd85596c53ca2387df6"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2880
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835260.2260132,
+   "seconds": 2.26,
+   "cached": false,
+   "sig": "7b67b6b5a943130736e2"
+  },
+  "img-b073-simonglass": {
+   "status": "done",
+   "started": 1798835258.247227,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b53a31e176cca658307d",
+   "outputs": {
+    "img": {
+     "size": 384135,
+     "hash": "df3fbd7879f593a2b22e"
+    }
+   },
+   "result": {
+    "source_size": [
+     1124,
+     1373
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835259.8381734,
+   "seconds": 1.59,
+   "cached": false,
+   "sig": "898a7d2e7bb9d98a7a19"
+  },
+  "lic-b074-trojka": {
+   "status": "done",
+   "started": 1798835258.7488253,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "28dad93b19832649222d",
+   "outputs": {
+    "json": {
+     "size": 612,
+     "hash": "e6bdd45601e01ce9bbd5"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/9/92/Trojka_kralove.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835259.4397383,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "26850e34e6f849c6ed58"
+  },
+  "lic-b075-richardtomb": {
+   "status": "done",
+   "started": 1798835259.051904,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dd0d7109df8c8627bfed",
+   "outputs": {
+    "json": {
+     "size": 571,
+     "hash": "cc2c7ce9fb5b68d0911e"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/7/72/Richard1TombFntrvd.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835259.7512112,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "244cea40af6389820bd5"
+  },
+  "img-b074-trojka": {
+   "status": "done",
+   "started": 1798835259.448941,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "e4f319cf7538705d701c",
+   "outputs": {
+    "img": {
+     "size": 432918,
+     "hash": "e63a78330ab83e16d7ca"
+    }
+   },
+   "result": {
+    "source_size": [
+     1456,
+     1206
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835271.0566356,
+   "seconds": 11.61,
+   "cached": false,
+   "sig": "ba5f8dc9a1e1bae1d96f"
+  },
+  "img-b075-richardtomb": {
+   "status": "done",
+   "started": 1798835259.768591,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f8e82354d72a01bbc2e6",
+   "outputs": {
+    "img": {
+     "size": 562254,
+     "hash": "5d71764f714cb671c255"
+    }
+   },
+   "result": {
+    "source_size": [
+     2048,
+     1536
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835261.2019894,
+   "seconds": 1.43,
+   "cached": false,
+   "sig": "520cfb2007e31cf79918"
+  },
+  "ai-b076-aiarchive2": {
+   "status": "done",
+   "started": 1798835528.3763683,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.08,
+   "version": 1,
+   "fingerprint": "7a3f93d0690b0ac5d3e3",
+   "outputs": {
+    "img": {
+     "size": 354346,
+     "hash": "e97267fcda4d1846a0aa"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.4662004,
+   "cached": false,
+   "sig": "295953716da7cf910316"
+  },
+  "lic-b077-kirkleesold": {
+   "status": "done",
+   "started": 1798835259.8732498,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "22906489cdd8c54a11d6",
+   "outputs": {
+    "json": {
+     "size": 811,
+     "hash": "9618979f07362eef64fd"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/62/Gatehouse_of_Kirklees_Priory%2C_West_Yorkshire_%28O57937%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835260.575168,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "eb4fbfa1fefac9a29c37"
+  },
+  "ai-b079-aiarrow": {
+   "status": "done",
+   "started": 1798835528.4771671,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.11,
+   "version": 1,
+   "fingerprint": "52e6a9ec96670d2a3d6f",
+   "outputs": {
+    "img": {
+     "size": 563483,
+     "hash": "4a9a185f072248adf739"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.5899928,
+   "cached": false,
+   "sig": "75ebe08885e1e48049ca"
+  },
+  "lic-b080-graveinscr": {
+   "status": "done",
+   "started": 1798835260.2538183,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a4b3755ae9f01ba611fa",
+   "outputs": {
+    "json": {
+     "size": 925,
+     "hash": "965a028aa7855f807bd8"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/6/6a/Inscription_on_%27Robin_Hood%27s_grave%27_in_Kirklees_Park%2C_West_Yorkshire_%28O57936%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835260.9465268,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "f6559a9fbcee0371d9ff"
+  },
+  "img-b077-kirkleesold": {
+   "status": "done",
+   "started": 1798835260.5846133,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "890c2f544f8a24ad6dc3",
+   "outputs": {
+    "img": {
+     "size": 252370,
+     "hash": "3ba7c56a93681c3f9249"
+    }
+   },
+   "result": {
+    "source_size": [
+     768,
+     551
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835261.7445617,
+   "seconds": 1.16,
+   "cached": false,
+   "sig": "810a31b04482cbd13fe8"
+  },
+  "img-b080-graveinscr": {
+   "status": "done",
+   "started": 1798835260.9558415,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "aeaf13b628d65243892a",
+   "outputs": {
+    "img": {
+     "size": 299695,
+     "hash": "19c2493609caa8928973"
+    }
+   },
+   "result": {
+    "source_size": [
+     768,
+     547
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835262.236192,
+   "seconds": 1.28,
+   "cached": false,
+   "sig": "e66af1d77014005a6c11"
+  },
+  "lic-b081-grave": {
+   "status": "done",
+   "started": 1798835261.2127764,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b0889dc9284a1fc2e024",
+   "outputs": {
+    "json": {
+     "size": 865,
+     "hash": "8e5bb8e383354de64825"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2e/%27Robin_Hood%27s_grave%27_in_Kirklees_Park%2C_West_Yorkshire_%28O57935%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835261.907284,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "371262c14aeb6fa21a02"
+  },
+  "lic-b082-kirkleesgable": {
+   "status": "done",
+   "started": 1798835261.7537975,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7a4c598d6b01977ad892",
+   "outputs": {
+    "json": {
+     "size": 966,
+     "hash": "69b41ca39da1ae63de65"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/c/c0/In_English_Homes_Vol_3_Kirklees_Park_Yorkshire_west_gable_of_the_gatehouse_31295005735708_0066.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835262.4734538,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "a9448f2fdabdd1814d00"
+  },
+  "img-b081-grave": {
+   "status": "done",
+   "started": 1798835261.9161386,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "dfd73454cf85215a7994",
+   "outputs": {
+    "img": {
+     "size": 353294,
+     "hash": "1f09d0602e8065549560"
+    }
+   },
+   "result": {
+    "source_size": [
+     768,
+     551
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835263.2202678,
+   "seconds": 1.3,
+   "cached": false,
+   "sig": "620b59c38459a0ef5738"
+  },
+  "ai-b083-aiforest2": {
+   "status": "done",
+   "started": 1798835528.496826,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.11,
+   "version": 1,
+   "fingerprint": "665b610d58105bcd9c44",
+   "outputs": {
+    "img": {
+     "size": 585200,
+     "hash": "72ab97379fddc341401a"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.6062956,
+   "cached": false,
+   "sig": "1d1483efa03168d13914"
+  },
+  "lic-b085-royalforests": {
+   "status": "done",
+   "started": 1798835262.2614627,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "479e533a5cf6bd1be57d",
+   "outputs": {
+    "json": {
+     "size": 879,
+     "hash": "b94815d44fd58836c467"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Royal.Forests.1327.1336.selected.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835262.9816785,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "131dfcd65bf0ab7ce36f"
+  },
+  "img-b082-kirkleesgable": {
+   "status": "done",
+   "started": 1798835262.4828837,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4d9ddc596378dbbede5e",
+   "outputs": {
+    "img": {
+     "size": 468081,
+     "hash": "64c687a97e870dd73fae"
+    }
+   },
+   "result": {
+    "source_size": [
+     2463,
+     1780
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835264.0107205,
+   "seconds": 1.53,
+   "cached": false,
+   "sig": "a7f99798c8b029c9340a"
+  },
+  "img-b085-royalforests": {
+   "status": "done",
+   "started": 1798835262.991315,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ef1440f5f79b84a70c9c",
+   "outputs": {
+    "img": {
+     "size": 432601,
+     "hash": "82caf11ac7ec53e3590e"
+    }
+   },
+   "result": {
+    "source_size": [
+     2324,
+     2931
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835264.382481,
+   "seconds": 1.39,
+   "cached": false,
+   "sig": "5969a86f67c92d452815"
+  },
+  "lic-b086-forestcharter": {
+   "status": "done",
+   "started": 1798835263.2296534,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "aa68424bdfd3060ba675",
+   "outputs": {
+    "json": {
+     "size": 740,
+     "hash": "96d55dc13373fb628da3"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/8/84/Forest-charter-1225-C13550-78.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835263.9270012,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "ba347de33823dfe4b061"
+  },
+  "img-b086-forestcharter": {
+   "status": "done",
+   "started": 1798835263.9366553,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1103d153deb6b1d6efed",
+   "outputs": {
+    "img": {
+     "size": 397753,
+     "hash": "72a9de961652c189f00d"
+    }
+   },
+   "result": {
+    "source_size": [
+     1547,
+     2000
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835265.5854635,
+   "seconds": 1.65,
+   "cached": false,
+   "sig": "9094000e4a1df76c61ab"
+  },
+  "lic-b087-kingjohntomb": {
+   "status": "done",
+   "started": 1798835264.019778,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "f8f929f000d1aeefaccb",
+   "outputs": {
+    "json": {
+     "size": 672,
+     "hash": "8919630136d48a0176c3"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a0/King_John%27s_tomb.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835264.714776,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "72a2685beee49b890a8e"
+  },
+  "lic-b088-fulkseal": {
+   "status": "done",
+   "started": 1798835264.394079,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "665e245213e46df64484",
+   "outputs": {
+    "json": {
+     "size": 961,
+     "hash": "f213024ab8e5114b341c"
+    }
+   },
+   "result": {
+    "licence": "CC BY 4.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Seal-matrix_of_Fulk_FitzWarin_%28Oxfordshire_County_Council%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835265.0761905,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "a8100b87837ebf7d5792"
+  },
+  "img-b087-kingjohntomb": {
+   "status": "done",
+   "started": 1798835264.7245376,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "b7eff75f943946db4095",
+   "outputs": {
+    "img": {
+     "size": 602868,
+     "hash": "bdefbdcf0e49a13aa12b"
+    }
+   },
+   "result": {
+    "source_size": [
+     2673,
+     1953
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835281.4028783,
+   "seconds": 16.68,
+   "cached": false,
+   "sig": "6a26a06d68a727688681"
+  },
+  "img-b088-fulkseal": {
+   "status": "done",
+   "started": 1798835265.0861652,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a36933d9eabde82a2636",
+   "outputs": {
+    "img": {
+     "size": 186436,
+     "hash": "57edb92d6949e1356aa9"
+    }
+   },
+   "result": {
+    "source_size": [
+     730,
+     700
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835325.9345977,
+   "seconds": 60.85,
+   "cached": false,
+   "sig": "ff7ae00505597343ac0d"
+  },
+  "lic-b089-battlesandwich": {
+   "status": "done",
+   "started": 1798835265.595219,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4359a03deff8764b73b6",
+   "outputs": {
+    "json": {
+     "size": 752,
+     "hash": "50a8a09726fc588f8cc1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/Battle_off_Sandwich.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835266.2789276,
+   "seconds": 0.68,
+   "cached": false,
+   "sig": "8af3731610e322aa11de"
+  },
+  "img-b089-battlesandwich": {
+   "status": "done",
+   "started": 1798835266.2890608,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0c46e9c75fb7f7520234",
+   "outputs": {
+    "img": {
+     "size": 391780,
+     "hash": "e67fd078eb254a2aa462"
+    }
+   },
+   "result": {
+    "source_size": [
+     769,
+     240
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835267.1495671,
+   "seconds": 0.86,
+   "cached": false,
+   "sig": "af41c201bc87a0f6450f"
+  },
+  "lic-b090-whittington": {
+   "status": "done",
+   "started": 1798835267.160962,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "20435b4448c83b1124dd",
+   "outputs": {
+    "json": {
+     "size": 755,
+     "hash": "b5c86e0fd5c9dde7f1ac"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 4.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Whittington_Castle%2C_Shropshire%2C_UK.jpg/3840px-Whittington_Castle%2C_Shropshire%2C_UK.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835267.8610039,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "b8867dac50deb160df75"
+  },
+  "img-b090-whittington": {
+   "status": "done",
+   "started": 1798835267.8709073,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "6a37b75b19ac3ded099c",
+   "outputs": {
+    "img": {
+     "size": 585137,
+     "hash": "c84d53858769e1249058"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2545
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835269.526644,
+   "seconds": 1.66,
+   "cached": false,
+   "sig": "0f500c92c4552698368b"
+  },
+  "ai-b091-ailute": {
+   "status": "done",
+   "started": 1798835528.5067978,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": false,
+   "seconds": 0.07,
+   "version": 1,
+   "fingerprint": "98a13146ee9a6fcd22b5",
+   "outputs": {
+    "img": {
+     "size": 386371,
+     "hash": "4fff408f9c5192551752"
+    }
+   },
+   "result": {
+    "source_size": [
+     1920,
+     1080
+    ],
+    "mode": "cover",
+    "lowres": false,
+    "backend": "drop-in"
+   },
+   "finished": 1798835528.5731435,
+   "cached": false,
+   "sig": "3785639c57563715949a"
+  },
+  "lic-b092-yorkchapter": {
+   "status": "done",
+   "started": 1798835269.5544524,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "9adbb1ffd85e3c4792bf",
+   "outputs": {
+    "json": {
+     "size": 848,
+     "hash": "8674cc5384aaec517d63"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/York_Minster_Chapter_House%2C_Nth_Yorkshire%2C_UK_-_Diliff.jpg/3840px-York_Minster_Chapter_House%2C_Nth_Yorkshire%2C_UK_-_Diliff.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835270.261654,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "42bb43cfb988c61bdbcf"
+  },
+  "img-b092-yorkchapter": {
+   "status": "done",
+   "started": 1798835270.2712371,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "122f2f1089355397df3d",
+   "outputs": {
+    "img": {
+     "size": 1049275,
+     "hash": "2ce3b05cce14c7024d23"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2676
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835272.2934184,
+   "seconds": 2.02,
+   "cached": false,
+   "sig": "8f1cab2a5aca1cfa1ff9"
+  },
+  "lic-b093-longbow": {
+   "status": "done",
+   "started": 1798835271.0665681,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c6fadb68982cb232b25f",
+   "outputs": {
+    "json": {
+     "size": 628,
+     "hash": "eb02159e135f35e286a1"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/1b/Englishlongbow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835271.7563457,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "de9b9aa858240e79aba3"
+  },
+  "img-b093-longbow": {
+   "status": "done",
+   "started": 1798835271.7687497,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ee07002bd49c9a0af3d6",
+   "outputs": {
+    "img": {
+     "size": 326024,
+     "hash": "89abc14aebbe3733dca7"
+    }
+   },
+   "result": {
+    "source_size": [
+     2180,
+     560
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835279.0079155,
+   "seconds": 7.24,
+   "cached": false,
+   "sig": "2281432eaa1663ec1ea8"
+  },
+  "lic-b094-mayday": {
+   "status": "done",
+   "started": 1798835272.3054986,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "3b135aeef4f9185acf23",
+   "outputs": {
+    "json": {
+     "size": 814,
+     "hash": "a97c4f4ac58f420fbfa9"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/William_Collins_-_May_Day_-_Google_Art_Project.jpg/3840px-William_Collins_-_May_Day_-_Google_Art_Project.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835273.014616,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "e0abf2fdb7cfec4b37f6"
+  },
+  "img-b094-mayday": {
+   "status": "done",
+   "started": 1798835273.0242567,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c5d00891eae7f3ee692c",
+   "outputs": {
+    "img": {
+     "size": 539856,
+     "hash": "946febc37e1d2b786f37"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     3200
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835274.7984314,
+   "seconds": 1.77,
+   "cached": false,
+   "sig": "a9508f5f12676b30aca2"
+  },
+  "lic-b095-morris": {
+   "status": "done",
+   "started": 1798835274.8082721,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "ab1e56f91b67bd3d9a98",
+   "outputs": {
+    "json": {
+     "size": 631,
+     "hash": "8a148962b00740ddae42"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Morris.dancing.at.wells.arp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835275.511272,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "2fbaebff6945d2fe2edc"
+  },
+  "img-b095-morris": {
+   "status": "done",
+   "started": 1798835275.5201948,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "8e4342b16d71672831f2",
+   "outputs": {
+    "img": {
+     "size": 574390,
+     "hash": "f791a9bf366b59f59d1a"
+    }
+   },
+   "result": {
+    "source_size": [
+     2408,
+     1724
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835276.931287,
+   "seconds": 1.41,
+   "cached": false,
+   "sig": "2a65b88b3b0c0bcd79a9"
+  },
+  "lic-b096-robinlj1921": {
+   "status": "done",
+   "started": 1798835276.941955,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fb868026b2ddde98493f",
+   "outputs": {
+    "json": {
+     "size": 673,
+     "hash": "3fca08bd416975da6669"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/42/Robin_Hood_and_Little_John.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835277.660052,
+   "seconds": 0.72,
+   "cached": false,
+   "sig": "e6567736b65ad36525e7"
+  },
+  "img-b096-robinlj1921": {
+   "status": "done",
+   "started": 1798835277.6703885,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1b4341f58bb7669e2a0a",
+   "outputs": {
+    "img": {
+     "size": 390198,
+     "hash": "d5fb4a22996f287086d6"
+    }
+   },
+   "result": {
+    "source_size": [
+     2015,
+     2696
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835292.2697992,
+   "seconds": 14.6,
+   "cached": false,
+   "sig": "87b58a8f298ca9162f4d"
+  },
+  "lic-b097-poorknight": {
+   "status": "done",
+   "started": 1798835279.0178754,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "c2a99c833163e95bfe4c",
+   "outputs": {
+    "json": {
+     "size": 710,
+     "hash": "3a508fd028d233023ba0"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/e/e4/%281884%29_frontispiece_-_Poor_Knight.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835279.7569556,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "900d6a4719ec4e18fcad"
+  },
+  "img-b097-poorknight": {
+   "status": "done",
+   "started": 1798835279.7664647,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7a1bdf9a7e82b719e2d9",
+   "outputs": {
+    "img": {
+     "size": 288118,
+     "hash": "f660382de3f2280b09d0"
+    }
+   },
+   "result": {
+    "source_size": [
+     400,
+     590
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835292.7050655,
+   "seconds": 12.94,
+   "cached": false,
+   "sig": "c1d4976b2e3e63f6f03f"
+  },
+  "lic-b098-statue2": {
+   "status": "done",
+   "started": 1798835281.4132774,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "466f9095e277649dfadc",
+   "outputs": {
+    "json": {
+     "size": 784,
+     "hash": "247902fa5c8cfc37e04f"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 3.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/a/a9/Robin_Hood_Memorial.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835282.1034987,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "5201a31b96057c836403"
+  },
+  "img-b098-statue2": {
+   "status": "done",
+   "started": 1798835282.1136522,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "4ec79d5a688fa3faecd3",
+   "outputs": {
+    "img": {
+     "size": 375847,
+     "hash": "51f5f63f12d4cd97a199"
+    }
+   },
+   "result": {
+    "source_size": [
+     1024,
+     1536
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835283.4621432,
+   "seconds": 1.35,
+   "cached": false,
+   "sig": "5b8344478bcb7ebc8579"
+  },
+  "lic-b102-wenthill": {
+   "status": "done",
+   "started": 1798835283.4719875,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "fcc5a304ea617eff4d75",
+   "outputs": {
+    "json": {
+     "size": 787,
+     "hash": "2e593b87419bc6f45840"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/16/The_view_from_Went_Hill_-_geograph.org.uk_-_8071175.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835284.1599338,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "84d5bc345e62e7bf3a8f"
+  },
+  "img-b102-wenthill": {
+   "status": "done",
+   "started": 1798835284.169554,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "a7a139c95e5b682fcb10",
+   "outputs": {
+    "img": {
+     "size": 749394,
+     "hash": "07ca7d6518cbeb7000f1"
+    }
+   },
+   "result": {
+    "source_size": [
+     1600,
+     1200
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835291.4016595,
+   "seconds": 7.23,
+   "cached": false,
+   "sig": "e8f31ea53b790f9a6ef4"
+  },
+  "lic-b103-fairbanksposter": {
+   "status": "done",
+   "started": 1798835291.4123156,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0c2a0dc94484f52619f7",
+   "outputs": {
+    "json": {
+     "size": 803,
+     "hash": "ccf603ab56ad272b419c"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/4/44/Douglas_Fairbanks_Robin_Hood_1922_film_poster.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835292.1134112,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "4359e41096bcd5dcee04"
+  },
+  "img-b103-fairbanksposter": {
+   "status": "done",
+   "started": 1798835292.1241195,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "66b2dfdabe4ab0375b75",
+   "outputs": {
+    "img": {
+     "size": 356958,
+     "hash": "4ccefb7dfc9a5be179b0"
+    }
+   },
+   "result": {
+    "source_size": [
+     1171,
+     1839
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835305.422505,
+   "seconds": 13.3,
+   "cached": false,
+   "sig": "dfd3af49aa4e3be76c0f"
+  },
+  "lic-b104-fairbanksphotoplay": {
+   "status": "done",
+   "started": 1798835292.2793303,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "1aa464c6f63b851fa422",
+   "outputs": {
+    "json": {
+     "size": 800,
+     "hash": "405212e1af899aef99fa"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/1/11/Douglas_Fairbanks%2C_Photoplay_January_1923.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835292.991242,
+   "seconds": 0.71,
+   "cached": false,
+   "sig": "db8750ce522d0706051d"
+  },
+  "lic-b105-oriel": {
+   "status": "done",
+   "started": 1798835292.715199,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "0087c3012478cbb80f4d",
+   "outputs": {
+    "json": {
+     "size": 720,
+     "hash": "38d6627136ea507d62c6"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Oriel_College_Charter.jpg/3840px-Oriel_College_Charter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+   },
+   "finished": 1798835293.4107437,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "d3d80db768d6d73fd94c"
+  },
+  "img-b104-fairbanksphotoplay": {
+   "status": "done",
+   "started": 1798835293.002214,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "02b9aaea7807dd649576",
+   "outputs": {
+    "img": {
+     "size": 270292,
+     "hash": "832219c0ea1d36769e03"
+    }
+   },
+   "result": {
+    "source_size": [
+     2811,
+     3924
+    ],
+    "mode": "blur",
+    "lowres": false
+   },
+   "finished": 1798835309.7171462,
+   "seconds": 16.71,
+   "cached": false,
+   "sig": "3f0554622451fbc8940c"
+  },
+  "img-b105-oriel": {
+   "status": "done",
+   "started": 1798835293.4196112,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "10637700bd2955ddeeb6",
+   "outputs": {
+    "img": {
+     "size": 954954,
+     "hash": "5c4535456ec855de1ba4"
+    }
+   },
+   "result": {
+    "source_size": [
+     3840,
+     2441
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835295.3207936,
+   "seconds": 1.9,
+   "cached": false,
+   "sig": "f7df13b5bd0fc34fbc22"
+  },
+  "lic-b106-wentbridge3": {
+   "status": "done",
+   "started": 1798835295.3338804,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "51b9bff3f6fd6d330ba1",
+   "outputs": {
+    "json": {
+     "size": 755,
+     "hash": "856f396493e98b0f748b"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/0/03/The_Went_Bridge_-_geograph.org.uk_-_7951447.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835296.0733142,
+   "seconds": 0.74,
+   "cached": false,
+   "sig": "d7451450439aab12e539"
+  },
+  "img-b106-wentbridge3": {
+   "status": "done",
+   "started": 1798835296.0823407,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "227fffce12701c26434c",
+   "outputs": {
+    "img": {
+     "size": 329073,
+     "hash": "b94b26f48663ba04d01e"
+    }
+   },
+   "result": {
+    "source_size": [
+     1024,
+     682
+    ],
+    "mode": "cover",
+    "lowres": true
+   },
+   "finished": 1798835311.0172045,
+   "seconds": 14.93,
+   "cached": false,
+   "sig": "be2fa4decbe91e323aad"
+  },
+  "lic-b106-grave2": {
+   "status": "done",
+   "started": 1798835305.4321136,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "62f7ebf53fa7efe12725",
+   "outputs": {
+    "json": {
+     "size": 761,
+     "hash": "dc61840b386c3dd2cc7f"
+    }
+   },
+   "result": {
+    "licence": "CC BY-SA 2.0",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Robin_Hood%27s_Grave_-_geograph.org.uk_-_271586.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835306.1370635,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "c74a3ef3809b20c65977"
+  },
+  "img-b106-grave2": {
+   "status": "done",
+   "started": 1798835306.146336,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "9f92c68f87c7239b244c",
+   "outputs": {
+    "img": {
+     "size": 465739,
+     "hash": "37fbba6f9a30a4852917"
+    }
+   },
+   "result": {
+    "source_size": [
+     640,
+     440
+    ],
+    "mode": "blur",
+    "lowres": true
+   },
+   "finished": 1798835307.329007,
+   "seconds": 1.18,
+   "cached": false,
+   "sig": "ab6ad7fb603fa7c74a3e"
+  },
+  "img-b110-endtroy": {
+   "status": "done",
+   "started": 1798835307.8719144,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "cee5b0a6fdd26e1451f6",
+   "outputs": {
+    "img": {
+     "size": 492681,
+     "hash": "e95ac261f8e7d64d08e1"
+    }
+   },
+   "result": {
+    "source_size": [
+     1280,
+     720
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835307.9409726,
+   "seconds": 0.07,
+   "cached": false,
+   "sig": "31b10aa852b2cf10cad6"
+  },
+  "img-b110-endjoan": {
+   "status": "done",
+   "started": 1798835308.4437947,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "9a68e104c953153cfe0c",
+   "outputs": {
+    "img": {
+     "size": 253188,
+     "hash": "001147c199378525c0ef"
+    }
+   },
+   "result": {
+    "source_size": [
+     1280,
+     720
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835308.5051932,
+   "seconds": 0.06,
+   "cached": false,
+   "sig": "8426dd3ec94622a9740a"
+  },
+  "lic-b110-sherwoodpark": {
+   "status": "done",
+   "started": 1798835308.5150454,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "702b29c130f06ab723ca",
+   "outputs": {
+    "json": {
+     "size": 750,
+     "hash": "128949a6b40c7c4cf93b"
+    }
+   },
+   "result": {
+    "licence": "Public domain",
+    "url": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Sherwood_forest_park.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled"
+   },
+   "finished": 1798835309.206556,
+   "seconds": 0.69,
+   "cached": false,
+   "sig": "779e5e86fa1a1fd0273b"
+  },
+  "img-b110-sherwoodpark": {
+   "status": "done",
+   "started": 1798835309.2175627,
+   "error": null,
+   "hint": null,
+   "traceback": null,
+   "attempts": 0,
+   "skipped": true,
+   "version": 1,
+   "fingerprint": "7c6f87c872950579f87e",
+   "outputs": {
+    "img": {
+     "size": 357467,
+     "hash": "d5fcf44d3590a04dbeba"
+    }
+   },
+   "result": {
+    "source_size": [
+     1944,
+     2592
+    ],
+    "mode": "cover",
+    "lowres": false
+   },
+   "finished": 1798835310.7511647,
+   "seconds": 1.53,
+   "cached": false,
+   "sig": "124b278d143d993ddc13"
+  }
+ },
+ "created": 1798835220.3621452,
+ "status": "done",
+ "id": "generate-robin-hood-real-en",
+ "kind": "generate",
+ "title": "Generate · robin-hood-real-en",
+ "argv": [
+  "generate",
+  "/workspace/work/tol2/khordegir-studio/videos/robin-hood-real-en",
+  "--no-tts",
+  "--build",
+  "none"
+ ],
+ "meta": {
+  "project": "/workspace/work/tol2/khordegir-studio/videos/robin-hood-real-en"
+ },
+ "updated": 1798835528.655884,
+ "order": [
+  "lic-b001-pipe1194",
+  "img-b001-pipe1194",
+  "ai-b002-aiquill",
+  "lic-b003-pipe1174",
+  "img-b003-pipe1174",
+  "lic-b005-statue",
+  "img-b005-statue",
+  "lic-b007-yorkminsterwest",
+  "img-b007-yorkminsterwest",
+  "lic-b008-gestwoodcut",
+  "img-b008-gestwoodcut",
+  "lic-b009-fairbanksmarian",
+  "img-b009-fairbanksmarian",
+  "ai-b010-aicourt",
+  "lic-b011-sherwood2017",
+  "img-b011-sherwood2017",
+  "lic-b012-flynnposter",
+  "img-b012-flynnposter",
+  "lic-b014-maclise",
+  "img-b014-maclise",
+  "ai-b015-aimask",
+  "lic-b016-scott",
+  "img-b016-scott",
+  "lic-b017-ritson",
+  "img-b017-ritson",
+  "lic-b018-rhead",
+  "img-b018-rhead",
+  "lic-b019-richardseal",
+  "img-b019-richardseal",
+  "lic-b020-maypole",
+  "img-b020-maypole",
+  "lic-b021-rheadmarian",
+  "img-b021-rheadmarian",
+  "lic-b022-bewick",
+  "img-b022-bewick",
+  "lic-b023-nottcastle1840",
+  "img-b023-nottcastle1840",
+  "lic-b024-majoroak",
+  "img-b024-majoroak",
+  "lic-b025-majoroak1890",
+  "img-b025-majoroak1890",
+  "lic-b026-majoroak2013",
+  "img-b026-majoroak2013",
+  "lic-b027-piersms",
+  "img-b027-piersms",
+  "lic-b028-piers",
+  "img-b028-piers",
+  "lic-b029-piers2",
+  "img-b029-piers2",
+  "lic-b030-greenwood1909",
+  "img-b030-greenwood1909",
+  "lic-b031-kingjohnhunt",
+  "img-b031-kingjohnhunt",
+  "lic-b032-huntscene",
+  "img-b032-huntscene",
+  "ai-b033-aiforest",
+  "lic-b034-nottcastle",
+  "img-b034-nottcastle",
+  "lic-b035-gesthorse",
+  "img-b035-gesthorse",
+  "lic-b036-pyletitle",
+  "img-b036-pyletitle",
+  "lic-b037-rooker",
+  "img-b037-rooker",
+  "lic-b038-edward2",
+  "img-b038-edward2",
+  "lic-b039-edward1",
+  "img-b039-edward1",
+  "lic-b040-wentbridge",
+  "img-b040-wentbridge",
+  "lic-b041-wentbridge2",
+  "img-b041-wentbridge2",
+  "lic-b042-sayles",
+  "img-b042-sayles",
+  "lic-b043-yorkshireman",
+  "img-b043-yorkshireman",
+  "lic-b044-yorkminster",
+  "img-b044-yorkminster",
+  "lic-b045-yorkchoir",
+  "img-b045-yorkchoir",
+  "lic-b046-magna1225",
+  "img-b046-magna1225",
+  "lic-b047-yorkminstereast",
+  "img-b047-yorkminstereast",
+  "lic-b048-yorkminster3",
+  "img-b048-yorkminster3",
+  "ai-b049-aiquill2",
+  "lic-b050-tna",
+  "img-b050-tna",
+  "lic-b051-lincoln",
+  "img-b051-lincoln",
+  "lic-b052-kjpalace",
+  "img-b052-kjpalace",
+  "ai-b053-aiarchive",
+  "lic-b054-inchcolm",
+  "img-b054-inchcolm",
+  "lic-b055-montfortdeath",
+  "img-b055-montfortdeath",
+  "lic-b056-sherwoodheath",
+  "img-b056-sherwoodheath",
+  "lic-b057-edward2tomb",
+  "img-b057-edward2tomb",
+  "lic-b059-sherwoodpano",
+  "img-b059-sherwoodpano",
+  "lic-b060-kirkleesgate",
+  "img-b060-kirkleesgate",
+  "lic-b061-rhbay",
+  "img-b061-rhbay",
+  "lic-b063-peerscommoners",
+  "img-b063-peerscommoners",
+  "ai-b064-aimask2",
+  "lic-b065-englandmap",
+  "img-b065-englandmap",
+  "lic-b066-bewick2",
+  "img-b066-bewick2",
+  "lic-b067-crecy",
+  "img-b067-crecy",
+  "lic-b068-tutbury",
+  "img-b068-tutbury",
+  "lic-b069-kemp",
+  "img-b069-kemp",
+  "lic-b070-gunpowder",
+  "img-b070-gunpowder",
+  "ai-b071-aiscales",
+  "lic-b072-yorknave",
+  "img-b072-yorknave",
+  "lic-b073-simonglass",
+  "img-b073-simonglass",
+  "lic-b074-trojka",
+  "img-b074-trojka",
+  "lic-b075-richardtomb",
+  "img-b075-richardtomb",
+  "ai-b076-aiarchive2",
+  "lic-b077-kirkleesold",
+  "img-b077-kirkleesold",
+  "ai-b079-aiarrow",
+  "lic-b080-graveinscr",
+  "img-b080-graveinscr",
+  "lic-b081-grave",
+  "img-b081-grave",
+  "lic-b082-kirkleesgable",
+  "img-b082-kirkleesgable",
+  "ai-b083-aiforest2",
+  "lic-b085-royalforests",
+  "img-b085-royalforests",
+  "lic-b086-forestcharter",
+  "img-b086-forestcharter",
+  "lic-b087-kingjohntomb",
+  "img-b087-kingjohntomb",
+  "lic-b088-fulkseal",
+  "img-b088-fulkseal",
+  "lic-b089-battlesandwich",
+  "img-b089-battlesandwich",
+  "lic-b090-whittington",
+  "img-b090-whittington",
+  "ai-b091-ailute",
+  "lic-b092-yorkchapter",
+  "img-b092-yorkchapter",
+  "lic-b093-longbow",
+  "img-b093-longbow",
+  "lic-b094-mayday",
+  "img-b094-mayday",
+  "lic-b095-morris",
+  "img-b095-morris",
+  "lic-b096-robinlj1921",
+  "img-b096-robinlj1921",
+  "lic-b097-poorknight",
+  "img-b097-poorknight",
+  "lic-b098-statue2",
+  "img-b098-statue2",
+  "lic-b102-wenthill",
+  "img-b102-wenthill",
+  "lic-b103-fairbanksposter",
+  "img-b103-fairbanksposter",
+  "lic-b104-fairbanksphotoplay",
+  "img-b104-fairbanksphotoplay",
+  "lic-b105-oriel",
+  "img-b105-oriel",
+  "lic-b106-wentbridge3",
+  "img-b106-wentbridge3",
+  "lic-b106-grave2",
+  "img-b106-grave2",
+  "img-b110-endtroy",
+  "img-b110-endjoan",
+  "lic-b110-sherwoodpark",
+  "img-b110-sherwoodpark",
+  "licences"
+ ],
+ "labels": {
+  "lic-b001-pipe1194": "Licence b001-pipe1194.jpg · beat 1",
+  "img-b001-pipe1194": "Picture b001-pipe1194.jpg · beat 1",
+  "ai-b002-aiquill": "AI picture b002-aiquill.jpg · beat 2",
+  "lic-b003-pipe1174": "Licence b003-pipe1174.jpg · beat 3",
+  "img-b003-pipe1174": "Picture b003-pipe1174.jpg · beat 3",
+  "lic-b005-statue": "Licence b005-statue.jpg · beat 5",
+  "img-b005-statue": "Picture b005-statue.jpg · beat 5",
+  "lic-b007-yorkminsterwest": "Licence b007-yorkminsterwest.jpg · beat 7",
+  "img-b007-yorkminsterwest": "Picture b007-yorkminsterwest.jpg · beat 7",
+  "lic-b008-gestwoodcut": "Licence b008-gestwoodcut.jpg · beat 8",
+  "img-b008-gestwoodcut": "Picture b008-gestwoodcut.jpg · beat 8",
+  "lic-b009-fairbanksmarian": "Licence b009-fairbanksmarian.jpg · beat 9",
+  "img-b009-fairbanksmarian": "Picture b009-fairbanksmarian.jpg · beat 9",
+  "ai-b010-aicourt": "AI picture b010-aicourt.jpg · beat 10",
+  "lic-b011-sherwood2017": "Licence b011-sherwood2017.jpg · beat 11",
+  "img-b011-sherwood2017": "Picture b011-sherwood2017.jpg · beat 11",
+  "lic-b012-flynnposter": "Licence b012-flynnposter.jpg · beat 12",
+  "img-b012-flynnposter": "Picture b012-flynnposter.jpg · beat 12",
+  "lic-b014-maclise": "Licence b014-maclise.jpg · beat 14",
+  "img-b014-maclise": "Picture b014-maclise.jpg · beat 14",
+  "ai-b015-aimask": "AI picture b015-aimask.jpg · beat 15",
+  "lic-b016-scott": "Licence b016-scott.jpg · beat 16",
+  "img-b016-scott": "Picture b016-scott.jpg · beat 16",
+  "lic-b017-ritson": "Licence b017-ritson.jpg · beat 17",
+  "img-b017-ritson": "Picture b017-ritson.jpg · beat 17",
+  "lic-b018-rhead": "Licence b018-rhead.jpg · beat 18",
+  "img-b018-rhead": "Picture b018-rhead.jpg · beat 18",
+  "lic-b019-richardseal": "Licence b019-richardseal.jpg · beat 19",
+  "img-b019-richardseal": "Picture b019-richardseal.jpg · beat 19",
+  "lic-b020-maypole": "Licence b020-maypole.jpg · beat 20",
+  "img-b020-maypole": "Picture b020-maypole.jpg · beat 20",
+  "lic-b021-rheadmarian": "Licence b021-rheadmarian.jpg · beat 21",
+  "img-b021-rheadmarian": "Picture b021-rheadmarian.jpg · beat 21",
+  "lic-b022-bewick": "Licence b022-bewick.jpg · beat 22",
+  "img-b022-bewick": "Picture b022-bewick.jpg · beat 22",
+  "lic-b023-nottcastle1840": "Licence b023-nottcastle1840.jpg · beat 23",
+  "img-b023-nottcastle1840": "Picture b023-nottcastle1840.jpg · beat 23",
+  "lic-b024-majoroak": "Licence b024-majoroak.jpg · beat 24",
+  "img-b024-majoroak": "Picture b024-majoroak.jpg · beat 24",
+  "lic-b025-majoroak1890": "Licence b025-majoroak1890.jpg · beat 25",
+  "img-b025-majoroak1890": "Picture b025-majoroak1890.jpg · beat 25",
+  "lic-b026-majoroak2013": "Licence b026-majoroak2013.jpg · beat 26",
+  "img-b026-majoroak2013": "Picture b026-majoroak2013.jpg · beat 26",
+  "lic-b027-piersms": "Licence b027-piersms.jpg · beat 27",
+  "img-b027-piersms": "Picture b027-piersms.jpg · beat 27",
+  "lic-b028-piers": "Licence b028-piers.jpg · beat 28",
+  "img-b028-piers": "Picture b028-piers.jpg · beat 28",
+  "lic-b029-piers2": "Licence b029-piers2.jpg · beat 29",
+  "img-b029-piers2": "Picture b029-piers2.jpg · beat 29",
+  "lic-b030-greenwood1909": "Licence b030-greenwood1909.jpg · beat 30",
+  "img-b030-greenwood1909": "Picture b030-greenwood1909.jpg · beat 30",
+  "lic-b031-kingjohnhunt": "Licence b031-kingjohnhunt.jpg · beat 31",
+  "img-b031-kingjohnhunt": "Picture b031-kingjohnhunt.jpg · beat 31",
+  "lic-b032-huntscene": "Licence b032-huntscene.jpg · beat 32",
+  "img-b032-huntscene": "Picture b032-huntscene.jpg · beat 32",
+  "ai-b033-aiforest": "AI picture b033-aiforest.jpg · beat 33",
+  "lic-b034-nottcastle": "Licence b034-nottcastle.jpg · beat 34",
+  "img-b034-nottcastle": "Picture b034-nottcastle.jpg · beat 34",
+  "lic-b035-gesthorse": "Licence b035-gesthorse.jpg · beat 35",
+  "img-b035-gesthorse": "Picture b035-gesthorse.jpg · beat 35",
+  "lic-b036-pyletitle": "Licence b036-pyletitle.jpg · beat 36",
+  "img-b036-pyletitle": "Picture b036-pyletitle.jpg · beat 36",
+  "lic-b037-rooker": "Licence b037-rooker.jpg · beat 37",
+  "img-b037-rooker": "Picture b037-rooker.jpg · beat 37",
+  "lic-b038-edward2": "Licence b038-edward2.jpg · beat 38",
+  "img-b038-edward2": "Picture b038-edward2.jpg · beat 38",
+  "lic-b039-edward1": "Licence b039-edward1.jpg · beat 39",
+  "img-b039-edward1": "Picture b039-edward1.jpg · beat 39",
+  "lic-b040-wentbridge": "Licence b040-wentbridge.jpg · beat 40",
+  "img-b040-wentbridge": "Picture b040-wentbridge.jpg · beat 40",
+  "lic-b041-wentbridge2": "Licence b041-wentbridge2.jpg · beat 41",
+  "img-b041-wentbridge2": "Picture b041-wentbridge2.jpg · beat 41",
+  "lic-b042-sayles": "Licence b042-sayles.jpg · beat 42",
+  "img-b042-sayles": "Picture b042-sayles.jpg · beat 42",
+  "lic-b043-yorkshireman": "Licence b043-yorkshireman.jpg · beat 43",
+  "img-b043-yorkshireman": "Picture b043-yorkshireman.jpg · beat 43",
+  "lic-b044-yorkminster": "Licence b044-yorkminster.jpg · beat 44",
+  "img-b044-yorkminster": "Picture b044-yorkminster.jpg · beat 44",
+  "lic-b045-yorkchoir": "Licence b045-yorkchoir.jpg · beat 45",
+  "img-b045-yorkchoir": "Picture b045-yorkchoir.jpg · beat 45",
+  "lic-b046-magna1225": "Licence b046-magna1225.jpg · beat 46",
+  "img-b046-magna1225": "Picture b046-magna1225.jpg · beat 46",
+  "lic-b047-yorkminstereast": "Licence b047-yorkminstereast.jpg · beat 47",
+  "img-b047-yorkminstereast": "Picture b047-yorkminstereast.jpg · beat 47",
+  "lic-b048-yorkminster3": "Licence b048-yorkminster3.jpg · beat 48",
+  "img-b048-yorkminster3": "Picture b048-yorkminster3.jpg · beat 48",
+  "ai-b049-aiquill2": "AI picture b049-aiquill2.jpg · beat 49",
+  "lic-b050-tna": "Licence b050-tna.jpg · beat 50",
+  "img-b050-tna": "Picture b050-tna.jpg · beat 50",
+  "lic-b051-lincoln": "Licence b051-lincoln.jpg · beat 51",
+  "img-b051-lincoln": "Picture b051-lincoln.jpg · beat 51",
+  "lic-b052-kjpalace": "Licence b052-kjpalace.jpg · beat 52",
+  "img-b052-kjpalace": "Picture b052-kjpalace.jpg · beat 52",
+  "ai-b053-aiarchive": "AI picture b053-aiarchive.jpg · beat 53",
+  "lic-b054-inchcolm": "Licence b054-inchcolm.jpg · beat 54",
+  "img-b054-inchcolm": "Picture b054-inchcolm.jpg · beat 54",
+  "lic-b055-montfortdeath": "Licence b055-montfortdeath.jpg · beat 55",
+  "img-b055-montfortdeath": "Picture b055-montfortdeath.jpg · beat 55",
+  "lic-b056-sherwoodheath": "Licence b056-sherwoodheath.jpg · beat 56",
+  "img-b056-sherwoodheath": "Picture b056-sherwoodheath.jpg · beat 56",
+  "lic-b057-edward2tomb": "Licence b057-edward2tomb.jpg · beat 57",
+  "img-b057-edward2tomb": "Picture b057-edward2tomb.jpg · beat 57",
+  "lic-b059-sherwoodpano": "Licence b059-sherwoodpano.jpg · beat 59",
+  "img-b059-sherwoodpano": "Picture b059-sherwoodpano.jpg · beat 59",
+  "lic-b060-kirkleesgate": "Licence b060-kirkleesgate.jpg · beat 60",
+  "img-b060-kirkleesgate": "Picture b060-kirkleesgate.jpg · beat 60",
+  "lic-b061-rhbay": "Licence b061-rhbay.jpg · beat 61",
+  "img-b061-rhbay": "Picture b061-rhbay.jpg · beat 61",
+  "lic-b063-peerscommoners": "Licence b063-peerscommoners.jpg · beat 63",
+  "img-b063-peerscommoners": "Picture b063-peerscommoners.jpg · beat 63",
+  "ai-b064-aimask2": "AI picture b064-aimask2.jpg · beat 64",
+  "lic-b065-englandmap": "Licence b065-englandmap.jpg · beat 65",
+  "img-b065-englandmap": "Picture b065-englandmap.jpg · beat 65",
+  "lic-b066-bewick2": "Licence b066-bewick2.jpg · beat 66",
+  "img-b066-bewick2": "Picture b066-bewick2.jpg · beat 66",
+  "lic-b067-crecy": "Licence b067-crecy.jpg · beat 67",
+  "img-b067-crecy": "Picture b067-crecy.jpg · beat 67",
+  "lic-b068-tutbury": "Licence b068-tutbury.jpg · beat 68",
+  "img-b068-tutbury": "Picture b068-tutbury.jpg · beat 68",
+  "lic-b069-kemp": "Licence b069-kemp.jpg · beat 69",
+  "img-b069-kemp": "Picture b069-kemp.jpg · beat 69",
+  "lic-b070-gunpowder": "Licence b070-gunpowder.jpg · beat 70",
+  "img-b070-gunpowder": "Picture b070-gunpowder.jpg · beat 70",
+  "ai-b071-aiscales": "AI picture b071-aiscales.jpg · beat 71",
+  "lic-b072-yorknave": "Licence b072-yorknave.jpg · beat 72",
+  "img-b072-yorknave": "Picture b072-yorknave.jpg · beat 72",
+  "lic-b073-simonglass": "Licence b073-simonglass.jpg · beat 73",
+  "img-b073-simonglass": "Picture b073-simonglass.jpg · beat 73",
+  "lic-b074-trojka": "Licence b074-trojka.jpg · beat 74",
+  "img-b074-trojka": "Picture b074-trojka.jpg · beat 74",
+  "lic-b075-richardtomb": "Licence b075-richardtomb.jpg · beat 75",
+  "img-b075-richardtomb": "Picture b075-richardtomb.jpg · beat 75",
+  "ai-b076-aiarchive2": "AI picture b076-aiarchive2.jpg · beat 76",
+  "lic-b077-kirkleesold": "Licence b077-kirkleesold.jpg · beat 77",
+  "img-b077-kirkleesold": "Picture b077-kirkleesold.jpg · beat 77",
+  "ai-b079-aiarrow": "AI picture b079-aiarrow.jpg · beat 79",
+  "lic-b080-graveinscr": "Licence b080-graveinscr.jpg · beat 80",
+  "img-b080-graveinscr": "Picture b080-graveinscr.jpg · beat 80",
+  "lic-b081-grave": "Licence b081-grave.jpg · beat 81",
+  "img-b081-grave": "Picture b081-grave.jpg · beat 81",
+  "lic-b082-kirkleesgable": "Licence b082-kirkleesgable.jpg · beat 82",
+  "img-b082-kirkleesgable": "Picture b082-kirkleesgable.jpg · beat 82",
+  "ai-b083-aiforest2": "AI picture b083-aiforest2.jpg · beat 83",
+  "lic-b085-royalforests": "Licence b085-royalforests.jpg · beat 85",
+  "img-b085-royalforests": "Picture b085-royalforests.jpg · beat 85",
+  "lic-b086-forestcharter": "Licence b086-forestcharter.jpg · beat 86",
+  "img-b086-forestcharter": "Picture b086-forestcharter.jpg · beat 86",
+  "lic-b087-kingjohntomb": "Licence b087-kingjohntomb.jpg · beat 87",
+  "img-b087-kingjohntomb": "Picture b087-kingjohntomb.jpg · beat 87",
+  "lic-b088-fulkseal": "Licence b088-fulkseal.jpg · beat 88",
+  "img-b088-fulkseal": "Picture b088-fulkseal.jpg · beat 88",
+  "lic-b089-battlesandwich": "Licence b089-battlesandwich.jpg · beat 89",
+  "img-b089-battlesandwich": "Picture b089-battlesandwich.jpg · beat 89",
+  "lic-b090-whittington": "Licence b090-whittington.jpg · beat 90",
+  "img-b090-whittington": "Picture b090-whittington.jpg · beat 90",
+  "ai-b091-ailute": "AI picture b091-ailute.jpg · beat 91",
+  "lic-b092-yorkchapter": "Licence b092-yorkchapter.jpg · beat 92",
+  "img-b092-yorkchapter": "Picture b092-yorkchapter.jpg · beat 92",
+  "lic-b093-longbow": "Licence b093-longbow.jpg · beat 93",
+  "img-b093-longbow": "Picture b093-longbow.jpg · beat 93",
+  "lic-b094-mayday": "Licence b094-mayday.jpg · beat 94",
+  "img-b094-mayday": "Picture b094-mayday.jpg · beat 94",
+  "lic-b095-morris": "Licence b095-morris.jpg · beat 95",
+  "img-b095-morris": "Picture b095-morris.jpg · beat 95",
+  "lic-b096-robinlj1921": "Licence b096-robinlj1921.jpg · beat 96",
+  "img-b096-robinlj1921": "Picture b096-robinlj1921.jpg · beat 96",
+  "lic-b097-poorknight": "Licence b097-poorknight.jpg · beat 97",
+  "img-b097-poorknight": "Picture b097-poorknight.jpg · beat 97",
+  "lic-b098-statue2": "Licence b098-statue2.jpg · beat 98",
+  "img-b098-statue2": "Picture b098-statue2.jpg · beat 98",
+  "lic-b102-wenthill": "Licence b102-wenthill.jpg · beat 102",
+  "img-b102-wenthill": "Picture b102-wenthill.jpg · beat 102",
+  "lic-b103-fairbanksposter": "Licence b103-fairbanksposter.jpg · beat 103",
+  "img-b103-fairbanksposter": "Picture b103-fairbanksposter.jpg · beat 103",
+  "lic-b104-fairbanksphotoplay": "Licence b104-fairbanksphotoplay.jpg · beat 104",
+  "img-b104-fairbanksphotoplay": "Picture b104-fairbanksphotoplay.jpg · beat 104",
+  "lic-b105-oriel": "Licence b105-oriel.jpg · beat 105",
+  "img-b105-oriel": "Picture b105-oriel.jpg · beat 105",
+  "lic-b106-wentbridge3": "Licence b106-wentbridge3.jpg · beat 106",
+  "img-b106-wentbridge3": "Picture b106-wentbridge3.jpg · beat 106",
+  "lic-b106-grave2": "Licence b106-grave2.jpg · beat 106",
+  "img-b106-grave2": "Picture b106-grave2.jpg · beat 106",
+  "img-b110-endtroy": "Picture b110-endtroy.jpg · beat 110",
+  "img-b110-endjoan": "Picture b110-endjoan.jpg · beat 110",
+  "lic-b110-sherwoodpark": "Licence b110-sherwoodpark.jpg · beat 110",
+  "img-b110-sherwoodpark": "Picture b110-sherwoodpark.jpg · beat 110",
+  "licences": "Licences (img/LICENSES.md)"
+ },
+ "finished": 1798835528.6558795
+}
