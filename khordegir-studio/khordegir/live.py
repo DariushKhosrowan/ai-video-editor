@@ -327,7 +327,7 @@ def take_length(rec: Path) -> float:
                     ln = finish_mod._duration(f) if f.is_file() else None
                 if ln is None:
                     return 0.0
-                total += float(ln)
+                total += float(ln) - (float(p.get("start") or 0) if p["keep"] is None else 0.0)  # a timeline clip to the part's end
             return total
         side = finish_mod.load_sidecar(Path(rec))
         if side.get("duration"):
