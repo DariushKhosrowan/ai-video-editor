@@ -194,7 +194,7 @@
       if (db < off || st.below > o.peakGapSec) { st.hang -= dt; if (st.hang <= 0) { st.speaking = false; st.hang = 0; } }
     }
     // the floor follows the room: down at once, up slowly and only in silence (a fan switched on, a window opened)
-    if (db < st.floor) st.floor = db;
+    if (db < st.floor) st.floor = Math.max(o.silenceDb, db);
     else if (!st.speaking) st.floor = Math.min(db, st.floor + o.floorRise * dt);
     if (st.speaking && !st.paused) { st.pos += (st.wpm * st.rate / 60) * dt; st.voiced += dt; }
     return st;

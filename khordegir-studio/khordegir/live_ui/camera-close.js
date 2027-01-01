@@ -30,7 +30,7 @@
   const S = () => window.studio || {};
   const DEF = { ccAuto: true, ccWidth: 100, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: false };
   const MODES = ["follow", "pace", "manual"];
-  const LABEL = { follow: "🎙 Voice follow", pace: "〰 Voice pace", manual: "⏵ Manual" };
+  const LABEL = { follow: "🎙 Voice follow", pace: "〰 Voice pace", manual: "⏵ Manual", starting: "… starting" };
   const cc = {
     on: false, auto: false, running: false, paused: false, mode: "manual", reason: "", beat: 0, text: "",
     tok: null, pos: 0, asrPos: 0, asrAt: 0, scroll: 0, lines: [], tops: [], words: [],
@@ -427,6 +427,7 @@ body.camclose #ccBtns { display: inline-flex; }
   // ------------------------------------------------------------------ engine: pick the mode, start mic + recogniser
   async function startEngine() {
     const tok = ++cc.engineTok;
+    cc.mode = "starting"; cc.reason = "";
     cc.pacer = A.createPacer({ wpm: +pv("ccWpm") || 150 });
     cc.pacer.pos = cc.pos; cc.beatVoiced = 0;
     const pref = pv("ccMode");
