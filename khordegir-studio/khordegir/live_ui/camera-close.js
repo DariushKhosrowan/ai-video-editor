@@ -68,6 +68,20 @@ body.mirror #ccView { transform: scaleX(-1); }
 #ccText .ccw.cur { color: var(--p-acc, #ffcc4d); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
 #ccText .cccue { color: var(--p-acc, #ffcc4d); font-weight: 400; font-size: .55em; vertical-align: middle; opacity: .8; }
 #ccText .ccend { display: block; margin-top: .3em; opacity: .5; font-size: .7em; }
+/* v2 reverse flow (default): the current line on top (nearest the lens), spoken lines stack below it, dimmed by age.
+   #ccText stays as the hidden measuring layer; #ccFlow shows the line blocks. Lines fade out, never vanish instantly. */
+#ccFlow { position: absolute; left: 0; right: 0; top: 0; padding: 2px 2vw; display: none; flex-direction: column; text-align: center;
+  font-size: var(--cc-fs, 40px); line-height: var(--cc-lh, 1.25); font-weight: 600; word-break: break-word; }
+body.cc-rev #ccFlow { display: flex; }
+body.cc-rev #ccText { visibility: hidden; }
+#ccFlow .ccl { order: 99; opacity: 0; max-height: 0; overflow: hidden; transition: opacity .45s ease, max-height .45s ease, font-size .3s; }
+#ccFlow .ccl.show { max-height: 2.6em; }
+#ccFlow .ccl.past { font-size: .8em; }
+#ccFlow .ccl.past .ccw.done { opacity: 1; }
+#ccFlow .ccw.done { opacity: .45; }
+#ccFlow .ccw.cur { color: var(--p-acc, #ffcc4d); text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .14em; }
+#ccFlow .cccue { color: var(--p-acc, #ffcc4d); font-weight: 400; font-size: .55em; vertical-align: middle; opacity: .8; }
+#ccFlow .ccl.end { font-size: .7em; }
 #ccInfo { position: absolute; right: 8px; bottom: 4px; display: flex; gap: 6px; font: 11px/1.2 Inter, system-ui, sans-serif; opacity: .55; pointer-events: none; }
 #ccInfo span { background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; }
 #ccInfo .paused { color: #ff8a8a; opacity: 1; }
@@ -95,7 +109,7 @@ body.camclose #ccBtns { display: inline-flex; }
     css();
     const strip = document.createElement("div");
     strip.id = "ccStrip"; strip.setAttribute("role", "region"); strip.setAttribute("aria-label", "Camera-close prompter");
-    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div></div><div id="ccInfo"><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
+    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div><div id="ccFlow" dir="auto" aria-live="off"></div></div><div id="ccInfo"><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
     document.body.appendChild(strip);
     const hot = document.createElement("div"); hot.id = "ccHot"; hot.title = "Menu bar"; document.body.appendChild(hot);
     const ctl = $("controls");
@@ -113,6 +127,8 @@ body.camclose #ccBtns { display: inline-flex; }
       <label>Lines <input type="range" id="ccL" min="1" max="5" step="1"> <output id="ccLVal"></output></label>
       <label>Speed <input type="range" id="ccS" min="80" max="260" step="5"> <output id="ccSVal"></output></label>
       <label>Scroll <select id="ccM"><option value="auto">Voice follow when a model is installed</option><option value="follow">Voice follow</option><option value="pace">Voice pace (mic level)</option><option value="manual">Manual</option></select></label>
+      <label>Layout <select id="ccY"><option value="reverse">Reverse flow — current line on top, spoken lines below</option><option value="classic">Classic scroll</option></select></label>
+      <label>Past lines <input type="range" id="ccP" min="3" max="5" step="1"> <output id="ccPVal"></output></label>
       <label class="check"><input type="checkbox" id="ccA"> On automatically while recording</label>
       <label class="check"><input type="checkbox" id="ccFs"> Full screen (hides the window's own bars)</label>
       <label class="check"><input type="checkbox" id="ccN"> Auto next slide after the last word (Voice follow)</label>
@@ -132,6 +148,7 @@ body.camclose #ccBtns { display: inline-flex; }
     bind("ccW", "ccWidth", Number, layout); bind("ccF", "ccFs", Number, layout); bind("ccL", "ccLines", Number, layout);
     bind("ccS", "ccWpm", Number); bind("ccM", "ccMode", String, () => { if (cc.on) restartEngine(); });
     bind("ccA", "ccAuto"); bind("ccFs", "ccFullscreen", null, () => { if (cc.on) screen(true); }); bind("ccN", "ccAutoNext");
+    bind("ccY", "ccLayout", String, () => { applyLayoutMode(); if (cc.on) measure(); }); bind("ccP", "ccPast", Number, () => paint(true));
     $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) syncPanel(); });
     $("ccExit") && ($("ccExit").onclick = () => exit());
     $("ccView").addEventListener("wheel", (e) => {
@@ -151,6 +168,7 @@ body.camclose #ccBtns { display: inline-flex; }
     const set = (id, v, out) => { const el = $(id); if (!el) return; if (el.type === "checkbox") el.checked = !!v; else el.value = v; if (out && $(id + "Val")) $(id + "Val").textContent = out; };
     set("ccW", pv("ccWidth"), pv("ccWidth") + " %"); set("ccF", pv("ccFs"), pv("ccFs") + " px"); set("ccL", pv("ccLines"), String(pv("ccLines")));
     set("ccS", Math.round(pv("ccWpm")), Math.round(pv("ccWpm")) + " wpm"); set("ccM", pv("ccMode")); set("ccA", pv("ccAuto")); set("ccFs", pv("ccFullscreen")); set("ccN", pv("ccAutoNext"));
+    set("ccY", pv("ccLayout")); set("ccP", pv("ccPast"), String(pv("ccPast")));
     const h = $("ccHint");
     if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓, D / U or wheel: lines · V mode · Esc leave";
   }
@@ -167,11 +185,18 @@ body.camclose #ccBtns { display: inline-flex; }
     root.setProperty("--cc-fs", fs + "px"); root.setProperty("--cc-lh", String(lh));
     root.setProperty("--cc-h", Math.ceil(lines * fs * lh + 6) + "px");
     root.setProperty("--cc-w", clamp(+pv("ccWidth") || 50, 30, 100) + "vw"); // width only: the strip is always centred (left 50% + translateX(-50%))
+    applyLayoutMode();
     requestAnimationFrame(measure);
   }
+  const reverse = () => pv("ccLayout") !== "classic";
+  function applyLayoutMode() { document.body.classList.toggle("cc-rev", reverse()); }
   function render() {
     const T = cc.tok, box = $("ccText"); if (!box) return;
-    if (!T || !T.spoken.length) { box.innerHTML = `<span class="cccue">${esc(cc.text ? cc.text : "(visual beat — no narration)")}</span>`; cc.words = []; cc.tops = []; cc.lines = []; return; }
+    if (!T || !T.spoken.length) {
+      box.innerHTML = `<span class="cccue">${esc(cc.text ? cc.text : "(visual beat — no narration)")}</span>`; cc.words = []; cc.tops = []; cc.lines = [];
+      const f = $("ccFlow"); if (f) { f.innerHTML = `<div class="ccl show" style="order:0;opacity:1">${box.innerHTML}</div>`; cc.fblocks = []; cc.fwords = []; }
+      return;
+    }
     box.innerHTML = T.tokens.map((t, i) => (t.cue ? `<span class="cccue" data-t="${i}">⏸ ${esc(t.text.replace(/^[\[(]|[\])]$/g, ""))}</span>` : `<span class="ccw" data-t="${i}">${esc(t.text)}</span>`)).join(" ")
       + `<span class="ccend" id="ccEnd"></span>`;
     cc.words = Array.from(box.querySelectorAll(".ccw, .cccue"));
@@ -183,7 +208,7 @@ body.camclose #ccBtns { display: inline-flex; }
     if (!cc.words.length) { cc.lines = []; return; }
     cc.tops = cc.words.map((el) => el.offsetTop);
     cc.lines = A.groupLines(cc.tops);
-    paint(true); kick();
+    buildFlow(); paint(true); kick();
   }
   // spoken-word index → display token index
   const tokOf = (pos) => { const T = cc.tok; if (!T || !T.spoken.length) return 0; return T.owner[clamp(Math.floor(pos), 0, T.spoken.length - 1)]; };
@@ -192,6 +217,35 @@ body.camclose #ccBtns { display: inline-flex; }
     for (let t = L.first; t < T.tokens.length; t++) if (T.tokens[t].words.length) return T.tokens[t].words[0];
     return T.spoken.length;
   }
+  // reverse flow: one block per measured line (clones of the measuring layer's spans) + an end block ("▶ next beat")
+  function buildFlow() {
+    const f = $("ccFlow"); if (!f) return;
+    f.innerHTML = ""; cc.fwords = []; cc.fblocks = [];
+    if (!cc.lines.length) return;
+    cc.lines.forEach((L) => {
+      const d = document.createElement("div"); d.className = "ccl";
+      for (let i = L.first; i <= L.last; i++) { const c = cc.words[i].cloneNode(true); cc.fwords[i] = c; d.appendChild(c); d.appendChild(document.createTextNode(" ")); }
+      f.appendChild(d); cc.fblocks.push(d);
+    });
+    const e = document.createElement("div"); e.className = "ccl end"; e.textContent = $("ccEnd") ? $("ccEnd").textContent : "";
+    f.appendChild(e); cc.fblocks.push(e);
+    cc.flowCur = -1;
+  }
+  function paintFlow(curLine) {
+    if (!cc.fblocks || !cc.fblocks.length || !window.KhPrompterFlow) return;
+    const rows = window.KhPrompterFlow.reverseFlowLines(cc.fblocks, curLine, +pv("ccPast") || 4);
+    const shown = new Map(rows.map((r, k) => [r.idx, { r, k }]));
+    cc.fblocks.forEach((b, i) => {
+      const h = shown.get(i);
+      if (h) { b.classList.add("show"); b.classList.toggle("past", h.r.role === "past"); b.style.order = String(h.k); b.style.opacity = String(h.r.opacity); }
+      else { b.classList.remove("show"); b.style.opacity = "0"; b.style.order = i > curLine ? "99" : "98"; } // a past line pushed beyond the limit sinks to the bottom and fades out (max-height + opacity transition)
+    });
+    cc.flowCur = curLine;
+  }
+  function flowLine() {
+    const T = cc.tok; if (!T || !cc.lines.length) return 0;
+    return cc.pos >= T.spoken.length ? cc.lines.length : A.lineIndexOf(cc.lines, tokOf(cc.pos));
+  }
   let painted = { cur: -1, done: -1 };
   function paint(force) {
     const T = cc.tok; if (!T || !T.spoken.length || !cc.words.length) return;
@@ -199,8 +253,10 @@ body.camclose #ccBtns { display: inline-flex; }
     const cur = end ? -1 : tokOf(cc.pos), doneTo = end ? T.tokens.length : cur;
     if (force || painted.cur !== cur || painted.done !== doneTo) {
       cc.words.forEach((el, i) => { el.classList.toggle("done", i < doneTo); el.classList.toggle("cur", i === cur); });
+      (cc.fwords || []).forEach((el, i) => { if (el) { el.classList.toggle("done", i < doneTo); el.classList.toggle("cur", i === cur); } });
       painted = { cur, done: doneTo };
     }
+    if (reverse()) { const li = flowLine(); if (force || li !== cc.flowCur) paintFlow(li); }
   }
   function targetScroll() {
     if (!cc.lines.length) return 0;
@@ -547,7 +603,8 @@ body.camclose #ccBtns { display: inline-flex; }
     _hear: (final, partial) => hear(final || [], partial || [], false),
     state: () => ({ on: cc.on, auto: cc.auto, running: cc.running, paused: cc.paused, mode: cc.mode, reason: cc.reason, beat: cc.beat,
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
-      lines: cc.lines.length, scroll: cc.scroll, wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
+      lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
+      flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
       speaking: !!(cc.pacer && cc.pacer.speaking), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
