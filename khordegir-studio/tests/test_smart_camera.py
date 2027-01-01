@@ -190,7 +190,7 @@ def test_vignette_gentle_and_shadow_only_for_windows():
     W, H = 480, 270
     full = (0, 0, W, H)
     v = sl.vignette_in_window(full, 0.18, W, H)
-    assert v[H // 2, W // 2] == 1.0 and 0.8 < v[0, 0] < 0.9      # gentle: the corners ~15 % darker, the centre untouched
+    assert v[H // 2, W // 2] == 1.0 and 0.65 < v[0, 0] < 0.85    # gentle at 0.18: the corners darker, the centre untouched
     assert sl.vignette_in_window(full, 0.0, W, H).min() == 1.0
     corner = (W - 130, H - 130 - 10, 110, 110)
     sh = sl.shadow_alpha(corner, 15, 0.6, W, H)
@@ -222,6 +222,34 @@ def test_stabilizer_takes_out_a_shake():
 
 
 # ---------------------------------------------------------------------------------------------------- export
+def test_corner_vignette_default_is_visible_and_never_darkens_the_face():
+    W, H = 640, 360
+    win, rad = (0, 0, W, H), 18
+    assert sl.LOOK_DEFAULTS["vignette"] == 0.4
+    v = sl.vignette_in_window(win, sl.LOOK_DEFAULTS["vignette"], W, H, rad)
+    # the centre and the whole face area (inside ~half the window) are untouched
+    assert v[H // 2, W // 2] == 1.0
+    assert v[int(H * 0.25):int(H * 0.75), int(W * 0.35):int(W * 0.65)].min() == 1.0
+    # clearly visible corners, a smooth falloff: corner < edge middle < centre, and no step anywhere
+    assert 0.4 < v[2, 2] < 0.6 and v[2, 2] < v[H // 2, 3] < 0.8 and v[2, 2] < v[3, W // 2] < 0.85
+    assert np.abs(np.diff(v, axis=1)).max() < 0.08 and np.abs(np.diff(v, axis=0)).max() < 0.08
+    # the soft inner shadow along the edges: the rim is darker than a point a little inside it
+    assert v[H // 2, 2] < v[H // 2, 40] - 0.1
+    # stronger with the slider, symmetric, deterministic (hashed)
+    v2 = sl.vignette_in_window(win, 0.8, W, H, rad)
+    assert v2[2, 2] < v[2, 2] and v2[H // 2, W // 2] == 1.0
+    assert np.allclose(v, v[:, ::-1], atol=1e-5) and np.allclose(v, v[::-1], atol=1e-5)
+    import hashlib
+    h = lambda a: hashlib.sha256(np.round(a, 5).tobytes()).hexdigest()
+    assert h(v) == h(sl.vignette_in_window(win, 0.4, W, H, rad))
+
+
+def test_camera_panel_corner_shadow_slider_and_live_default():
+    js = (PRES / "camera-panel.js").read_text()
+    assert 'data-look-s="vignette" min="0" max="1"' in js and "Corner shadow" in js
+    assert "vignette: 0.4" in (PRES / "smart-look.js").read_text() and "vignette: 0.4" in js
+
+
 CW, CH = 1280, 720
 
 
@@ -330,6 +358,35 @@ def test_smart_look_shader_matches_the_export_maths():
         assert np.abs(got - want).max() < 22, (k, got, want)   # same look (the shader's mip ≈ the export's box blur)
     assert r2["pts"]["below"][3] > 20                            # the drop shadow under the corner bubble
     assert r2["pts"]["far"][3] == 0                              # and nothing far from it
+
+
+@needs_pw
+def test_corner_vignette_shader_matches_the_export():
+    sc = np.full((180, 320, 3), 200, np.uint8)
+    rgba = np.dstack([sc, np.full(sc.shape[:2], 255, np.uint8)])
+    look = dict(sl.LOOK_DEFAULTS, on=False, vignette=0.4, shadow=0.0)
+    state = {"layout": "full"}
+    win = ps.camera_window(state)
+    rad = ps.window_radius(state)
+    ref = sl.vignette_in_window(win, 0.4, 1920, 1080, rad) * 200
+    pts = [("c", 960, 540), ("corner", 30, 30), ("edge", 6, 540), ("top", 960, 8), ("mid", 300, 250), ("br", 1880, 1050)]
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=ARGS)
+        pg = b.new_page()
+        errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.set_content("<html><body style='margin:0'></body></html>")
+        for f in ("presenter-core.js", "natural-cam.js", "smart-look.js"):
+            pg.add_script_tag(path=str(PRES / f))
+        r = pg.evaluate(_SHADER, [{"w": 320, "h": 180, "rgba": rgba.ravel().tolist(), "pts": pts}, look, {"gain": [1, 1, 1], "denoise": 0}, state])
+        b.close()
+    assert not errs, errs
+    assert r["kind"] == "webgl2", r
+    for k, x, y in pts:
+        got = r["pts"][k]
+        if got[3] < 250:      # a rounded corner pixel outside the window: nothing to compare
+            continue
+        assert abs(got[0] - ref[y, x]) <= 3, (k, got, ref[y, x])
 
 
 # ---------------------------------------------------------------------------------------------------- feeds + panel

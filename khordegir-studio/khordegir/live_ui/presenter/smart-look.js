@@ -180,8 +180,11 @@
       _uniforms(gl, u) {
         const L = this.look, st = this.stats || { gain: [1, 1, 1], denoise: 0 };
         const [sw, sh] = this.srcSize();
-        if (!this.mip) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); this.mip = true; }
-        if (L.on && L.even > 0) gl.generateMipmap(gl.TEXTURE_2D);
+        // mipmaps only when Even lighting reads them; a mipmap filter without them leaves the texture incomplete (black
+        // picture with Smart look off — fixed with the corner-shadow work)
+        const needMip = !!(L.on && L.even > 0);
+        if (this.mip !== needMip) { gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, needMip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); this.mip = needMip; }
+        if (needMip) gl.generateMipmap(gl.TEXTURE_2D);
         const on = L.on ? 1 : 0;
         gl.uniform1i(u.u_on, on); gl.uniform2f(u.u_texel, 1 / sw, 1 / sh);
         gl.uniform3fv(u.u_gain, on ? st.gain : [1, 1, 1]);
