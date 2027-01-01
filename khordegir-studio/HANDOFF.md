@@ -7,6 +7,15 @@ package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python 
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
 
+## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (in progress, not merged)
+
+Owner asks: strip always centred, Voice follow on by default with auto next slide, auto model install + status chip +
+mic meter + mic picker, fa/en, ≤300 ms latency, **reverse flow** (current line on top, spoken lines kept below, dimmed),
+minimal slide preview while recording, in every recording surface (incl. editor `recording-studio-ui.js`, phone /prompter).
+Full plan, checklist, file map and tests: [docs/plans/prompter-voice-v2.md](docs/plans/prompter-voice-v2.md).
+Done: pure logic `live_ui/prompter-flow.js` + `tests/test_prompter_flow_v2.py` (10 passed); centring + v2 defaults in
+`camera-close.js`. Next: P4 reverse-flow render.
+
 ## Research: small-channel breakouts (2027-01-01) — branch `research/small-channel-breakouts`
 
 Packaging research for Asho History lives in [research/](research/README.md) (cases, every channel looked at incl. rejects, patterns,
