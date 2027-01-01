@@ -109,6 +109,27 @@ def _decode(path: Path, start: float = 0.0, dur: Optional[float] = None, rate: i
     return np.frombuffer(r.stdout, "<f4").astype(np.float64)
 
 
+class Track:
+    """A file's audio decoded ONCE, start to end, to mono float32 at ``ARATE`` (a memory-mapped temp file: an hour is
+    230 MB on disk, nothing in RAM). Windows are sliced from it — never ``-ss`` seeks: seeking an Opus / AAC take lands
+    on a codec frame (20 ms for Opus), which would misplace the voice by whole frames."""
+
+    def __init__(self, path: Path, tmp: Path, pan: str = "") -> None:
+        import numpy as np
+        f = Path(tmp) / (Path(path).name + ".f32")
+        af = ([f"pan=mono|c0={pan}"] if pan else []) + [f"aresample={ARATE}"]
+        subprocess.run([_ffmpeg(), "-v", "error", "-y", "-i", str(path), "-map", "0:a:0", "-vn", "-af", ",".join(af), "-ac", "1",
+                        "-f", "f32le", str(f)], check=True, capture_output=True)
+        n = f.stat().st_size // 4
+        self.x = np.memmap(f, dtype="<f4", mode="r", shape=(n,)) if n else np.zeros(0, dtype="<f4")
+        self.seconds = n / ARATE
+
+    def win(self, start: float, dur: float) -> "Any":
+        import numpy as np
+        a = max(0, int(round(start * ARATE)))
+        return np.asarray(self.x[a: a + int(round(dur * ARATE))], dtype=np.float64)
+
+
 def _channels(path: Path) -> int:
     ff = shutil.which("ffprobe")
     if not ff:
@@ -182,20 +203,26 @@ def _rms_db(x: "Any") -> float:
 
 
 def xcorr_lag(ref: "Any", seg: "Any") -> Tuple[int, float]:
-    """Where ``seg`` sits inside ``ref``: (lag in samples, normalised correlation of the match). FFT-based."""
+    """Where ``seg`` sits inside ``ref``: (lag in samples, normalised correlation of the match). The lag comes from a
+    PHAT-weighted (whitened) cross-correlation over 250 Hz – 7 kHz — every frequency counts the same, so a pitched
+    voice cannot make a neighbouring period look like the match, and mains hum (which repeats every 20 ms) is left out;
+    the plain normalised correlation at that lag is the confidence. Both signals at ``ARATE``."""
     import numpy as np
+    if len(ref) < len(seg) or not len(seg):
+        return 0, 0.0
     n = len(ref) + len(seg)
     size = 1 << (n - 1).bit_length()
     R = np.fft.rfft(ref, size)
     S = np.fft.rfft(seg, size)
-    c = np.fft.irfft(R * np.conj(S), size)[: len(ref) - len(seg) + 1] if len(ref) >= len(seg) else np.zeros(1)
-    if not len(c):
-        return 0, 0.0
+    X = R * np.conj(S)
+    f = np.fft.rfftfreq(size, 1.0 / ARATE)
+    band = (f >= 250) & (f <= 7000)  # no mains hum (a 50/60 Hz tone repeats every 20/16.7 ms) and no rumble
+    W = np.where(band, X / (np.abs(X) + 1e-12), 0)
+    c = np.fft.irfft(W, size)[: len(ref) - len(seg) + 1]
     i = int(np.argmax(c))
-    # local energy of ref under the window at i, for normalisation
-    e_ref = float(np.sqrt(np.sum(ref[i:i + len(seg)] ** 2)))
-    e_seg = float(np.sqrt(np.sum(seg ** 2)))
-    return i, (float(c[i]) / (e_ref * e_seg) if e_ref > 0 and e_seg > 0 else 0.0)
+    w = ref[i:i + len(seg)]
+    e = float(np.sqrt(np.sum(w ** 2) * np.sum(seg ** 2)))
+    return i, (float(np.dot(w, seg)) / e if e > 0 else 0.0)
 
 
 def _best_window(x: "Any", rate: int, win: float) -> float:
@@ -209,7 +236,7 @@ def _best_window(x: "Any", rate: int, win: float) -> float:
     return float(np.argmax(e) * hop / rate)
 
 
-def align(take: Path, wav: Path, pan: str, segments: Sequence[Tuple[float, float]], take_duration: float,
+def align(take: "Track", wav: Path, pan: str, segments: Sequence[Tuple[float, float]], take_duration: float,
           expected0: float = 0.0, rate: int = 48000) -> Dict[str, Any]:
     """Find every WAV segment ``(start_s, length_s)`` in the take's audio. Returns {ok, positions: [take seconds of each
     segment start], corr: [...], drift_ms, reason}. ``expected0``: the page's estimate of where segment 0 starts."""
@@ -228,7 +255,7 @@ def align(take: Path, wav: Path, pan: str, segments: Sequence[Tuple[float, float
         if _rms_db(seg) < SILENT_DB:  # silence: nothing to match and nothing to hear — trust the expected position
             pos.append(expected); cors.append(1.0); continue
         lo = max(0.0, expected + off - SEARCH_S)
-        ref = _decode(take, lo, w + 2 * SEARCH_S, ARATE)
+        ref = take.win(lo, w + 2 * SEARCH_S)
         if len(ref) < len(seg):
             return {"ok": False, "reason": f"segment {k + 1}: the take's audio is shorter than the raw voice", "positions": pos, "corr": cors}
         lag, cor = xcorr_lag(ref, seg)
@@ -247,7 +274,7 @@ def align(take: Path, wav: Path, pan: str, segments: Sequence[Tuple[float, float
             if _rms_db(seg) >= SILENT_DB:
                 exp = pos[-1] + (tail_start - s0)
                 lo = max(0.0, exp - 0.25)
-                ref = _decode(take, lo, w + 0.5, ARATE)
+                ref = take.win(lo, w + 0.5)
                 if len(ref) >= len(seg):
                     lag, cor = xcorr_lag(ref, seg)
                     if cor >= MIN_CORR:
@@ -353,14 +380,17 @@ def process(take: Path, raw: Dict[str, Any], merge_audio: bool = True) -> Dict[s
         pan = pan_for(ch["channel"], info["channels"])
         segs = segments_of(info["frames"], info["rate"], raw.get("pauses") or [])
         total = _audio_seconds(take) or ta["duration"]
-        al = align(take, wav, pan, segs, total, -float(raw.get("lead") or 0.0), info["rate"])  # lead: s the WAV began before the take
+        with tempfile.TemporaryDirectory(prefix="kh-rawvoice-a-") as td:
+            tt = Track(take, Path(td))
+            al = align(tt, wav, pan, segs, total, -float(raw.get("lead") or 0.0), info["rate"])  # lead: s the WAV began before the take
+            if al["ok"] and abs(al.get("drift_ms") or 0) <= 5:
+                merge(take, wav, segs, al["positions"], info["rate"], total, pan, ta, tt)
         out.update(offset_ms=round(al["positions"][0] * 1000, 2) if al.get("positions") else None, corr=al.get("corr"),
                    drift_ms=al.get("drift_ms"), segments=len(segs))
         if not al["ok"]:
             return dict(out, reason=al["reason"])
         if abs(al.get("drift_ms") or 0) > 5:
             return dict(out, reason=f"the raw voice drifts {al['drift_ms']} ms against the take: kept as recorded")
-        merge(take, wav, segs, al["positions"], info["rate"], total, pan, ta)
         out.update(merged=True, reason="", codec="flac")
         return out
     except Exception as e:  # never lose a take over the extra
@@ -368,7 +398,7 @@ def process(take: Path, raw: Dict[str, Any], merge_audio: bool = True) -> Dict[s
 
 
 def merge(take: Path, wav: Path, segments: Sequence[Tuple[float, float]], positions: Sequence[float], rate: int,
-          total_s: float, pan: str, ta: Dict[str, Any]) -> None:
+          total_s: float, pan: str, ta: Dict[str, Any], tt: Optional["Track"] = None) -> None:
     """Replace the take's audio with the aligned lossless voice (FLAC 24-bit mono), picture copied, atomically."""
     graph = concat_graph(segments, positions, rate, total_s, pan)
     tmp = take.with_name(take.stem + ".merging" + take.suffix)
@@ -384,24 +414,27 @@ def merge(take: Path, wav: Path, segments: Sequence[Tuple[float, float]], positi
                  "-map_metadata", "0", "-movflags", "+faststart", "-f", "mp4", str(tmp)]
         subprocess.run(args, check=True, capture_output=True)
     try:
-        verify(take, tmp, total_s)
+        with tempfile.TemporaryDirectory(prefix="kh-rawvoice-v-") as td:
+            verify(tt or Track(take, Path(td)), Track(tmp, Path(td)), total_s)
     except Exception:
         tmp.unlink(missing_ok=True)
         raise
     os.replace(tmp, take)
 
 
-def verify(take: Path, merged: Path, total_s: float) -> None:
-    """The merged take's voice must sit exactly where the recorded one was (checked on a loud window mid-take)."""
-    t = _decode(take, 0, min(total_s, 120.0))
+def verify(take: "Track", merged: "Track", total_s: float) -> None:
+    """The merged take's voice must sit exactly where the recorded one was (checked on two loud windows)."""
+    t = take.win(0, min(total_s, 600.0))
     w = min(WIN_S, max(1.0, total_s / 3))
-    st = _best_window(t, ARATE, w)
-    seg = _decode(merged, st, w)
-    if _rms_db(seg) < SILENT_DB:
-        return
-    lo = max(0.0, st - 0.2)
-    ref = _decode(take, lo, w + 0.4)
-    lag, cor = xcorr_lag(ref, seg)
-    shift_ms = (lo + lag / ARATE - st) * 1000
-    if cor < MIN_CORR or abs(shift_ms) > 0.2:
-        raise RuntimeError(f"merge check failed (shift {shift_ms:.2f} ms, correlation {cor:.2f})")
+    checks = [_best_window(t, ARATE, w)]
+    if total_s > 3 * w:
+        checks.append(_best_window(take.win(total_s / 2, total_s / 2), ARATE, w) + total_s / 2)
+    for st in checks:
+        seg = merged.win(st, w)
+        if _rms_db(seg) < SILENT_DB:
+            continue
+        lo = max(0.0, st - 0.2)
+        lag, cor = xcorr_lag(take.win(lo, w + 0.4), seg)
+        shift_ms = (lo + lag / ARATE - st) * 1000
+        if cor < MIN_CORR or abs(shift_ms) > 0.2:
+            raise RuntimeError(f"merge check failed at {st:.1f} s (shift {shift_ms:.2f} ms, correlation {cor:.2f})")
