@@ -1,5 +1,5 @@
 # Asho History · Was the Trojan War Real, or Just Homer? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
-# Debate format (PRINCIPLES.md #26, #36–#39). 115 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Debate format (PRINCIPLES.md #26, #36–#39). 121 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
 # Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
 title: Was the Trojan War Real, or Just Homer?
@@ -22,10 +22,10 @@ debate:
     memory. A historical question only.
   closing_question: 'The Trojan War: a real war Homer remembered, or a legend he invented? Pick a side in the comments.'
   shorts:
-  - 'beats 1–4: The gold that was 1,000 years too old for Helen'
-  - 'beats 59–63: The Hittite letter that mentions Troy'
-  - 'beats 86–87: The Trojan Horse isn''t in the Iliad'
-  - 'beats 103–107: Was the Trojan War real? My verdict'
+  - 'beats 1–4: The gold that was 1,000 years too old for Helen of Troy'
+  - 'beats 61–65: The 3,250-year-old letter that mentions Troy'
+  - 'beats 90–91: The Trojan Horse isn''t in the Iliad'
+  - 'beats 108–113: Was the Trojan War real? My verdict in 45 seconds'
 stance:
   iran_related: false
 chapters:
@@ -95,23 +95,23 @@ youtube:
     hook_caption: 1,000 YEARS TOO OLD FOR HELEN
     title: The gold that was 1,000 years too old for Helen of Troy
   - beats:
-    - 59
-    - 63
+    - 61
+    - 65
     seconds: 35
     hook_caption: A HITTITE LETTER ABOUT TROY
     title: The 3,250-year-old letter that mentions Troy
   - beats:
-    - 86
-    - 87
+    - 90
+    - 91
     seconds: 20
     hook_caption: THE HORSE ISN'T IN THE ILIAD
     title: The Trojan Horse isn't in the Iliad
   - beats:
-    - 103
-    - 107
-    seconds: 40
+    - 108
+    - 113
+    seconds: 45
     hook_caption: MY VERDICT ON TROY
-    title: Was the Trojan War real? My verdict in 40 seconds
+    title: Was the Trojan War real? My verdict in 45 seconds
   description: 'Was the Trojan War real, or did Homer invent it? In 1873 Heinrich Schliemann dug gold out of a hill in Turkey and called it the jewels of
     Helen of Troy. It was about a thousand years too old. But the hill hid a real city, it really burned, and Hittite letters name it. I put both sides
     on trial and give my verdict at the end.
@@ -129,17 +129,17 @@ youtube:
 
     0:00 The gold that was too old
 
-    0:50 The man who dug up Homer
+    0:40 The man who dug up Homer
 
-    3:17 The case for a real war
+    3:15 The case for a real war
 
-    4:58 The Hittite letters
+    5:04 The Hittite letters
 
-    6:24 The case for a legend
+    6:40 The case for a legend
 
-    8:38 Can a poem remember?
+    9:12 Can a poem remember?
 
-    9:56 The verdict
+    10:36 The verdict
 
 
     Sources
@@ -187,36 +187,36 @@ youtube:
     #trojanwar #history #asho'
   chapters:
   - 0:00 The gold that was too old
-  - 0:50 The man who dug up Homer
-  - 3:17 The case for a real war
-  - 4:58 The Hittite letters
-  - 6:24 The case for a legend
-  - 8:38 Can a poem remember?
-  - 9:56 The verdict
+  - 0:40 The man who dug up Homer
+  - 3:15 The case for a real war
+  - 5:04 The Hittite letters
+  - 6:40 The case for a legend
+  - 9:12 Can a poem remember?
+  - 10:36 The verdict
 slides:
 - template: viral_podcast
   act: 1
-  say: Helen of Troy's jewels.
+  say: 1873. Helen of Troy's jewels.
   photo: b001-sophia.jpg
-  text: Helen of Troy's *jewels*
+  text: '*1873*: Helen''s jewels'
   retention: hook-consequence
   writer_note: 'DELIVERY: low, deliberate. Let *jewels* land.'
   source: 'Priam''s Treasure; Schliemann named the diadems the ''Jewels of Helen'' (Wikipedia: Priam''s Treasure)'
   chapter_title: THE GOLD
   motion: zoom-in
   shot:
-    from: &id001
+    from: &id007
       x: 50
       y: 45
       z: 1.0
-    to: &id002
+    to: &id008
       x: 50
       y: 45
       z: 1.22
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: That's what Heinrich Schliemann called the gold he dug out of a Turkish hill.
+  say: Schliemann's name for the gold he dug from a hill in Turkey.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -226,25 +226,25 @@ slides:
   chapter_title: THE GOLD
 - template: viral_podcast
   act: 1
-  say: In 1873, he even photographed his wife wearing it.
+  say: He even photographed his wife wearing it.
   photo: b003-sophia2.jpg
-  text: '*1873*'
+  text: His wife, in the *gold*
   source: Photograph of Sophia Schliemann in the treasure, c. 1873–74 (Wikimedia Commons, PD)
   chapter_title: THE GOLD
   motion: pan-right
   shot:
-    from: &id003
+    from: &id001
       x: 45
       y: 50
       z: 1.2
-    to: &id004
+    to: &id002
       x: 55
       y: 50
       z: 1.2
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: '[pause] There was one problem. The gold was about a thousand years too old for Helen.'
+  say: '[pause] One problem. The gold was a thousand years too old for Helen.'
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
@@ -255,7 +255,7 @@ slides:
   chapter_title: THE GOLD
 - template: split_crack
   act: 1
-  say: So was there ever a Trojan War? Or did Homer make it up?
+  say: Was there a Trojan War? Or did Homer make it up?
   a_image: b005-eastgate.jpg
   b_image: b005-homer.jpg
   a_label: A REAL WAR
@@ -276,63 +276,49 @@ slides:
   chapter_title: THE GOLD
 - template: viral_podcast
   act: 1
-  say: Archaeologists like Manfred Korfmann say Troy was real, and it burned.
+  say: Archaeologists say Troy was real, and it burned.
   photo: b007-walls7.jpg
   text: Troy *burned*
   source: Korfmann, 'Was There a Trojan War?', Archaeology 57(3), 2004
   chapter_title: THE GOLD
   motion: drift-up
   shot:
-    from: &id005
+    from: &id003
       x: 50
       y: 55
       z: 1.25
-    to: &id006
+    to: &id004
       x: 50
       y: 45
       z: 1.05
 - template: viral_podcast
   act: 1
-  say: 'Hittite tablets even name a king of Troy: Alaksandu.'
+  say: 'Hittite tablets name a king of Troy: Alaksandu.'
   photo: b008-hittitetreaty.jpg
   text: A king named *Alaksandu*
   source: 'Alaksandu treaty, c. 1280 BC (Wikipedia: Alaksandu)'
   chapter_title: THE GOLD
   motion: zoom-out
   shot:
-    from: &id007
+    from: &id005
       x: 58
       y: 50
       z: 1.18
-    to: &id008
+    to: &id006
       x: 42
       y: 50
       z: 1.18
-- template: viral_podcast
+- template: parallax_photo
   act: 1
-  say: Historian Moses Finley called Homer's story fiction from beginning to end.
-  photo: b009-venetus.jpg
-  text: '*Fiction*, start to end?'
+  say: Historian Moses Finley called it fiction, start to finish.
   source: 'Finley, The World of Odysseus (1954), quoted in Wikipedia: Historicity of the Iliad'
   chapter_title: THE GOLD
-  motion: pan-left
-  shot:
-    from: *id001
-    to: *id002
-- template: viral_podcast
-  act: 1
-  say: And nobody has ever dug up a wooden horse.
-  photo: b010-aihorse.jpg
-  text: No *horse*
-  writer_note: AI symbolic shadow, not evidence.
-  chapter_title: THE GOLD
-  motion: zoom-in
-  shot:
-    from: *id003
-    to: *id004
+  image: b009-venetus.jpg
+  title: '*Fiction*, start to end?'
+  move: pull
 - template: question_hook
   act: 1
-  say: Real war, or beautiful legend? Stay for my verdict, and a letter a Hittite king wrote about Troy.
+  say: Real war or legend? Stay for my verdict, and a Hittite letter about Troy.
   question: Real war, or *legend*?
   cta: Verdict at the end
   guess_seconds: 0
@@ -375,10 +361,21 @@ slides:
   text: Troy? *Never existed*
   source: 'Wikipedia: Trojan War (Historical basis: ''Around 1870 it was generally agreed…'')'
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
+  motion: zoom-in
+  shot:
+    from: *id001
+    to: *id002
+- template: viral_podcast
+  act: 2
+  say: A few had wondered. As early as 1822, the Scottish journalist Charles Maclaren argued that a mound called Hisarlik was Troy.
+  photo: b051-meyersplan.jpg
+  text: Maclaren, *1822*
+  source: 'Wikipedia: Priam''s Treasure (Background: Charles Maclaren, 1822)'
+  chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: pan-right
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: quote_cinematic
   act: 2
   say: Two centuries earlier, Blaise Pascal had put it bluntly.
@@ -399,8 +396,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: drift-up
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: viral_podcast
   act: 2
   say: Heinrich Schliemann had made a fortune in trade. In his forties, he retired to chase Homer's cities.
@@ -410,19 +407,16 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: zoom-out
   shot:
-    from: *id001
-    to: *id002
-- template: viral_podcast
+    from: *id007
+    to: *id008
+- template: parallax_photo
   act: 2
   say: But the man who pointed him to the right hill was an Englishman, Frank Calvert.
-  photo: b018-calvert.jpg
-  text: Frank *Calvert*
   source: 'Wikipedia: Frank Calvert; Priam''s Treasure (Calvert suggested Hisarlik)'
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
-  motion: pan-left
-  shot:
-    from: *id003
-    to: *id004
+  image: b018-calvert.jpg
+  title: Frank *Calvert*
+  move: push
 - template: map_pin
   act: 2
   say: Calvert's family owned part of a mound called Hisarlik, near the Dardanelles. He had already dug there.
@@ -445,8 +439,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: zoom-in
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 2
   say: He found not one city, but city on top of city, stacked like the pages of a book.
@@ -456,8 +450,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: pan-right
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: stat_counter
   act: 2
   say: Archaeologists now count nine main cities, and dozens of smaller phases, over four thousand years.
@@ -484,8 +478,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: drift-up
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 2
   say: Some of what he cut through may have been the very city he was looking for.
@@ -495,8 +489,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: zoom-out
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
 - template: but_wait
   act: 2
   say: Then, in 1873, the gold.
@@ -513,8 +507,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: pan-left
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: quote_highlight
   act: 2
   say: His own account is pure theatre. While the men were eating and resting, he wrote, I cut out the treasure with a large knife.
@@ -534,8 +528,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: zoom-in
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: kinetic_words
   act: 2
   say: That part was invented.
@@ -552,8 +546,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: pan-right
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 2
   say: He smuggled the hoard out of the Ottoman Empire, and the Ottoman government took him to court.
@@ -563,19 +557,16 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: drift-up
   shot:
-    from: *id003
-    to: *id004
-- template: viral_podcast
+    from: *id001
+    to: *id002
+- template: parallax_photo
   act: 2
   say: Part of it went to Istanbul. Most of the rest went to Berlin, vanished in 1945, and resurfaced in a Moscow museum in the 1990s.
-  photo: b033-schliemannsaal.jpg
-  text: Berlin, then *gone*
   source: 'Wikipedia: Priam''s Treasure (Istanbul share; Berlin 1881; Pushkin Museum admitted it in 1994)'
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
-  motion: zoom-out
-  shot:
-    from: *id005
-    to: *id006
+  image: b033-schliemannsaal.jpg
+  title: Berlin, then *gone*
+  move: rise
 - template: big_number
   act: 2
   say: And here's the twist. The layer where he found the gold is Troy Two. It ended around 2300 BC.
@@ -615,8 +606,8 @@ slides:
   chapter_title: PART 1 · THE MAN WHO DUG UP HOMER
   motion: pan-left
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: rehook_card
   act: 2
   say: So if Schliemann's Troy was the wrong Troy, was there a right one?
@@ -645,8 +636,8 @@ slides:
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
   motion: zoom-in
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 3
   say: There he found massive sloping walls, tall towers and great gates.
@@ -656,8 +647,16 @@ slides:
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
   motion: pan-right
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
+- template: parallax_photo
+  act: 3
+  say: And those walls were patched again and again. Korfmann saw a city that was attacked repeatedly, and kept rebuilding its defences.
+  source: Korfmann 2004 ('attacked repeatedly… repairs undertaken to the citadel's fortifications')
+  chapter_title: PART 2 · THE CASE FOR A REAL WAR
+  image: b076-ruins.jpg
+  title: Attacked *again and again*
+  move: pan
 - template: annotate_text
   act: 3
   say: He even found a weaker stretch of wall. In the Iliad, Hector's wife warns of a place where the wall can be climbed.
@@ -681,10 +680,13 @@ slides:
   text: Carl *Blegen*, 1932–38
   source: 'Wikipedia: Carl Blegen; Troy'
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: drift-up
+  motion: zoom-out
   shot:
     from: *id005
     to: *id006
+  cine_slam:
+  - word: Blegen
+    text: BLEGEN.
 - template: viral_podcast
   act: 3
   say: Just above Troy Six, he found a crowded city, now called Troy Seven A. And it had burned.
@@ -693,21 +695,18 @@ slides:
   writer_note: AI reconstruction — symbolic.
   source: 'Wikipedia: Troy (Troy VIIa destroyed c. 1180 BC, ''evidence of enemy attack, including scorch marks'')'
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: zoom-out
+  motion: pan-left
   shot:
     from: *id007
     to: *id008
-- template: viral_podcast
+- template: parallax_photo
   act: 3
   say: It burned around 1180 BC. Ancient Greek scholars, like Eratosthenes, dated the fall of Troy to 1184.
-  photo: b044-tabula.jpg
-  text: '*1184* BC'
   source: 'Wikipedia: Trojan War (Dates: Eratosthenes 1184/1183 BC); Troy (VIIa c. 1180 BC)'
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: pan-left
-  shot:
-    from: *id001
-    to: *id002
+  image: b044-tabula.jpg
+  title: '*1184* BC'
+  move: pull
 - template: viral_podcast
   act: 3
   say: I find that the most striking coincidence in the whole story.
@@ -715,7 +714,7 @@ slides:
   text: A striking *coincidence*
   writer_note: Host reflection, not a fact.
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: zoom-in
+  motion: pan-right
   shot:
     from: *id003
     to: *id004
@@ -736,8 +735,7 @@ slides:
 - template: quote_highlight
   act: 3
   say: Korfmann's logic was simple. Defenders who won would have gathered up their sling stones. A victorious conqueror would have left them.
-  quote: People who have successfully defended their city would have gathered their sling bullets… but a *victorious conqueror* would have done nothing
-    with them.
+  quote: Defenders… would have gathered their sling bullets… but a *victorious conqueror* would have done nothing with them.
   highlights:
   - victorious conqueror
   speaker: Manfred Korfmann
@@ -770,7 +768,7 @@ slides:
   text: Worth *fighting* over
   source: Korfmann 2004 ('supraregional importance in controlling access from the Mediterranean to the Black Sea')
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: pan-right
+  motion: drift-up
   shot:
     from: *id005
     to: *id006
@@ -781,7 +779,7 @@ slides:
   text: The coastline *fits*
   source: 'Wikipedia: Trojan War (Historical basis: Kraft & Luce, November 2001)'
   chapter_title: PART 2 · THE CASE FOR A REAL WAR
-  motion: drift-up
+  motion: zoom-out
   shot:
     from: *id007
     to: *id008
@@ -820,7 +818,7 @@ slides:
   writer_note: AI reconstruction — symbolic archive.
   source: 'Wikipedia: Hattusa; Hittite texts'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: zoom-out
+  motion: pan-left
   shot:
     from: *id001
     to: *id002
@@ -831,10 +829,18 @@ slides:
   text: '*Wilusa*. *Taruisa*.'
   source: 'Wikipedia: Troy (Troy VI–VII in Hittite records; Forrer 1924)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: pan-left
+  motion: zoom-in
   shot:
     from: *id003
     to: *id004
+- template: parallax_photo
+  act: 4
+  say: The texts place Wilusa in the far northwest, beyond a river called the Seha. Hisarlik is the only big Bronze Age city known there.
+  source: 'Wikipedia: Historicity of the Iliad (Hittite evidence: Wilusa''s location in the Troad)'
+  chapter_title: PART 3 · THE HITTITE LETTERS
+  image: b058-hattusarelief.jpg
+  title: The only *candidate*
+  move: push
 - template: kinetic_text
   act: 4
   say: Say them slowly. Wilusa, Wilios, Ilios. Taruisa, Troia.
@@ -851,10 +857,10 @@ slides:
   text: Ilios → the *Iliad*
   source: 'Wikipedia: Troy (metrical evidence that Ilios was originally pronounced Wilios)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: zoom-in
+  motion: drift-up
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 4
   say: Around 1280 BC, a Hittite king signed a treaty with the ruler of Wilusa. His name was Alaksandu.
@@ -862,21 +868,18 @@ slides:
   text: Alaksandu, *c. 1280 BC*
   source: 'Wikipedia: Alaksandu (treaty with Muwatalli II, c. 1280 BC)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: pan-right
-  shot:
-    from: *id007
-    to: *id008
-- template: viral_podcast
-  act: 4
-  say: And in the Iliad, Prince Paris of Troy has a second name. Alexandros.
-  photo: b060-helenparis.jpg
-  text: Paris = *Alexandros*
-  source: 'Wikipedia: Trojan War (Historical basis: ''Paris''s name in the Iliad … is Alexander'')'
-  chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: drift-up
+  motion: zoom-out
   shot:
     from: *id001
     to: *id002
+- template: parallax_photo
+  act: 4
+  say: And in the Iliad, Prince Paris of Troy has a second name. Alexandros.
+  source: 'Wikipedia: Trojan War (Historical basis: ''Paris''s name in the Iliad … is Alexander'')'
+  chapter_title: PART 3 · THE HITTITE LETTERS
+  image: b060-helenparis.jpg
+  title: Paris = *Alexandros*
+  move: rise
 - template: viral_podcast
   act: 4
   say: The treaty even calls on a god of Wilusa named Apaliunas. In the Iliad, Apollo is Troy's great protector.
@@ -884,10 +887,13 @@ slides:
   text: Apaliunas = *Apollo*?
   source: 'Wikipedia: Historicity of the Iliad (Hittite evidence: Apaliunas)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
+  cine_slam:
+  - word: Apollo
+    text: APOLLO.
 - template: viral_podcast
   act: 4
   say: Then the Greeks appear. The Hittites called them the Ahhiyawa, most likely Homer's Achaeans.
@@ -895,10 +901,10 @@ slides:
   text: Ahhiyawa = *Achaeans*?
   source: 'Wikipedia: Ahhiyawa; Troy (Hittite records)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: pan-left
+  motion: pan-right
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: quote_cinematic
   act: 4
   say: Around 1250 BC, a Hittite king wrote to the king of the Ahhiyawa. Here is the line about Troy.
@@ -906,7 +912,7 @@ slides:
   author: A Hittite king, probably Hattusili III
   role: Tawagalawa letter
   year: c. 1250 BC
-  image: b055-aiarchive.jpg
+  image: b065-hattusasphinx.jpg
   retention: payoff
   source: 'Tawagalawa letter (CTH 181), Wikipedia: Tawagalawa letter'
   chapter_title: PART 3 · THE HITTITE LETTERS
@@ -917,10 +923,10 @@ slides:
   text: The *smoking gun*?
   source: 'Wikipedia: Tawagalawa letter (''a striking background for Homeric scholars'')'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: zoom-in
+  motion: drift-up
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 4
   say: A later letter even mentions a king of Wilusa, Walmu, driven from his throne.
@@ -928,21 +934,18 @@ slides:
   text: King *Walmu*, deposed
   source: 'Wikipedia: Milawata letter; Troy (Tudhaliya IV means to reinstall Walmu)'
   chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: pan-right
-  shot:
-    from: *id001
-    to: *id002
-- template: viral_podcast
-  act: 4
-  say: And at Troy itself, archaeologists found a bronze seal, written in Luwian hieroglyphs, a script of Anatolia.
-  photo: b066-luwianseal.jpg
-  text: A *Luwian* seal
-  source: 'Wikipedia: Troy (Troy VIIb1 bronze biconvex Luwian seal)'
-  chapter_title: PART 3 · THE HITTITE LETTERS
-  motion: drift-up
+  motion: zoom-out
   shot:
     from: *id003
     to: *id004
+- template: parallax_photo
+  act: 4
+  say: And at Troy itself, archaeologists found a bronze seal, written in Luwian hieroglyphs, a script of Anatolia.
+  source: 'Wikipedia: Troy (Troy VIIb1 bronze biconvex Luwian seal)'
+  chapter_title: PART 3 · THE HITTITE LETTERS
+  image: b066-luwianseal.jpg
+  title: A *Luwian* seal
+  move: pan
 - template: rehook_card
   act: 4
   say: A real city. A fire. A king called Alexander. A quarrel with the Greeks. Case closed?
@@ -969,10 +972,10 @@ slides:
   text: No Greek *army*
   source: 'Wikipedia: Troy (''the Hittite documents do not suggest that Wilusa-Troy was ever attacked by Greeks-Ahhiyawa themselves'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 5
   say: And the word translated as hostile could mean a war, or just angry letters.
@@ -980,10 +983,10 @@ slides:
   text: War, or angry *letters*?
   source: 'Wikipedia: Tawagalawa letter (verb ku-ru-ri-iḫ-ḫu-e-en)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-left
+  motion: pan-right
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: quote_highlight
   act: 5
   say: The Hittite expert Trevor Bryce warns about exactly this.
@@ -1002,10 +1005,10 @@ slides:
   text: Too early for *Paris*
   source: 'Wikipedia: Alaksandu (''lived at least half a century before…'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-in
+  motion: drift-up
   shot:
-    from: *id001
-    to: *id002
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 5
   say: Now the fire. Troy Seven A burned around 1180 BC. But so did cities across the eastern Mediterranean.
@@ -1013,21 +1016,21 @@ slides:
   text: Fire *everywhere*
   source: 'Wikipedia: Troy (VIIa roughly contemporary with the Late Bronze Age collapse)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
-  shot:
-    from: *id003
-    to: *id004
-- template: viral_podcast
-  act: 5
-  say: This was the Late Bronze Age collapse. Palaces fell from Greece to Syria. Egypt carved its war against invaders it called the Sea Peoples.
-  photo: b074-medinet.jpg
-  text: The *Sea Peoples*
-  source: 'Wikipedia: Late Bronze Age collapse; Sea Peoples (Medinet Habu reliefs, Ramesses III)'
-  chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
+  motion: zoom-out
   shot:
     from: *id005
     to: *id006
+- template: parallax_photo
+  act: 5
+  say: This was the Late Bronze Age collapse. Palaces fell from Greece to Syria. Egypt carved its war against invaders it called the Sea Peoples.
+  source: 'Wikipedia: Late Bronze Age collapse; Sea Peoples (Medinet Habu reliefs, Ramesses III)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  image: b074-medinet.jpg
+  title: The *Sea Peoples*
+  move: pull
+  cine_slam:
+  - word: Peoples
+    text: PEOPLES.
 - template: viral_podcast
   act: 5
   say: And here's the awkward part. By the time Troy Seven A burned, many Greek palaces had already been destroyed.
@@ -1036,31 +1039,28 @@ slides:
   retention: re-hook
   source: 'Wikipedia: Troy (VIIa destroyed c. 1180 BC, ''subsequent to the destruction of the Mycenaean palaces'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 5
   say: So who burned Troy? Greeks, raiders, rebels, an accident? The ashes don't say.
   photo: b076-ruins.jpg
   text: The ashes don't *say*
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-left
-  shot:
-    from: *id001
-    to: *id002
-- template: viral_podcast
-  act: 5
-  say: And grander Troy Six? It seems to have fallen to an earthquake. No victims were found in its ruins.
-  photo: b040-walls6b.jpg
-  text: An *earthquake*
-  source: 'Wikipedia: Troy (Troy VIh c. 1300 BC: collapsed masonry, not burned, no victims)'
-  chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-in
+  motion: pan-right
   shot:
     from: *id003
     to: *id004
+- template: parallax_photo
+  act: 5
+  say: And grander Troy Six? It seems to have fallen to an earthquake. No victims were found in its ruins.
+  source: 'Wikipedia: Troy (Troy VIh c. 1300 BC: collapsed masonry, not burned, no victims)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  image: b040-walls6b.jpg
+  title: An *earthquake*
+  move: push
 - template: viral_podcast
   act: 5
   say: Even ancient Greeks had doubts. Herodotus argued that Helen never reached Troy at all. She was in Egypt.
@@ -1068,10 +1068,13 @@ slides:
   text: Helen in *Egypt*?
   source: 'Wikipedia: Historicity of the Iliad (Herodotus)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
+  motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
+  cine_slam:
+  - word: Egypt
+    text: EGYPT.
 - template: viral_podcast
   act: 5
   say: And Thucydides believed in the war, but doubted that eleven hundred and eighty-six ships ever sailed.
@@ -1079,21 +1082,18 @@ slides:
   text: '*1,186* ships?'
   source: 'Wikipedia: Trojan War (Historical basis: Thucydides doubts the 1,186 ships)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
-  shot:
-    from: *id007
-    to: *id008
-- template: viral_podcast
-  act: 5
-  say: Then there's Homer. The Iliad took shape around 700 BC, some five hundred years after the war it describes.
-  photo: b009-venetus.jpg
-  text: '*500 years* later'
-  source: 'Korfmann 2004 (close of the 8th century BC); Wikipedia: Homeric Question; Historicity (''four centuries of oral tradition'')'
-  chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: pan-left
   shot:
     from: *id001
     to: *id002
+- template: parallax_photo
+  act: 5
+  say: Then there's Homer. The Iliad took shape around 700 BC, some five hundred years after the war it describes.
+  source: 'Korfmann 2004 (close of the 8th century BC); Wikipedia: Homeric Question; Historicity (''four centuries of oral tradition'')'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  image: b009-venetus.jpg
+  title: '*500 years* later'
+  move: rise
 - template: viral_podcast
   act: 5
   say: Moses Finley listed Homer's mistakes. His heroes cremate their dead. Mycenaean chiefs built great tombs instead.
@@ -1101,10 +1101,24 @@ slides:
   text: Homer's *mistakes*
   source: 'Finley, The World of Odysseus (Wikipedia: Historicity of the Iliad)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-left
+  motion: pan-right
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
+- template: viral_podcast
+  act: 5
+  say: 'He broke the story into five claims: a war destroyed Troy, a Greek alliance did it, under a king called Agamemnon. He found evidence for none.'
+  photo: b064-mask.jpg
+  text: Five claims, *no evidence*
+  source: 'Wikipedia: Historicity of the Iliad (Finley''s five essential elements)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  motion: drift-up
+  shot:
+    from: *id007
+    to: *id008
+  cine_slam:
+  - word: evidence
+    text: EVIDENCE.
 - template: quote_cinematic
   act: 5
   say: And the chariots. Finley's verdict was brutal.
@@ -1123,10 +1137,10 @@ slides:
   writer_note: AI symbolic fleet.
   source: 'Wikipedia: Historicity of the Iliad (Finley: ''a ten-year war was out of the question'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-in
+  motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 5
   say: Even at Troy, the experts fought. In 2001 the Tübingen historian Frank Kolb accused Korfmann of misrepresenting his finds.
@@ -1134,21 +1148,29 @@ slides:
   text: Experts at *war*
   source: 'Wikipedia: Frank Kolb; Manfred Korfmann'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
+  motion: pan-left
+  shot:
+    from: *id003
+    to: *id004
+- template: parallax_photo
+  act: 5
+  say: The university held a two-day conference. More than eight hundred people came. Most specialists backed Korfmann. Kolb never agreed.
+  source: 'Wikipedia: Frank Kolb (February 2002 conference, more than 800 attendees)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  image: b085-troymuseum2.jpg
+  title: 800 people, *no peace*
+  move: pan
+- template: viral_podcast
+  act: 5
+  say: And one number cuts both ways. Only two or three percent of the lower city has ever been excavated.
+  photo: b085-troymuseum2.jpg
+  text: Only *2–3%* dug
+  source: 'Wikipedia: Troy (Troy VI: ''only 2–3% of the lower city had been'' excavated)'
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
   motion: pan-right
   shot:
     from: *id007
     to: *id008
-- template: viral_podcast
-  act: 5
-  say: The university held a two-day conference. More than eight hundred people came. Most specialists backed Korfmann. Kolb never agreed.
-  photo: b085-troymuseum2.jpg
-  text: 800 people, *no peace*
-  source: 'Wikipedia: Frank Kolb (February 2002 conference, more than 800 attendees)'
-  chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
-  shot:
-    from: *id001
-    to: *id002
 - template: viral_podcast
   act: 5
   say: And the horse? The Iliad never mentions it. Its famous version comes from the Roman poet Virgil.
@@ -1156,15 +1178,17 @@ slides:
   text: Not in the *Iliad*
   source: 'Wikipedia: Trojan Horse (not in the Iliad, brief in the Odyssey, at length in the Aeneid)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: drift-up
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
+  cine_slam:
+  - word: Iliad
+    text: ILIAD.
 - template: quote_highlight
   act: 5
   say: Even the Greek travel writer Pausanias thought the horse was really a war machine.
-  quote: That the work of Epeius was a contrivance to make a *breach* in the Trojan wall is known to everybody who does not attribute utter silliness to
-    the Phrygians.
+  quote: The work of Epeius was a contrivance to make a *breach* in the Trojan wall.
   highlights:
   - breach
   speaker: Pausanias
@@ -1178,7 +1202,7 @@ slides:
   question: Can a poem *remember*?
   next: 'Next · Part 5: Can a poem remember?'
   image: b010-aihorse.jpg
-  at: remember
+  at: memory
   retention: re-hook
   chapter_title: PART 4 · THE CASE FOR A LEGEND
 - template: chapter_title
@@ -1198,10 +1222,10 @@ slides:
   text: Milman *Parry*, 1933–35
   source: 'Wikipedia: Milman Parry'
   chapter_title: PART 5 · CAN A POEM REMEMBER?
-  motion: pan-left
+  motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 6
   say: He recorded singers who performed long epics from memory, built from set phrases, just like Homer's swift-footed Achilles.
@@ -1210,10 +1234,10 @@ slides:
   writer_note: AI symbolic lyre.
   source: 'Wikipedia: Milman Parry (formulas, oral-formulaic hypothesis)'
   chapter_title: PART 5 · CAN A POEM REMEMBER?
-  motion: zoom-in
+  motion: pan-left
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: stat_counter
   act: 6
   say: One singer, Avdo Međedović, performed a single song of about thirteen thousand lines, over five days.
@@ -1230,21 +1254,29 @@ slides:
   text: Sung for *generations*
   source: 'Wikipedia: Homeric Question (Parry, Lord: oral tradition)'
   chapter_title: PART 5 · CAN A POEM REMEMBER?
+  motion: zoom-in
+  shot:
+    from: *id007
+    to: *id008
+- template: viral_podcast
+  act: 6
+  say: Most classicists now agree. Whoever Homer was, his poems grew out of an oral tradition many generations old.
+  photo: b092-lawrence.jpg
+  text: An *oral* tradition
+  source: 'Wikipedia: Homeric Question (Oral tradition)'
+  chapter_title: PART 5 · CAN A POEM REMEMBER?
   motion: pan-right
   shot:
     from: *id001
     to: *id002
-- template: viral_podcast
+- template: parallax_photo
   act: 6
   say: And some things in Homer are far older than Homer.
-  photo: b094-priamdeath.jpg
-  text: Older than *Homer*
   retention: re-hook
   chapter_title: PART 5 · CAN A POEM REMEMBER?
-  motion: drift-up
-  shot:
-    from: *id003
-    to: *id004
+  image: b094-priamdeath.jpg
+  title: Older than *Homer*
+  move: pull
 - template: zoom_to_detail
   act: 6
   say: In book ten, Odysseus puts on a helmet covered in slivers of boar's tusk.
@@ -1267,6 +1299,9 @@ slides:
   shot:
     from: *id005
     to: *id006
+  cine_slam:
+  - word: Centuries
+    text: CENTURIES.
 - template: viral_podcast
   act: 6
   say: Homer's catalogue of ships names Greek towns, like Pylos, that lay in ruins by his day.
@@ -1278,17 +1313,14 @@ slides:
   shot:
     from: *id007
     to: *id008
-- template: viral_podcast
+- template: parallax_photo
   act: 6
   say: And the name Achilles appears on Mycenaean clay tablets, written in Linear B.
-  photo: b098-linearb.jpg
-  text: '*A-ki-re-u*'
   source: 'Wikipedia: Historicity of the Iliad (a-ki-re-u at Knossos and Pylos)'
   chapter_title: PART 5 · CAN A POEM REMEMBER?
-  motion: zoom-in
-  shot:
-    from: *id001
-    to: *id002
+  image: b098-linearb.jpg
+  title: '*A-ki-re-u*'
+  move: push
 - template: viral_podcast
   act: 6
   say: Some lines of the Iliad only fit the meter if certain words keep an old w-sound, one most Greek dialects had lost by Homer's time.
@@ -1311,6 +1343,9 @@ slides:
   shot:
     from: *id005
     to: *id006
+  cine_slam:
+  - word: mixed
+    text: MIXED.
 - template: rehook_card
   act: 6
   say: So, was there a Trojan War or not?
@@ -1354,6 +1389,16 @@ slides:
   text: 'A conflict: *likely*'
   align: start
   chapter_title: PART 6 · THE VERDICT
+- template: viral_podcast
+  act: 7
+  say: The Hittites treated Wilusa as a real kingdom, with treaties, kings and gods. That's not how anyone writes about a myth.
+  photo: b058-hattusarelief.jpg
+  text: A real *kingdom*
+  chapter_title: PART 6 · THE VERDICT
+  motion: zoom-out
+  shot:
+    from: *id007
+    to: *id008
 - template: checklist_reveal
   act: 7
   say: A burned city, arrowheads, a quarrel over Wilusa, and Greek power nearby. Four clues, one troubled century.
@@ -1429,10 +1474,10 @@ slides:
   photo: b111-rubens.jpg
   text: He inherited a *memory*
   chapter_title: PART 6 · THE VERDICT
-  motion: zoom-out
+  motion: pan-left
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 7
   say: I'll admit it. Part of me wanted the wooden horse to be real.
@@ -1440,21 +1485,18 @@ slides:
   text: I *wanted* the horse
   writer_note: Host reflection.
   chapter_title: PART 6 · THE VERDICT
-  motion: pan-left
-  shot:
-    from: *id001
-    to: *id002
-- template: viral_podcast
-  act: 7
-  say: And Schliemann's gold? Wrong city, wrong millennium. But it sent the world back to dig.
-  photo: b003-sophia2.jpg
-  text: Wrong city. *Right* instinct.
-  retention: callback
-  chapter_title: PART 6 · THE VERDICT
   motion: zoom-in
   shot:
     from: *id003
     to: *id004
+- template: parallax_photo
+  act: 7
+  say: And Schliemann's gold? Wrong city, wrong millennium. But it sent the world back to dig.
+  retention: callback
+  chapter_title: PART 6 · THE VERDICT
+  image: b003-sophia2.jpg
+  title: Wrong city. *Right* instinct.
+  move: rise
 - template: host_cam
   layout: SLIDE
   act: 7

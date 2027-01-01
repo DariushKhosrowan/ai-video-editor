@@ -43,28 +43,27 @@ images:
   subject: venetus
   commons: File:VA024RN-0025.jpg
   crop: blur
-- file: b010-aihorse.jpg
-  beat: 10
-  subject: ai_horse
-  ai: Cinematic still, 16:9 wide. The giant shadow of a wooden horse cast across an ancient stone city wall at night by torchlight, only the shadow visible,
-    smoke. No people, no faces, no text. Symbolic.
 - file: b011-aicourt.jpg
-  beat: 11
+  beat: 10
   subject: ai_court
   ai: Cinematic still, 16:9 wide. An empty dark wood-panelled courtroom, a single spotlight on an evidence table holding a corroded bronze arrowhead, a
     small clay tablet and an old leather-bound book. No people, no faces, no text. Symbolic.
 - file: b012-hisarlik.jpg
-  beat: 12
+  beat: 11
   subject: hisarlik
   commons: File:Hisarlık (Troy).jpg
 - file: b013-trench.jpg
-  beat: 13
+  beat: 12
   subject: trench
   commons: File:Troy Schliemann trench 2650.jpg
 - file: b014-trautmann.jpg
-  beat: 14
+  beat: 13
   subject: trautmann
   commons: File:J G Trautmann Das brennende Troja.jpg
+- file: b051-meyersplan.jpg
+  beat: 14
+  subject: meyersplan
+  commons: File:Meyers b15 s0859 b1.png
 - file: b015-iliad1660.jpg
   beat: 15
   subject: iliad1660
@@ -155,222 +154,231 @@ images:
   beat: 40
   subject: walls6b
   commons: File:Walls of Troy (1).jpg
-- file: b041-legendwalls.jpg
+- file: b076-ruins.jpg
   beat: 41
+  subject: ruins
+  commons: File:Ruins of Troy.jpg
+- file: b041-legendwalls.jpg
+  beat: 42
   subject: legendwalls
   commons: File:Legendary walls of Troy (8708672267).jpg
 - file: b042-blegen.jpg
-  beat: 42
+  beat: 43
   subject: blegen
   commons: File:Carl Blegen 1955.jpg
   crop: blur
 - file: b043-aifire.jpg
-  beat: 43
+  beat: 44
   subject: ai_fire
   ai: Cinematic still, 16:9 wide. A Bronze Age hilltop citadel with sloping stone walls burning at night, seen from far across a plain, embers in the air.
     No people, no figures, no text. Symbolic reconstruction.
 - file: b044-tabula.jpg
-  beat: 44
+  beat: 45
   subject: tabula
   commons: File:Tabula iliaca Musei Capitolini MC0316.jpg
 - file: b045-walls7b.jpg
-  beat: 45
+  beat: 46
   subject: walls7b
   commons: File:Part of the walls of the legendary Troy VII.jpg
 - file: b046-arrowheads.jpg
-  beat: 46
+  beat: 47
   subject: arrowheads
   commons: File:Troya Buluntusu Ok Uçları (53022806210).jpg
   crop: blur
 - file: b047-troymuseum.jpg
-  beat: 47
+  beat: 48
   subject: troymuseum
   commons: File:MuseumOfTroy.jpg
 - file: b048-hisarlik2.jpg
-  beat: 48
+  beat: 49
   subject: hisarlik2
   commons: File:Troya antik kenti1.jpg
 - file: b050-aegean.jpg
-  beat: 50
+  beat: 51
   subject: aegean
   commons: File:Aegeansea.jpg
-- file: b051-meyersplan.jpg
-  beat: 51
-  subject: meyersplan
-  commons: File:Meyers b15 s0859 b1.png
 - file: b052-wallsVIIIX.jpg
-  beat: 52
+  beat: 53
   subject: wallsVII_IX
   commons: File:Troy walls VII and IX.jpg
 - file: b053-hattusalion.jpg
-  beat: 53
+  beat: 54
   subject: hattusa_lion
   commons: File:Lion Gate, Hattusa 13 (cropped).jpg
 - file: b054-hattusawall.jpg
-  beat: 54
+  beat: 55
   subject: hattusa_wall
   commons: File:Hattusa reconstructed wall.JPG
 - file: b055-aiarchive.jpg
-  beat: 55
+  beat: 56
   subject: ai_archive
   ai: Cinematic still, 16:9 wide. Rows of cuneiform clay tablets stacked on wooden shelves in a dim ancient archive room, a single oil lamp. No people,
     no legible text. Symbolic.
 - file: b056-kadesh.jpg
-  beat: 56
+  beat: 57
   subject: kadesh
   commons: File:Treaty of Kadesh.jpg
   crop: blur
+- file: b058-hattusarelief.jpg
+  beat: 58
+  subject: hattusa_relief
+  commons: File:Hattusa reliefs1.jpg
 - file: b057-venetus2.jpg
-  beat: 57
+  beat: 59
   subject: venetus2
   commons: File:Page from the first printed edition (editio princeps) of collected works by Homer.jpg
   crop: blur
 - file: b058-papyrus.jpg
-  beat: 58
+  beat: 60
   subject: papyrus
   commons: File:Illiad fragmented papyrus.png
 - file: b060-helenparis.jpg
-  beat: 60
+  beat: 62
   subject: helenparis
   commons: File:Fresco depicting the meeting of Helen and Alexandros (Paris), Black Room, Pompeii.jpg
 - file: b061-achillespatroclus.jpg
-  beat: 61
+  beat: 63
   subject: achillespatroclus
   commons: File:Akhilleus Patroklos Antikensammlung Berlin F2278.jpg
 - file: b062-mycmap.jpg
-  beat: 62
+  beat: 64
   subject: mycmap
   commons: File:Mycenaean and Mycenaeanizing features in Western Anatolia (c. 1400-1200BC).png
+- file: b065-hattusasphinx.jpg
+  beat: 65
+  subject: hattusa_sphinx
+  commons: File:Sphinx Gate, Hattusa 01.jpg
 - file: b064-mask.jpg
-  beat: 64
+  beat: 66
   subject: mask
   commons: File:Funeral mask Mycenae "Agamemnon", NAMA 624, 225545.jpg
   crop: blur
 - file: b065-yazilikaya.jpg
-  beat: 65
+  beat: 67
   subject: yazilikaya
   commons: File:Yazilikaya B 12erGruppe.jpg
 - file: b066-luwianseal.jpg
-  beat: 66
+  beat: 68
   subject: luwianseal
   commons: File:Luvi Mührü (53021833042).jpg
 - file: b068-ambrosian.jpg
-  beat: 68
+  beat: 70
   subject: ambrosian
   commons: File:Iliad VIII 245-253 in cod F205, Milan, Biblioteca Ambrosiana, late 5c or early 6c.jpg
 - file: b070-aiscales.jpg
-  beat: 70
+  beat: 72
   subject: ai_scales
   ai: 'Cinematic still, 16:9 wide. A brass balance scale on a dark wooden table: a small cuneiform clay tablet on one pan, a rolled papyrus scroll on the
     other; candlelight left, cool blue light right. No people, no text. Symbolic.'
 - file: b072-helenmoreau.jpg
-  beat: 72
+  beat: 74
   subject: helenmoreau
   commons: File:Helen on the Ramparts of Troy - Gustave Moreau.jpg
   crop: blur
 - file: b074-medinet.jpg
-  beat: 74
+  beat: 76
   subject: medinet
   commons: File:Medinet Habu Ramses III. Tempel Nordostwand Abzeichnung 01.jpg
 - file: b075-pylos.jpg
-  beat: 75
+  beat: 77
   subject: pylos
   commons: File:Παλάτι του Νέστορα - Νέο στέγαστρο προστασίας.jpg
-- file: b076-ruins.jpg
-  beat: 76
-  subject: ruins
-  commons: File:Ruins of Troy.jpg
 - file: b078-davidparis.jpg
-  beat: 78
+  beat: 80
   subject: davidparis
   commons: File:Les Amours de Pâris et d'Hélène (painting by Jacques-Louis David).jpg
   crop: blur
 - file: b079-liongate.jpg
-  beat: 79
+  beat: 81
   subject: liongate
   commons: File:Lion Gate, Mycenae, 201507.jpg
 - file: b081-atreus.jpg
-  beat: 81
+  beat: 83
   subject: atreus
   commons: File:Treasury of Atreus - Klearchos Kapoutsis.jpg
 - file: b082-exekias.jpg
-  beat: 82
+  beat: 85
   subject: exekias
   commons: File:Exekias, anfora con achille e aiace che giocano a dai, castore e polluce, da vulci, 540-30 ac ca. 03.JPG
 - file: b083-aiships.jpg
-  beat: 83
+  beat: 86
   subject: ai_ships
   ai: Cinematic still, 16:9 wide. A fleet of dozens of Bronze Age wooden galleys with square sails approaching a coastline at dawn, seen from far away,
     mist, golden light. No visible people, no text. Symbolic.
 - file: b085-troymuseum2.jpg
-  beat: 85
+  beat: 88
   subject: troymuseum2
   commons: File:Troy Museum 0079.jpg
   crop: blur
 - file: b086-virgil.jpg
-  beat: 86
+  beat: 90
   subject: virgil
   commons: File:RomanVirgilFolio101r.jpg
 - file: b087-mykonos.jpg
-  beat: 87
+  beat: 91
   subject: mykonos
   commons: File:Mykonos vase.jpg
+- file: b010-aihorse.jpg
+  beat: 92
+  subject: ai_horse
+  ai: Cinematic still, 16:9 wide. The giant shadow of a wooden horse cast across an ancient stone city wall at night by torchlight, only the shadow visible,
+    smoke. No people, no faces, no text. Symbolic.
 - file: b089-boar.jpg
-  beat: 89
+  beat: 93
   subject: boar
   commons: File:Boars's tusk helmet NAMA6568 Athens Greece1.jpg
   crop: blur
 - file: b090-almatadema.jpg
-  beat: 90
+  beat: 94
   subject: almatadema
   commons: File:Sir Lawrence Alma-Tadema, English (born Netherlands) - A Reading from Homer - Google Art Project.jpg
 - file: b091-ailyre.jpg
-  beat: 91
+  beat: 95
   subject: ai_lyre
   ai: Cinematic still, 16:9 wide. A simple ancient Greek wooden lyre resting on a stone bench beside a glowing hearth fire in a dark room, evoking oral
     storytelling. No people, no hands, no text. Symbolic.
 - file: b092-lawrence.jpg
-  beat: 92
+  beat: 96
   subject: lawrence
   commons: File:Thomas Lawrence (1769-1830) - Homer Reciting his Poems - T01974 - Tate.jpg
 - file: b093-bouguereau.jpg
-  beat: 93
+  beat: 97
   subject: bouguereau
   commons: File:William-Adolphe Bouguereau (1825-1905) - Homer and his Guide (1874).jpg
   crop: blur
 - file: b094-priamdeath.jpg
-  beat: 94
+  beat: 99
   subject: priamdeath
   commons: File:Amphora death Priam Louvre F222.jpg
 - file: b096-boarivory.jpg
-  beat: 96
+  beat: 101
   subject: boarivory
   commons: File:Elephant or Hippopotamus Tooth Warrior Head Wearing Boar Tusk Helmets (3404330867).jpg
   crop: blur
 - file: b098-linearb.jpg
-  beat: 98
+  beat: 103
   subject: linearb
   commons: File:Linear B tablet from Nestor's Palace.jpg
   crop: blur
 - file: b100-homer2.jpg
-  beat: 100
+  beat: 105
   subject: homer2
   commons: File:Homer At the British Museum 2024 (3x4 cropped).jpg
   crop: blur
 - file: b104-eastgate2.jpg
-  beat: 104
+  beat: 109
   subject: eastgate2
   commons: File:Troja-Stadtmauer.jpg
 - file: b111-rubens.jpg
-  beat: 111
+  beat: 117
   subject: rubens
   commons: File:Peter Paul Rubens - Achilles slays Hector.jpg
 - file: b112-aryballos.jpg
-  beat: 112
+  beat: 118
   subject: aryballos
   commons: File:Trojan horse on Corinthian aryballos.jpg
 - file: b115-endshroud.jpg
-  beat: 115
+  beat: 121
   subject: endshroud
   local: /workspace/work/tol/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
   licence:
@@ -378,7 +386,7 @@ images:
     author: Asho History
     source: videos/shroud-of-turin-en/thumbnail.jpg
 - file: b115-endalex.jpg
-  beat: 115
+  beat: 121
   subject: endalex
   local: /workspace/work/troy/alex-thumb.jpg
   licence:
@@ -386,6 +394,6 @@ images:
     author: Asho History
     source: videos/alexander-two-memories-en/thumbnail.jpg
 - file: b115-troyhorsesite.jpg
-  beat: 115
+  beat: 121
   subject: troyhorse_site
   commons: File:Troy (and a trojan horse) (8709942456).jpg

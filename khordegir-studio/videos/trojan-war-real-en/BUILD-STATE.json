@@ -4,10 +4,11 @@
  "claimed_by": "(none)",
  "claimed_at": 1798831529.157744,
  "status": "building",
- "updated": 1798832883.4150016,
+ "updated": 1798833157.0299957,
  "progress": {
-  "steps": 0,
-  "done": 0,
-  "summary": "not started"
+  "steps": 167,
+  "done": 167,
+  "status": "done",
+  "summary": "finished"
  }
 }
