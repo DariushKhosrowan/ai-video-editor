@@ -80,15 +80,15 @@ youtube:
 
     0:00 ''I''m just a patsy''
 
-    0:46 Dallas, 12:30
+    0:38 Dallas, 12:30
 
-    2:42 The case for one gunman
+    2:28 The case for one gunman
 
-    5:45 The case for a conspiracy
+    5:31 The case for a conspiracy
 
-    9:01 The sound and the files
+    8:47 The sound and the files
 
-    12:01 The verdict
+    11:48 The verdict
 
 
     Sources
@@ -138,11 +138,11 @@ youtube:
     #jfk #history #asho'
   chapters:
   - 0:00 'I'm just a patsy'
-  - 0:46 Dallas, 12:30
-  - 2:42 The case for one gunman
-  - 5:45 The case for a conspiracy
-  - 9:01 The sound and the files
-  - 12:01 The verdict
+  - 0:38 Dallas, 12:30
+  - 2:28 The case for one gunman
+  - 5:31 The case for a conspiracy
+  - 8:47 The sound and the files
+  - 11:48 The verdict
   tags:
   - jfk assassination
   - lee harvey oswald
@@ -200,7 +200,7 @@ youtube:
 slides:
 - template: viral_podcast
   act: 1
-  say: '"I''m just a patsy."'
+  say: November 1963. "I'm just a patsy."
   photo: b001-mug.jpg
   motion: zoom-in
   text: '"I''m just a *patsy*"'
@@ -220,7 +220,7 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: Lee Harvey Oswald shouted that to reporters in a Dallas police hallway.
+  say: Lee Harvey Oswald, to reporters in a Dallas police hallway.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -229,7 +229,7 @@ slides:
   chapter_title: THE PATSY
 - template: viral_podcast
   act: 1
-  say: Two days later, he was shot dead on live television. He never stood trial.
+  say: Two days later, he was shot dead on live TV. No trial.
   photo: b003-dailynews.jpg
   motion: zoom-out
   text: He never stood *trial*
@@ -248,20 +248,20 @@ slides:
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: And today, two out of three Americans believe he didn't act alone.
+  say: Today, two in three Americans think he didn't act alone.
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
   start: 4
-  writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *two out of three*.'
+  writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *two in three*.'
   source: 'Gallup, Oct 2023: 65% think others were involved, 29% one man'
   chapter_title: THE PATSY
 - template: viral_podcast
   act: 1
-  say: '[pause] Even the government''s own investigators reached opposite verdicts.'
+  say: '[pause] Even the government''s own investigators disagree.'
   photo: b005-hscareport.jpg
   motion: drift-up
-  text: Opposite *verdicts*
+  text: They *disagree*
   writer_note: 'DELIVERY: full pause first, then *opposite*.'
   source: Warren Commission 1964 vs House Select Committee on Assassinations 1979
   chapter_title: THE PATSY
@@ -298,7 +298,7 @@ slides:
   chapter_title: THE PATSY
 - template: viral_podcast
   act: 1
-  say: One side has the rifle, the bullets and the window.
+  say: 'One side: the rifle, the bullets, the window.'
   photo: b008-sixthwindow.jpg
   motion: zoom-in
   text: Rifle. Bullets. *Window*.
@@ -315,7 +315,7 @@ slides:
       z: 1.18
 - template: viral_podcast
   act: 1
-  say: The other has a police recording, a silenced suspect, and a spy agency that hid what it knew.
+  say: 'The other: a police tape, a silenced suspect, a spy agency.'
   photo: b009-airedacted.jpg
   motion: pan-left
   text: A tape. A silenced suspect. A *spy agency*.
@@ -332,7 +332,7 @@ slides:
       z: 1.22
 - template: question_hook
   act: 1
-  say: Lone gunman or conspiracy? Stay for my verdict, and the sound that almost rewrote history.
+  say: Lone gunman or conspiracy? My verdict is at the end.
   question: One gunman, or *more*?
   cta: Verdict at the end
   guess_seconds: 0
@@ -368,7 +368,7 @@ slides:
   chapter_title: PART 1 · DALLAS, 12:30
 - template: viral_podcast
   act: 2
-  say: Friday, November 22, 1963. President John F. Kennedy is in Texas, a year before the next election.
+  say: Friday, November 22, 1963. President Kennedy is in Texas.
   photo: b013-jfk.jpg
   motion: zoom-in
   text: President *Kennedy*
@@ -402,7 +402,7 @@ slides:
       z: 1.05
 - template: map_pin
   act: 2
-  say: At about half past twelve, the motorcade turns into Dealey Plaza, right under a seven-storey schoolbook warehouse.
+  say: At 12:30, the motorcade enters Dealey Plaza, under a schoolbook warehouse.
   place: Dealey Plaza
   region: Dallas, Texas
   fact: Shots fired, *12:30 p.m.*
@@ -481,6 +481,7 @@ slides:
   photo: b020-shells.jpg
   motion: zoom-in
   text: Three empty *cases*
+  retention: re-hook
   source: Warren Commission, CE 716
   chapter_title: PART 1 · DALLAS, 12:30
   shot:
@@ -737,6 +738,7 @@ slides:
   photo: b038-rifle2.jpg
   motion: pan-left
   text: No sign of *tampering*
+  retention: re-hook
   source: 'HSCA photographic panel, Vol VI (Wikipedia: HSCA)'
   chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
   shot:
@@ -1711,13 +1713,11 @@ slides:
 - template: quote_highlight
   act: 6
   say: 'Even the committee that believed in a second gunman said it: Oswald''s guilt was thoroughly investigated. The search for a conspiracy was not.'
-  quote: A thorough and reliable investigation into the responsibility of Lee Harvey Oswald... was conducted. The investigation into the possibility of
-    conspiracy... was *inadequate*.
+  quote: The investigation into the possibility of conspiracy in the assassination was *inadequate*.
   highlights:
   - inadequate
   speaker: House Select Committee on Assassinations
-  role: Final report
-  year: '1979'
+  role: Final report, 1979
   image: b110-jfkwarren.jpg
   source: HSCA Final Report (1979), summary of findings
   chapter_title: PART 5 · THE VERDICT
