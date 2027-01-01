@@ -1,5 +1,5 @@
 # Asho History · Was Robin Hood a Real Man? — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
-# Debate format (PRINCIPLES.md #26, #36–#39). 110 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Debate format (PRINCIPLES.md #26, #36–#39). 113 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
 # Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
 # say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
 title: Was Robin Hood a Real Man?
@@ -24,7 +24,11 @@ debate:
   verdict: The name came first (by 1262 it meant outlaw); a real outlaw behind it is possible, even likely, but unidentifiable; the hero we know — King
     Richard, Marian, the earl, giving to the poor — was built by writers between 1521 and 1938. A historical question only.
   closing_question: 'Robin Hood: a real outlaw who became a legend, or a legend every outlaw borrowed? Pick a side in the comments.'
-  shorts: []
+  shorts:
+  - 'beats 1–6: In 1262, a clerk renamed a thief ''Robin Hood'''
+  - 'beats 22–23: The oldest Robin Hood never gave to the poor'
+  - 'beats 79–84: Robin Hood''s grave can''t be medieval'
+  - 'beats 103–106: Was Robin Hood real? My verdict in 35 seconds'
 stance:
   iran_related: false
 chapters:
@@ -85,7 +89,31 @@ youtube:
   publish_at: Wed 2027-01-20 11:30 PM (UTC+03:30)
   synthetic_media: false
   pinned_comment: 'Robin Hood: a real outlaw who became a legend, or a legend every outlaw borrowed? Pick a side in the comments.'
-  shorts: []
+  shorts:
+  - beats:
+    - 1
+    - 6
+    seconds: 20
+    hook_caption: '1262: A THIEF, RENAMED'
+    title: In 1262, a clerk renamed a thief 'Robin Hood'
+  - beats:
+    - 22
+    - 23
+    seconds: 20
+    hook_caption: DID ROBIN HOOD GIVE TO THE POOR?
+    title: The oldest Robin Hood never gave to the poor
+  - beats:
+    - 79
+    - 84
+    seconds: 35
+    hook_caption: THIS GRAVE CAN'T BE MEDIEVAL
+    title: Robin Hood's grave can't be medieval
+  - beats:
+    - 103
+    - 106
+    seconds: 35
+    hook_caption: MY VERDICT ON ROBIN HOOD
+    title: Was Robin Hood real? My verdict in 35 seconds
   description: 'Was Robin Hood a real man? At Easter 1262 a royal clerk wrote ''William Robehod, fugitive'' — but the thief''s real name was William, son
     of Robert the smith. The clerk renamed him because, by then, Robin Hood already meant outlaw. So was there ever a real Robin? I put both sides on trial
     and give my verdict at the end.\n\nIn this episode: where the Robin you know comes from (John Major 1521, Anthony Munday 1598, Walter Scott''s Ivanhoe
@@ -94,17 +122,17 @@ youtube:
     legend — eight-plus ''Robehods'', a stock alias, Friar Tuck''s real namesake, the Kirklees grave; and why England loved its outlaws.\n\nThe verdict
     is my judgment, clearly marked; every fact is sourced.\n\nChapters\n0:00 The clerk who renamed a thief
 
-    1:01 The Robin you know
+    0:37 The Robin you know
 
-    2:44 The oldest ballads
+    2:14 The oldest ballads
 
-    4:32 The case for a real man
+    4:11 The case for a real man
 
-    6:35 The case for a legend
+    6:15 The case for a legend
 
-    8:58 Why the name won
+    8:47 Why the name won
 
-    10:37 The verdict\n\nSources\nhttps://www.bbc.co.uk/history/british/middle_ages/robin_01.shtml (Mike Ibeji, ''Robin Hood and his Historical Context'',
+    10:35 The verdict\n\nSources\nhttps://www.bbc.co.uk/history/british/middle_ages/robin_01.shtml (Mike Ibeji, ''Robin Hood and his Historical Context'',
     BBC History)
 
     https://en.wikipedia.org/wiki/Robin_Hood (Robin Hood — ballads, historicity, alias, locations (with references))
@@ -138,12 +166,12 @@ youtube:
     side are you on? Tell me in the comments.\n\n#robinhood #history #asho'
   chapters:
   - 0:00 The clerk who renamed a thief
-  - 1:01 The Robin you know
-  - 2:44 The oldest ballads
-  - 4:32 The case for a real man
-  - 6:35 The case for a legend
-  - 8:58 Why the name won
-  - 10:37 The verdict
+  - 0:37 The Robin you know
+  - 2:14 The oldest ballads
+  - 4:11 The case for a real man
+  - 6:15 The case for a legend
+  - 8:47 Why the name won
+  - 10:35 The verdict
 slides:
 - template: viral_podcast
   act: 1
@@ -157,18 +185,18 @@ slides:
   chapter_title: ROBEHOD
   motion: zoom-in
   shot:
-    from: &id007
+    from: &id001
       x: 50
       y: 45
       z: 1.0
-    to: &id008
+    to: &id002
       x: 50
       y: 45
       z: 1.22
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: A royal clerk writes a name that sounds very familiar.
+  say: A royal clerk writes a very familiar name.
   clip: cam/hook.webm
   mode: pip
   name_tag: Dariush
@@ -178,50 +206,69 @@ slides:
   chapter_title: ROBEHOD
 - template: viral_podcast
   act: 1
-  say: But that wasn't his name. He was William, son of Robert the smith.
+  say: His real name? William, son of Robert the smith.
   photo: b003-pipe1174.jpg
   text: William, son of *Robert*
   source: 'Berkshire eyre roll, 1261: ''William son of Robert le Fevere'' (BBC; Wikipedia: Enborne)'
   chapter_title: ROBEHOD
   motion: pan-right
   shot:
-    from: &id001
+    from: &id003
       x: 45
       y: 50
       z: 1.2
-    to: &id002
+    to: &id004
       x: 55
       y: 50
       z: 1.2
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: '[pause] A suspected thief, on the run. The clerk *renamed* him, because by 1262, Robin Hood already meant outlaw.'
+  say: '[pause] A suspected thief. The clerk *renamed* him.'
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
   start: 5
   retention: hook-consequence
-  writer_note: ON CAMERA, eye contact. Full pause first; hit *renamed*, then slow down on 'already meant outlaw'.
+  writer_note: ON CAMERA, eye contact. Full pause first; hit *renamed*.
   source: 'Ibeji, ''Robin Hood and his Historical Context'', BBC History (2011) (''some clerk during transcription had changed the name''); Wikipedia: Robin
     Hood (Alias)'
   chapter_title: ROBEHOD
+- template: viral_podcast
+  act: 1
+  say: Because by 1262, Robin Hood already meant outlaw.
+  photo: b049-aiquill2.jpg
+  text: Robin Hood = *outlaw*
+  retention: hook-consequence
+  source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('the man who changed the name knew of the legend and equated the name of Robin
+    Hood with outlawry')
+  chapter_title: ROBEHOD
+  motion: drift-up
+  shot:
+    from: &id005
+      x: 50
+      y: 55
+      z: 1.25
+    to: &id006
+      x: 50
+      y: 45
+      z: 1.05
 - template: split_crack
   act: 1
-  say: So was Robin Hood a real man? Or just a name for every outlaw?
+  say: A real man? Or just a name for every outlaw?
   a_image: b005-statue.jpg
-  b_image: b003-pipe1174.jpg
+  b_image: b105-oriel.jpg
   a_label: A REAL MAN
   b_label: JUST A NAME
   a_sub: The hero
-  b_sub: The court rolls
+  b_sub: The records
   crack_at: name
   retention: open-loop
   chapter_title: ROBEHOD
 - template: host_cam
   layout: SLIDE
   act: 1
-  say: I'm Dariush, and today on Asho History, we put Robin Hood on trial.
+  say: I'm Dariush, and this is Asho History.
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
@@ -229,53 +276,35 @@ slides:
   chapter_title: ROBEHOD
 - template: viral_podcast
   act: 1
-  say: Some historians say a real outlaw stands behind the name, maybe a Yorkshire fugitive called Robert Hod.
+  say: Some say a real Yorkshire outlaw, Robert Hod, stands behind it.
   photo: b007-yorkminsterwest.jpg
   text: A real *Robert Hod*?
   source: 'Ibeji, ''Robin Hood and his Historical Context'', BBC History (2011) (York assize, 1225: Robert Hod, fugitive)'
   chapter_title: ROBEHOD
-  motion: drift-up
+  motion: zoom-out
   shot:
-    from: &id003
-      x: 50
-      y: 55
-      z: 1.25
-    to: &id004
-      x: 50
-      y: 45
-      z: 1.05
+    from: &id007
+      x: 58
+      y: 50
+      z: 1.18
+    to: &id008
+      x: 42
+      y: 50
+      z: 1.18
 - template: viral_podcast
   act: 1
-  say: Others say Robin Hood was never one man at all. Just an alias, and a song.
+  say: Others say he was never one man. Just an alias.
   photo: b008-gestwoodcut.jpg
   text: An *alias*?
   source: 'Wikipedia: Robin Hood (Alias: John Maddicott, a stock alias used by thieves)'
   chapter_title: ROBEHOD
-  motion: zoom-out
+  motion: pan-left
   shot:
-    from: &id005
-      x: 58
-      y: 50
-      z: 1.18
-    to: &id006
-      x: 42
-      y: 50
-      z: 1.18
-- template: parallax_photo
-  act: 1
-  say: And the Robin you grew up with? King Richard, Maid Marian, giving to the poor? None of it is in the oldest ballads.
-  retention: hook-consequence
-  source: 'Wikipedia: Robin Hood (no early ballad shows him giving to the poor; Maid Marian absent; the Gest''s king is Edward)'
-  chapter_title: ROBEHOD
-  image: b009-fairbanksmarian.jpg
-  title: Not in the *oldest* ballads
-  move: pull
-  cine_slam:
-  - word: oldest
-    text: OLDEST.
+    from: *id001
+    to: *id002
 - template: question_hook
   act: 1
-  say: Real man or just a name? Stay for my verdict, and a grave that can't be medieval.
+  say: Stay for my verdict, and a grave that can't be medieval.
   question: A real man, or just a *name*?
   cta: Verdict at the end
   guess_seconds: 0
@@ -308,23 +337,23 @@ slides:
   total: 6
   title: The Robin you *know*
   subtitle: Built 1521–1938
-  image: b012-flynnposter.jpg
+  image: b103-fairbanksposter.jpg
   retention: re-hook
   chapter_title: PART 1 · THE ROBIN YOU KNOW
 - template: viral_podcast
   act: 2
-  say: For most of us, Robin Hood looks like this. Errol Flynn, 1938, in Lincoln green.
+  say: Most of us picture Errol Flynn, 1938, in Lincoln green.
   photo: b012-flynnposter.jpg
   text: Errol Flynn, *1938*
   source: 'The Adventures of Robin Hood (Warner Bros., 1938); Wikipedia: Robin Hood (Film)'
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: zoom-in
   shot:
-    from: *id001
-    to: *id002
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 2
-  say: A Saxon hero fighting Norman lords, while good King Richard is away on crusade.
+  say: A Saxon hero fighting Norman lords, for good King Richard.
   photo: b014-maclise.jpg
   text: Saxon vs *Norman*
   source: 'Wikipedia: Robin Hood (1938 film: ''leading the oppressed Saxons in revolt against their Norman overlords while Richard the Lionheart fought
@@ -332,8 +361,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: pan-right
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
 - template: kinetic_words
   act: 2
   say: Almost every piece of that is late.
@@ -343,15 +372,15 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
 - template: viral_podcast
   act: 2
-  say: 'Start with the Saxons. That idea comes from a novel: Walter Scott''s Ivanhoe, in 1819.'
+  say: 'The Saxon hero comes from a novel: Walter Scott''s Ivanhoe, 1819.'
   photo: b016-scott.jpg
   text: Ivanhoe, *1819*
   source: 'Wikipedia: Robin Hood (''The idea of Robin Hood as a high-minded Saxon fighting Norman lords also originates in the 19th century… Ivanhoe (1819)'')'
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: drift-up
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 2
   say: 'Scott took his Robin from a book of ballads by Joseph Ritson, who even gave him a date of death: 1247.'
@@ -361,8 +390,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: zoom-out
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: parallax_photo
   act: 2
   say: Robin the nobleman, the Earl of Huntingdon? That's a pair of plays by Anthony Munday, in 1598.
@@ -370,7 +399,7 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   image: b018-rhead.jpg
   title: An earl? *1598*
-  move: push
+  move: pull
 - template: viral_podcast
   act: 2
   say: King Richard? The first writer to put Robin in Richard's time was a Scottish historian, John Major, in 1521.
@@ -380,8 +409,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: zoom-in
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
   cine_slam:
   - word: '1521'
     text: '1521.'
@@ -394,8 +423,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: pan-right
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: parallax_photo
   act: 2
   say: She only joined Robin's story by the fifteen hundreds.
@@ -403,7 +432,7 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   image: b021-rheadmarian.jpg
   title: Joined by the *1500s*
-  move: rise
+  move: push
 - template: true_false
   act: 2
   say: 'And the famous motto. Robbing the rich to give to the poor. True or false: the earliest ballads show it?'
@@ -448,8 +477,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: zoom-out
   shot:
-    from: *id001
-    to: *id002
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 2
   say: Its age was estimated at eight hundred to twelve hundred years. So in Robin's century, it was anything from a sapling to a big tree. It proves nothing.
@@ -459,8 +488,8 @@ slides:
   chapter_title: PART 1 · THE ROBIN YOU KNOW
   motion: pan-left
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
   cine_slam:
   - word: years
     text: YEARS.
@@ -492,8 +521,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: zoom-in
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: quote_highlight
   act: 3
   say: A lazy priest, called Sloth, confesses that he can't say his prayers properly.
@@ -514,8 +543,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: pan-right
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 3
   say: It's called Robin Hood and the Monk. And its Robin is not very nice.
@@ -525,8 +554,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: drift-up
   shot:
-    from: *id001
-    to: *id002
+    from: *id003
+    to: *id004
   cine_slam:
   - word: Monk
     text: MONK.
@@ -537,7 +566,7 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   image: b032-huntscene.jpg
   title: Rougher than the *films*
-  move: pan
+  move: rise
 - template: kinetic_words
   act: 3
   say: This Robin is no nobleman.
@@ -554,8 +583,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: pan-left
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 3
   say: The longest early story, A Gest of Robyn Hode, was printed in the early fifteen hundreds.
@@ -565,8 +594,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: zoom-in
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
 - template: parallax_photo
   act: 3
   say: Many scholars think it was composed much earlier, perhaps as early as 1400.
@@ -574,7 +603,7 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   image: b036-pyletitle.jpg
   title: Composed c. *1400*?
-  move: pull
+  move: pan
 - template: viral_podcast
   act: 3
   say: In the Gest, Robin lends four hundred pounds to a poor knight, Sir Richard at the Lee, who owes the money to an abbot in York.
@@ -584,8 +613,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: drift-up
   shot:
-    from: *id003
-    to: *id004
+    from: *id005
+    to: *id006
   cine_slam:
   - word: knight
     text: KNIGHT.
@@ -614,8 +643,8 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 3
   say: And the ballads name real places. Not only Sherwood, but Barnsdale in Yorkshire.
@@ -625,8 +654,16 @@ slides:
   chapter_title: PART 2 · THE OLDEST BALLADS
   motion: pan-left
   shot:
-    from: *id007
-    to: *id008
+    from: *id001
+    to: *id002
+- template: parallax_photo
+  act: 3
+  say: 'A scrap of verse copied around 1420, now in Lincoln Cathedral''s library, puts it in one line: Robin Hood in Sherwood stood.'
+  source: 'Wikipedia: Robin Hood (Sherwood Forest: ''the Lincoln Cathedral Manuscript… approximately 1420… Robyn hode in scherewode stod'')'
+  chapter_title: PART 2 · THE OLDEST BALLADS
+  image: b041-sherwoodpark2.jpg
+  title: Robyn hode in *scherewode* stod
+  move: pull
 - template: map_pin
   act: 3
   say: Robin Hood and the Potter even names Wentbridge, a crossing on the Great North Road.
@@ -647,10 +684,10 @@ slides:
   text: The *Saylis*
   source: 'Wikipedia: Robin Hood (Saylis; Joseph Hunter; Dobson and Taylor: ''virtually certain'')'
   chapter_title: PART 2 · THE OLDEST BALLADS
-  motion: zoom-in
+  motion: pan-right
   shot:
-    from: *id001
-    to: *id002
+    from: *id005
+    to: *id006
 - template: rehook_card
   act: 3
   say: Real roads, real abbeys, a real sheriff. So was there a real outlaw on those roads?
@@ -677,10 +714,10 @@ slides:
   text: York, *1225*
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('On 25th July 1225, the royal justices held an assize at York')
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: pan-right
+  motion: drift-up
   shot:
-    from: *id003
-    to: *id004
+    from: *id007
+    to: *id008
 - template: big_number
   act: 4
   say: Among the fines, the clerks wrote down the goods of one Robert Hod, fugitive. Thirty-two shillings and six pence.
@@ -698,10 +735,10 @@ slides:
   text: '*Hobbehod*'
   source: 'Wikipedia: Robin Hood (Robert Hod of York); BBC (''he had acquired the nickname of Hobbehod'')'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: drift-up
+  motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 4
   say: He appears in nine Yorkshire rolls in a row, up to 1234. He's the only early Robin Hood we know was a real outlaw.
@@ -710,10 +747,10 @@ slides:
   source: 'Wikipedia: Robin Hood (L. V. D. Owen, 1936: nine successive Yorkshire Pipe Rolls, 1226–1234; ''the only early Robin Hood known to have been an
     outlaw'')'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: zoom-out
+  motion: pan-left
   shot:
-    from: *id007
-    to: *id008
+    from: *id003
+    to: *id004
 - template: kinetic_words
   act: 4
   say: Now put him next to the 1262 clue.
@@ -729,10 +766,10 @@ slides:
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('the man who changed the name knew of the legend and equated the name of Robin
     Hood with outlawry')
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: pan-left
+  motion: zoom-in
   shot:
-    from: *id001
-    to: *id002
+    from: *id005
+    to: *id006
 - template: quote_highlight
   act: 4
   say: The historian James Holt drew the obvious conclusion.
@@ -752,10 +789,10 @@ slides:
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('Robin active in the 1190s, an outlaw by 1225, dead by 1247 and a legend by
     1261. Quite frankly, I wouldn't stake my reputation on it.')
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: zoom-in
+  motion: pan-right
   shot:
-    from: *id003
-    to: *id004
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 4
   say: Then the chroniclers. Around 1420, the Scottish chronicler Andrew of Wyntoun files Little John and Robin Hood under the year 1283.
@@ -763,10 +800,10 @@ slides:
   text: 'Wyntoun: *1283*'
   source: 'Wikipedia: Robin Hood (Early references: Wyntoun''s Orygynale Chronicle, c. 1420, under 1283)'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: pan-right
+  motion: drift-up
   shot:
-    from: *id005
-    to: *id006
+    from: *id001
+    to: *id002
   cine_slam:
   - word: '1283'
     text: '1283.'
@@ -787,10 +824,10 @@ slides:
   text: Evesham, *1265*
   source: 'Wikipedia: Battle of Evesham; Wikipedia: Robin Hood (Bower, after the defeat of Simon de Montfort)'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: drift-up
+  motion: zoom-out
   shot:
-    from: *id007
-    to: *id008
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 4
   say: 'And one real rebel looks a lot like Robin: Roger Godberd, a Montfort man who became an outlaw in Sherwood in the 1260s.'
@@ -798,10 +835,10 @@ slides:
   text: Roger *Godberd*
   source: 'Wikipedia: Robin Hood (Roger Godberd; David Baldwin; John Maddicott: ''that prototype Robin Hood'')'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: zoom-out
+  motion: pan-left
   shot:
-    from: *id001
-    to: *id002
+    from: *id005
+    to: *id006
   cine_slam:
   - word: Godberd
     text: GODBERD.
@@ -820,10 +857,10 @@ slides:
   text: Our *comely* king
   source: 'Wikipedia: Robin Hood; BBC (Edward II''s visit to Nottingham)'
   chapter_title: PART 3 · THE CASE FOR A REAL MAN
-  motion: zoom-in
+  motion: pan-right
   shot:
-    from: *id005
-    to: *id006
+    from: *id001
+    to: *id002
 - template: subscribe_nudge
   act: 4
   say: If you like hearing both sides before the verdict, subscribe. It really helps a small channel.
@@ -876,10 +913,10 @@ slides:
   text: A *common* name
   source: 'Wikipedia: Robin Hood (Historicity: ''Robert was a very common given name… Robin (or Robyn) was its very common diminutive'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
+  motion: drift-up
   shot:
-    from: *id007
-    to: *id008
+    from: *id003
+    to: *id004
 - template: viral_podcast
   act: 5
   say: And Hood was a common surname too. A maker of hoods, or a man who wore one.
@@ -887,10 +924,10 @@ slides:
   text: 'Hood: a *hood*'
   source: 'Wikipedia: Robin Hood (the surname Hood ''was also fairly common'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
+  motion: zoom-out
   shot:
-    from: *id001
-    to: *id002
+    from: *id005
+    to: *id006
 - template: stat_counter
   act: 5
   say: Between 1261 and 1300, the court rolls hold at least eight men called Robinhood or Robehod, from Berkshire all the way to York.
@@ -908,10 +945,10 @@ slides:
   text: A *label*
   source: 'Wikipedia: Robin Hood (Alias: John Maddicott, ''a stock alias used by thieves'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: pan-left
   shot:
-    from: *id003
-    to: *id004
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 5
   say: Even Holt's big conclusion has doubters. The historian Andrew Ayton called it enticing, but not wholly convincing.
@@ -920,10 +957,10 @@ slides:
   source: 'Ayton, ''Military Service and the Development of the Robin Hood Legend in the Fourteenth Century'' (deremilitari.org): ''This conclusion is enticing,
     but not wholly convincing'''
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-left
+  motion: zoom-in
   shot:
-    from: *id005
-    to: *id006
+    from: *id001
+    to: *id002
 - template: quote_highlight
   act: 5
   say: Centuries later, people still used it that way. A petition to Parliament in 1439 describes a gang in Derbyshire.
@@ -942,10 +979,10 @@ slides:
   text: A real *Friar Tuck*
   source: 'Wikipedia: Friar Tuck (two royal writs of 1417; still at large in 1429)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-in
+  motion: pan-right
   shot:
-    from: *id007
-    to: *id008
+    from: *id003
+    to: *id004
   cine_slam:
   - word: Tuck
     text: TUCK.
@@ -956,10 +993,19 @@ slides:
   text: 'The plotters: *Robin Hoods*'
   source: 'Wikipedia: Robin Hood (''Guy Fawkes and his associates were branded Robin Hoods by Robert Cecil'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
+  motion: drift-up
   shot:
-    from: *id001
-    to: *id002
+    from: *id005
+    to: *id006
+- template: parallax_photo
+  act: 5
+  say: In 1338, an archer called Robin Hood even turns up on the pay-roll of the Isle of Wight garrison. The name was everywhere.
+  source: 'Ayton, ''Military Service and the Development of the Robin Hood Legend'' (deremilitari.org): ''On 21 November 1338, forty-three archers joined…
+    In their midst is… Robin Hood'''
+  chapter_title: PART 4 · THE CASE FOR A LEGEND
+  image: b072-wight.jpg
+  title: '1338: an archer named *Robin Hood*'
+  move: rise
 - template: kinetic_words
   act: 5
   say: Now the candidates.
@@ -974,10 +1020,10 @@ slides:
   text: No evidence of *robbery*
   source: 'Wikipedia: Robin Hood (''There is no evidence however that this Robert Hood, although an outlaw, was also a bandit'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
+  motion: pan-left
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 5
   say: Roger Godberd was a Sherwood outlaw. But no record ever calls him Robin Hood, and the early ballads never mention Montfort's cause.
@@ -985,18 +1031,18 @@ slides:
   text: Never called *Robin*
   source: 'Wikipedia: Robin Hood (Roger Godberd: ''no evidence that Godberd was ever known as Robin Hood'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: parallax_photo
   act: 5
-  say: And Hunter's porter? Later research found he was already working for the king before the dates Hunter needed.
+  say: And Hunter's Robyn Hode? Later research found he was already working for the king before the dates Hunter needed.
   source: 'Wikipedia: Robin Hood (Robin Hood of Wakefield: ''Hunter''s Robyn Hood had been employed by the king before he appeared in the 1323 court roll'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
   image: b074-trojka.jpg
   title: Hunter's theory *fails*
-  move: rise
+  move: pan
 - template: versus_split
   act: 5
   say: Then the chroniclers. They can't even agree on the century.
@@ -1027,10 +1073,10 @@ slides:
   text: Wouldn't *stake* his reputation
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('Quite frankly, I wouldn't stake my reputation on it')
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-in
+  motion: drift-up
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: but_wait
   act: 5
   say: And then there's the grave.
@@ -1045,10 +1091,10 @@ slides:
   text: Betrayed at *Kirklees*
   source: 'Wikipedia: Robin Hood (Grave at Kirklees: ''Gest states that the prioress was a relative… she betrayed him'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-right
+  motion: zoom-out
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 5
   say: Legend says he shot one last arrow from the window, and asked to be buried where it fell.
@@ -1056,10 +1102,10 @@ slides:
   text: One last *arrow*
   source: 'Wikipedia: Robin Hood (Grave at Kirklees: the ballads)'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: drift-up
+  motion: pan-left
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: zoom_to_detail
   act: 5
   say: And there is a grave, with an inscription. But read it closely.
@@ -1078,10 +1124,10 @@ slides:
   text: Not *medieval*
   source: 'Wikipedia: Robin Hood (''the verse is in Modern English, not the Middle English of the 13th century. The date is also incorrectly formatted'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id007
-    to: *id008
+    from: *id005
+    to: *id006
 - template: viral_podcast
   act: 5
   say: The tomb probably dates from the late seventeen hundreds. Historians have largely given up on it.
@@ -1089,17 +1135,17 @@ slides:
   text: Late *1700s*
   source: 'Wikipedia: Robin Hood (''The tomb probably dates from the late 18th century… largely been abandoned by historians'')'
   chapter_title: PART 4 · THE CASE FOR A LEGEND
-  motion: pan-left
+  motion: pan-right
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: rehook_card
   act: 5
   say: So if no single man fits, why did one name beat all the others?
   question: Why did one name *win*?
   next: 'Next · Part 5: Why the name won'
   image: b083-aiforest2.jpg
-  at: win
+  at: beat
   retention: re-hook
   chapter_title: PART 4 · THE CASE FOR A LEGEND
 - template: chapter_title
@@ -1120,10 +1166,10 @@ slides:
   source: 'Ibeji, ''Robin Hood and his Historical Context'', BBC History (2011) (Forest legend: ''included very extensive areas of cultivated land… a harsh
     series of forest laws'')'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: zoom-in
+  motion: drift-up
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
 - template: viral_podcast
   act: 6
   say: Forest law was so unpopular that, in 1217, the crown issued a Charter of the Forest to limit it.
@@ -1131,10 +1177,10 @@ slides:
   text: Charter of the Forest, *1217*
   source: 'Wikipedia: Charter of the Forest (1217; reissued 1225); BBC (''Forest law was extremely unpopular'')'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: pan-right
+  motion: zoom-out
   shot:
-    from: *id005
-    to: *id006
+    from: *id003
+    to: *id004
 - template: parallax_photo
   act: 6
   say: And around King John's time, a new kind of hero appears. The outlaw who fights back.
@@ -1143,7 +1189,7 @@ slides:
   chapter_title: PART 5 · WHY THE NAME WON
   image: b087-kingjohntomb.jpg
   title: The outlaw *fights back*
-  move: pan
+  move: pull
   cine_slam:
   - word: back
     text: BACK.
@@ -1155,10 +1201,10 @@ slides:
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011) ('Two other key outlaws, Fulk fitzWarin and Eustace the Monk, were historical
     figures')
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: zoom-out
+  motion: zoom-in
   shot:
-    from: *id001
-    to: *id002
+    from: *id007
+    to: *id008
 - template: viral_podcast
   act: 6
   say: Eustace disguises himself as a potter. So does Robin, in Robin Hood and the Potter.
@@ -1167,10 +1213,10 @@ slides:
   source: 'Ibeji, ''Robin Hood and his Historical Context'', BBC History (2011) (''Eustace, like Robin, disguises himself as a potter''); Wikipedia: Robin
     Hood and the Potter'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: pan-left
+  motion: pan-right
   shot:
-    from: *id003
-    to: *id004
+    from: *id001
+    to: *id002
 - template: parallax_photo
   act: 6
   say: Fulk lures the king into the forest and makes him dine with the outlaws. Robin does the same to a sheriff.
@@ -1179,7 +1225,7 @@ slides:
   chapter_title: PART 5 · WHY THE NAME WON
   image: b090-whittington.jpg
   title: Dinner with the *outlaws*
-  move: pull
+  move: push
   cine_slam:
   - word: outlaws
     text: OUTLAWS.
@@ -1197,7 +1243,19 @@ slides:
   text: Robin Hood over *Mass*
   source: 'Wikipedia: Robin Hood (Dives and Pauper, 1405–1410)'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: pan-right
+  motion: zoom-out
+  shot:
+    from: *id005
+    to: *id006
+- template: viral_podcast
+  act: 6
+  say: Even Bower, who called him a murderer, tells a story where Robin refuses to run from his enemies while hearing Mass, and wins.
+  photo: b095-yorkchoir2b.jpg
+  text: He stayed for *Mass*
+  source: 'Wikipedia: Robin Hood (''Bower goes on to relate an anecdote about Robin Hood in which he refuses to flee from his enemies while hearing Mass…
+    gains a surprise victory'')'
+  chapter_title: PART 5 · WHY THE NAME WON
+  motion: pan-left
   shot:
     from: *id007
     to: *id008
@@ -1218,7 +1276,7 @@ slides:
   text: Robin Hood *games*
   source: 'Wikipedia: Robin Hood (''The first record of a Robin Hood game was in 1426 in Exeter''); Wikipedia: Maid Marian'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: drift-up
+  motion: zoom-in
   shot:
     from: *id001
     to: *id002
@@ -1232,7 +1290,7 @@ slides:
   text: A *costume*
   source: 'Wikipedia: Robin Hood (Robin Hood games in May Day festivities)'
   chapter_title: PART 5 · WHY THE NAME WON
-  motion: zoom-out
+  motion: pan-right
   shot:
     from: *id003
     to: *id004
@@ -1243,7 +1301,7 @@ slides:
   chapter_title: PART 5 · WHY THE NAME WON
   image: b096-robinlj1921.jpg
   title: The Gest's *last* line
-  move: push
+  move: rise
 - template: quote_highlight
   act: 6
   say: For he was a good outlaw, and did poor men much good.
@@ -1284,12 +1342,11 @@ slides:
   retention: payoff
   writer_note: 'ON CAMERA. Calm, firm. Pause after ''verdict''; three short beats: name, hero, man.'
   chapter_title: PART 6 · THE VERDICT
-- template: kinetic_text
+- template: kinetic_words
   act: 7
-  say: The name came first. By 1262, Robin Hood already meant outlaw, all over England.
+  say: The name came first. By 1262, it already meant outlaw.
   image: b050-tna.jpg
   text: 'The name: *before 1262*'
-  align: start
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011)
   chapter_title: PART 6 · THE VERDICT
 - template: kinetic_text
@@ -1313,7 +1370,7 @@ slides:
   chapter_title: PART 6 · THE VERDICT
 - template: checklist_reveal
   act: 7
-  say: The crusading king, 1521. The earl, 1598. The Saxon, 1819. The green tights, 1938.
+  say: The crusading king, 1521. The earl, 1598. The Saxon, 1819. The film, 1938.
   title: Four layers, four centuries
   items:
   - text: King Richard · 1521
@@ -1322,8 +1379,8 @@ slides:
     at: earl
   - text: The Saxon · 1819
     at: Saxon
-  - text: The tights · 1938
-    at: tights
+  - text: The film · 1938
+    at: film
   image: b104-fairbanksphotoplay.jpg
   chapter_title: PART 6 · THE VERDICT
 - template: host_cam
@@ -1360,13 +1417,13 @@ slides:
   chapter_title: PART 6 · THE VERDICT
 - template: viral_podcast
   act: 7
-  say: Remember William, son of Robert the smith? He never became a legend. But a clerk in 1262 thought he deserved the name.
+  say: Remember William, son of Robert the smith? He never became a legend. But a clerk in 1262 gave him the name.
   photo: b001-pipe1194.jpg
   text: William *Robehod*
   retention: callback
   source: Ibeji, 'Robin Hood and his Historical Context', BBC History (2011)
   chapter_title: PART 6 · THE VERDICT
-  motion: zoom-in
+  motion: zoom-out
   shot:
     from: *id007
     to: *id008
@@ -1376,7 +1433,7 @@ slides:
   photo: b024-majoroak.jpg
   text: The man who *ran*
   chapter_title: PART 6 · THE VERDICT
-  motion: pan-right
+  motion: pan-left
   shot:
     from: *id001
     to: *id002
