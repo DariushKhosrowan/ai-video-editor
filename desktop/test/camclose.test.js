@@ -3,7 +3,7 @@
 // and exactly the previous window state back afterwards.
 const test = require("node:test");
 const assert = require("node:assert");
-const { CamClose } = require("../lib/camclose");
+const { CamClose, prewarmPrompterModel } = require("../lib/camclose");
 
 function fakeWin(s = {}) {
   const st = Object.assign({ full: false, menu: true, autoHide: false, destroyed: false }, s), calls = [];
@@ -62,4 +62,16 @@ test("main.js wires it (IPC + reload restore) and preload exposes camClose", () 
   assert.match(main, /ipcMain\.handle\("kd:camclose"/);
   assert.match(main, /camClose\.apply\(mainWin, false\)/);
   assert.match(pre, /camClose: \(on, opts\) => ipcRenderer\.invoke\("kd:camclose"/);
+});
+
+test("prompter model prewarm: POSTs the install route once, never throws, can be switched off", async () => {
+  const calls = [];
+  const f = async (url, init) => { calls.push([url, init.method]); return { json: async () => ({ lang: "en", state: "downloading", progress: 3 }) }; };
+  const r = await prewarmPrompterModel("http://127.0.0.1:9", { fetch: f, env: {} });
+  assert.deepStrictEqual(calls, [["http://127.0.0.1:9/live/asr/model/install", "POST"]]);
+  assert.strictEqual(r.ok, true); assert.strictEqual(r.state, "downloading");
+  assert.deepStrictEqual(await prewarmPrompterModel("http://x", { fetch: f, env: { KHORDEGIR_ASR_NO_AUTOINSTALL: "1" } }), { ok: false, skipped: true });
+  assert.deepStrictEqual(await prewarmPrompterModel("http://x", { fetch: f, env: {}, enabled: false }), { ok: false, skipped: true });
+  const bad = await prewarmPrompterModel("http://x", { fetch: async () => { throw new Error("refused"); }, env: {} });
+  assert.strictEqual(bad.ok, false); assert.strictEqual(calls.length, 1);
 });
