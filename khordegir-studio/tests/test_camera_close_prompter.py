@@ -626,3 +626,31 @@ def test_v2_mic_meter_word_glow_and_stall_resync_chip(tmp_path, fake_vosk):
             b.close()
     finally:
         srv.shutdown()
+
+
+@needs_pw
+def test_v2_mic_picker_defaults_to_the_recording_input(tmp_path, no_engine):
+    """v2 P7: the prompter listens on the same input as the recording by default; ⚙ → Mic lists the inputs and a pick
+    is saved and used (the engine restarts on it)."""
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().on && KhCamClose.state().mode === 'pace'", 15000)
+            st = _st(pg)
+            assert st["micPick"] == "" and st["micUsed"] in ("recording", "recording-device", "default")
+            pg.click("#ccMore")
+            _until(pg, "document.querySelectorAll('#ccMic option').length >= 2", 5000)
+            opts = pg.evaluate("[...document.querySelectorAll('#ccMic option')].map(o => o.value)")
+            assert opts[0] == "" and pg.input_value("#ccMic") == ""
+            pg.select_option("#ccMic", opts[1])
+            _until(pg, "KhCamClose.state().micUsed === 'picked' && KhCamClose.state().mode === 'pace'", 10000)
+            assert pg.evaluate("studio.prefs().ccMic") == opts[1]
+            assert _st(pg)["micTrack"] in (opts[1], "")        # fake device: the track reports the picked id when it can
+            pg.select_option("#ccMic", "")
+            _until(pg, "KhCamClose.state().micUsed !== 'picked' && KhCamClose.state().mode === 'pace'", 10000)
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
