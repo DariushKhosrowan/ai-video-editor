@@ -1820,6 +1820,8 @@
   }
 
   window.studio.record = () => toggleRecord();
+  // the take crops this tab to #stageBox (Region/Element Capture): then its on-screen size IS the recording — never shrink it
+  window.studio.stageCaptured = () => { try { return !nativeRec() && recSource() === "tab"; } catch (_) { return true; } };
   window.studio.isRecording = () => !!rec && rec.mr.state === "recording";
   function toggleRecord() {
     if (window.studio.countingDown) { window.studio.cancelCountdown = true; if (window.studio.stopPreroll) window.studio.stopPreroll(); return; }

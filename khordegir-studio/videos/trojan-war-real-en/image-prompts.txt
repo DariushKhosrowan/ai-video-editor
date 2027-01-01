@@ -1,0 +1,15 @@
+b011-aicourt.jpg: Cinematic still, 16:9 wide. An empty dark wood-panelled courtroom, a single spotlight on an evidence table holding a corroded bronze arrowhead, a small clay tablet and an old leather-bound book. No people, no faces, no text. Symbolic.
+
+b023-aitrench.jpg: Cinematic still, 16:9 wide. A deep archaeological excavation trench cut into a grassy hill at dusk, layered earth walls with visible strata of ancient stone foundations, an oil lantern and a shovel at the bottom. No people, no faces, no text. Symbolic.
+
+b043-aifire.jpg: Cinematic still, 16:9 wide. A Bronze Age hilltop citadel with sloping stone walls burning at night, seen from far across a plain, embers in the air. No people, no figures, no text. Symbolic reconstruction.
+
+b055-aiarchive.jpg: Cinematic still, 16:9 wide. Rows of cuneiform clay tablets stacked on wooden shelves in a dim ancient archive room, a single oil lamp. No people, no legible text. Symbolic.
+
+b070-aiscales.jpg: Cinematic still, 16:9 wide. A brass balance scale on a dark wooden table: a small cuneiform clay tablet on one pan, a rolled papyrus scroll on the other; candlelight left, cool blue light right. No people, no text. Symbolic.
+
+b083-aiships.jpg: Cinematic still, 16:9 wide. A fleet of dozens of Bronze Age wooden galleys with square sails approaching a coastline at dawn, seen from far away, mist, golden light. No visible people, no text. Symbolic.
+
+b010-aihorse.jpg: Cinematic still, 16:9 wide. The giant shadow of a wooden horse cast across an ancient stone city wall at night by torchlight, only the shadow visible, smoke. No people, no faces, no text. Symbolic.
+
+b091-ailyre.jpg: Cinematic still, 16:9 wide. A simple ancient Greek wooden lyre resting on a stone bench beside a glowing hearth fire in a dark room, evoking oral storytelling. No people, no hands, no text. Symbolic.

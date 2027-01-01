@@ -6,12 +6,14 @@
 report in the desktop app is filed automatically as a GitHub issue by `desktop/lib/crashreport.js`, one issue per
 distinct bug; repeats add a comment. This file mirrors the open ones and is refreshed whenever an issue changes.
 
-_Updated 2027-01-01T16:59:09Z · 6 open · 1 fixed in the last 30 days_
+_Updated 2027-01-01T20:46:20Z · 8 open · 1 fixed in the last 30 days_
 
 ## Open (unfixed)
 
 | Issue | Bug | Kind | First seen | Last seen | Reports |
 |---|---|---|---|---|---|
+| [#107](https://github.com/DariushKhosrowan/ai-video-editor/issues/107) | studio-server-error: Traceback (most recent call last): | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
+| [#106](https://github.com/DariushKhosrowan/ai-video-editor/issues/106) | studio-server-error: job studio-a154554ab263 (Finish → MP4) failed: see its log | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#104](https://github.com/DariushKhosrowan/ai-video-editor/issues/104) | studio-server-error: page (/live/export): | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#103](https://github.com/DariushKhosrowan/ai-video-editor/issues/103) | page-error: ✗ Export could not start: ValueError: this episode is already on YouTube (https://youtu.be/wQeDS3ssZUY) — untick “Upload + schedule” or tick “upload a | `page-error` | 2027-01-01 | 2027-01-01 | 1 |
 | [#100](https://github.com/DariushKhosrowan/ai-video-editor/issues/100) | studio-server-error: /live/export → HTTP 400: this episode is already on YouTube (https://youtu.be/wQeDS3ssZUY) — untick “Upload + schedule” or tick “upload a second copy” | `studio-server-error` | 2027-01-01 | 2027-01-01 | 1 |
