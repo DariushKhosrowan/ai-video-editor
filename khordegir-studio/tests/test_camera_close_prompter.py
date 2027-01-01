@@ -592,3 +592,37 @@ def test_v2_slide_preview_is_a_corner_thumbnail_while_recording(tmp_path, no_eng
             b.close()
     finally:
         srv.shutdown()
+
+
+@needs_pw
+def test_v2_mic_meter_word_glow_and_stall_resync_chip(tmp_path, fake_vosk):
+    """v2 P6/P9: a live mic level meter on the strip; words the recogniser matches glow briefly; when he speaks and the
+    recogniser matches nothing for 2 s the chip says "Recogniser stalled — resyncing", and 3 consecutive script words
+    anywhere in the beat (even beyond the matcher's window) re-place the prompter and clear the chip."""
+    _FakeModel.script = []                     # the recogniser hears nothing at all
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base)
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
+            assert pg.is_visible("#ccMeter")
+            time.sleep(1.6)                    # the pacer's noise floor calibrates on the quiet room first
+            # he talks (loud frames 50×/s) and nothing is recognised → stalled chip within ~2 s
+            pg.evaluate("window._talk = setInterval(() => KhCamClose._frame(-8, 0.02), 20)")
+            _until(pg, "KhCamClose.state().meter > 60", 3000)
+            _until(pg, "KhCamClose.state().stalled && KhCamClose.state().status.startsWith('Recogniser stalled')", 6000)
+            assert pg.get_attribute("#ccStatus", "class") == "warn"
+            # a run of consecutive script words far ahead → re-placed (window or resyncStep — the beyond-window case is in
+            # test_prompter_flow_v2.py), glow, chip back to Listening
+            pg.evaluate("KhCamClose._hear(['nobody','knew','the','real','reason'], [])")
+            st = _st(pg)
+            assert st["asrPos"] >= 24 and st["stats"]["moves"] + st["stats"].get("resyncs", 0) >= 1 and not st["stalled"]
+            assert st["status"] == "Listening ●" and st["heard"] >= 3
+            time.sleep(1.0)
+            assert _st(pg)["heard"] == 0            # the glow is brief
+            pg.evaluate("clearInterval(window._talk)")
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
