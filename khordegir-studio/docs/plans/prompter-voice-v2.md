@@ -1,0 +1,127 @@
+# Plan: camera-close prompter v2 — centred, reverse flow, reliable voice follow, auto slide advance
+
+Branch: `feat/prompter-voice-v2` (from origin/master 9ea2744). Base feature: camera-close prompter merged in 30ba0e3,
+Pro camera default since b7a4602. Existing doc: `docs/camera-close-prompter.md`.
+
+**Resume rule:** this file is the source of truth. Anyone can resume from origin alone: read the checklist, pick the
+first unchecked item, commit + push after every small change, tick the box here in the same commit.
+
+## Owner feedback (verbatim gist)
+
+1. "Make it always go to the centre of the screen horizontally."
+2. "An option that anytime it's on, the prompter scrolls the prompts based on my voice and even changes the slide at
+   the appropriate time. It must detect my speech."
+3. Spoken words/sentences must NOT disappear (he may still be on them). **Reverse flow**: the current line sits at the
+   TOP, nearest the lens, with the upcoming words on it; lines already spoken move DOWN below it (3–5 past lines,
+   dimmed by age, still readable, never removed instantly). Matcher must tolerate going back to a past line.
+   Reverse flow is the default; the old layout stays as an option.
+4. While recording, the slide/screen preview is low priority: shrink it to a minimal thumbnail in a corner so the
+   prompter gets the space.
+
+## Requirements
+
+### R1 Centring (every surface)
+- Strip always horizontally centred under the camera: `left:50%; transform:translateX(-50%)` (or
+  `margin-inline:auto`), default width 50 % of the screen (setting range 30–100 %), text `text-align:center` for both
+  LTR and RTL.
+- Width setting kept, but it can only change width, never offset. Remove/ignore any saved left/offset value.
+- Applies in /studio, desktop app, editor recording window, phone /prompter page.
+
+### R2 Every recording surface, one shared module
+- Surfaces: `live_ui` /studio (camera-close.js), desktop app (desktop/lib/camclose.js = window chrome only),
+  editor recording window (`khordegir/editor/recording-studio-ui.js`, currently its own "Big Active Teleprompter"),
+  phone /prompter (`live_ui/prompter.html`), OBS console prompter (`obs_console/prompter.js`) if it records.
+- One module: `live_ui/camera-close.js` exported as a mountable component
+  (`mountCameraClosePrompter(host, {getScript, onNextBeat, micDeviceId, ...})`); pure logic in
+  `live_ui/prompter-align.js` (+ new `prompter-flow.js` for layout/auto-advance pure functions). Other surfaces import
+  it (served by the same server route) — no copies.
+
+### R3 Voice follow toggle
+- One clear "🎙 Voice follow" toggle, ON by default, saved in settings (localStorage + server settings).
+- While on: scroll by recognised words AND auto-advance to the next slide/beat when the final words of the beat have
+  been spoken: grace 0.6 s (range 0.4–0.8 s) after the final matched word or a detected pause; never mid-sentence
+  (requires ≥ ~85 % of the beat's last sentence matched incl. last 2 content words); manual Next still works.
+- Auto-advance ON by default whenever Voice follow is on (sub-toggle "Auto next slide", saved).
+
+### R4 Reliable speech detection
+- Model auto-install on first use / app start: server endpoint `POST /live/asr/model/install` (background, reuses
+  `prompter-model --install` logic) + `GET /live/asr/model/status` with progress %; the desktop app triggers it at
+  start. Offline after that. Lang picked from script (en / fa; both if mixed).
+- No silent fallback: status chip on the strip: "Listening ●", "Model downloading 40%", "Mic not found",
+  "Fallback: voice level", "Recogniser stalled — resyncing".
+- Live mic level meter + highlight of recognised words (spoken = bright/underlined briefly, current word accent).
+- Mic picker: defaults to the same input device as the recording (`deviceId` from the recorder); selectable in ⚙.
+- Persian + English scripts (RTL rendering, fa normalisation: ي→ی, ك→ک, ZWNJ, diacritics, Persian/Arabic digits).
+- Latency target ≤300 ms speech→scroll: 100 ms worklet chunks, partial results used for scroll, measure and log
+  p50/p95 in ⚙ debug.
+- Stall: if no recogniser result for 2 s while voice level says speaking → chip "resyncing", pace-based drift capped,
+  re-sync on next matched phrase (≥3 consecutive words) anywhere in ±2 beats.
+- Recogniser audio never goes into the take (separate muted audio graph; recorder path untouched) — test asserts it.
+
+### R5 Reverse-flow layout (default)
+- Current line at the TOP of the strip (nearest lens) with upcoming words; spoken lines stack BELOW it, newest first,
+  3–5 past lines (default 4), opacity by age (1.0 → 0.75 → 0.6 → 0.5 → 0.4), still readable; lines leave only when
+  pushed past the limit, with a fade (no instant removal).
+- Re-read: if matcher jumps back to a past line, that line becomes current again (moves to top), the rest re-stack.
+- Option "Layout: Reverse flow (default) / Classic scroll" in ⚙, saved.
+
+### R6 Minimal slide/screen preview while recording
+- During a take, the slide/screen preview shrinks to a small corner thumbnail (~160 px wide, bottom-left, click to
+  enlarge temporarily) in every surface; restored when the take stops.
+
+## Checklist
+
+- [x] P0 Plan written and pushed (this file)
+- [ ] P1 Worktree `/workspace/work/wt-prompter2` (sparse checkout: khordegir-studio/khordegir, tests, docs, desktop)
+- [ ] P2 Pure functions in `live_ui/prompter-flow.js`: `reverseFlowLines(lines, cur, keep)`, `shouldAutoAdvance(state)`,
+      `centredStripStyle(widthPct)`; node tests
+- [ ] P3 Centring in camera-close.js (CSS + width setting clamps, drop offsets)
+- [ ] P4 Reverse-flow layout + Classic option in camera-close.js
+- [ ] P5 Voice follow toggle (default on, saved) + auto-advance wiring (default on) + manual Next intact
+- [ ] P6 Status chip + mic meter + recognised-word highlight
+- [ ] P7 Mic picker (same device as recording)
+- [ ] P8 Model auto-install endpoints + progress (prompter_asr.py / server) + desktop start trigger
+- [ ] P9 fa normalisation in matcher; stall re-sync
+- [ ] P10 Share module into recording-studio-ui.js (editor window) and phone /prompter
+- [ ] P11 Minimal slide preview thumbnail while recording (all surfaces)
+- [ ] P12 Tests (below) green; latency/CPU measured
+- [ ] P13 Docs (`docs/camera-close-prompter.md`), Help shortcuts, HANDOFF.md updated
+- [ ] P14 Merge latest origin/master in, merge --no-ff to master, push
+
+## File map
+
+| File | Change |
+|---|---|
+| `khordegir-studio/khordegir/live_ui/camera-close.js` | centred strip, reverse flow, voice toggle, chip, meter, mic picker, mount API |
+| `khordegir-studio/khordegir/live_ui/prompter-align.js` | fa normalisation, re-read tolerance, stall re-sync |
+| `khordegir-studio/khordegir/live_ui/prompter-flow.js` (new) | pure layout + auto-advance functions |
+| `khordegir-studio/khordegir/live_ui/prompter-mic-worklet.js` | 100 ms chunks, level for meter |
+| `khordegir-studio/khordegir/prompter_asr.py` | partials, model status/install endpoints, progress |
+| `khordegir-studio/khordegir/editor/recording-studio-ui.js` | mount shared prompter; thumbnail preview while recording |
+| `khordegir-studio/khordegir/live_ui/prompter.html` | phone page mounts shared prompter |
+| `desktop/lib/camclose.js` | trigger model install at app start |
+| `khordegir-studio/docs/camera-close-prompter.md`, Help shortcuts, `HANDOFF.md` | docs |
+
+## Tests
+
+- Pure (node, via pytest wrapper): end of beat detected → advance after grace; no advance on ad-lib pause mid-beat;
+  re-read goes back (line returns to top in reverse flow); skip ahead; reverse-flow keeps 3–5 past lines dimmed by age,
+  none removed instantly; fa normalisation.
+- Browser (playwright): strip centred (|centre − viewport centre| ≤ 2 px) at widths 40/50/100 % in /studio, editor
+  recording window, phone /prompter; reverse flow default DOM order; classic option; slide preview becomes thumbnail
+  while recording.
+- Status chip states (model missing → "Fallback: voice level", downloading %, mic not found, listening).
+- Fallback test (no model → voice pace, chip visible, not silent).
+- Recogniser audio not routed to the take.
+- Suites: `tests/test_camera_close_prompter.py`, `tests/test_prompter_above_stage.py`, new `tests/test_prompter_voice_v2.py`.
+  Run in < 2-min chunks, `--basetemp /tmp/pv2-*`. Known pre-existing failures: test_live_cutout_still_subject_does_not_flicker,
+  test_upload_only_mode timing, test_export_errors_visible.
+
+## Merge
+
+`git merge --no-ff feat/prompter-voice-v2 -m "Merge feat/prompter-voice-v2: centred prompter with reliable voice follow and auto slide advance"`
+
+## Progress log
+
+- 2027-01-01: plan written (P0). Git on /workspace JuiceFS is very slow (ls-tree / status take > 1 min); use plumbing
+  (temp index + commit-tree) or a sparse worktree.
