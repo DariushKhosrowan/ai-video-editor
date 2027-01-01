@@ -330,7 +330,8 @@ def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
               return { strip: r('ccStrip'), stage: r('stageBox'), ctl: r('controls'), menu: getComputedStyle(document.getElementById('menubar')).display,
                        prompter: getComputedStyle(document.getElementById('prompterArea')).display, vw: innerWidth, vh: innerHeight }; })()""")
             assert geo["menu"] == "none" and geo["prompter"] == "none"           # no top chrome, the old prompter is gone
-            assert geo["strip"]["top"] == 0 and geo["strip"]["width"] == geo["vw"]  # on the very top edge, full width
+            assert geo["strip"]["top"] == 0 and abs(geo["strip"]["width"] - geo["vw"] / 2) < 2  # top edge, v2 default 50 % wide
+            assert abs(geo["strip"]["left"] + geo["strip"]["width"] / 2 - geo["vw"] / 2) <= 2      # always centred
             assert 100 < geo["strip"]["height"] < 200                             # 3 lines of 40 px
             assert geo["stage"]["top"] >= geo["strip"]["bottom"] - 1              # the stage is never under the strip
             assert geo["ctl"]["right"] > geo["vw"] - 30 and geo["ctl"]["bottom"] > geo["vh"] - 30 and geo["ctl"]["width"] < 600  # a pill, bottom-right
@@ -358,7 +359,7 @@ def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
             pg.mouse.move(700, 60); pg.mouse.wheel(0, 120); _until(pg, "KhCamClose.state().line === 1")
             # → still changes the beat; the strip follows it, back to its first line
             pg.keyboard.press("ArrowRight"); _until(pg, "studio.beat === 2 && KhCamClose.state().beat === 2")
-            assert _st(pg)["pos"] < 1 and "letters tell" in pg.inner_text("#ccText")
+            assert _st(pg)["pos"] < 1 and "letters tell" in pg.text_content("#ccText")
             # V: voice follow (none here) → pace → manual → …
             pg.keyboard.press("v"); _until(pg, "KhCamClose.state().mode === 'manual'")
             pg.keyboard.press("v"); _until(pg, "KhCamClose.state().mode !== 'manual' && KhCamClose.state().mode !== 'starting'")
@@ -477,6 +478,48 @@ def test_on_by_itself_for_a_take_and_off_after(tmp_path, no_engine):
             pg.keyboard.press("r"); _until(pg, "!!studio.rec", 20000)
             assert not _st(pg)["on"]
             pg.keyboard.press("r"); _until(pg, "window.studio.saved >= 2", 30000)
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
+
+
+@needs_pw
+def test_v2_reverse_flow_current_line_on_top_past_lines_below(tmp_path, no_engine):
+    """v2 default layout: the current line is the top block (nearest the lens), spoken lines stack below it newest first,
+    dimmed by age down to 40 %, never removed instantly; a re-read brings a line back to the top; Classic still works."""
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base, init={"ccLines": 5, "ccFs": 24, "ccWidth": 30, "ccV2": 1})
+            pg.keyboard.press("c")
+            _until(pg, "KhCamClose.state().on && KhCamClose.state().mode !== 'starting'")
+            st = _st(pg)
+            assert st["layout"] == "reverse" and st["lines"] >= 6
+            assert pg.evaluate("document.body.classList.contains('cc-rev')")
+            assert [r["i"] for r in st["flow"]] == [0] and not st["flow"][0]["past"]
+            for _ in range(5):
+                pg.keyboard.press("ArrowDown")
+            _until(pg, "KhCamClose.state().line === 5")
+            fl = _st(pg)["flow"]
+            assert [r["i"] for r in fl] == [5, 4, 3, 2, 1]                      # current on top, then newest past first
+            ops = [r["opacity"] for r in fl]
+            assert ops[0] == 1 and ops == sorted(ops, reverse=True) and min(ops) >= 0.4
+            # on screen: the current block is the top one, the past ones below it
+            time.sleep(0.6)                                                        # let the .45 s fade / height transition settle
+            tops = pg.evaluate("""(() => { const bs = [...document.querySelectorAll('#ccFlow .ccl.show')];
+              return bs.map(b => ({ top: b.getBoundingClientRect().top, past: b.classList.contains('past') })); })()""")
+            cur_top = [t["top"] for t in tops if not t["past"]][0]
+            assert all(t["top"] > cur_top for t in tops if t["past"])
+            # line 0 was pushed past the 4-line limit: it fades out (opacity transition), it is not yanked from the DOM
+            assert pg.evaluate("document.querySelectorAll('#ccFlow .ccl')[0].isConnected")
+            # re-read: one line back → line 4 is current (top) again
+            pg.keyboard.press("ArrowUp"); _until(pg, "KhCamClose.state().line === 4")
+            assert [r["i"] for r in _st(pg)["flow"]] == [4, 3, 2, 1, 0]
+            # Classic scroll option
+            pg.evaluate("(() => { const e = document.getElementById('ccY'); e.value = 'classic'; e.dispatchEvent(new Event('change')); })()")
+            assert _st(pg)["layout"] == "classic" and not pg.evaluate("document.body.classList.contains('cc-rev')")
+            assert pg.evaluate("studio.prefs().ccLayout") == "classic"
             assert not errs, errs
             b.close()
     finally:
