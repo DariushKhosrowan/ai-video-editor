@@ -486,6 +486,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             seen_imgs.add(ref)
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
+        # host_cam (docs/host-cam.md): the host's own camera clip must exist next to the video
+        if isinstance(slide, dict) and isinstance(slide.get("clip"), str) and slide["clip"].strip():
+            from .project import resolve_asset_path
+            if resolve_asset_path(vdir, slide["clip"], kind="file") is None:
+                issues.append((idx, "ERROR", f"missing camera clip '{slide['clip']}' — put the host's recorded clip in the video "
+                                             "folder (e.g. cam/hook.mp4; docs/host-cam.md)"))
 
     issues.extend(focus_issues(vdir, slides))
     if doc.get("style"):

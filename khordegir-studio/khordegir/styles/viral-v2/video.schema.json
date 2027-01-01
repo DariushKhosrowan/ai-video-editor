@@ -67,6 +67,7 @@
        "fact_check",
        "group_chat",
        "hook_title",
+       "host_cam",
        "image_text",
        "kinetic_text",
        "kinetic_words",
@@ -146,6 +147,8 @@
        "endscreen",
        "evidence-doc",
        "evidence-split",
+       "face-cam",
+       "facecam",
        "fact-check",
        "glossary",
        "group-chat",
@@ -154,6 +157,7 @@
        "history_track",
        "hook-title",
        "horizontal-bars",
+       "host-cam",
        "image-text",
        "impact-card",
        "ken_burns",
@@ -225,6 +229,7 @@
        "subscribe-nudge",
        "subscribe_reminder",
        "table_of_contents",
+       "talking_head",
        "thesis-card",
        "three-cards",
        "timeline-track",
@@ -244,6 +249,7 @@
        "vs",
        "vs-card",
        "waffle",
+       "webcam",
        "word_by_word",
        "wrong_right",
        "you_are_here",
@@ -1432,6 +1438,93 @@
           "number",
           "string"
          ]
+        }
+       }
+      }
+     },
+     {
+      "if": {
+       "properties": {
+        "template": {
+         "enum": [
+          "host_cam",
+          "host-cam",
+          "facecam",
+          "face-cam",
+          "talking_head",
+          "webcam"
+         ]
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "clip"
+       ],
+       "properties": {
+        "clip": {
+         "description": "Camera clip (mp4 / webm / mov, relative to the video folder, e.g. cam/hook.mp4)"
+        },
+        "mode": {
+         "enum": [
+          "fullframe",
+          "pip",
+          "split"
+         ],
+         "description": "Mode"
+        },
+        "position": {
+         "enum": [
+          "auto",
+          "bottom-right",
+          "bottom-left",
+          "top-right",
+          "top-left",
+          "left",
+          "right"
+         ],
+         "description": "Position (pip: bottom-right, bottom-left, top-right, top-left · split: left, right = the host's side)"
+        },
+        "size": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0.15,
+         "maximum": 0.7,
+         "description": "Size (pip: width as a fraction of the frame, 0.15–0.5 · split: the host's share, 0.3–0.7)"
+        },
+        "start": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "description": "Clip start (seconds into the clip where this beat begins)"
+        },
+        "end": {
+         "type": [
+          "number",
+          "string"
+         ],
+         "minimum": 0,
+         "description": "Clip end (seconds; the clip holds its frame after this, 0 = play to the end)"
+        },
+        "crop": {
+         "description": "Crop: x, y (focus in %, where the face is) and zoom (1 = none, 1.4 = tighter), e.g. {x: 50, y: 40, zoom: 1.2}"
+        },
+        "mirror": {
+         "type": "boolean",
+         "description": "Mirror the clip horizontally"
+        },
+        "photo": {
+         "description": "Evidence picture (pip: behind the host · split: the other half)"
+        },
+        "caption": {
+         "description": "Evidence caption (split / pip, short)"
+        },
+        "name_tag": {
+         "description": "Name tag on the host box (first name only, e.g. Dariush; empty = none)"
         }
        }
       }

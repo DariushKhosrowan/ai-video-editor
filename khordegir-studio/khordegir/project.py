@@ -414,6 +414,11 @@ def load_project(
                 resolved = resolve_asset_path(pdir, item["video"], kind="file")
                 if resolved is not None:
                     item["_video_path"] = str(resolved)
+        # host_cam (templates/host_cam): the host's own recorded camera clip → `_clip_path` (render.py turns it into a file URI)
+        if isinstance(s.get("clip"), str) and s["clip"].strip():
+            resolved = resolve_asset_path(pdir, s["clip"], kind="file")
+            if resolved is not None:
+                s["_clip_path"] = str(resolved)
         for list_key in ("events", "cards", "panels", "chapters", "videos", "items"):
             items = s.get(list_key)
             if isinstance(items, list):

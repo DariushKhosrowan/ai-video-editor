@@ -1,0 +1,36 @@
+# host_cam demo — the host on camera from his own recorded clip, in all three modes (docs/host-cam.md).
+# Lint / preview:  python3 -m khordegir lint examples/host-cam-demo
+#                  python3 -m khordegir stills examples/host-cam-demo
+# cam/demo-host.webm is a synthetic stand-in (a shape, not a person); replace it with your own camera clip.
+title: "Host cam demo: fullframe, pip and split"
+style: viral-v2
+theme: asho-history          # alias of mazda-media (the Asho History brand)
+slides:
+  - template: host_cam       # 1 · the hook + sign-on, full-frame talking head
+    layout: SLIDE
+    clip: cam/demo-host.webm
+    mode: fullframe
+    crop: {x: 50, y: 40, zoom: 1.15}
+    name_tag: Dariush
+    say: "One clay cylinder. Two countries. One argument. I'm Dariush, and this is Asho History."
+  - template: host_cam       # 2 · the host in the corner over the evidence
+    layout: SLIDE
+    clip: cam/demo-host.webm
+    mode: pip
+    position: bottom-right
+    size: 0.3
+    start: 2.5
+    photo: /assets/archive-newspaper.jpg
+    say: "Here is what the newspapers said in 1879, when the cylinder came out of the ground."
+  - template: host_cam       # 3 · host vs evidence, split screen, verdict to camera
+    layout: SLIDE
+    clip: cam/demo-host.webm
+    mode: split
+    position: left
+    size: 0.45
+    start: 5
+    end: 7.5
+    photo: /assets/archive-newspaper.jpg
+    caption: "The Cyrus Cylinder, 539 BC"
+    name_tag: Dariush
+    say: "So, liberator or conqueror? Tell me which side you're on."
