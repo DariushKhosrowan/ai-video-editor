@@ -86,7 +86,7 @@ youtube:
 
     5:31 The case for a conspiracy
 
-    8:47 The sound and the files
+    8:46 The sound and the files
 
     11:47 The verdict
 
@@ -141,7 +141,7 @@ youtube:
   - 0:38 Dallas, 12:30
   - 2:28 The case for one gunman
   - 5:31 The case for a conspiracy
-  - 8:47 The sound and the files
+  - 8:46 The sound and the files
   - 11:47 The verdict
   tags:
   - jfk assassination
@@ -1225,7 +1225,7 @@ slides:
       z: 1.18
 - template: parallax_photo
   act: 4
-  say: And Jack Ruby? A nightclub owner who knew dozens of Dallas policemen, and who, the House committee found, had contacts with organized-crime figures.
+  say: And Jack Ruby? A nightclub owner who knew many Dallas policemen, and who, the House committee found, had contacts with organized-crime figures.
   source: HSCA final report (Ruby's associations with underworld figures)
   chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
   image: b029-ruby.jpg

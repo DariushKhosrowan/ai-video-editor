@@ -197,7 +197,7 @@ B = [
  vp(4, "Back in Dallas, an FBI agent who'd been checking on Oswald got an angry note from him. After the assassination, he destroyed it, on his boss's orders.",
     'ai_tornnote', "A note, *destroyed*", motion='pan-left', writer_note="AI reconstruction — symbolic.",
     source="Agent James Hosty; Gordon Shanklin (Wikipedia: Oswald)"),
- vp(4, "And Jack Ruby? A nightclub owner who knew dozens of Dallas policemen, and who, the House committee found, had contacts with organized-crime figures.",
+ vp(4, "And Jack Ruby? A nightclub owner who knew many Dallas policemen, and who, the House committee found, had contacts with organized-crime figures.",
     'ruby2', "Ruby's *contacts*", motion='zoom-in', source="HSCA final report (Ruby's associations with underworld figures)"),
  vp(4, "Ruby said he acted on impulse, to spare Jacqueline Kennedy a trial. He died in prison in 1967, before a retrial.",
     'wade', "Died before a *retrial*", motion='pan-right', source="Wikipedia: Jack Ruby (conviction overturned 1966; died 3 Jan 1967)"),
