@@ -181,7 +181,7 @@ body.camclose #ccBtns { display: inline-flex; }
     if (!cc.words.length) { cc.lines = []; return; }
     cc.tops = cc.words.map((el) => el.offsetTop);
     cc.lines = A.groupLines(cc.tops);
-    paint(true);
+    paint(true); kick();
   }
   // spoken-word index → display token index
   const tokOf = (pos) => { const T = cc.tok; if (!T || !T.spoken.length) return 0; return T.owner[clamp(Math.floor(pos), 0, T.spoken.length - 1)]; };
@@ -218,6 +218,9 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.scroll = A.smoothTo(cc.scroll, want, dt, 0.16);
     const box = $("ccText"); if (box) box.style.transform = `translateY(${-cc.scroll.toFixed(1)}px)`;
     paint(false);
+    // settled and nothing moves it by itself: no more frames until kick() (a word heard, a level frame, a key) — idle CPU ≈ 0
+    const manualRun = cc.running && !cc.paused && cc.mode === "manual";
+    if (cc.scroll === want && !manualRun) { cc.last = 0; return; }
     if (!document.hidden) cc.raf = requestAnimationFrame(loop);
     else setTimeout(() => { if (cc.on && !cc.raf) cc.raf = requestAnimationFrame(loop); }, 250);
   }
@@ -272,7 +275,7 @@ body.camclose #ccBtns { display: inline-flex; }
   function togglePause(force) {
     cc.paused = force === undefined ? !cc.paused : !!force;
     if (cc.pacer) cc.pacer.paused = cc.paused;
-    info();
+    info(); kick();
   }
   function cycleMode() {
     const i = MODES.indexOf(cc.mode);
