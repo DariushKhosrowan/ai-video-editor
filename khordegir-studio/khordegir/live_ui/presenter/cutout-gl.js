@@ -42,7 +42,7 @@
   float ss(float a, float b, float x) { return smoothstep(a, b, x); }`;
   const FS_KEY = HEAD + `
   uniform sampler2D u_cam, u_plate, u_mask; uniform vec2 u_px, u_mpx; uniform float u_chroma, u_shadow, u_soft, u_luma, u_trust;
-  uniform int u_hasMask, u_mirror; uniform float u_gate, u_auto;
+  uniform int u_hasMask, u_mirror; uniform float u_gate, u_auto; uniform sampler2D u_gmap;
   vec2 cn(vec3 c, float y) { return vec2((c.b - y) * 0.564, (c.r - y) * 0.713) / max(y, 0.06); }
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
@@ -66,7 +66,9 @@
       }
       float m0 = texture(u_mask, q).r;
       dil = max(dil, m0); ero = min(ero, m0);
-      float gate = mix(1.0, ss(0.04, 0.30, dil), u_gate); // off when the model misses most of what the key sees
+      // off where the model misses most of a region the key sees (regional: a chair beside him no longer switches it
+      // off for the whole frame — _stats → KhCutout.regionalGate → u_gmap, 32×18)
+      float gate = mix(1.0, ss(0.04, 0.30, dil), u_gate * texture(u_gmap, uv).r);
       float core = ss(0.92 - 0.40 * u_trust, 1.0 - 0.12 * u_trust, ero);
       float kg = key * gate;
       a = max(kg, core); fm = clamp(core - kg, 0.0, 1.0);
@@ -135,7 +137,7 @@
   uniform vec3 u_wb, u_lightColor, u_rimColor, u_bgColor, u_ambient, u_plateGain; uniform vec2 u_lightDir, u_shadowOff; uniform vec4 u_box;
   uniform float u_lightStrength, u_rim, u_wrap, u_shadow, u_grain, u_frame, u_opacity, u_gamma;
   uniform float u_extend, u_soften, u_falloff, u_ambientK, u_frameGrain, u_vignette;
-  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room, u_gfc; uniform float u_decon; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face; uniform vec4 u_faceOv; uniform sampler2D u_fmask; uniform float u_fLag;
+  uniform sampler2D u_coef, u_roomBg; uniform int u_ml, u_room, u_gfc; uniform float u_decon, u_hairRim; uniform float u_whole, u_edgeLo, u_edgeHi, u_bgDim, u_bgDesat, u_polish; uniform vec2 u_cpx; uniform vec3 u_face; uniform vec4 u_faceOv; uniform sampler2D u_fmask; uniform float u_fLag;
   float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233)) + u_frame * 0.618) * 43758.5453); }
   float vig(vec2 fc) { vec2 s = vec2(fc.x / u_out.x, 1.0 - fc.y / u_out.y);
     float d = length(vec2((s.x - 0.5) / 0.72, (s.y - 0.46) / 0.72 * (u_out.y / u_out.x) * 1.6));
@@ -300,6 +302,20 @@
       wgt = max(wgt, clamp((0.6 - a) / 0.5, 0.0, 1.0) * u_extend);
       c = mix(c, ci, clamp(wgt, 0.0, 1.0));
     }
+    // dark hair's faint LIGHTER rim (A17): the camera's own softness mixes the bright wall into the outermost hair
+    // pixels, and the person model calls them sure (alpha ≥ 0.6), so neither the un-mix (alpha < 0.985) nor the guard
+    // (soft tail only on the model's matte) touches them. A pixel that lies on the line from his colour just inside to
+    // the wall just outside — part of the way, and much darker inside than outside — is that mix: the wall part is
+    // taken out (t = how far along the line). A white cuff beside a dark wrist sits at the far end (t ≈ 1): untouched.
+    if (unmix && u_hairRim > 0.0 && nearEdge && wi > 0.2 && ww > 0.2 && a >= 0.5) {
+      vec3 dw = wo - ci; float L2 = dot(dw, dw);
+      if (Y(wo) - Y(ci) > 0.2 && L2 > 1e-4) {
+        float t = clamp(dot(c - ci, dw) / L2, 0.0, 1.0);
+        float res = length(c - (ci + t * dw)) / sqrt(L2);
+        float w = u_hairRim * ss(0.02, 0.08, t) * (1.0 - ss(0.62, 0.8, t)) * (1.0 - ss(0.08, 0.2, res));
+        c = mix(c, clamp((c - t * wo) / max(1.0 - t, 0.25), 0.0, 1.0), w);
+      }
+    }
     // Presenter polish (natural, not a beauty filter): a light 3×3 bilateral on the skin's sensor noise that keeps its
     // texture, and the 2-px detail (eyes, lashes, beard) lifted a little — a sharp face, never sharpened noise
     if (u_polish > 0.0 && a > 0.01) {
@@ -454,7 +470,7 @@
   // view orientation, writes the same layout as FS_KEY: (alpha, from-mask, guide, strong)
   const FS_ROOMKEY = HEAD + SIG + `
   uniform sampler2D u_dn, u_plate, u_fill, u_noise, u_mask, u_pm; uniform vec2 u_px; uniform vec3 u_gains;
-  uniform float u_s0, u_klo, u_khi, u_sens, u_trust, u_gate, u_denoised; uniform int u_hasMask, u_hasNoise, u_mirror, u_calib, u_hasPrev;
+  uniform sampler2D u_gmap; uniform float u_s0, u_klo, u_khi, u_sens, u_trust, u_gate, u_denoised; uniform int u_hasMask, u_hasNoise, u_mirror, u_calib, u_hasPrev;
   float lg(float y) { return (log(clamp(y, 0.0, 1.0) + 0.02) - log(0.02)) / (log(1.02) - log(0.02)); }
   void main() {
     vec2 q = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
@@ -488,7 +504,7 @@
         ero = min(ero, texture(u_mask, q + dd * u_px * rr).r);
       }
       float m0 = texture(u_mask, q).r; dil = max(dil, m0); ero = min(ero, m0);
-      float gate = mix(1.0, ss(0.03, 0.25, dil), u_gate);
+      float gate = mix(1.0, ss(0.03, 0.25, dil), u_gate * texture(u_gmap, uv).r);
       float core = ss(0.80 - 0.30 * u_trust, 0.98 - 0.10 * u_trust, ero);
       // camouflage: would he look like the room here? (his colour just inside the last matte vs the room)
       vec4 pm = textureLod(u_pm, uv, 4.5);
@@ -860,6 +876,7 @@
       // dark room: the active mode (wall | dark), tracked gains, measured noise, calibrated noise map
       this.dark = false; this.gains = [1, 1, 1]; this.s0 = 0.02; this.dk = { init: false, n: 0, plateDirty: true, hasPrev: false, s0n: 0 };
       this.tNoise = this._tex(true); this._fill(this.tNoise, [8, 8, 8, 255]); this.hasNoise = false;
+      this.tGate = this._tex(true); this._fill(this.tGate, [255, 255, 255, 255]); this.gmap = null;   // regional mask gate (_stats)
       this.roomInfo = { mode: "wall", reason: "", luma: null, noise: null, gains: [1, 1, 1] };
       this._modeVotes = 0;
     }
@@ -978,7 +995,7 @@
       if (this.dark) { this._darkKey(px); }
       else {
       P = this.P.key; gl.useProgram(P.p);
-      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2);
+      this._bind(P, "u_cam", this.tCam, 0); this._bind(P, "u_plate", this.tPlate, 1); this._bind(P, "u_mask", this.tMask, 2); this._bind(P, "u_gmap", this.tGate, 3);
       gl.uniform2fv(P.u.u_px, px); gl.uniform1f(P.u.u_chroma, p.chroma); gl.uniform1f(P.u.u_shadow, p.shadow); gl.uniform1f(P.u.u_soft, p.softness);
       gl.uniform1f(P.u.u_luma, p.luma); gl.uniform1f(P.u.u_trust, p.segTrust); gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1f(P.u.u_auto, this.autoPlateActive() ? 1 : 0); gl.uniform1i(P.u.u_hasMask, this.hasMask ? 1 : 0); gl.uniform1i(P.u.u_mirror, p.mirror ? 1 : 0);
       this._draw(P, this.T.key);
@@ -1041,7 +1058,7 @@
       // 5) the room key + dark fusion → T.key (same layout as the white-wall key)
       P = this.P.rk; gl.useProgram(P.p);
       this._bind(P, "u_dn", this.dnCur.t, 0); this._bind(P, "u_plate", this.plCur.t, 1); this._bind(P, "u_fill", this.T.fill.t, 2);
-      this._bind(P, "u_noise", this.tNoise, 3); this._bind(P, "u_mask", this.tMask, 4); this._bind(P, "u_pm", this.T.pm.t, 5);
+      this._bind(P, "u_noise", this.tNoise, 3); this._bind(P, "u_mask", this.tMask, 4); this._bind(P, "u_pm", this.T.pm.t, 5); this._bind(P, "u_gmap", this.tGate, 6);
       gl.uniform2fv(P.u.u_px, px); gl.uniform3fv(P.u.u_gains, this.gains); gl.uniform1f(P.u.u_s0, this.s0);
       gl.uniform1f(P.u.u_klo, p.kLo); gl.uniform1f(P.u.u_khi, p.kHi); gl.uniform1f(P.u.u_sens, p.sensitivity); gl.uniform1f(P.u.u_trust, p.segTrust);
       gl.uniform1f(P.u.u_gate, this.gate); gl.uniform1f(P.u.u_denoised, dk.n > 2 ? p.denoise : 0);
@@ -1152,7 +1169,16 @@
         let kc = 0, mc = 0, both = 0;
         for (let i = 0; i < km.length; i += 4) { const k = km[i] > 127, m = km[i + 1] > 90; kc += k; mc += m; both += k && m; }
         const agree = kc > 8 ? both / kc : 1;
-        this.gate += ((agree > 0.6 ? 1 : 0) - this.gate) * 0.5;
+        // regional (A17): the agreement per connected region of the key → a 32×18 gate map; the scalar gate is now
+        // "the mask is in use" and the map says where it may cut
+        this.lastKm = km.slice(0, 32 * 18 * 4);   // segTrust auto-tune reads it (KhCutout.tuneTrust)
+        const rg = KhCutout.regionalGate(km, 32, 18);
+        const gm = this.gmap || (this.gmap = new Float32Array(32 * 18).fill(1));
+        const up = new Uint8Array(32 * 18 * 4);
+        for (let i = 0; i < 32 * 18; i++) { gm[i] += (rg.w[i] - gm[i]) * 0.5; const v = Math.round(gm[i] * 255); up[i * 4] = up[i * 4 + 1] = up[i * 4 + 2] = v; up[i * 4 + 3] = 255; }
+        gl.bindTexture(gl.TEXTURE_2D, this.tGate); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 32, 18, 0, gl.RGBA, gl.UNSIGNED_BYTE, up);
+        this.gateInfo = { agree: +agree.toFixed(3), good: rg.good, regions: rg.comps.length, off: +(1 - gm.reduce((a, b) => a + b, 0) / gm.length).toFixed(3) };
+        this.gate += (1 - this.gate) * 0.5;
       } else this.gate = 0;
       let px;
       if (pre) px = pre[1];
@@ -1423,7 +1449,7 @@
       // (no model mask at all: there is no cut-out to fade from → at once)
       this.whole = ml && this.noPerson && !this.hasMask ? 1 : this.whole + ((ml && this.noPerson ? 1 : 0) - this.whole) * 0.12; if (this.whole < 0.003) this.whole = 0;
       gl.uniform1f(P.u.u_whole, this.view === 0 || this.view === 2 ? this.whole : 0);
-      gl.uniform1i(P.u.u_ml, ml && this.M.hf ? 1 : 0); gl.uniform1i(P.u.u_gfc, ml && this.gfCol ? 1 : 0); gl.uniform1f(P.u.u_decon, ml ? (p.decon == null ? 1 : +p.decon) : 0); this._bind(P, "u_coef", ml ? this.M.cm.t : this.tMask, 5);
+      gl.uniform1i(P.u.u_ml, ml && this.M.hf ? 1 : 0); gl.uniform1i(P.u.u_gfc, ml && this.gfCol ? 1 : 0); gl.uniform1f(P.u.u_decon, ml ? (p.decon == null ? 1 : +p.decon) : 0); gl.uniform1f(P.u.u_hairRim, p.hairRim == null ? 1 : +p.hairRim); this._bind(P, "u_coef", ml ? this.M.cm.t : this.tMask, 5);
       gl.uniform1i(P.u.u_room, rmode); this._bind(P, "u_roomBg", ml && this.M.rbPrev ? this.M.rbPrev.t : this.tMask, 6);
       gl.uniform1f(P.u.u_edgeLo, p.edgeLo == null ? 0.03 : +p.edgeLo); gl.uniform1f(P.u.u_edgeHi, p.edgeHi == null ? 0.97 : +p.edgeHi);
       gl.uniform1f(P.u.u_bgDim, Math.max(0, Math.min(0.9, p.bgDim == null ? 0.45 : +p.bgDim))); gl.uniform1f(P.u.u_bgDesat, Math.max(0, Math.min(1, p.bgDesat == null ? 0.55 : +p.bgDesat)));
@@ -1485,6 +1511,61 @@
     f = Math.min(f, 51) / 255;
     if (o) o.maskFloorV = f;
     return f;
+  };
+  /** Regional mask gate (docs/CAMERA-SETTINGS-PLAN.md A17; matting.gate_cells mirrors it). km: the 32×18 stats read-out
+      (R > 127 = the key is clearly not the wall, G > 90 = the person model). Per connected region of the key: mostly
+      covered by the mask (≥ 60 %), or spanned by it top to bottom (him + a chair back against his shoulder) → the mask
+      gates it; touched only at its top (the model found just a head) → kept;
+      not touched (a chair back, a lamp) → cut when the model agreed with some region, else nothing is cut (the old
+      global fallback). → {w: Float32Array (0/1 per cell, row 0 = the texture's bottom row, as read), good, comps} */
+  KhCutout.regionalGate = function (km, W, H) {
+    W = W || 32; H = H || 18;
+    const n = W * H, k = new Uint8Array(n), m = new Uint8Array(n), lab = new Int32Array(n).fill(-1), w = new Float32Array(n);
+    let kc = 0;
+    for (let i = 0; i < n; i++) { k[i] = km[i * 4] > 127 ? 1 : 0; m[i] = km[i * 4 + 1] > 90 ? 1 : 0; kc += k[i]; }
+    if (kc <= 8) return { w: w.fill(1), good: true, comps: [] };
+    const comps = [];
+    for (let s = 0; s < n; s++) {
+      if (!k[s] || lab[s] >= 0) continue;
+      const id = comps.length, st = [s]; lab[s] = id; let size = 0, both = 0, y0 = H, y1 = -1, my0 = H, my1 = -1;
+      while (st.length) {
+        const c = st.pop(), y = (c / W) | 0, x = c - y * W; size += 1; both += m[c];
+        y0 = Math.min(y0, y); y1 = Math.max(y1, y); if (m[c]) { my0 = Math.min(my0, y); my1 = Math.max(my1, y); }
+        const nb = [y > 0 ? c - W : -1, y < H - 1 ? c + W : -1, x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1];
+        for (const q of nb) if (q >= 0 && k[q] && lab[q] < 0) { lab[q] = id; st.push(q); }
+      }
+      // the mask spans most of the region's height → it has the whole person, the rest is attached to him (a chair
+      // back against the shoulder) → cut; only its top → the model found just a head → kept
+      const span = my1 >= 0 ? (my1 - my0 + 1) / (y1 - y0 + 1) : 0;
+      comps.push({ size, agree: both / size, span, ok: both / size >= 0.6 || (both > 0 && span >= 0.6) });
+    }
+    const good = comps.some((c) => c.size >= 3 && c.ok);
+    for (let i = 0; i < n; i++) {
+      const c = lab[i] >= 0 ? comps[lab[i]] : null;
+      w[i] = !c ? (good ? 1 : 0) : c.ok ? 1 : c.agree > 0 ? 0 : good ? 1 : 0;
+    }
+    return { w, good, comps };
+  };
+  /** segTrust auto-tune from the calibrate shot (matting.tune_seg_trust mirrors it): with the room scanned and him
+      back in the picture, the 32×18 stats say where the person model and the key disagree INSIDE him (well inside
+      the mask, one cell in: a white shirt on a white wall the key calls wall → trust the model more, it fills those
+      holes) and on his outline (the model spilling onto the wall → trust it less). base = the look's own segTrust.
+      → {trust, holes, spill, n} (null when the mask covers too little to judge). */
+  KhCutout.tuneTrust = function (km, base, W, H) {
+    W = W || 32; H = H || 18; base = base == null ? 0.85 : +base;
+    const n = W * H, k = new Uint8Array(n), m = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { k[i] = km[i * 4] > 127 ? 1 : 0; m[i] = km[i * 4 + 1] > 90 ? 1 : 0; }
+    const erode = (a) => { const e = new Uint8Array(n); for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; e[i] = a[i] & a[i - 1] & a[i + 1] & a[i - W] & a[i + W]; } return e; };
+    const e1 = erode(m), inner = erode(e1);   // two cells in: well inside him · the outline: m minus one erosion
+    let ni = 0, hi = 0, nb = 0, sb = 0;
+    for (let i = 0; i < n; i++) {
+      if (inner[i]) { ni += 1; hi += k[i] ? 0 : 1; }
+      if (m[i] && !e1[i]) { nb += 1; sb += k[i] ? 0 : 1; }
+    }
+    if (ni < 4) return null;
+    const holes = hi / ni, spill = nb ? sb / nb : 0;
+    const trust = Math.max(0.1, Math.min(0.95, base + 1.5 * holes - 0.6 * Math.max(0, spill - 0.4)));
+    return { trust: Math.round(trust * 100) / 100, holes: Math.round(holes * 1000) / 1000, spill: Math.round(spill * 1000) / 1000, n: ni };
   };
   KhCutout.paramsFromLook = function (look, setMeta) {
     const k = look.key || {}, g = look.grade || {}, l = look.light || {}, s = look.shadow || {}, it = look.integrate || {};

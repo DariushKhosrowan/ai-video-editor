@@ -201,6 +201,101 @@ def wall_key(frame: np.ndarray, plate: np.ndarray, p: KeyParams, strong_out: Opt
     return np.maximum(np.maximum(s_chroma, s_dark), s_bright).astype(F32)
 
 
+GATE_W, GATE_H = 32, 18
+
+
+def gate_cells(key_cells: np.ndarray, mask_cells: np.ndarray) -> np.ndarray:
+    """Regional mask gate (docs/CAMERA-SETTINGS-PLAN.md A17; same as cutout-gl.js KhCutout.regionalGate) on the
+    32×18 stats grid. ``key_cells``: where the key is clearly not the wall, ``mask_cells``: where the person model is.
+    Returns a 0/1 weight per cell — 1 = the person mask may cut the key away there.
+
+    The old rule was global: when the model covered < 60 % of everything the key saw, the mask stopped gating the whole
+    frame — so one big non-person object (a chair back beside the shoulder, a sofa) switched the gate off and stayed
+    in the picture. Now the agreement is measured per connected region of the key:
+      · a region the mask mostly covers (≥ 60 %) — the person, and anything touching him → the mask gates it;
+      · a region the mask mostly misses but spans top to bottom (≥ 60 % of its height) — him with a chair back
+        against his shoulder → the mask gates it (the chair is cut);
+      · a region the mask touches but mostly misses, only at its top — the model found just a head → kept;
+      · a region the mask does not touch at all (a chair, a lamp) → cut, when the model has found the person in
+        another region; when the model agrees with no region at all it is not trusted anywhere (the old behaviour)."""
+    k = np.asarray(key_cells, bool)
+    m = np.asarray(mask_cells, bool)
+    h, w = k.shape
+    if k.sum() <= 8:
+        return np.ones((h, w), np.float32)
+    lab = -np.ones((h, w), np.int32)
+    comps = []
+    for j in range(h):
+        for i in range(w):
+            if not k[j, i] or lab[j, i] >= 0:
+                continue
+            n = len(comps)
+            stack, cells = [(j, i)], []
+            lab[j, i] = n
+            while stack:
+                y, x = stack.pop()
+                cells.append((y, x))
+                for yy, xx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                    if 0 <= yy < h and 0 <= xx < w and k[yy, xx] and lab[yy, xx] < 0:
+                        lab[yy, xx] = n
+                        stack.append((yy, xx))
+            mys = [y for (y, x) in cells if m[y, x]]
+            ys = [y for (y, x) in cells]
+            ag = len(mys) / len(cells)
+            # the mask spans most of the region's height: it has the whole person, the rest is something attached to
+            # him (a chair back against the shoulder) → cut; it covers only the top (just a head found) → keep
+            span = (max(mys) - min(mys) + 1) / (max(ys) - min(ys) + 1) if mys else 0.0
+            comps.append((len(cells), ag, span))
+    good = any(size >= 3 and (ag >= 0.6 or (ag > 0 and span >= 0.6)) for size, ag, span in comps)
+    wt = np.full((h, w), 1.0 if good else 0.0, np.float32)
+    for n, (size, ag, span) in enumerate(comps):
+        wt[lab == n] = 1.0 if (ag >= 0.6 or (ag > 0 and span >= 0.6)) else (0.0 if ag > 0 else (1.0 if good else 0.0))
+    return wt
+
+
+def tune_seg_trust(key_cells: np.ndarray, mask_cells: np.ndarray, base: float = 0.85) -> Optional[Dict[str, float]]:
+    """segTrust auto-tune from the calibrate shot (same as cutout-gl.js KhCutout.tuneTrust) on the 32×18 grid:
+    holes = share of the mask's inner cells (two cells in) the key calls wall (a white shirt on a white wall → trust the model more),
+    spill = share of its outline cells the key calls wall (the model spilling onto the wall → trust it less)."""
+    k = np.asarray(key_cells, bool)
+    m = np.asarray(mask_cells, bool)
+    def erode(a: np.ndarray) -> np.ndarray:
+        e = np.zeros_like(a)
+        e[1:-1, 1:-1] = a[1:-1, 1:-1] & a[:-2, 1:-1] & a[2:, 1:-1] & a[1:-1, :-2] & a[1:-1, 2:]
+        return e
+    e1 = erode(m)
+    inner = erode(e1)                      # two cells in: well inside him, never his outline
+    band = m & ~e1                         # his outline (one cell)
+    ni = int(inner.sum())
+    if ni < 4:
+        return None
+    holes = float((inner & ~k).sum() / ni)
+    spill = float((band & ~k).sum() / band.sum()) if band.any() else 0.0
+    trust = float(np.clip(base + 1.5 * holes - 0.6 * max(0.0, spill - 0.4), 0.1, 0.95))
+    return {"trust": round(trust, 2), "holes": round(holes, 3), "spill": round(spill, 3), "n": ni}
+
+
+def regional_gate(strong: np.ndarray, s: np.ndarray) -> np.ndarray:
+    """``strong`` (H×W bool: clearly not the wall) + the person mask ``s`` (H×W 0..1) → a 0..1 weight per pixel: how far
+    the mask may gate there (gate_cells on the 32×18 grid, bilinear back to H×W — the live engine samples its 32×18
+    gate texture with linear filtering)."""
+    h, w = strong.shape
+
+    def area(a: np.ndarray) -> np.ndarray:   # the mean of each cell (the stats shader averages 4×4 samples per cell)
+        ys = (np.arange(GATE_H + 1) * h) // GATE_H
+        xs = (np.arange(GATE_W + 1) * w) // GATE_W
+        r = np.add.reduceat(a.astype(np.float64), ys[:-1], axis=0)
+        r = np.add.reduceat(r, xs[:-1], axis=1)
+        return r / (np.diff(ys)[:, None] * np.diff(xs)[None, :])
+    if h < GATE_H or w < GATE_W:
+        kc = resize(strong.astype(np.float32), GATE_W, GATE_H) > 0.5
+        mc = resize((s > 0.35).astype(np.float32), GATE_W, GATE_H) > 0.35
+    else:
+        kc = area(strong) > 0.5
+        mc = area(s > 0.35) > 0.35
+    return resize(gate_cells(kc, mc), w, h)
+
+
 def fuse(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams) -> np.ndarray:
     """Key + person mask. ``seg`` is a 0..1 mask at any resolution (upsampled here)."""
     return fuse_parts(key, seg, p)[0]
@@ -217,10 +312,12 @@ def fuse_parts(key: np.ndarray, seg: Optional[np.ndarray], p: KeyParams, strong:
     gate = smoothstep(0.04, 0.30, grey_dilate(s, rr * 3))             # nothing survives far from the person
     # …but only when the mask agrees with the key: a model that found just a head (a cartoon, a turned back) must
     # not cut the rest away — then it only fills holes (same rule as cutout-gl.js)
+    # …but only where the mask agrees with the key: a model that found just a head (a cartoon, a turned back) must
+    # not cut the rest away — judged per region, so a chair back beside him no longer switches the gate off for the
+    # whole frame (regional_gate; same rule as cutout-gl.js)
     kc = strong if strong is not None else key > 0.5
-    agree = float((kc & (s > 0.35)).sum() / kc.sum()) if kc.sum() > 50 else 1.0
-    if agree < 0.6:
-        gate = np.ones_like(gate)
+    wg = regional_gate(kc, s)
+    gate = wg * gate + (1.0 - wg)
     t = float(np.clip(p.seg_trust, 0.0, 1.0))                         # more trust = the mask fills holes sooner
     core = smoothstep(0.92 - 0.40 * t, 1.0 - 0.12 * t, grey_erode(s, rr))  # a little inside the mask's soft edge
     kg = key * gate
@@ -397,9 +494,8 @@ def fuse_dark(key: np.ndarray, dn: np.ndarray, seg: Optional[np.ndarray], p: Key
     rr = max(1, w // 160)
     gate = smoothstep(0.03, 0.25, grey_dilate(s, rr * 3))
     strong = dn > p.k_hi * 2.0
-    agree = float((strong & (s > 0.35)).sum() / strong.sum()) if strong.sum() > 50 else 1.0
-    if agree < 0.6:                                           # a mask that only found a head must not cut the body
-        gate = np.ones_like(gate)
+    wg = regional_gate(strong, s)                             # a mask that only found a head must not cut the body —
+    gate = wg * gate + (1.0 - wg)                             # judged per region (a chair beside him is still cut)
     t = float(np.clip(p.seg_trust, 0.0, 1.0))
     core = smoothstep(0.80 - 0.30 * t, 0.98 - 0.10 * t, grey_erode(s, rr))
     # the key cannot tell here: the difference is small AND he would look like the room at this pixel (camouflage)

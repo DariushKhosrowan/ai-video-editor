@@ -755,6 +755,13 @@
       const du = c.toDataURL("image/png"); L.plate = du;
       return du;
     },
+    // segTrust auto-tune (Camera panel, after Scan background): what the key and the person model disagree on, now
+    tuneTrust() {
+      const e = L.engine; if (!e || !e.lastKm || !root.KhCutout || !root.KhCutout.tuneTrust) return null;
+      let base = 0.85; try { base = root.KhCutout.paramsFromLook(PC().resolveLook(L.state.look), L.setMeta).segTrust; } catch (_) {}
+      return root.KhCutout.tuneTrust(e.lastKm, base);
+    },
+    gateInfo() { return L.engine ? L.engine.gateInfo || null : null; },
     status() {
       return { enabled: L.enabled, state: L.state ? Object.assign({}, L.state) : null, running: L.running || L.natRunning, view: L.view, low: L.low,
         model: L.seg ? "on" : L.segFailed ? "unavailable" : L.segTried ? "loading" : "not loaded", plate: !!L.plate,

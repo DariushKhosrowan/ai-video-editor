@@ -453,7 +453,7 @@
       <section><label class="toggle"><input type="checkbox" id="cpPolish"> Presenter polish — natural exposure, skin, a sharp face</label>
         <label class="sl" title="0 = the camera as it is · 0.6 = default · 1 = the most (still natural, never a beauty filter)"><span>Strength</span><input type="range" data-q="polish" min="0" max="1" step="0.05"><output data-qo="polish"></output></label></section>
       <section data-feature="presenter.scan"><h4>Background scan</h4>
-        <div class="row"><button type="button" class="chip big" id="cpScan" title="Step out of the picture: 5 s to walk away, then ~3 s of the empty room">Scan background (step out)</button><button type="button" class="chip" id="cpForget" title="Forget the scan of the empty room">Forget scan</button><button type="button" class="chip" id="cpLock">Lock exposure</button></div>
+        <div class="row"><button type="button" class="chip big" id="cpScan" title="Step out of the picture: 5 s to walk away, then ~3 s of the empty room">Scan background (step out)</button><button type="button" class="chip" id="cpForget" title="Forget the scan of the empty room">Forget scan</button><button type="button" class="chip" id="cpLock">Lock exposure</button><button type="button" class="chip" id="cpTune" title="Sit where you record (Background removal on): measures where the key and the person model disagree inside you and on your outline, and sets how much the model may fill in">Auto-tune cutout</button></div>
         <div class="cp-count" id="cpCount" hidden aria-live="assertive"></div>
         <div class="stat" id="cpScanStat">Optional: scan the empty room once (lights as you will record). The person model then also uses it to remove the room cleanly around your hair, shoulders and hands.</div>
         <div class="stat bad" id="cpScanWarn" hidden></div></section>
@@ -524,6 +524,7 @@
     $("cpExport").onchange = () => { const v = $("cpExport").value; if (v) P.state.params.exportEngine = v; else delete P.state.params.exportEngine; persist(); post({ params: P.state.params }); render(); };
     $("cpModel").onchange = () => { const v = $("cpModel").value; if (v) P.state.params.segModel = v; else delete P.state.params.segModel; persist(); post({ params: P.state.params }); render(); };
     $("cpScan").onclick = () => scanBackground();
+    $("cpTune").onclick = () => autoTune(false);
     $("cpForget").onclick = () => forgetScan();
     $("cpResetAll").onclick = () => resetAll();
     $("cpMirror").onchange = () => { P.state.params.mirror = $("cpMirror").checked; persist(); post({ params: P.state.params }); previewRefresh(); };
@@ -572,6 +573,17 @@
   // + its exposure), "Background saved ✓". Warns when someone was still in the picture, and later (engine read-out)
   // when the camera moved or the light changed a lot since — with a Re-scan right there.
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // segTrust auto-tune from the calibrate shot: how much the person model may fill what the key calls wall
+  async function autoTune(afterScan) {
+    const st = $("cpScanStat");
+    let r = null;
+    for (let i = 0; i < 16 && !r; i++) { const l = layer(); r = l && l.tuneTrust ? l.tuneTrust() : null; if (!r) await sleep(500); }
+    if (!r) { if (!afterScan) st.textContent = "Auto-tune needs you in the picture with Background removal on — sit where you record and press it again."; return null; }
+    P.state.params.segTrust = r.trust; persist(); post({ params: P.state.params }); render();
+    st.textContent = `Cutout tuned: person-model trust ${r.trust.toFixed(2)}` + (r.holes > 0.05 ? ` (the key lost ${Math.round(r.holes * 100)} % inside you — a light shirt on a light wall — the model fills it)` : "") +
+      (r.spill > 0.45 ? " (the model spilled onto the wall — trusting it less)" : "") + ".";
+    return r;
+  }
   async function scanBackground() {
     const l = layer(); if (!l) { say("The stage is not loaded yet", true); return; }
     if (P.scanning) return;
@@ -595,6 +607,7 @@
       const pr = prefs(); pr.presenter.scan = { at: Date.now(), luma: info.luma, noise: info.noise, person: info.person || 0 }; if (S().savePrefs) S().savePrefs();
       st.textContent = r.ok ? `Background saved ✓ — brightness ${Math.round((info.luma || 0) * 100)} %, camera noise ${((info.noise || 0) * 255).toFixed(1)} levels. Step back in.` : "Scanned for now (not saved: " + r.error + ")";
       btn.textContent = "Re-scan background";
+      if (r.ok && P.state.params.cutout) setTimeout(() => autoTune(true), 3500);   // step back in → tune the cutout
       if ((info.personFrames || 0) > 3 || (info.person || 0) > 0.06) {
         warn.textContent = "⚠ Someone was still in the picture during the scan — the scan may contain them. Step fully out and Re-scan.";
         warn.hidden = false;
@@ -1205,7 +1218,7 @@
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => (P.cam && P.cam.live() ? P.cam.stream : null), switchTo,
-    camera: () => P.cam, cameraConfig: camCfg, cameraSettings: camSettings, setParams, saveCamera: saveCam, useDevice, setMode, releaseStream, loadProjectCamera,
+    camera: () => P.cam, cameraConfig: camCfg, cameraSettings: camSettings, setParams, autoTune, saveCamera: saveCam, useDevice, setMode, releaseStream, loadProjectCamera,
     onStream(fn) { P.streamSubs.push(fn); return () => { P.streamSubs = P.streamSubs.filter((x) => x !== fn); }; }, setEnabled, rawStart, rawStop, rawPause,
     recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, punchIn, setSmartCam, setLook, smartLine, setPro, proIsOn, proBadge, _SC: SC, _P: P, _PV: () => PV };
 })(window);

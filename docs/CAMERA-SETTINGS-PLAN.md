@@ -16,7 +16,7 @@ Base: master `66102a1` (Presenter Studio PR #84, #85). Files: `khordegir-studio/
       hot-plug, per-project + global memory, clear errors with fix hints, ONE shared MediaStream
 - [x] 3. Full camera settings — capabilities-driven controls, software fallbacks (live + export), presets,
       reset, white-wall auto-setup with histogram + zebra, recording options
-- [ ] 4. Cutout fixes — dark-hair rim (live), chair-back retention, segTrust auto-tune
+- [x] 4. Cutout fixes — dark-hair rim (live), chair-back retention, segTrust auto-tune
 - [ ] 4b. Dark room + lamp capture mode (`presenter_capture: white-wall|dark-room|auto`)
 - [ ] 5. Tests — pytest + playwright with fake camera
 - [ ] 6. Docs — STUDIO-FEATURES.md "Choosing and setting up your camera" + shots
@@ -78,6 +78,21 @@ getUserMedia instrumented with an init script that logs every call and every tra
 * Auto-setup for white wall: auto exposure / WB settle 1.8 s → if the wall clips, exposure compensation down → lock
   exposure + WB at what the camera chose (+ anti-flicker) → meter the wall (top band + side columns) → software EV /
   warmth / tint so the wall sits at 86 % and neutral.
+* **A17 chair back — regional gate.** The mask-vs-key agreement is measured per connected region of the key on the
+  32×18 stats grid: ≥ 60 % covered, or spanned by the mask top-to-bottom (≥ 60 % of the region's height — him with a
+  chair back against his shoulder) → the mask cuts there; touched only at the top (the model found just a head) →
+  kept; not touched → cut when the model agreed with some region, else nothing is cut (the old fallback). Live: a
+  32×18 gate texture (linear) smoothed 0.5 per stats pass; Export: the same cells, bilinear to full size. Synthetic
+  live test: chair back at the shoulder alpha < 0.1 (was kept at 1.0 by the old global rule).
+* segTrust auto-tune: on the stats grid, holes = key says wall two cells inside the mask (light shirt on a light
+  wall → trust up, +1.5 × holes), spill = key says wall on the mask's outline (→ trust down above 40 %). Runs 3.5 s
+  after Scan background (cutout on) or from the Auto-tune cutout button; stored in params.segTrust → the take's
+  sidecar → Export.
+* Dark-hair light rim: on synthetic footage (camera-soft edge, +0.08 luma rim in the input) the live output has no
+  lighter rim already (the existing edge guard). The case left is real footage where the model calls the
+  wall-mixed hair pixels sure (alpha ≥ 0.6, where the guard is a soft tail only): a colour-line un-mix (pixel on the
+  line inside-colour → wall, 2–80 % of the way, far from it otherwise untouched) was added. **Needs his real camera to
+  confirm.**
 
 ## Commits
 
@@ -89,8 +104,10 @@ getUserMedia instrumented with an init script that logs every call and every tra
 | merge master | 85424ef |
 | 2 done | f0e5ef2 — A1–A8, A14, A15: stand-alone stage opens the chosen camera, recovery after unplug, 1080p/picker follow, tests/test_camera_source.py (14) |
 
-| 3 | (this commit) — camera-settings.js (Camera settings section), camera_sw.py (Export), camSw in natural-cam / smart-look / cutout-gl, presets, Reset, Auto-setup for white wall, zebra + histogram + warnings, anti-flicker, Mirror the preview only, recording codec / bitrate / size; tests/test_camera_settings.py (11) |
+| 3 | fda2178 — camera-settings.js (Camera settings section), camera_sw.py (Export), camSw in natural-cam / smart-look / cutout-gl, presets, Reset, Auto-setup for white wall, zebra + histogram + warnings, anti-flicker, Mirror the preview only, recording codec / bitrate / size; tests/test_camera_settings.py (11) |
+
+| 4 | (this commit) — regional mask gate (matting.gate_cells = KhCutout.regionalGate, 32×18 gate texture), segTrust auto-tune (Auto-tune cutout + after Scan background), hair-rim un-mix (u_hairRim); tests/test_cutout_fixes.py (12) |
 
 ## Next steps
 
-Phase 4.
+Phase 4b.
