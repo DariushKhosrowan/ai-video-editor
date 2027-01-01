@@ -511,10 +511,22 @@ def test_camera_panel_pro_camera_one_click(tmp_path):
             pg.goto(base + "/studio", wait_until="domcontentloaded")
             pg.wait_for_function("() => window.studio && window.studio.ready && !!window.KhPresenterPanel && !!window.KhSmartLook", timeout=40000)
             pg.evaluate("() => { KhPresenterPanel.open(); KhPresenterPanel.setEnabled(true); KhPresenterPanel.switchTo({ layout: 'full', look: 'dark-studio' }); }")
-            assert pg.input_value("#cpProS") == "0.7" and not pg.is_checked("[data-pro-t=polish]")
+            # Pro camera is ON by default (Natural grade), with the visible badge; one click turns it off, and it stays off
+            until(lambda: look().get("pro") == 0.7 and look().get("grade") == "natural", "Pro camera on by default")
+            assert pg.input_value("#cpProS") == "0.7" and pg.is_checked("[data-pro-t=polish]")
+            pg.wait_for_function("() => { const b = document.getElementById('khProBadge'); return b && !b.hidden && b.textContent.includes('Pro camera: On'); }", timeout=10000)
+            pg.click("#khProBadge")
+            until(lambda: look().get("pro") == 0 and look().get("subject") == 0 and look().get("grade") == "off", "one-click off")
+            assert "Pro camera: Off" in pg.text_content("#khProBadge") and not pg.is_checked("[data-pro-t=polish]")
+            pg.reload(wait_until="domcontentloaded")
+            pg.wait_for_function("() => window.studio && window.studio.ready && !!window.KhPresenterPanel && !!window.KhSmartLook", timeout=40000)
+            pg.evaluate("() => { KhPresenterPanel.open(); KhPresenterPanel.setEnabled(true); }")
+            pg.wait_for_function("() => { const b = document.getElementById('khProBadge'); return b && !b.hidden; }", timeout=10000)
+            time.sleep(1.0)
+            assert look().get("pro") == 0 and "Pro camera: Off" in pg.text_content("#khProBadge")   # explicit off persists
             pg.click("#cpPro")
-            want = pro.pro_look(0.7)["look"]
-            until(lambda: look().get("pro") == 0.7 and look().get("grade") == "cinematic-warm", "the preset on the server")
+            want = dict(pro.pro_look(0.7)["look"], grade="natural")
+            until(lambda: look().get("pro") == 0.7 and look().get("grade") == "natural", "the preset on the server")
             lk = look()
             for k, v in want.items():
                 assert lk.get(k) == v, (k, lk.get(k), v)

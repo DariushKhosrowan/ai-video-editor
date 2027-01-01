@@ -292,7 +292,7 @@
         <label class="sl" title="Corner shadow: darker corners with a smooth falloff and a soft inner shadow along the edges — the centre (your face) never darkens (0 = none, 0.4 default, 1 = strong)"><span>Corner shadow</span><input type="range" data-look-s="vignette" min="0" max="1" step="0.01"><output data-look-o="vignette"></output></label>
         <label class="sl" title="A subtle drop shadow under a corner bubble or side window (0 = none)"><span>Shadow</span><input type="range" data-look-s="shadow" min="0" max="1" step="0.05"><output data-look-o="shadow"></output></label>
         <h4 style="margin-top:8px">Pro camera</h4>
-        <div class="row"><button type="button" class="chip" id="cpPro" title="One click: corner shadow + cinematic grade + phone-camera cleanup + room polish + a virtual camera operator (face follow, gentle punch-ins on sentence breaks). No background removal — your real room, polished">🎬 Pro camera</button></div>
+        <div class="row"><button type="button" class="chip" id="cpPro" title="On by default for every recording: corner shadow + grade + phone-camera cleanup + room polish + a virtual camera operator (face follow, gentle punch-ins on sentence breaks). One click turns it off / on. No background removal — your real room, polished">🎬 Pro camera: On</button></div>
         <label class="sl" title="One slider for the whole Pro camera look"><span>Strength</span><input type="range" id="cpProS" min="0" max="1" step="0.05"><output id="cpProV"></output></label>
         <label class="sl" style="font-weight:400" title="Cinematic colour grade — skin tones protected"><span>Grade</span><select data-look-sel="grade"><option value="off">Off</option><option value="natural">Natural</option><option value="cinematic-warm">Cinematic warm</option><option value="moody">Moody</option></select></label>
         <label class="toggle" style="font-weight:400" title="Light temporal denoise, mild luma-only sharpening, banding / compression softening for a phone or webcam feed (Iriun)"><input type="checkbox" data-pro-t="clean"> Phone-camera cleanup</label>
@@ -361,7 +361,7 @@
     el.querySelectorAll("[data-look-t]").forEach((c) => (c.onchange = () => setLook({ [c.dataset.lookT]: LOOK_TOGGLE[c.dataset.lookT][c.checked ? 0 : 1] })));
     el.querySelectorAll("[data-look-s]").forEach((r) => (r.oninput = () => setLook({ [r.dataset.lookS]: +r.value }, true)));
     // Pro camera: the one-click preset, its strength, a switch per part, the grade / wall-wash pickers
-    $("cpPro").onclick = () => applyPro(proStrength(), true);
+    $("cpPro").onclick = () => setPro(!proIsOn());
     $("cpProS").oninput = () => { $("cpProV").textContent = (+$("cpProS").value).toFixed(2); applyPro(+$("cpProS").value, false, true); };
     el.querySelectorAll("[data-pro-t]").forEach((c) => (c.onchange = () => setLook(proPart(c.dataset.proT, c.checked))));
     el.querySelectorAll("[data-look-sel]").forEach((x) => (x.onchange = () => setLook({ [x.dataset.lookSel]: x.value })));
@@ -472,7 +472,7 @@
   // side → Blur background in the side panel). The camera chosen in Test camera is kept (it is not a cutout setting).
   async function resetAll(skipConfirm) {
     if (!skipConfirm && !(root.confirm ? root.confirm("Reset every camera & cutout setting to the defaults?\n\nLook and background, all sliders, the background scan, the exposure lock and the view go back to how they were out of the box.") : true)) return false;
-    P.state.params = { cutout: false }; P.state.view = "cutout"; P.state.autoFrame = true; P.state.guides = false;
+    P.state.params = withProDefault({ cutout: false }); P.state.view = "cutout"; P.state.autoFrame = true; P.state.guides = false;
     const pr = prefs(); pr.presenter.quality = "720p";
     if (P.locked) { try { await lockExposure(false); } catch (_) {} }
     P.locked = false;
@@ -530,11 +530,39 @@
   function proPreset(s) { const lk = lookCfg(); return root.KhSmartLook ? root.KhSmartLook.proLook(s, lk.wash, +lk.grain > 0, lk.washSide) : null; }
   function applyPro(s, announce, soon) {
     const pr = proPreset(s); if (!pr) return;
+    // keep the grade the user picked; from off (or never picked) the default grade (Natural, as at boot)
+    { const g = lookCfg().grade; pr.look.grade = g && g !== "off" ? g : (root.KhSmartLook.PRO_DEFAULT_GRADE || "natural"); }
     P.state.params.look = Object.assign({}, P.state.params.look || {}, pr.look); persist();
     if (announce) setSmartCam(pr.smartCam);
     if (soon) sendSoon({ params: P.state.params }, 80); else post({ params: P.state.params });
     if (announce) say("Pro camera on — strength " + s.toFixed(2));
     renderSmart();
+  }
+  // Pro camera is ON by default (KhSmartLook.proDefault at boot and on Reset); off is explicit (look.pro = 0) and sticks
+  const proIsOn = () => (root.KhSmartLook && root.KhSmartLook.proOn ? root.KhSmartLook.proOn(lookCfg()) : +lookCfg().pro > 0);
+  function withProDefault(params) { return root.KhSmartLook && root.KhSmartLook.proDefault ? root.KhSmartLook.proDefault(params) : params; }
+  function setPro(on) {
+    if (on) applyPro(proStrength(), true);
+    else { setLook(Object.assign({}, root.KhSmartLook ? root.KhSmartLook.PRO_OFF : { pro: 0 })); say("Pro camera off"); }
+    proBadge();
+  }
+  // the always-visible indicator while the natural camera is on: "🎬 Pro camera: On" — one click turns it off (or on)
+  function proBadge() {
+    const d = root.document; if (!d || !d.body) return null;
+    let b = d.getElementById("khProBadge");
+    if (!b) {
+      b = d.createElement("button"); b.type = "button"; b.id = "khProBadge";
+      b.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:2147483000;padding:4px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,24,.82);color:#fff;font:600 12px system-ui,sans-serif;cursor:pointer";
+      b.onclick = () => setPro(!proIsOn());
+      d.body.appendChild(b);
+    }
+    const on = proIsOn();
+    b.textContent = on ? "🎬 Pro camera: On ✕" : "🎬 Pro camera: Off";
+    b.title = on ? "Pro camera look is on for this recording — click to turn it off" : "Pro camera look is off — click to turn it back on";
+    b.dataset.on = on ? "1" : "0";
+    b.hidden = !(P.state.enabled && P.state.params.cutout !== true);
+    if (P.el && $("cpPro")) $("cpPro").textContent = on ? "🎬 Pro camera: On" : "🎬 Pro camera: Off";
+    return b;
   }
   // one part on (at the preset's value for the current strength) or off
   function proPart(part, on) {
@@ -613,7 +641,7 @@
     P.el.querySelectorAll("[data-look-s]").forEach((r) => { const k = r.dataset.lookS; r.value = +lk[k] || 0; P.el.querySelector(`[data-look-o="${k}"]`).textContent = (+lk[k] || 0).toFixed(2); });
     if ($("cpPro")) {
       const s = proStrength();
-      $("cpPro").classList.toggle("on", +lk.pro > 0); $("cpProS").value = s; $("cpProV").textContent = s.toFixed(2);
+      $("cpPro").classList.toggle("on", +lk.pro > 0); $("cpPro").textContent = +lk.pro > 0 ? "🎬 Pro camera: On" : "🎬 Pro camera: Off"; $("cpProS").value = s; $("cpProV").textContent = s.toFixed(2);
       P.el.querySelectorAll("[data-look-sel]").forEach((x) => { x.value = String(lk[x.dataset.lookSel]); x.disabled = !lk.on; });
       const part = { clean: +lk.tdn > 0 || +lk.sharpen > 0 || +lk.deband > 0, polish: +lk.subject > 0 || +lk.edge > 0 || +lk.roll > 0 || +lk.split > 0, follow: !!lk.follow, grain: +lk.grain > 0 };
       P.el.querySelectorAll("[data-pro-t]").forEach((x) => { x.checked = !!part[x.dataset.proT]; x.disabled = !lk.on; });
@@ -1014,14 +1042,16 @@
     // Background removal is OFF unless it was switched on (the natural camera is the default); always explicit, so a
     // take's sidecar says which it was (an old sidecar without the key was a cutout take)
     P.state.params.cutout = P.state.params.cutout === true;
+    // Pro camera + Smart camera on unless the user switched them off (never background removal)
+    { const before = JSON.stringify(P.state.params); P.state.params = withProDefault(P.state.params); if (JSON.stringify(P.state.params) !== before) persist(); }
     if (P.state.enabled) ensureStream().then(() => post({ enabled: true, params: P.state.params, view: P.state.view, autoFrame: P.state.autoFrame })).catch(() => {});
     else post({ enabled: false, params: P.state.params, view: P.state.view });
     // a fresh session starts wide (a stage page may remember an earlier move) and the Smart camera follows on/off,
     // the camera switch and Background removal from here on
     post({ smart: { seq: SC.seq, zoom: 1, ease: 0, reason: "boot" } });
-    clearInterval(SC.sync); SC.sync = setInterval(smartSync, 500); smartSync();
+    clearInterval(SC.sync); SC.sync = setInterval(() => { smartSync(); proBadge(); }, 500); smartSync(); proBadge();
   }
   root.addEventListener("keydown", onKey, true);
   root.KhPresenterPanel = { open, close, toggle, on: () => P.state.enabled, ensureStream, stream: () => P.stream, switchTo, setEnabled, rawStart, rawStop, rawPause,
-    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, punchIn, setSmartCam, setLook, smartLine, _SC: SC, _P: P, _PV: () => PV };
+    recording: () => !!P.raw, boot, openTest, closeTest, retryCamera, problem: () => problem(layer(), layer() ? layer().status() : null), stageCause, runFix, previewMode, resetAll, scanBackground, forgetScan, punchIn, setSmartCam, setLook, smartLine, setPro, proIsOn, proBadge, _SC: SC, _P: P, _PV: () => PV };
 })(window);

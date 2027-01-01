@@ -451,8 +451,11 @@ def test_camera_panel_smart_controls_alt_z_and_the_take_log(tmp_path):
             pg.wait_for_function("() => window.studio && window.studio.ready && !!window.KhPresenterPanel && !!window.KhSmartCamera", timeout=40000)
             assert pg.evaluate("studio.beatTexts()")[1].startswith("Imagine")
             pg.evaluate("() => { KhPresenterPanel.open(); KhPresenterPanel.setEnabled(true); KhPresenterPanel.switchTo({ layout: 'full', look: 'dark-studio' }); }")
-            # the Smart section: Smart look on by default (its toggles), Smart camera off
-            assert pg.is_checked("#cpLookOn") and not pg.is_checked("#cpSmartCam")
+            # the Smart section: Smart look on by default (its toggles), Smart camera on by default too (Pro camera, Calm)
+            assert pg.is_checked("#cpLookOn") and pg.is_checked("#cpSmartCam")
+            assert ((live().get("params") or {}).get("smartCam") or {}) == {"on": True, "intensity": "calm"}
+            pg.uncheck("#cpSmartCam")                                  # an explicit off (the manual part below)
+            until(lambda: ((live().get("params") or {}).get("smartCam") or {}).get("on") is False, "Smart camera off on the server")
             assert pg.is_checked("[data-look-t=stabilize]") and pg.is_checked("[data-look-t=even]") and not pg.is_checked("[data-look-t=warm]")
             pg.check("[data-look-t=warm]")
             until(lambda: ((live().get("params") or {}).get("look") or {}).get("warm") == 0.6, "warm grade on the server")

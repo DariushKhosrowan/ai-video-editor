@@ -254,6 +254,25 @@
       smartCam: { on: true, intensity: "calm" } };
   }
 
+  // Pro camera ON by default (pro_camera.pro_default): a project / take whose look never set `pro` gets the whole
+  // preset at PRO_STRENGTH with the Natural grade; the user's own look keys win; `pro: 0` is an explicit off and is kept.
+  // The Smart camera is on (Calm) unless smartCam.on was set. Background removal is never switched on here.
+  const PRO_DEFAULT_GRADE = "natural";
+  const PRO_OFF = { pro: 0, vignette: 0.4, grade: "off", tdn: 0, sharpen: 0, deband: 0, follow: false, zoomCap: false,
+    subject: 0, edge: 0, roll: 0, split: 0, wash: "off", grain: 0 };
+  function proDefault(params) {
+    const p = Object.assign({}, params || {}), lk = Object.assign({}, p.look || {});
+    if (lk.pro == null) {
+      const pr = proLook(PRO_STRENGTH, lk.wash, +lk.grain > 0, lk.washSide).look; pr.grade = PRO_DEFAULT_GRADE;
+      p.look = Object.assign(pr, lk, { pro: pr.pro });
+    }
+    const sc = p.smartCam && typeof p.smartCam === "object" ? p.smartCam : {};
+    if (typeof sc.on !== "boolean") p.smartCam = Object.assign({ intensity: "calm" }, sc, { on: true });
+    p.cutout = p.cutout === true;
+    return p;
+  }
+  const proOn = (look) => +((look || {}).pro) > 0;
+
   // live: stats from the video every 250 ms (96×54 read), smoothed over ~1 s so exposure never pumps
   class Meter {
     constructor() { this.c = null; this.stats = null; this.last = 0; }
@@ -305,7 +324,7 @@
   }
   Stabilizer.SW = SW; Stabilizer.SH = SH; Stabilizer.ZOOM = 1.03;
 
-  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, PRO_STRENGTH, proLook, WASH_COLOURS, WASH_POS, faceInWindow, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
+  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, PRO_STRENGTH, proLook, proDefault, proOn, PRO_OFF, PRO_DEFAULT_GRADE, WASH_COLOURS, WASH_POS, faceInWindow, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
   // the camera with the look (a KhNaturalCam with this shader)
   function makeCam() {
     const Base = root.KhNaturalCam;

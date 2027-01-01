@@ -7,6 +7,22 @@ and the export (`khordegir/pro_camera.py` via `smart_look.py` and `presenter_com
 
 It works on the natural camera (Camera panel → *Background removal* off, the default).
 
+## On by default
+
+Every recording uses the full Pro camera look automatically, with no setup: a new project, a new take, and any
+existing project that never set it all start with **🎬 Pro camera: On** at strength 0.7, every part on (corner shadow,
+grade, cleanup, operator, room polish) and the Smart camera on *Calm*. The default grade is **Natural**; you can pick
+*Cinematic warm* or *Moody* at any time and it is kept. Wall wash and film grain stay off. Auto framing stays on.
+**Background removal is never switched on by default.**
+
+- A badge **🎬 Pro camera: On ✕** sits at the bottom left while the natural camera is on. One click turns the whole
+  look off (it then reads *Pro camera: Off*; click again to turn it back on). The Camera panel button does the same.
+- Off is explicit (`params.look.pro = 0`) and sticks across reloads and new takes. Smart camera off
+  (`smartCam.on = false`) sticks too. A setting you changed yourself (e.g. the corner shadow) is kept.
+- The default is written into the take's settings when the Studio starts (`proDefault` in `smart-look.js`, the same as
+  `pro_camera.pro_default` in Python), so the live preview and the export read the same values. Takes recorded before
+  this change keep the look they were recorded with. *Reset* brings the defaults back (Pro camera on).
+
 ## One click
 
 Camera panel → Smart camera → **🎬 Pro camera**. One **Strength** slider (default 0.7) scales the whole look. The
@@ -28,7 +44,7 @@ Each part has its own switch, and the grade and the wall wash have pickers. They
 turns it off. Without the preset, all the Pro camera parts are off, and the only change from before is the stronger
 corner shadow.
 
-**Grade presets.** *Natural* is a touch of contrast and warmth. *Cinematic warm* (the preset's pick) has more contrast,
+**Grade presets.** *Natural* is a touch of contrast and warmth. *Cinematic warm* (the manual preset's original pick) has more contrast,
 lifted blacks and warmth. *Moody* has the most contrast and lower saturation.
 
 **Resolution budget.** Iriun often sends 720p or 1080p. With `zoomCap` on, zoom is kept to about 1.15 source pixels per
