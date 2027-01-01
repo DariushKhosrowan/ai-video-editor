@@ -289,7 +289,7 @@
         <label class="toggle" style="font-weight:400" title="An edge-preserving denoise, only when the picture is dark"><input type="checkbox" data-look-t="denoise"> Low-light denoise (automatic)</label>
         <label class="toggle" style="font-weight:400" title="A warm, slightly filmic &quot;history channel&quot; grade"><input type="checkbox" data-look-t="warm"> Warm grade</label>
         <label class="toggle" style="font-weight:400" title="Takes a little shake out (the picture is 3 % tighter so no edge shows)"><input type="checkbox" data-look-t="stabilize"> Light stabilization</label>
-        <label class="sl" title="Soft darkening at the camera window's edges (0 = none)"><span>Vignette</span><input type="range" data-look-s="vignette" min="0" max="0.5" step="0.01"><output data-look-o="vignette"></output></label>
+        <label class="sl" title="Corner shadow: darker corners with a smooth falloff and a soft inner shadow along the edges — the centre (your face) never darkens (0 = none, 0.4 default, 1 = strong)"><span>Corner shadow</span><input type="range" data-look-s="vignette" min="0" max="1" step="0.01"><output data-look-o="vignette"></output></label>
         <label class="sl" title="A subtle drop shadow under a corner bubble or side window (0 = none)"><span>Shadow</span><input type="range" data-look-s="shadow" min="0" max="1" step="0.05"><output data-look-o="shadow"></output></label>
         </div></section>
       <section><h4>Look</h4><div class="row" id="cpLooks">${looks}</div><kbd>Alt+5 next look</kbd></section>
@@ -503,7 +503,7 @@
   // page (/live/presenter/set {smart}); a recording take logs them ({t, smartZoom, smartEase}) and Export replays them.
   const SC = { cam: null, timer: 0, seq: Date.now(), beat: 0, motion: null, video: null, last: null };
   const LOOK_TOGGLE = { even: [0.45, 0], skin: [0.5, 0], denoise: [-1, 0], warm: [0.6, 0], stabilize: [true, false] };
-  const lookDefaults = () => (root.KhSmartLook ? root.KhSmartLook.LOOK_DEFAULTS : { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.18, shadow: 0.6, stabilize: true });
+  const lookDefaults = () => (root.KhSmartLook ? root.KhSmartLook.LOOK_DEFAULTS : { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true });
   function lookCfg() { return Object.assign({}, lookDefaults(), P.state.params.look || {}); }
   function setLook(change, soon) {
     P.state.params.look = Object.assign({}, P.state.params.look || {}, change); persist();

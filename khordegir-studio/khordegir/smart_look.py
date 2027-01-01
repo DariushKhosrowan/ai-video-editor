@@ -17,7 +17,7 @@ import numpy as np
 
 F32 = np.float32
 LW = np.array([0.2126, 0.7152, 0.0722], F32)
-LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.18, "shadow": 0.6,
+LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 0.0, "denoise": -1.0, "vignette": 0.4, "shadow": 0.6,
                                  "stabilize": True}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
@@ -166,8 +166,15 @@ def _sd_round(win: Sequence[float], radius: float, ow: int, oh: int, dy: float =
     return np.sqrt(np.maximum(dxx, 0) ** 2 + np.maximum(dyy, 0) ** 2) + np.minimum(np.maximum(dxx, dyy), 0) - radius
 
 
-def vignette_in_window(win: Sequence[float], amount: float, ow: int, oh: int) -> np.ndarray:
-    """Multiplier (oh×ow): the soft vignette at the window's edges (1 outside the window's influence)."""
+VIG_CORNER = (0.55, 1.40)   # the corner falloff: nothing inside 0.55 of the half-window (the face), full at the corners
+VIG_EDGE = 0.07             # the soft inner shadow along the edges: its width, a fraction of the window's short side
+VIG_EDGE_K = 0.5            # ... and its strength relative to the corners
+
+
+def vignette_in_window(win: Sequence[float], amount: float, ow: int, oh: int, radius: float = 0.0) -> np.ndarray:
+    """Multiplier (oh×ow): the camera window's corner + edge vignette — darker corners with a smooth falloff and a soft
+    inner shadow along the (rounded) edges; exactly 1 in the centre and outside the window's influence.
+    Same maths as the shader in live_ui/presenter/smart-look.js (vig())."""
     if amount <= 0:
         return np.ones((oh, ow), F32)
     x, y, w, h = win
@@ -175,8 +182,12 @@ def vignette_in_window(win: Sequence[float], amount: float, ow: int, oh: int) ->
     dx = (xx + 0.5 - (x + w / 2)) / (w / 2)
     dy = (yy + 0.5 - (y + h / 2)) / (h / 2) * 0.9
     r = np.sqrt(dx * dx + dy * dy)
-    t = np.clip((r - 0.45) / 1.0, 0, 1)
-    return (1 - amount * t * t * (3 - 2 * t)).astype(F32)
+    t = np.clip((r - VIG_CORNER[0]) / (VIG_CORNER[1] - VIG_CORNER[0]), 0, 1)
+    corner = t * t * (3 - 2 * t)
+    ew = max(8.0, VIG_EDGE * min(w, h))
+    e = np.clip(-_sd_round(win, radius, ow, oh) / ew, 0, 1)
+    e = 1 - e * e * (3 - 2 * e)
+    return ((1 - amount * corner) * (1 - VIG_EDGE_K * amount * e * e)).astype(F32)
 
 
 def shadow_alpha(win: Sequence[float], radius: float, amount: float, ow: int, oh: int) -> np.ndarray:

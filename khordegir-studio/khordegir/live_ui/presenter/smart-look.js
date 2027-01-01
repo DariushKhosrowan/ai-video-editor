@@ -8,7 +8,7 @@
      · low-light denoise: an edge-preserving 3×3 when the picture is dark
      · optional warm "history channel" grade
      · light stabilization: a little shake taken out (global shift, smoothed), the picture 3 % tighter so no edge shows
-     · soft vignette at the window's edges (gentle by default, a slider) + a subtle drop shadow under a corner bubble or
+     · corner + edge vignette in the window (darker corners, a soft inner edge shadow; a slider, 0.4 default) + a subtle drop shadow under a corner bubble or
        side window
 
    API: new KhSmartLookCam(canvas) — a KhNaturalCam with .setLook({on, even, skin, warm, denoise, vignette, shadow}),
@@ -17,7 +17,7 @@
    Browser: window.KhSmartLook / window.KhSmartLookCam · Node: module.exports. */
 (function (root) {
   "use strict";
-  const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.18, shadow: 0.6, stabilize: true };
+  const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true };
   const FS = `#version 300 es
   precision highp float;
   in vec2 p; out vec4 o;
@@ -28,6 +28,14 @@
     vec2 c = u_win.xy + u_win.zw * 0.5, h = u_win.zw * 0.5 - vec2(u_radius);
     vec2 d = abs(q - c) - h;
     return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - u_radius;
+  }
+  // the camera window's vignette (smart_look.vignette_in_window): darker corners with a smooth falloff (nothing
+  // inside 0.55 of the half-window, where the face is) × a soft inner shadow along the rounded edges
+  float vig(vec2 q, float sd) {
+    vec2 d = (q - (u_win.xy + u_win.zw * 0.5)) / (u_win.zw * 0.5);
+    float corner = smoothstep(0.55, 1.40, length(d * vec2(1.0, 0.9)));
+    float e = 1.0 - smoothstep(0.0, 1.0, -sd / max(8.0, 0.07 * min(u_win.z, u_win.w)));
+    return (1.0 - u_vig * corner) * (1.0 - 0.5 * u_vig * e * e);
   }
   vec3 sampleDn(vec2 s) {
     vec3 c = texture(u_cam, s).rgb;
@@ -68,10 +76,7 @@
     if (!inside) { float a = sh * u_opacity; o = vec4(0.0, 0.0, 0.0, a); return; }
     vec2 s = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     vec3 c = u_on == 1 ? look(sampleDn(s), s) : texture(u_cam, s).rgb;
-    if (u_vig > 0.0) {                                              // soft vignette at the window's edges
-      vec2 d = (q - (u_win.xy + u_win.zw * 0.5)) / (u_win.zw * 0.5);
-      c *= 1.0 - u_vig * smoothstep(0.45, 1.45, length(d * vec2(1.0, 0.9)));
-    }
+    if (u_vig > 0.0) c *= vig(q, sd);                               // corner + edge vignette in the window
     float a = cov * u_opacity, b = sh * u_opacity * (1.0 - cov);
     o = vec4(c * a, a + b * (1.0 - a));
   }`;

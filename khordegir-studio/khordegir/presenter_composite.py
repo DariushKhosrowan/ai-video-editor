@@ -722,7 +722,7 @@ class Renderer:
             key = (tuple(round(v, 3) for v in win), radius)
             wm = getattr(self, "_wm", {})
             if key not in wm:
-                vig = sl.vignette_in_window(win, float(self.lk.get("vignette") or 0), OUT_W, OUT_H)
+                vig = sl.vignette_in_window(win, float(self.lk.get("vignette") or 0), OUT_W, OUT_H, radius)
                 shd = sl.shadow_alpha(win, radius, float(self.lk.get("shadow") or 0), OUT_W, OUT_H) if (radius > 0 or win[2] < OUT_W - 1) else None
                 wm = self._wm = {key: (window_mask(win, radius), vig, shd)}   # one window at a time is cached
             mask, vig, shd = wm[key]
