@@ -31,12 +31,18 @@ can't be watched.
 - Dock chips re-render only when their HTML changes.
 
 ## Checklist
-- [x] Plan doc — commit `plan` (this file)
-- [ ] Phase 1: float-window.js — click-to-front, dock-to-side, overlap avoidance, stable chips
-- [ ] Phase 2: Jobs panel redesign (job-windows.js + CSS)
-- [ ] Phase 3: Export dialog compact job strip + min-heights
-- [ ] Phase 4: tests (pytest + playwright), small-window layouts, Esc
-- [ ] Phase 5: STUDIO-FEATURES.md, PR, merge, restart local server
+- [x] Plan doc — 1d330e9
+- [x] Phase 1: float-window.js — click-to-front, dock-to-side (Studio makes room), overlap avoidance, stable chips — ae7d477
+- [x] Phase 2: Jobs panel redesign (job-windows.js + CSS), J hotkey — d399a7f
+- [x] Phase 3: Export dialog compact job strip + min-heights — b56657b
+- [x] Phase 4: tests/test_jobs_panel_layout.py (1366×768, 1280×720), J forward, title-bar focus → Esc — 84fffd2;
+      Jobs dock steps aside while a panel is open, narrow/docked wrap — 25c9f4a; docked controls wrap — 697e703;
+      minimised job window keeps its chip — (queue test fix) ; features inventory — c26442b
+- [x] Phase 5a: STUDIO-FEATURES.md — a86e27a
+- [ ] Phase 5b: full suite in batches, PR, merge, restart local server
 
-## Status / commits
-(kept current below)
+## Status
+Related suites green: test_jobs_panel_layout, test_export_queue, test_export_floating, test_job_autoclose,
+test_resumable_studio, test_remove_job, test_export_next_episode, test_export_dialog, test_export_sections,
+test_jobs_window, test_export_errors_visible. test_upload_only_mode: 1 pre-existing failure (same on master 66102a1:
+"normal mode reads a running job every ~0.5 s").
