@@ -294,3 +294,37 @@ def pro_look(strength: Any = PRO_STRENGTH, wash: str = "off", grain: bool = Fals
             "wash": wash if wash in WASH_COLOURS else "off", "washAmt": r(0.5 * s),
             "washSide": wash_side if wash_side in WASH_POS else "right", "grain": r(0.015 * s) if grain else 0.0}
     return {"look": look, "smartCam": {"on": True, "intensity": "calm"}}
+
+
+# ---------------------------------------------------------------------------------------------------- 6. on by default
+PRO_DEFAULT_GRADE = "natural"
+PRO_OFF: Dict[str, Any] = {"pro": 0.0, "vignette": 0.4, "grade": "off", "tdn": 0.0, "sharpen": 0.0, "deband": 0.0,
+                           "follow": False, "zoomCap": False, "subject": 0.0, "edge": 0.0, "roll": 0.0, "split": 0.0,
+                           "wash": "off", "grain": 0.0}
+
+
+def pro_default(params: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """Pro camera ON by default (same as smart-look.js proDefault): a look that never set ``pro`` gets the whole preset
+    at PRO_STRENGTH with the Natural grade (the user's own look keys win); ``pro: 0`` is an explicit off and is kept.
+    The Smart camera is on (Calm) unless ``smartCam.on`` was set. Background removal is never switched on."""
+    p = dict(params or {})
+    lk = dict(p.get("look") or {}) if isinstance(p.get("look"), dict) else {}
+    if lk.get("pro") is None:
+        g = lk.get("grain")
+        pr = pro_look(PRO_STRENGTH, lk.get("wash", "off"), bool(g) and float(g) > 0, lk.get("washSide", "right"))["look"]
+        pr["grade"] = PRO_DEFAULT_GRADE
+        pr.update(lk)
+        pr["pro"] = round(PRO_STRENGTH, 3)
+        p["look"] = pr
+    sc = p.get("smartCam") if isinstance(p.get("smartCam"), dict) else {}
+    if not isinstance(sc.get("on"), bool):
+        p["smartCam"] = {"intensity": "calm", **sc, "on": True}
+    p["cutout"] = p.get("cutout") is True
+    return p
+
+
+def pro_on(look: Optional[Dict[str, Any]]) -> bool:
+    try:
+        return float((look or {}).get("pro") or 0) > 0
+    except (TypeError, ValueError):
+        return False
