@@ -275,7 +275,7 @@
       const b = (r.jobs || []).find((j) => j.id === x.id) || {};
       const c = cardFor(x);
       c.el.className = "q-row q-" + x.state + (c.logOpen ? " log-open" : "");
-      const bar = x.state === "queued" ? "" : `<div class="q-prog${x.state === "running" && !x.pct ? " pulse" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}"><i style="width:${x.state === "running" && !x.pct ? 100 : x.pct}%"></i></div>`;
+      const bar = x.state === "queued" ? "" : `<div class="q-bar${x.state === "running" && !x.pct ? " pulse" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}"><i style="width:${x.state === "running" && !x.pct ? 100 : x.pct}%"></i></div>`;
       const sub = [x.project, x.where !== x.state ? x.where : ""].filter(Boolean).join(" · ");
       const html = `<div class="q-top"><span class="q-ico" aria-hidden="true">${ICON[x.state] || "•"}</span>
           <span class="q-name"><b title="${esc(x.name)}">${esc(x.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>

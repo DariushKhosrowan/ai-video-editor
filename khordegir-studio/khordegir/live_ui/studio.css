@@ -766,11 +766,11 @@ dialog.queue .q-empty { margin: 14px; text-align: center; }
 .q-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
 .q-name small { color: var(--k-fg-9a968d); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .q-pct { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k-acc); }
-.q-prog { height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; margin: 6px 0 4px; }
-.q-prog i { display: block; height: 100%; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
-.q-prog.pulse i { background: linear-gradient(90deg, transparent 0%, #5aa9ff 50%, transparent 100%); background-size: 50% 100%; background-repeat: no-repeat; animation: jp-pulse 1.4s linear infinite; }
-.q-failed .q-prog i, .q-stopped .q-prog i, .q-cancelled .q-prog i { background: #e5534b; }
-.q-paused .q-prog i { background: var(--k-fg-9aa3b2); }
+.q-bar { height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; margin: 6px 0 4px; }
+.q-bar i { display: block; height: 100%; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
+.q-bar.pulse i { background: linear-gradient(90deg, transparent 0%, #5aa9ff 50%, transparent 100%); background-size: 50% 100%; background-repeat: no-repeat; animation: jp-pulse 1.4s linear infinite; }
+.q-failed .q-bar i, .q-stopped .q-bar i, .q-cancelled .q-bar i { background: #e5534b; }
+.q-paused .q-bar i { background: var(--k-fg-9aa3b2); }
 .q-line { display: flex; gap: 8px; font-size: 12px; color: var(--k-fg-d9d5cc); min-width: 0; }
 .q-step { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .q-eta { flex: none; color: var(--k-fg-9aa3b2); font-variant-numeric: tabular-nums; }
