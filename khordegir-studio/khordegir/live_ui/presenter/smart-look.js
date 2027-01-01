@@ -19,7 +19,11 @@
   "use strict";
   const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true,
     // Pro camera look (khordegir/pro_camera.py) — every step off by default; the Pro camera preset turns them on
-    grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0, follow: false, followZoom: 1.08, zoomCap: false };
+    grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0, follow: false, followZoom: 1.08, zoomCap: false,
+    subject: 0, edge: 0, roll: 0, split: 0, wash: "off", washAmt: 0.35, washSide: "right", grain: 0 };
+  // Pro camera 4 — room polish (pro_camera.py WASH_*)
+  const WASH_COLOURS = { amber: [1.0, 0.62, 0.3], teal: [0.3, 0.75, 0.8], purple: [0.62, 0.4, 1.0] }, WASH_POS = { left: [0.14, 0.3], right: [0.86, 0.3] };
+  const faceInWindow = (f, rect, win) => [(rect.x + f[0] * rect.w - win[0]) / win[2], (rect.y + f[1] * rect.h - win[1]) / win[3], f[2] * rect.w / win[2], f[3] * rect.h / win[3]];
   // Pro camera 1 — the cinematic grade presets (pro_camera.GRADES): S-curve, lifted blacks, warmth, saturation
   const GRADES = {
     natural: { contrast: 0.12, lift: 0.015, warmth: 0.015, sat: 1.03 },
@@ -37,7 +41,9 @@
   uniform sampler2D u_cam; uniform vec4 u_rect, u_win; uniform float u_radius, u_opacity; uniform int u_mirror, u_on; uniform vec2 u_out, u_texel;
   uniform vec3 u_gain; uniform float u_even, u_skin, u_warm, u_denoise, u_vig, u_shadow, u_lod; uniform vec4 u_grade;
   uniform sampler2D u_prev; uniform float u_tdn, u_sharpen, u_deband;
+  uniform float u_subject, u_edge, u_roll, u_split, u_washAmt, u_grain; uniform vec4 u_face; uniform vec3 u_washCol; uniform vec2 u_washPos; uniform int u_frameI;
   const vec3 LW = vec3(0.2126, 0.7152, 0.0722);
+  vec2 g_q;                                                        // this output pixel (1920×1080, y down)
   float sdWin(vec2 q) {
     vec2 c = u_win.xy + u_win.zw * 0.5, h = u_win.zw * 0.5 - vec2(u_radius);
     vec2 d = abs(q - c) - h;
@@ -93,6 +99,35 @@
     float se = u_grade.w + (1.0 - u_grade.w) * 0.8 * sk, y = dot(c, LW);
     return clamp(vec3(y) + (c - vec3(y)) * se, 0.0, 1.0);
   }
+  // Pro camera 4: room polish (pro_camera.polish) — wn: the window fractions of this pixel
+  vec3 polishC(vec3 c, float sk, vec2 wn) {
+    if (u_roll > 0.0) {                                             // highlight roll-off: a white wall keeps texture
+      float Y = dot(c, LW), e = max(Y - 0.62, 0.0), yn = 0.62 + e / (1.0 + e / 0.38 * 0.9);
+      float yr = Y > 0.62 ? Y + (yn - Y) * (u_roll * (1.0 - 0.7 * sk)) : Y;
+      c *= yr / max(Y, 1e-4);
+    }
+    if (u_subject > 0.0) {                                          // a soft light around the face box
+      vec2 ee = (wn - u_face.xy) / max(u_face.zw * vec2(1.6, 1.5), vec2(1e-3));
+      c *= 1.0 + u_subject * 0.16 * (1.0 - smoothstep(0.5, 1.5, length(ee)));
+    }
+    if (u_edge > 0.0) {                                             // darker, less saturated toward the edges
+      vec2 r = (wn - 0.5) * 2.0 * vec2(1.0, 0.9);
+      float f = u_edge * smoothstep(0.35, 1.3, length(r)), Y = dot(c, LW);
+      c = mix(c, vec3(Y), 0.3 * f) * (1.0 - 0.28 * f);
+    }
+    if (u_washAmt > 0.0) {                                          // a coloured wall-wash off to one side
+      vec2 dd = (wn - u_washPos) / vec2(0.38, 0.6);
+      float g = u_washAmt * 0.6 * (1.0 - smoothstep(0.0, 1.0, length(dd))) * (1.0 - 0.85 * sk);
+      vec3 tint = u_washCol / max(max(u_washCol.r, u_washCol.g), u_washCol.b);
+      c = mix(c, c * tint, g) + u_washCol * g * 0.2;
+    }
+    return c;
+  }
+  vec3 splitC(vec3 c, float sk) {
+    float Y = dot(c, LW), sh = 1.0 - smoothstep(0.0, 0.45, Y), hi = smoothstep(0.55, 1.0, Y);
+    return c + u_split * (sh * vec3(-0.015, 0.004, 0.025) + hi * vec3(0.025, 0.008, -0.02)) * (1.0 - 0.7 * sk);
+  }
+  uint wang(uint v) { v = (v ^ 61u) ^ (v >> 16u); v *= 9u; v ^= v >> 4u; v *= 0x27d4eb2du; v ^= v >> 15u; return v; }
   vec3 look(vec3 c, vec2 s) {
     c *= u_gain;                                                   // exposure + white balance from the face
     float Lm = dot(textureLod(u_cam, s, u_lod).rgb * u_gain, LW);  // the neighbourhood's brightness
@@ -108,11 +143,13 @@
       w = mix(vec3(dot(w, LW)), w, 0.9) + (1.0 - Y) * vec3(0.02, 0.012, 0.0);
       c = mix(c, w, u_warm);
     }
-    if (u_grade != vec4(0.0, 0.0, 0.0, 1.0)) c = gradeC(c, skinOf(c));
+    float sk = skinOf(c);
+    if (u_roll > 0.0 || u_subject > 0.0 || u_edge > 0.0 || u_washAmt > 0.0) c = polishC(c, sk, (g_q - u_win.xy) / u_win.zw);
+    if (u_grade != vec4(0.0, 0.0, 0.0, 1.0) || u_split > 0.0) { c = gradeC(c, sk); if (u_split > 0.0) c = splitC(c, sk); }
     return clamp(c, 0.0, 1.0);
   }
   void main() {
-    vec2 q = vec2(p.x, 1.0 - p.y) * u_out;
+    vec2 q = vec2(p.x, 1.0 - p.y) * u_out; g_q = q;
     float sd = sdWin(q), cov = clamp(0.5 - sd, 0.0, 1.0);
     // the drop shadow under a corner bubble / side window: outside the window only, a little lower than it
     float sh = u_shadow > 0.0 ? u_shadow * 0.55 * (1.0 - smoothstep(-6.0, 30.0, sdWin(q - vec2(0.0, 10.0)))) * (1.0 - cov) : 0.0;
@@ -122,6 +159,10 @@
     vec2 s = u_mirror == 1 ? vec2(1.0 - uv.x, uv.y) : uv;
     vec3 c = u_on == 1 ? look(cleanC(sampleDn(s), s), s) : texture(u_cam, s).rgb;
     if (u_vig > 0.0) c *= vig(q, sd);                               // corner + edge vignette in the window
+    if (u_grain > 0.0) {                                            // Pro camera 4: light film grain (pro_camera.grain_noise)
+      uint h = wang(uint(floor(q.x)) + uint(floor(q.y)) * 1931u + uint(u_frameI % 65536) * 7919u);
+      c += vec3(u_grain * 2.0 * (float(h & 65535u) / 65535.0 - 0.5));
+    }
     float a = cov * u_opacity, b = sh * u_opacity * (1.0 - cov);
     o = vec4(c * a, a + b * (1.0 - a));
   }`;
@@ -250,7 +291,7 @@
   }
   Stabilizer.SW = SW; Stabilizer.SH = SH; Stabilizer.ZOOM = 1.03;
 
-  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
+  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, WASH_COLOURS, WASH_POS, faceInWindow, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
   // the camera with the look (a KhNaturalCam with this shader)
   function makeCam() {
     const Base = root.KhNaturalCam;
@@ -276,9 +317,12 @@
         } else this.hasPrev = false;
         const ok = super.render();
         this._drew = !!(ok && this.opacity > 0);
+        this.frame = ((this.frame | 0) + 1) % 65536;                  // the grain's frame index
         return ok;
       }
       setStats(s) { this.stats = s; }
+      // the face box in window fractions (pro_camera.face_in_window) for the subject light; null = the default head area
+      setFace(f) { this.faceWin = f ? f.slice(0, 4) : null; }
       _uniforms(gl, u) {
         const L = this.look, st = this.stats || { gain: [1, 1, 1], denoise: 0 };
         const [sw, sh] = this.srcSize();
@@ -300,6 +344,12 @@
         gl.uniform1f(u.u_denoise, on ? (L.denoise >= 0 ? +L.denoise : st.denoise) : 0);
         gl.uniform1f(u.u_lod, Math.max(0, Math.log2(Math.max(sw, sh) / 24)));
         gl.uniform4fv(u.u_grade, on ? gradeParams(L.grade, L.gradeAmt) : [0, 0, 0, 1]);
+        // Pro camera 4: room polish + grain
+        const wc = WASH_COLOURS[L.wash], f = this.faceWin || faceInWindow(FACE_DEFAULT, this.rect, this.win);
+        gl.uniform1f(u.u_subject, on ? +L.subject || 0 : 0); gl.uniform1f(u.u_edge, on ? +L.edge || 0 : 0); gl.uniform1f(u.u_roll, on ? +L.roll || 0 : 0);
+        gl.uniform1f(u.u_split, on ? +L.split || 0 : 0); gl.uniform1f(u.u_grain, on ? +L.grain || 0 : 0);
+        gl.uniform1f(u.u_washAmt, on && wc ? +L.washAmt || 0 : 0); gl.uniform3fv(u.u_washCol, wc || [1, 1, 1]);
+        gl.uniform2fv(u.u_washPos, WASH_POS[L.washSide] || WASH_POS.right); gl.uniform4fv(u.u_face, f); gl.uniform1i(u.u_frameI, (this.frame | 0) % 65536);
         gl.uniform1f(u.u_vig, +L.vignette || 0); gl.uniform1f(u.u_shadow, this.radius > 0 || this.win[2] < 1919 ? +L.shadow || 0 : 0);
       }
     };

@@ -23,7 +23,9 @@ LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 
                                  "stabilize": True,
                                  # Pro camera look (pro_camera.py) — every step off by default; the Pro camera preset turns them on
                                  "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0,
-                                 "follow": False, "followZoom": 1.08, "zoomCap": False}
+                                 "follow": False, "followZoom": 1.08, "zoomCap": False,
+                                 "subject": 0.0, "edge": 0.0, "roll": 0.0, "split": 0.0, "wash": "off", "washAmt": 0.35,
+                                 "washSide": "right", "grain": 0.0}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
@@ -134,9 +136,11 @@ def denoise(c: np.ndarray, amount: float) -> np.ndarray:
     return (c + (acc / ws - c) * amount).astype(F32)
 
 
-def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any], prev: Optional[np.ndarray] = None) -> np.ndarray:
+def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any], prev: Optional[np.ndarray] = None,
+               geom: Optional[Dict[str, Any]] = None) -> np.ndarray:
     """The look on the camera picture (camera resolution) — smart-look.js look(). ``prev``: the same area of the last
-    frame (Pro camera temporal denoise)."""
+    frame (Pro camera temporal denoise). ``geom``: where the picture lands — {ox, oy, k, win, face} (the output position
+    of pixel (0, 0)'s corner, output px per camera px, the window, the face in window fractions) for the room polish."""
     if not lk.get("on"):
         return cam
     dn = float(lk["denoise"]) if float(lk.get("denoise", -1)) >= 0 else float(stats.get("denoise", 0))
@@ -167,9 +171,19 @@ def apply_look(cam: np.ndarray, stats: Dict[str, Any], lk: Dict[str, Any], prev:
         wy = (wv @ LW)[..., None]
         wv = wy + (wv - wy) * 0.9 + (1 - Y)[..., None] * np.array([0.02, 0.012, 0.0], F32)
         c = c + (wv - c) * warm
+    sk = None
+    if geom is not None and pro.polish_on(lk):                                    # Pro camera 4: room polish
+        sk = pro.skin_mask(c)
+        h, w = c.shape[:2]
+        win = geom["win"]
+        wx = ((geom["ox"] + (np.arange(w, dtype=F32) + 0.5) * geom["k"] - win[0]) / win[2])[None, :]
+        wy = ((geom["oy"] + (np.arange(h, dtype=F32) + 0.5) * geom["k"] - win[1]) / win[3])[:, None]
+        c = pro.polish(c, sk, wx, wy, geom.get("face") or [0.5, 0.42, 0.2, 0.36], lk)
     gp = pro.grade_params(lk.get("grade"), lk.get("gradeAmt"))
-    if gp != (0.0, 0.0, 0.0, 1.0):                                                # Pro camera: the cinematic grade
-        c = pro.grade(np.clip(c, 0, 1), gp, pro.skin_mask(c))
+    if gp != (0.0, 0.0, 0.0, 1.0) or float(lk.get("split") or 0) > 0:             # Pro camera 1: the cinematic grade
+        sk = pro.skin_mask(c) if sk is None else sk
+        c = pro.grade(np.clip(c, 0, 1), gp, sk)
+        c = pro.split_tone(c, float(lk.get("split") or 0), sk)
     return np.clip(c, 0, 1).astype(F32)
 
 

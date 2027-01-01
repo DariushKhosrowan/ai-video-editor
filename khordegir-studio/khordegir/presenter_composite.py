@@ -729,7 +729,9 @@ class Renderer:
             st = self.meter.update(view, src)
             pv = getattr(self, "_prev_view", None)
             prev = pv[y0:y1, x0:x1] if pv is not None and pv.shape == view.shape else None
-            sub = sl.apply_look(sub, st, self.lk, prev)
+            geom = {"ox": rect["x"] + x0 * k, "oy": rect["y"] + y0 * k, "k": k, "win": win,
+                    "face": pro.face_in_window(st.get("face") or pro.FACE_DEFAULT, rect, win)}
+            sub = sl.apply_look(sub, st, self.lk, prev, geom)
             self._prev_view = view if float(self.lk.get("tdn") or 0) > 0 else None
         srect = {"x": rect["x"] + x0 * k, "y": rect["y"] + y0 * k, "w": (x1 - x0) * k, "h": (y1 - y0) * k}
         P, A = place(sub, np.ones(sub.shape[:2], F32), srect)
@@ -744,6 +746,12 @@ class Renderer:
             mask, vig, shd = wm[key]
             A = A * mask
             P = P * vig[..., None]
+        gr = float(self.lk.get("grain") or 0) if self.lk.get("on") else 0.0
+        if gr > 0:   # Pro camera 4: light film grain over the window (the shader's hash, bit-identical)
+            gx0, gy0 = max(0, int(math.floor(win[0]))), max(0, int(math.floor(win[1])))
+            gx1, gy1 = min(OUT_W, int(math.ceil(win[0] + win[2]))), min(OUT_H, int(math.ceil(win[1] + win[3])))
+            if gx1 > gx0 and gy1 > gy0:
+                P[gy0:gy1, gx0:gx1] += (gr * 2) * pro.grain_noise(gx0, gy0, gx1, gy1, self.n)[..., None]
             if shd is not None:
                 bg = bg * (1 - shd * opacity)[..., None]
         A = A * opacity

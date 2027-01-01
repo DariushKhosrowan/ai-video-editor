@@ -324,3 +324,104 @@ def test_export_operator_follows_the_face_to_the_headroom_line():
     r2 = pc.Renderer({}, side, None, None, None, (640, 360), 30.0)
     outs2 = [r2.frame(cam, {"layout": "full"}, None, i / 30) for i in range(75)]
     assert _h(outs2[-1]) == _h(outs[-1])
+
+
+# ---------------------------------------------------------------------------------------------------- 4. room polish
+def _win_grid(h=54, w=96):
+    wx = ((np.arange(w, dtype=F32) + 0.5) / w)[None, :]
+    wy = ((np.arange(h, dtype=F32) + 0.5) / h)[:, None]
+    return wx, wy
+
+
+FACE_W = [0.5, 0.38, 0.2, 0.36]
+
+
+def test_subject_light_and_edge_falloff_need_no_mask():
+    wx, wy = _win_grid()
+    img = np.full((54, 96, 3), 0.4, F32); img[..., 2] = 0.55                       # a bluish wall, not skin
+    sk = pro.skin_mask(img)
+    s = pro.polish(img, sk, wx, wy, FACE_W, {"subject": 1.0})
+    assert s[20, 48].mean() > img[20, 48].mean() * 1.12                             # lifted around the face
+    assert np.allclose(s[2, 2], img[2, 2], atol=1e-4)                               # nothing far from it
+    e = pro.polish(img, sk, wx, wy, FACE_W, {"edge": 1.0})
+    assert np.allclose(e[27, 48], img[27, 48], atol=1e-4)                           # the centre untouched
+    sat = lambda c: c.max() - c.min()
+    assert e[1, 1].mean() < img[1, 1].mean() * 0.8 and sat(e[1, 1]) < sat(img[1, 1]) * 0.8   # darker, less saturated
+    assert pro.polish(img, sk, wx, wy, FACE_W, {}) is not None and np.allclose(pro.polish(img, sk, wx, wy, FACE_W, {}), img)
+
+
+def test_highlight_roll_off_keeps_the_white_wall_textured():
+    x = np.linspace(0, 1, 101, dtype=F32)
+    img = np.repeat(x[None, :, None], 3, -1)
+    r = pro.roll_off(img, 1.0, np.zeros(img.shape[:2], F32))
+    assert np.allclose(r[0, :60], img[0, :60], atol=1e-6)                           # below the knee: untouched
+    assert r[0, 100, 0] < 0.86 and (np.diff(r[0, :, 0]) > 0).all()                  # compressed, still monotonic
+    assert abs(np.diff(r[0, 61:64, 0]).mean() - 0.01) < 0.002                       # slope ~1 at the knee (no kink)
+
+
+def test_wall_wash_is_off_to_one_side_low_and_off_skin():
+    wx, wy = _win_grid()
+    img = np.full((54, 96, 3), 0.7, F32)
+    sk = pro.skin_mask(img)
+    for side, col in (("right", "amber"), ("left", "teal"), ("right", "purple")):
+        w = pro.polish(img, sk, wx, wy, FACE_W, {"wash": col, "washAmt": 0.35, "washSide": side})
+        near, far = (16, 83) if side == "right" else (16, 13), (16, 13) if side == "right" else (16, 83)
+        assert np.abs(w[near] - img[near]).max() > 0.03 and np.abs(w[far] - img[far]).max() < 0.005
+        assert np.abs(w - img).max() < 0.2                                          # low: a practical lamp, not a spotlight
+    amber = pro.polish(img, sk, wx, wy, FACE_W, {"wash": "amber", "washAmt": 0.35})
+    assert amber[16, 83, 0] > amber[16, 83, 2]
+    skin = np.zeros((54, 96, 3), F32); skin[:] = (0.75, 0.56, 0.45)
+    sks = pro.skin_mask(skin)
+    ws = pro.polish(skin, sks, wx, wy, FACE_W, {"wash": "teal", "washAmt": 0.35})
+    assert np.abs(ws[16, 83] - skin[16, 83]).max() < np.abs(pro.polish(img, sk, wx, wy, FACE_W, {"wash": "teal", "washAmt": 0.35})[16, 83] - img[16, 83]).max() * 0.5
+    assert pro.polish(img, sk, wx, wy, FACE_W, {"wash": "off", "washAmt": 1}) is not None
+
+
+def test_split_tone_and_grain():
+    img = _ramp()
+    sk = pro.skin_mask(img)
+    s = pro.split_tone(img, 1.0, sk)
+    assert s[5, 10, 2] > s[5, 10, 0] and s[5, 245, 0] > s[5, 245, 2]               # cool shadows, warm highlights
+    assert np.abs(s - img).max() < 0.03                                              # subtle
+    n = pro.grain_noise(0, 0, 200, 100, 7)
+    assert abs(float(n.mean())) < 0.01 and 0.25 < float(n.std()) < 0.32 and n.min() >= -0.5 and n.max() <= 0.5
+    assert _h(n) == _h(pro.grain_noise(0, 0, 200, 100, 7)) and _h(n) != _h(pro.grain_noise(0, 0, 200, 100, 8))
+    assert np.array_equal(pro.grain_noise(50, 20, 80, 40, 7), n[20:40, 50:80])      # position-keyed, not order-keyed
+
+
+def test_room_polish_in_the_export_and_the_grain_over_the_window():
+    from khordegir import presenter_composite as pc
+    cam = np.full((180, 320, 3), 0.55, F32); cam[..., 2] = 0.6
+    look = dict(BASE, subject=0.8, edge=0.6, roll=0.5, split=0.3, wash="amber", washAmt=0.4, grain=0.02)
+    side = {"params": {"cutout": False, "crop": "wide", "look": look}, "events": [{"t": 0, "layout": "corner", "pos": "br", "size": 0.3}]}
+    r = pc.Renderer({}, side, None, None, None, (320, 180), 30.0)
+    f1 = r.frame(cam, {"layout": "corner", "pos": "br", "size": 0.3}, None, 0)
+    f2 = r.frame(cam, {"layout": "corner", "pos": "br", "size": 0.3}, None, 1 / 30)
+    from khordegir import presenter_studio as ps
+    x, y, w, h = ps.camera_window({"layout": "corner", "pos": "br", "size": 0.3})
+    inside = f1[int(y + h * 0.4):int(y + h * 0.6), int(x + w * 0.4):int(x + w * 0.6)]
+    assert inside.std() > 0.005                                                     # grain inside the window
+    assert not np.array_equal(f1, f2)                                               # it moves frame to frame
+    assert np.array_equal(f1[:200, :200], f2[:200, :200])                           # and stays in the window
+    r2 = pc.Renderer({}, side, None, None, None, (320, 180), 30.0)
+    assert _h(r2.frame(cam, {"layout": "corner", "pos": "br", "size": 0.3}, None, 0)) == _h(f1)
+
+
+@needs_pw
+def test_room_polish_and_grain_shader_match_export():
+    img = _ramp(36, 64)
+    look = dict(BASE, subject=0.8, edge=0.7, roll=0.6, split=0.5, wash="purple", washAmt=0.5, washSide="left", grade="natural")
+    geom = {"ox": 0.0, "oy": 0.0, "k": 30.0, "win": (0, 0, 1920, 1080), "face": pro.face_in_window(pro.FACE_DEFAULT, {"x": 0, "y": 0, "w": 1920, "h": 1080}, (0, 0, 1920, 1080))}
+    ref = sl.apply_look(img, UNIT, look, None, geom)
+    pts = [(f"p{i}", int((x + 0.5) * 30), int((y + 0.5) * 30)) for i, (x, y) in enumerate([(3, 3), (8, 10), (32, 12), (60, 2), (10, 30), (32, 20), (58, 33)])]
+    got = shader_points(img, look, pts)
+    for k, x, y in pts:
+        want = ref[y // 30, x // 30] * 255
+        assert np.abs(np.array(got[k][:3]) - want).max() <= 3, (k, got[k], want)
+    # grain: bit-identical hash (flat grey, nothing else on)
+    flat = np.full((36, 64, 3), 0.5, F32)
+    gpts = [(f"g{i}", x, y) for i, (x, y) in enumerate([(100, 100), (101, 100), (960, 540), (1500, 900), (7, 1000)])]
+    got = shader_points(flat, dict(BASE, grain=0.03), gpts, extra={"frame": 42})
+    for k, x, y in gpts:
+        want = (0.5 + 0.03 * 2 * pro.grain_noise(x, y, x + 1, y + 1, 42)[0, 0]) * 255
+        assert abs(got[k][0] - want) <= 1.01, (k, got[k], want)

@@ -186,3 +186,91 @@ class FaceFollow:
                 self.o[i] = min(hi[i], max(lo[i], self.o[i]))
                 self.v[i] = 0.0
         return [self.o[0], self.o[1]]
+
+
+# ---------------------------------------------------------------------------------------------------- 4. room polish
+WASH_COLOURS: Dict[str, Sequence[float]] = {"amber": (1.0, 0.62, 0.3), "teal": (0.3, 0.75, 0.8), "purple": (0.62, 0.4, 1.0)}
+WASH_POS = {"left": (0.14, 0.3), "right": (0.86, 0.3)}
+WASH_RAD = (0.38, 0.6)
+
+
+def face_in_window(face: Sequence[float], rect: Dict[str, float], win: Sequence[float]) -> List[float]:
+    """The face box (camera fractions, view orientation) → window fractions [cx, cy, w, h] for the subject light."""
+    return [(rect["x"] + float(face[0]) * rect["w"] - win[0]) / win[2], (rect["y"] + float(face[1]) * rect["h"] - win[1]) / win[3],
+            float(face[2]) * rect["w"] / win[2], float(face[3]) * rect["h"] / win[3]]
+
+
+def polish_on(lk: Dict[str, Any]) -> bool:
+    return any(float(lk.get(k) or 0) > 0 for k in ("subject", "edge", "roll", "split")) or \
+        (str(lk.get("wash") or "off") in WASH_COLOURS and float(lk.get("washAmt") or 0) > 0)
+
+
+def roll_off(c: np.ndarray, amount: float, sk: np.ndarray) -> np.ndarray:
+    """Highlights above 0.62 compressed (slope 1 at the knee, 1.0 → ~0.82 at full) — a white wall keeps its texture."""
+    if amount <= 0:
+        return c
+    k = 0.62
+    Y = c @ LW
+    e = np.maximum(Y - k, 0)
+    yn = k + e / (1 + e / (1 - k) * 0.9)
+    yr = np.where(Y > k, Y + (yn - Y) * (amount * (1 - 0.7 * sk)), Y)
+    return c * (yr / np.maximum(Y, 1e-4))[..., None]
+
+
+def polish(c: np.ndarray, sk: np.ndarray, wx: np.ndarray, wy: np.ndarray, face: Sequence[float], lk: Dict[str, Any]) -> np.ndarray:
+    """smart-look.js polishC(): ``wx``/``wy`` the window fractions of each pixel (broadcastable), ``face`` in window
+    fractions. Roll-off, subject light, edge falloff, wall-wash — in that order."""
+    c = roll_off(c, float(lk.get("roll") or 0), sk)
+    subj = float(lk.get("subject") or 0)
+    if subj > 0:
+        ex = (wx - float(face[0])) / max(1e-3, float(face[2]) * 1.6)
+        ey = (wy - float(face[1])) / max(1e-3, float(face[3]) * 1.5)
+        e = np.sqrt(ex * ex + ey * ey)
+        c = c * (1 + subj * 0.16 * (1 - _ss(0.5, 1.5, e)))[..., None]
+    edge = float(lk.get("edge") or 0)
+    if edge > 0:
+        rx, ry = (wx - 0.5) * 2, (wy - 0.5) * 2 * 0.9
+        f = (edge * _ss(0.35, 1.3, np.sqrt(rx * rx + ry * ry)))[..., None]
+        Y = (c @ LW)[..., None]
+        c = (c + (Y - c) * (0.3 * f)) * (1 - 0.28 * f)
+    col = WASH_COLOURS.get(str(lk.get("wash") or "off"))
+    wa = float(lk.get("washAmt") or 0)
+    if col is not None and wa > 0:
+        px, py = WASH_POS.get(str(lk.get("washSide") or "right"), WASH_POS["right"])
+        dx, dy = (wx - px) / WASH_RAD[0], (wy - py) / WASH_RAD[1]
+        g = (wa * 0.6 * (1 - _ss(0.0, 1.0, np.sqrt(dx * dx + dy * dy))) * (1 - 0.85 * sk))[..., None]
+        cv = np.array(col, F32)
+        tint = cv / cv.max()
+        c = c + (c * tint - c) * g + cv * g * 0.2
+    return c.astype(F32)
+
+
+def split_tone(c: np.ndarray, amount: float, sk: np.ndarray) -> np.ndarray:
+    """Cool shadows, warm highlights — subtle, skin mostly kept."""
+    if amount <= 0:
+        return c
+    Y = (c @ LW)[..., None]
+    sh = 1 - _ss(0.0, 0.45, Y)
+    hi = _ss(0.55, 1.0, Y)
+    tone = sh * np.array([-0.015, 0.004, 0.025], F32) + hi * np.array([0.025, 0.008, -0.02], F32)
+    return (c + amount * tone * (1 - 0.7 * sk[..., None])).astype(F32)
+
+
+def _wang(v: np.ndarray) -> np.ndarray:
+    v = v.astype(np.uint32)
+    with np.errstate(over="ignore"):
+        v = (v ^ np.uint32(61)) ^ (v >> np.uint32(16))
+        v = v * np.uint32(9)
+        v = v ^ (v >> np.uint32(4))
+        v = v * np.uint32(0x27D4EB2D)
+        v = v ^ (v >> np.uint32(15))
+    return v
+
+
+def grain_noise(x0: int, y0: int, x1: int, y1: int, frame: int) -> np.ndarray:
+    """Monochrome grain (−0.5…0.5) for output pixels [y0:y1, x0:x1] of frame ``frame`` — a Wang hash of (x, y, frame),
+    bit-identical to the shader's."""
+    yy, xx = np.mgrid[y0:y1, x0:x1]
+    with np.errstate(over="ignore"):
+        seed = xx.astype(np.uint32) + yy.astype(np.uint32) * np.uint32(1931) + np.uint32(int(frame) % 65536) * np.uint32(7919)
+    return ((_wang(seed) & np.uint32(0xFFFF)).astype(F32) / F32(65535.0) - F32(0.5)).astype(F32)

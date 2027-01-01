@@ -547,6 +547,14 @@
         n.setStats(L.meter.update(v, now, src, tg.vw, tg.vh));
       }
     }
+    // Pro camera 4: the face box (the meter's) in window fractions for the subject light
+    if (n.setFace) {
+      const SLf = root.KhSmartLook, st = L.meter && L.meter.stats;
+      if (SLf && SLf.faceInWindow && tg.lk.on && +tg.lk.subject > 0 && st && st.face) {
+        const f = st.face.slice(); if (L.params && L.params.mirror) f[0] = 1 - f[0];
+        n.setFace(SLf.faceInWindow(f, rect, win));
+      } else n.setFace(null);
+    }
     n.setPlacement(rect, win, tg.radius);
     n.render();
     L.stats.ms = L.stats.ms * 0.9 + (performance.now() - t0) * 0.1;
