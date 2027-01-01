@@ -10,6 +10,7 @@ Last run: 2027-01-01, branch `research/small-channel-breakouts` (merged to maste
 - PRINCIPLES.md #39 (package.md cites ≥ 2 `research:` entries) + pointers in MASTER-PROMPT.md (viral packaging gate), top-level AGENTS.md and khordegir-studio/HANDOFF.md.
 
 ## Next (in priority order)
+0. **Reconcile with the parallel research merged on master the same day** (`research/small-channel-breakouts/`: 129 debate outliers at ≥ 5× median, `truth-or-legend.md`, the new *Truth or Legend* playlist, PRINCIPLES #38). Dedupe channels that appear in both, and add its small channels to `channels.yaml` (included/rejected) so there is one list of channels.
 1. **Lint check for #39** (not built): in `khordegir/debate.py` → `packaging_issues`, WARN when a debate-format package.md has fewer than 2
    `research:<key>` references or cites a key not in `research/breakouts.yaml`. Update `tests/test_debate.py` → `GOOD_PACKAGE` to include two keys.
 2. Hooks for the 6 cases whose transcript fetch was blocked (kiqiQzn12rc, BXyq_5Tx80A, RZ_0uI3DGB0, TfEYb9B4ovc, aFq2rs_CJdw, 3iKmAeo5OcU) — retry the
