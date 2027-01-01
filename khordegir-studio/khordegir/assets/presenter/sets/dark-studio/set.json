@@ -1,0 +1,47 @@
+{
+ "name": "Dark studio",
+ "kind": "plate",
+ "light": {
+  "dir": [
+   -0.62,
+   -0.42
+  ],
+  "color": [
+   1.0,
+   0.93,
+   0.84
+  ]
+ },
+ "pos": "center",
+ "deskY": 1.0,
+ "grain": 0.01,
+ "flicker": 0.0,
+ "mood": "dark natural studio: charcoal brick, dim plaster wall, a floor lamp",
+ "breathe": 0.004,
+ "source": {
+  "title": "Colorful Studio",
+  "author": "Sergej Majboroda",
+  "url": "https://polyhaven.com/a/colorful_studio",
+  "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/colorful_studio_8k.hdr",
+  "sha256": "cce42bcff0dc2118fe90d0fecbb66ba597e28a00134b73e91c60602b41c84064",
+  "view": {
+   "yaw": 152.0,
+   "pitch": 2.0,
+   "fov": 58.0
+  }
+ },
+ "licence": "Photograph: 'Colorful Studio' HDRI by Sergej Majboroda, Poly Haven, CC0 1.0 (public domain dedication) — https://polyhaven.com/license; re-projected, lens-blurred and graded by khordegir/presenter_plates.py (MIT)",
+ "id": "dark-studio",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg"
+ },
+ "mean": [
+  0.1721,
+  0.1715,
+  0.1767
+ ]
+}

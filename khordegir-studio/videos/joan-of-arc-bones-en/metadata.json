@@ -1,0 +1,107 @@
+{
+ "slug": "joan-of-arc-bones-en",
+ "style": "viral-v2",
+ "theme": "mazda-media",
+ "beats": 107,
+ "title": "Joan of Arc's Bones: Holy Relic or Egyptian Mummy?",
+ "alternate_titles": [
+  "Joan of Arc Was Burned. So Whose Bones Are These?",
+  "Scientists Tested Joan of Arc's Bones. They Smelled Vanilla",
+  "Joan of Arc's Remains: Saint's Relic or 2,000-Year Hoax?",
+  "A Saint's Rib or a Mummy? Joan of Arc's Bones Tested"
+ ],
+ "thumbnail": {
+  "file": "thumbnail.jpg",
+  "text": "TESTED IN 2007",
+  "concept": "Left: Dariush's own real photo, sceptical, holding up a small glass jar (a real prop). Right: Stilke's 1843 painting of Joan at the stake (PD). Big gold text TESTED IN 2007. Title names the two answers; the thumbnail says the case was tested.",
+  "composition": "host-vs-evidence",
+  "face": "host-photo"
+ },
+ "hook_15s": "Paris, 1867. In a pharmacy attic, someone finds a dusty jar.",
+ "description": "In 1867, a jar turned up in a Paris pharmacy attic with a label: remains found under the stake of Joan of Arc. Believers had an old label, a cat bone and a 1909 Church committee that said \"probably hers\". In 2007 a forensic team opened it, and two perfume experts smelled vanilla. I put both sides on trial and give my verdict at the end.\n\nIn this episode: what really happened to Joan's body in Rouen in 1431; the believers' case for the Chinon jar; the 2006–2007 lab tests (carbon dating, spectrometry, pollen, and the perfumers' noses); the European trade in \"mummy\" medicine; and who may have made the fake, and why.\n\nThe verdict is my judgment on a historical question, clearly marked. Joan's faith and sainthood are not on trial here, only one jar.\n\nChapters\n0:00 A jar in a Paris attic\\n0:27 What the fire left\\n2:07 The case for the relics\\n4:38 Opening the jar\\n7:31 Who faked Joan?\\n10:29 The verdict\\n\\nSources\\nhttps://www.nature.com/articles/446593a (Butler, Nature 446:593 (2007) — relics exposed as forgery)\\nhttps://doi.org/10.1016/j.forsciint.2009.09.006 (Charlier et al., Forensic Science International 194 (2010) e9–e15)\\nhttp://news.bbc.co.uk/2/hi/science/nature/6527105.stm (BBC News, 4 Apr 2007 — perfumers, vanilla, embalming crust)\\nhttps://www.persee.fr/doc/pharm_0035-2349_2007_num_94_356_6414 (Lefebvre, Revue d'histoire de la pharmacie 94 (2007) — the jar's history)\\nhttps://www.npr.org/2007/01/06/6734097/ashes-may-hold-joan-of-arcs-secrets (NPR, 6 Jan 2007 — the 1909 Church committee)\\nhttps://www.ewtnnews.com/world/europe/false-remains-of-joan-of-arc-were-never-considered-relics-french-diocese-says (EWTN/CNA, 11 Apr 2007 — Diocese of Tours' reply)\\nhttps://www.jeanne-darc.info/trial-of-nullification/trial-nullification-the-first-inquiry-1449 (Isambart de la Pierre's testimony (1450))\\nhttps://en.wikipedia.org/wiki/Joan_of_Arc (Execution, nullification, beatification, canonisation)\\nhttps://pmc.ncbi.nlm.nih.gov/articles/PMC2101801 (Dawson, 'Mummy as a Drug' (1927))\\nhttps://www.merckgroup.com/en/stories/powdered-mummies-used-as-medicine.html (Merck — mummy powder on a 1924 price list)\\nhttps://time.com/archive/6932002/how-st-joan-was-sniffed-out (TIME, 8 Apr 2007)\\nhttps://www.abc.net.au/science/articles/2007/04/05/1890821.htm (ABC Science / AFP, 5 Apr 2007)\nFull claim-by-claim list: FACT-AUDIT.md in the project folder.\n\nPictures: public-domain and Creative Commons images from Wikimedia Commons (credits in the video's licence file). A few symbolic scenes (an attic, a lab bench, a perfumer's desk, a river at dusk, an empty reliquary) are AI illustrations, not historical evidence. The apothecary jars shown are illustrations, not the Chinon jar itself.\n\n(Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)\n\nWhich side are you on? Tell me in the comments.\n\n#joanofarc #history #asho",
+ "chapters": [
+  "0:00 A jar in a Paris attic",
+  "0:27 What the fire left",
+  "2:07 The case for the relics",
+  "4:38 Opening the jar",
+  "7:31 Who faked Joan?",
+  "10:29 The verdict"
+ ],
+ "tags": [
+  "joan of arc",
+  "joan of arc bones",
+  "joan of arc relics",
+  "joan of arc remains",
+  "jeanne d'arc",
+  "egyptian mummy",
+  "philippe charlier",
+  "chinon",
+  "fake relics",
+  "mummy medicine",
+  "history debate",
+  "faith vs science",
+  "history explained",
+  "asho history"
+ ],
+ "pinned_comment": "Joan of Arc's bones: holy relic, or Egyptian mummy? Pick a side in the comments.",
+ "shorts": [
+  {
+   "beats": [
+    1,
+    5
+   ],
+   "seconds": 25,
+   "hook_caption": "THEY SMELLED VANILLA",
+   "title": "Perfume experts smelled Joan of Arc's 'bones'"
+  },
+  {
+   "beats": [
+    34,
+    35
+   ],
+   "seconds": 30,
+   "hook_caption": "WHY IS THERE A CAT?",
+   "title": "Why Joan of Arc's 'relics' had a cat bone"
+  },
+  {
+   "beats": [
+    73,
+    76
+   ],
+   "seconds": 35,
+   "hook_caption": "PHARMACIES SOLD MUMMIES",
+   "title": "Europe's pharmacies sold mummies as medicine"
+  },
+  {
+   "beats": [
+    95,
+    98
+   ],
+   "seconds": 35,
+   "hook_caption": "MY VERDICT ON JOAN'S BONES",
+   "title": "Joan of Arc's bones: my verdict in 30 seconds"
+  }
+ ],
+ "end_screen": [
+  "Shroud of Turin: Jesus's Burial Cloth or a Medieval Fake?",
+  "What Actually Happened Inside a Medieval Monastery"
+ ],
+ "estimated_runtime": "12:21",
+ "narration_words": 1849,
+ "sources": [
+  "https://www.nature.com/articles/446593a",
+  "https://doi.org/10.1016/j.forsciint.2009.09.006",
+  "http://news.bbc.co.uk/2/hi/science/nature/6527105.stm",
+  "https://www.persee.fr/doc/pharm_0035-2349_2007_num_94_356_6414",
+  "https://www.npr.org/2007/01/06/6734097/ashes-may-hold-joan-of-arcs-secrets",
+  "https://www.ewtnnews.com/world/europe/false-remains-of-joan-of-arc-were-never-considered-relics-french-diocese-says",
+  "https://www.jeanne-darc.info/trial-of-nullification/trial-nullification-the-first-inquiry-1449",
+  "https://en.wikipedia.org/wiki/Joan_of_Arc",
+  "https://pmc.ncbi.nlm.nih.gov/articles/PMC2101801",
+  "https://www.merckgroup.com/en/stories/powdered-mummies-used-as-medicine.html",
+  "https://time.com/archive/6932002/how-st-joan-was-sniffed-out",
+  "https://www.abc.net.au/science/articles/2007/04/05/1890821.htm"
+ ],
+ "publish_at": "2027-01-04T20:00:00Z",
+ "playlist": "history-on-trial"
+}

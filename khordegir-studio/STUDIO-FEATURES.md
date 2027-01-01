@@ -36,7 +36,8 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | record | (OBS) | big Record button; Record menu; R |
 | ☑ | pause | (OBS) | ❚❚ button while recording; Record → Pause; K |
 | ☑ | flags | (new) — re-record the whole take after a mistake | ⚑ Flag button / Record → Flag (A) / phone prompter ⚑: good up to here · R records on from the latest flag (`[` `]` or a chip click picks an earlier one), replacing everything after it · Delete last flag · Record → New session · Export → Finish session stitches the parts (`<session>.session.json` → `<session>-final.mp4`) · on/off: Record → Flags, Preferences → Flags & retakes |
-| ☑ | timeline | (new) — flags only where you pressed A | ⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview + waveform + labelled beats + flags · scrub, Space/J/K/L play, ←/→ frame, Shift ±1 s, ↑/↓ beat starts, , / . pauses, [ ] flags · zoom +/−/0, Ctrl+wheel · snap to beats & voice pauses (Shift = free) · M / double-click = flag here · drag a flag's head to move it · Delete · R = record from here |
+| ☑ | timeline | (new) — flags only where you pressed A | ⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview + waveform + labelled beats + flags · scrub, Space/J/K/L play, ←/→ frame, Shift ±1 s, ↑/↓ beat starts, , / . pauses, [ ] flags · zoom +/−/0, Ctrl+wheel · snap to beats & voice pauses (Shift = free) · M / double-click = flag here · drag a flag's head to move it · Delete · R = record from here · snapping toggle: N (was S) |
+| ☑ | timeline editing | (new) — the timeline could only place flags; cutting the end of a video meant re-recording | Timeline → Edit row: drag a clip's edge to trim (first/last clip = the video's start/end) · S split · Delete / Backspace removes the selected clip or the I–O range, gap closed · Q / W trim start / end to the playhead (W on the last clip = cut off the end) · I / O / X cut a range (Shift+X clears) · C crop (drag or Left/Top/Right/Bottom, 16:9 · 9:16 · 1:1 · 4:5) · Ctrl/⌘+Z undo, Ctrl/⌘+Shift+Z or Ctrl+Y redo · Reset edits · non-destructive (`edits` v1 in the session file), the preview plays the edit, Finish exports exactly it on every path (cuts gone, A/V in sync, crop = output size) — [docs/timeline-editing.md](docs/timeline-editing.md) |
 | ☑ | performance | every frame redrawn on a 1080p canvas, fixed 12 Mbps, possibly software VP9, mic forced to 48 kHz | Preferences → Recording → Performance: Quality 1080p/720p · 24/30/60 fps · Encoder Auto (hardware via Media Capabilities) / H.264 / VP8 / VP9 · bitrate Auto · direct capture without a canvas when there is no webcam PiP · mic at its native rate · 20 Hz meter · live dropped-frame and lost-audio warnings · health in the sidecar · Check this computer |
 | ☑ | retake_beat | (new) — stop, delete, start over | Record → Retake this beat (X) / phone prompter ↺: stop and record again from the moment the current beat came on screen; retake countdown + optional pre-roll (hear your last seconds first) |
 | ☑ | auto_flag | (new) | Preferences → Flags & retakes → Flag every beat automatically (retake from any beat) |
@@ -77,12 +78,66 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | **Word Play** — learn the saved words: ~10 rounds mixing picture → word, simple definition → word, word → definition, ▶ listen → spell (▶ offline voice, 🌐 online sample on request), fill the gap, synonym / antonym and a matching-pairs board; distractors from the other saved words (similar dictionary words when few; 0–3 saved: offers common words to add); Leitner spaced review per word (1, 2, 4, 8, 16 days) saved server-side in batches, due count, day streak, XP, a light CSS celebration; keys 1–4 / Enter / Esc and touch; offline (pictures only online); never while recording; reads aloud by itself only with "read the word aloud when tapped" | View → ▶ Word Play…, or ★ My words → ▶ Play — see `docs/word-game.md` |
 | **Word Levels** — learn new words world by world: ~15 worlds merged from the WordNet categories (Food & Drink, People, Body & Health, Feelings, Animals, Nature & Weather, Places, Things & Tools, Moving & Travel, Talking & Writing, Mind & Senses, Time & Events, Work, Money & Society, Everyday Actions, Describing Words); levels of ~10 words from the most frequent (most useful) to rarer ones, built offline from the installed dictionary and cached (no offensive, proper-noun or very obscure words); a level = meet the words (IPA, ▶ offline / 🌐 online sample, simple meaning) + one Word Play round per word; 80 %+ right passes (1–3 ★) and opens the next level; map with stars and overall progress, ★ Most valuable next across worlds; words of passed levels join ★ My words and Word Play's spaced review (XP + streak shared); one save per level; pictures only for the current round; never while recording | View → 🗺 Word Levels…, ★ My words → 🗺 Levels, Word Play → 🗺 Levels — see `docs/word-game.md` |
 
+## Ready to record? (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Ready to record?** — a quick look before a take: **Framing** (face found, centred, headroom, not too small), **Focus** (sharp, not soft), **Light** (bright enough, not blown out, no strong light behind you), **Mic** (sound arrives, good level, no clipping, quiet room). Each line green / amber / red with one sentence on what to fix; **● Record now** starts the take (countdown as usual). Nothing is changed — it only looks and listens | Record → Ready to record? · **Alt+R** |
+| **Run Ready check before every take** — Record opens Ready to record? first instead of starting; its ● Record now (or Record again while it is open) starts the take with the countdown as usual. X's automatic retake starts at once. Off by default | Record → Run Ready check before every take |
+| **Health light while recording** — a dot beside the mic meter: green, amber or red; its tooltip names the problem (mic clipping or silent, picture too dark, you out of the frame, camera frozen or unplugged) | footer, while recording |
+
+## Camera-close prompter (2027-01-01)
+
+| Feature | Where |
+|---|---|
+| **Script docked under the webcam** — while recording (on by default) or with **C**: the menu bar and all top chrome hidden (desktop: native menu bar hidden + full screen), the script a narrow strip on the very top edge (full or centred width, 2–3 lines), the line being read pinned at the top; the record controls a fading pill bottom-right; **Esc** leaves (the take keeps recording), mouse to the top edge shows the menu bar | View → Camera-close prompter **C**; ⚙ in the pill |
+| **Voice follow (offline)** — Vosk small model (script grammar) or cached faster-whisper; the matcher follows exactly what you say, tolerates ad-libs / skipped words, goes back when you re-read a line | `python3 -m khordegir prompter-model --install` (EN 41 MB / FA 53 MB) |
+| **Voice pace** — no model: mic level vs a calibrated noise floor, scrolls at your measured WPM while you speak, stops in silence; **Manual** without a mic | automatic fallback; **V** cycles |
+| **Keys in the strip** — Space pause scroll · + / − speed · ↑ / ↓ and D / U lines · wheel · V mode | [docs/camera-close-prompter.md](docs/camera-close-prompter.md) |
+
+## Lens cue on hook lines (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Look at the lens ▲** — on a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”, “nobody knew”, a line ending in “!”; Persian ؟ / تصور کنید too) the prompter shows the cue at its top edge — nearest a webcam on top of the screen — pulsing for the first moments, and the line gets an accent: say it into the camera. A beat forces it with `lens: true` / `lens: false` in video.yaml. Only in the prompter, never in the video | View → Eye-contact cue on hook lines (on by default) |
+| **Lens cue on the phone prompter** — the phone / second-screen prompter (/prompter) shows the same cue on hook lines at its top edge; **👁 Lens (L)** switches it on that screen (remembered there), otherwise it follows the Studio's View switch | /prompter → 👁 Lens · **L** |
+
+## Natural look (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Framing guide** — thirds, a blue **eye line** (a little above the upper third) and a **headroom band** for the top of your head, over the camera previews: the picture-in-picture preview, Ready to record? and Test camera. It follows the visible picture (also with a cropped / cover preview). A page overlay next to the video: never in the stage, never in the video, hidden while recording. Off by default | View → Framing guide on camera previews · **Alt+G** |
+| **Lock exposure & white balance** — after the camera settles (1.5 s), exposure and white balance switch to manual at their current values, on every camera stream the Studio opens (picture-in-picture, Camera panel, Ready check, Test camera): no brightness or colour pumping when you move or a cloud passes. Off by default | Record → Lock exposure & white balance |
+| **Anti-flicker 50 Hz / 60 Hz** — lamps on mains power flicker at twice its frequency: with the lock on the exposure time is a whole number of half-cycles (10 ms steps at 50 Hz, 8.3 ms at 60 Hz), and on Linux the webcams' own power-line filter is set (`v4l2-ctl -c power_line_frequency=1/2`, v4l-utils) | Record → Anti-flicker |
+| **Gentle room & echo reduction on export audio** — a light, transparent chain on the finished file's audio: soft high-pass (rumble), FFT noise reduction that tracks the room tone (6 dB gentle / 10 dB more) and a slow downward expander that pulls the room's echo tails down between words (4 / 7 dB), never gating the voice. Finish step "Room & echo" after the picture and before music and channel branding (the bed is untouched); the picture is copied. Off by default | Export → Gentle room & echo reduction on finished videos · Export… → Podcast voice → Gentle room & echo reduction (Gentle / A little more); CLI `khordegir finish <take> --room-clean gentle\|more` |
+
+## Jobs panel + Export that never gets in the way (2027-01-01)
+
+| Feature | Where |
+|---|---|
+| **Jobs panel** — *Jobs & queue* is a compact floating panel (no backdrop, not modal: the stage, prompter, Record / Next and every key keep working). One card per job: state icon, name, project, progress bar, step · % · ETA, and its actions — **Pause / Resume / Cancel**, **↻ Retry** (resume from the step that stopped), **▶ Open file** when done, **Start now / ▲ ▼** for a queued job, **Details** (the job's own window), **✕** remove — plus **Log**, folded by default, in its own scroll area (it follows the end while it runs). Tabs **All · Active · Done · Failed** (remembered); footer: Upload simultaneously · Exports in parallel · Pause all · Resume all. While it is open the Jobs dock and the pill step aside (no second copy of the same job) | **J** (opens / closes; brings it forward when another panel covers it) · the **☰ Jobs & queue** pill · Export → Jobs & queue… · **Jobs ↗** in Export |
+| **Export keeps its form while a job runs** — the running export is a one-line strip: title, bar, %, step, ETA, **Pause**, **Details ▾** (the step list in two columns + the log, in a capped area with its own scroll; remembered), **Jobs ↗**. The form above keeps at least ~240 px and stays editable — “Edits above apply to the next export”. A failed or paused export opens its details by itself (report, Copy details, Resume) | Export… (Ctrl+Shift+E) |
+| **Panels that never cover each other** — the panel you click (or Tab into) comes to the front; **⇥ dock to the right**, again for the left, again to float (pull the title bar to float it too): a docked panel is full height at the side and the stage, prompter and controls make room for it (nothing under it; drag its inner edge for the width). The bottom-left pill and the Jobs dock are under the panels and move to a free corner when a panel would cover them; the Jobs dock steps aside while any panel is open. Place, size and docking are remembered. **Esc** closes the panel you are in — never the job | title bar ⇥ / – / × of Export, Jobs & queue and job windows |
+| Fixes: the pill is no longer rebuilt every second (a click on it could land on a vanished button and do nothing); clicking a panel's title bar gives it the focus, so Esc closes that panel | — |
+
+## Best takes (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Best takes** — a flagged session often has a beat more than once (the part you flagged, also after the flag when you kept going, and the part that re-recorded it). Every take of every beat is scored 0–100: **sound level** (the voice's RMS in a good range), **clipping**, **silence** and long pauses, **script** (with a transcript `<part>.words.json` — `--asr` writes one with faster-whisper — how much of the line was said, restarts like "the the", fillers; without one, how complete the take is against the line's length and short false starts), a take **you flagged** is marked down, **face in frame** (BlazeFace when the presenter's model runner is installed) and **sharpness** (relative to the beat's other takes). The picks are saved next to the session (`recordings/<name>.picks.json`) with every take's score and reasons; ▶ plays a take; choose another to override a beat (a new analysis keeps it, **Auto** goes back). While "Use the best takes when finishing this session" is on (it is after an analysis) **Export → Finish session** stitches the picks beat by beat instead of cutting the parts at their flags; picks made before the session got new parts are out of date and not used. Nothing changes until you analyse a session | Export → Best takes…; CLI `khordegir best-take recordings/<name>.session.json [--asr] [--pick BEAT=N] [--auto BEAT] [--on/--off] [--show] [--json]`; `khordegir finish <session> --no-picks` |
+
+## Channel branding (2026-12-31)
+
+| Feature | Where |
+|---|---|
+| **Channel branding on finished videos** — a short animated **crest intro** (the crest grows in softly, channel name + handle fade in, ~2.5 s, 1.5–4), a **lower-third** (name / title card that slides in bottom-left — bottom-right in Persian — at 3 s for 6 s by default) and an **end screen** (thank-you line, **Subscribe** under the crest, an empty **Next video** frame for YouTube's end-screen element; 5–20 s, default 10). Added by Finish → MP4 as its very last step (after logo and music), at the video's own size and frame rate; raw takes stay clean. Name and handle come from `channel.yaml` (`name` / `handle`), the lower-third from the channel host; a video overrides them with `branding: {name, handle, lower_third: {name, title}, next}` in video.yaml. English cards in Montserrat / Inter, Persian cards right-to-left in Vazirmatn (drawn by headless Chromium; without it the crest is used alone). Off by default | Export → Channel branding on finished videos (all three) · Export → Channel branding… (each part, timing, Preview cards) · Export… → Channel branding (per export); CLI `khordegir finish <take> --brand intro,lower,end [--brand-intro-sec 2.5 --brand-end-sec 10 --brand-lower-at 3 --brand-lower-sec 6 --brand-crest file.png]` |
+
 ## Channel: playlists and YouTube publishing (2026-12-21)
 
 | Feature | Where |
 |---|---|
 | **Playlists & YouTube publishing**: playlists/*.yaml (order, status planned → scripted → recorded → published, moved forward automatically), Copy export text, compile; Publish with every field filled (title, description, tags, thumbnail, playlist, next free slot Mon/Wed/Fri/Sun 20:00 UTC), dry run, upload kit, upload | Channel → Playlists… / Publish to YouTube…; CLI `khordegir playlist …`, `khordegir publish`, `khordegir youtube login` — see `docs/youtube-publish.md` |
-| **Authentic host & variety lint** (2026-12-25, PRINCIPLES #26–#30): soft WARNs on calm-engine episodes — strong hook in the first sentence (no greeting / reflection / bland setup), first-name sign-on right after it ("I'm Dariush, and this is Mazda Podcast."), host reflections present but sparing, an `authenticity.angle`, hook type / title pattern / thumbnail composition different from the previous episode, own voice (TTS only with `draft: true`), source pictures reused in ≤ 2 episodes (clips ≤ 3); the master prompt carries the rules, the checklist and the previous episode's record | `khordegir lint videos/<slug>` · channel.yaml → `authenticity:` — see `docs/authenticity.md` |
+| **Authentic host & variety lint** (2026-12-25, PRINCIPLES #26–#30): soft WARNs on calm-engine episodes — strong hook in the first sentence (no greeting / reflection / bland setup), first-name sign-on right after it ("I'm Dariush, and this is Asho History."), host reflections present but sparing, an `authenticity.angle`, hook type / title pattern / thumbnail composition different from the previous episode, own voice (TTS only with `draft: true`), source pictures reused in ≤ 2 episodes (clips ≤ 3); the master prompt carries the rules, the checklist and the previous episode's record | `khordegir lint videos/<slug>` · channel.yaml → `authenticity:` — see `docs/authenticity.md` |
 
 ## YouTube Pro + one-click update (2026-12-21)
 
@@ -151,3 +206,87 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 |---|---|
 | **Performance mode** — **Auto (GPU on AC power, power-saving on battery)** by default: plugged in, exports encode on the NVIDIA card (NVENC, CUDA decode), the onboard GPU (VAAPI / Quick Sync) next, the CPU last; on battery, below 30 % or with a hot battery / GPU: the onboard GPU (or CPU), half the threads, lower priority, one export at a time. Also Prefer GPU · CPU only · Keep my computer responsive. Every export runs below the app's priority (nice + ionice) with cores − 2 ffmpeg threads; when the computer is busy (> 85 % for 5 s, hysteresis) a CPU step moves to an allowed GPU and threads are halved. The encoder is chosen per ffmpeg command / beat segment (never mid-file); a GPU failure is retried on the CPU at once and remembered. Detected GPUs and encoders (real test encode, cached) with Detect again / Try the GPU again. Live job-panel line: "⚡ Using GPU (NVENC · RTX …) — CPU 38% · on AC power" / "🔋 … power-saving: on battery 64% · lower priority so the app stays smooth". Lag fix: the job panel no longer re-reads the 60 kB log twice a second (tail only, 1 s polls, no rebuild when unchanged) | Preferences → Performance; job panel — `khordegir/perf.py`, `docs/performance.md`, `python3 -m khordegir gpu --check` |
 | **App drawing GPU (desktop app)**: Auto (NVIDIA on AC power, onboard on battery / low / hot battery) · NVIDIA always · Onboard always — at the next start; the NVIDIA + Wayland → X11 fix stays; `KHORDEGIR_GPU` still overrides; Help → Diagnostics says which GPU draws and why | Preferences → Performance → App drawing GPU — `desktop/lib/gpu.js` |
+
+## Camera crop & natural camera (2026-12-31)
+
+**Background removal is off by default**: the camera is your real room, as the camera sees it — no model, no matte, no
+cutout work at all. Switch it on in Record → Camera & cutout → **Background removal** for the cutout looks below.
+
+| Feature | Where |
+|---|---|
+| **Crop presets** Tight (head & shoulders) · Medium (chest up) · Wide (the whole picture), a **Zoom** slider (1–4×), and a **draggable crop box** on the camera preview (scroll on it to zoom). Works with or without background removal; in every layout (full screen, side panel, the corner bubble — a rounded window that floats off the frame edge) | Camera & cutout → Camera crop |
+| **Export = preview, sharp**: the raw camera recorded beside each take (`<take>.camera.webm`) is cropped at **full resolution** on Export with the same maths as the live preview (`presenter-core.js cropPlacement` = `presenter_studio.crop_placement`). Camera 1080p (Advanced) keeps a tight crop sharp live too | automatic |
+| **Existing takes**: give earlier takes of the video a crop (and background removal on/off) — their raw `.camera.webm` is cropped on the next Export; the original sidecar is kept as `<take>.presenter.orig.json` | Camera crop → *Apply this crop to earlier takes* · `python3 -m khordegir presenter crop <take or recordings folder> --preset tight\|medium\|wide [--zoom Z] [--center cx,cy] [--natural\|--cutout] [--clear]` |
+
+## Smart camera & Smart look (2026-12-31)
+
+For the natural camera (Background removal off). Both are recorded with the take (`<take>.presenter.json`: `params.look`,
+`params.smartCam` and the moves as `{t, smartZoom, smartEase}` events) and Export replays them with the same maths.
+
+| Feature | Where |
+|---|---|
+| **Smart camera** — a virtual camera operator: punches in on the script's hooks, key lines and dates, cuts wide ↔ close on sentence breaks (heard on the mic), pulls back when your hands move (seen on the camera). **Calm** (rare, eased) · **Dynamic** (default) · **Viral** (tight, hard cuts). Off by default | Record → Camera & cutout → Smart camera |
+| **Alt+Z** — punch in by hand, live (Alt+Z again: back out). Works with Smart camera off too | anywhere in the Studio |
+| **Smart look** (on by default) — exposure and white balance from your face, even lighting (dark side lifted, hot spot tamed), natural skin, automatic low-light denoise, optional **warm grade**, **light stabilization** (3 % tighter), **vignette** and **shadow** sliders | Camera & cutout → Smart look |
+
+## Camera & cutout — Presenter Studio (2026-12-29)
+
+Put yourself into the video without a green screen: a live cutout in front of a plain white wall, on a calm backdrop or a
+virtual set, switchable per part of the video, and redone at full quality on Export. Plan and design notes:
+`docs/PRESENTER-STUDIO-PLAN.md`.
+
+| Feature | Where |
+|---|---|
+| **Live cutout, person model first** (2026-12-30, GPU, WebGL2): the person model (MediaPipe selfie segmenter, vendored, offline; Advanced → Person model: Balanced = the square 256×256 model, the default since P8 — a raised hand's fingers and the gap to your head stay apart / Fast = the 256×144 one, least CPU / Best = hair model on the GPU; Auto = Best on a real GPU, else Balanced, since P11) decides who you are; a patch of wall your hand and face close in on (between fingers and cheek) is found from its colour and cut out (P11); the picture is always the very frame the model saw (no wall halo round a moving head or hand); an optional **background scan** may only remove room *inside* the model's edge band (re-lit for exposure / white-balance drift, its own noise level), a **guided filter** on the full-resolution camera gives hair-following, non-blocky edges, **motion-aware** smoothing (nothing is smeared where something moves: no ghosting hand), halo / spill suppression, light wrap. Stepped out or the model not ready → the plain camera, never an empty frame. The old wall key is kept as Advanced → Matte → *Room key (old)*. Nothing runs while the layout is Off; Low-power preview halves the work. Design: `docs/camera-cutout.md`; how to sit, light and choose: `docs/on-camera-guide.md` | Record → **Camera & cutout — show me in the video…** (`Alt+0`) |
+| **Blur background** (default for Full / calm episodes) and **Dim & blur** (blurred + darker + less colour, for a busy room) — your real room behind you, like Google Meet, live and on Export; **Presenter polish** (natural exposure, skin, a sharp face; Strength 0–1) | Camera panel → Look · Presenter polish; `presenter_bg: room-blur` · `room-dim` |
+| **Scan background (step out)** — a big 5…1 countdown to walk out, ~3 s of the empty room (per-pixel median + noise), warnings for a person in frame / exposure drift, a stale scan (the light changed, another camera or size — checked against the scan's `plate.json`) is ignored at once with "Background scan out of date — re-scan" (**Re-scan** / **Forget scan**) · **↺ Reset** — every camera & cutout setting, the scan and the exposure lock back to the defaults (asks once; the chosen camera is kept) · expert sliders under **Advanced** | Camera panel header (↺ Reset) · Room |
+| **Looks**: **Blur background** (default for the full layout) · Dim & blur · Dark studio · Dark studio – warm lamp · Dark studio – cool · Black · Neutral · Calm study · Library by window · Modern studio · In front of the slide · Corner bubble | Camera panel → Look; `Alt+5` cycles |
+| **Dark studio** — you look like you are *in* a dimly lit room, not pasted on a background: three views of a real photographed dark studio (CC0 HDRI "Colorful Studio", Poly Haven), re-projected through a ~35 mm "lens" and **lens-blurred on linear light** so the practical lights become real bokeh; **warm lamp** = a row of Edison bulbs and a softly lit shelf, **cool** = plank wall, plant, blue-hour window. The presenter is integrated into it: the wall-coloured matte tail is choked (no glow / pale halo), edge colours come from just inside you (no white-wall rim, no dark line on dark hair, no pale fringe at the ear), the edge is as soft as the camera, relight from the set's lamp (warm on its side, a falloff away from it, a touch of the room's colour), a faint rim, soft occlusion of the room low around the shoulders (never a dark aura round the head), one vignette and **one grain over the whole frame**; in calm episodes the room breathes very slowly. Same in the live preview (cutout-gl.js draws the room itself) and on Export | Camera panel → Look / Background; `presenter_bg: dark-studio` · `set:dark-studio-warm` · `set:dark-studio-cool`; re-bake: `python3 -m khordegir presenter plates` |
+| **Layouts**: Off · Corner bubble · Side presenter · Full ("in front of the screen"), calm 1.6 s transitions with `edit_style: calm` | Camera panel → Layout; hotkeys below; per beat in `video.yaml` |
+| **Dark-room cutout** (2026-12-30) — the lights / the phone lamp off: a *statistical* room key instead of the white-wall key. It measures the camera's sensor noise (Calibrate room, or live), follows auto exposure and white balance, denoises the still room over time, keys each pixel's difference to the room **in units of its own noise**, lets the person model decide only where you would look like the room (a black hoodie on a black sofa), keeps teaching the room (a lamp switched on), lifts the model's copy of a dark frame to a normal exposure, and colours you from the denoised picture (no ISO grain boiling on your face). **Auto** switches to it on a dim / noisy picture. Synthetic dark room: IoU 0.77 → 0.985, room kept 10 % → 0.2 %. Live and on Export | Camera panel → **Room**: Auto · White wall · Dark room, Sensitivity, Denoise, Lift for the model, live read-out with tips |
+| **Calibrate room** (empty frame, 3-2-1, ~1 s of frames: the plate + its noise map `presenter/plate-noise.png`) · **Lock exposure** · Cutout / Before / Matte views · edge and colour sliders | Camera panel → Room, View, Fine-tune |
+| **Raw camera beside every take**: `<take>.camera.webm` (high bitrate) + `<take>.presenter.json` (camera offset, settings, the layout switches you made) | automatic while the cutout is on |
+| **High-quality cutout on Export**: when the slides are re-rendered crisp, step "Cut out the presenter (high quality)" redoes the matte from the raw camera at 1920×1080 with the **same pipeline as live** (person model + scan fusion + guided filter + motion-aware temporal, room looks, polish — `presenter_ml.py`), resumable in 10 s chunks. **Export matte** (Advanced): Auto = Best (RVM) when installed locally, else the person model as live, else MODNet (vendored, pinned sha256, no download); optional `python3 -m khordegir.presenter_composite install-rvm` (GPL-3.0, never bundled; onnxruntime-gpu / CUDA when present) | Export (Re-render slides crisp); Camera panel → Advanced → Export matte; `python3 -m khordegir presenter composite <take> [--engine auto\|mediapipe\|modnet\|rvm\|key]` |
+| **Test camera**: the raw camera feed, a camera picker (kept for next time), resolution and measured fps, and a plain message for permission denied / no camera / camera in use by another app. When the camera or the stage preview fails, the Camera panel shows a red box (with Retry) and the stage preview an error card — never a silent blank stage. The stage no longer waits on the web fonts (an unreachable fonts.googleapis.com used to stop the stage page, so Full showed no camera) | Record → **Test camera…** (`Alt+9`), or the **Test camera** button at the top of Camera & cutout |
+
+**Hotkeys while recording** (the switch holds until a later beat with its own presenter keys):
+`Alt+0` cutout on/off · `Alt+1` off · `Alt+2` corner bubble · `Alt+3` side presenter · `Alt+4` full · `Alt+5` next look.
+
+**`video.yaml` keys** (project default at the top, or per beat under `slides:`):
+
+```yaml
+presenter_look: blur-room        # blur-room | dim-room | dark-studio | dark-studio-warm | dark-studio-cool | black | neutral | calm-study | library-window | modern-studio | slide | corner-bubble
+slides:
+  - say: ...
+    presenter: corner            # off | corner | side | full  (old hidden / visible still work)
+    presenter_size: 0.24         # corner bubble, 0.14–0.40 of the frame width
+    presenter_pos: br            # left | right | center (full / side) · tl | tr | bl | br (corner)
+  - say: ...
+    presenter: full
+    presenter_look: library-window
+    presenter_bg: stage-blur     # room-blur | room-dim | dark-studio | stage | stage-blur | set:<id> | image:<file> | video:<file> | color:#hex | none
+```
+
+**Lighting tips for a white wall** (they matter more than any slider):
+
+* **Light the wall evenly** — one soft light (or a window) on the wall, no bright spot behind your head; an evenly lit wall
+  keys cleanly all the way to the edges.
+* **Stand 1–2 m in front of the wall**: your shadow falls low and soft (or off the wall), and the wall stays out of focus.
+* **Light your face separately** from the front-side; keep it a little brighter than the wall, not darker.
+* **Lock exposure and white balance** (Camera panel → Lock exposure, or the camera's own app) so the wall does not
+  pump brighter/darker as you move — the cutout uses the wall as its reference.
+* **Calibrate wall with an empty frame**: step out of the picture, click Calibrate wall; redo it if the light changes.
+* **Avoid white clothing if you can** — a white shirt is handled (the person model fills it), but a coloured or dark top
+  gives the cleanest edges.
+* Fine single hair strands far from the head can soften in the live preview; Export's high-quality pass keeps them.
+**Recording in a dark room** (the phone lamp off):
+
+* **Calibrate room with the lights exactly as you will record** — step out for the 3-2-1; it measures this camera's noise,
+  which is what lets the dark-room key tell you from the shadows. Redo it if you switch a lamp on or move the camera.
+* **A little light on your face beats any slider**: the monitor's glow or a dim lamp behind the camera. The key needs you
+  to differ from the room by a few noise levels; the read-out in Camera panel → Room says how noisy the picture is.
+* **Lock exposure** when the camera allows it — the key follows auto exposure, but a locked camera is calmer still.
+* Dark clothes on a dark sofa are kept by the person model; if an edge chews, raise **Sensitivity** a little; if the room
+  speckles, lower it or raise **Denoise**.
+* **For the Dark studio look**, light your face from the side the set's lamp is on (the left for Dark studio and cool,
+  the right for warm lamp) and keep the light soft — the relight does the rest; a dark or mid-tone top sits best in a dark room.

@@ -970,8 +970,8 @@ class _Run:
         env["KHORDEGIR_PAUSE_FILE"] = str(self.q.pause_flag(self.id))  # pausectl.py: the command's safe points look at it
         cmd = [j.get("python") or sys.executable, "-u", "-m", "khordegir", *j["args"]]
         try:  # started below the app's priority (CPU and, on Linux, disk): the window stays smooth during an export
-            from .perf import priority_prefix, popen_priority_kwargs
-            prefix = priority_prefix(self.nice, self.ionice) if os.name == "posix" else []
+            from .perf import priority_prefix, popen_priority_kwargs, runnable_prefix
+            prefix = runnable_prefix(priority_prefix(self.nice, self.ionice)) if os.name == "posix" else []
             prio_kw = popen_priority_kwargs(self.nice) if os.name != "posix" else {}
         except Exception:  # noqa: BLE001
             prefix, prio_kw = [], {}

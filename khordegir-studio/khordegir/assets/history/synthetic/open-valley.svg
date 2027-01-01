@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Synthetic development base map (Khordegir Studio, historical visual system Phase 1.1).
+     Hand-written vector geometry; depicts no real place. Colours are the mazda-living-atlas atlas tokens.
+     Coordinate space: viewBox 0 0 1600 900 = map_viewbox [0,1] x [0,1], origin top-left. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect x="0" y="0" width="1600" height="900" fill="#E9E1D2"/>
+  <path d="M0 700 C 260 640 420 760 640 700 S 1040 600 1240 660 S 1520 720 1600 690 L 1600 900 L 0 900 Z" fill="#D8CBB6"/>
+  <path d="M0 160 C 200 120 380 210 560 170 S 900 90 1100 150 S 1420 220 1600 170" fill="none" stroke="#8A8173" stroke-width="2"/>
+  <path d="M0 240 C 220 200 400 290 600 250 S 940 170 1140 230 S 1440 300 1600 250" fill="none" stroke="#8A8173" stroke-width="1.5" stroke-dasharray="10 8"/>
+  <path d="M120 900 C 260 760 420 640 640 560 S 980 420 1160 330 S 1420 160 1520 0" fill="none" stroke="#607A83" stroke-width="9" stroke-linecap="round"/>
+  <path d="M120 900 C 260 760 420 640 640 560 S 980 420 1160 330 S 1420 160 1520 0" fill="none" stroke="#CBD6D3" stroke-width="3" stroke-linecap="round"/>
+  <g fill="none" stroke="#788064" stroke-width="2">
+    <path d="M220 420 l20 -34 l20 34"/><path d="M262 430 l20 -34 l20 34"/><path d="M1250 520 l20 -34 l20 34"/>
+    <path d="M1292 530 l20 -34 l20 34"/><path d="M1334 520 l20 -34 l20 34"/>
+  </g>
+  <rect x="8" y="8" width="1584" height="884" fill="none" stroke="#292923" stroke-width="4"/>
+</svg>

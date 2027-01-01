@@ -694,7 +694,7 @@ window.TEMPLATE_INDEX = [
     "points": "Flynn & Lake (2008): Askers underestimate refusal pressure\nGivi & Kirk (2024): 5 studies across 2,000+ participants\nInviters think about intentions, not just the bare word no",
     "image": "/assets/couple-dinner.jpg",
     "image_caption": "Everyday dinner invitations — expected hurt vs. actual reaction",
-    "show": "Mazda Podcast",
+    "show": "Asho History",
     "host": "Dariush Khosrowan",
     "layout": "SCAM",
     "duration": 20
@@ -3929,14 +3929,14 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name (default: the brand — Mazda Podcast)",
+     "label": "channel name (default: the brand — Asho History)",
      "type": "text",
      "editable": true,
      "max_len": 30
     },
     {
      "key": "handle",
-     "label": "@handle (optional; default: the brand's, @MazdaPodcast for Mazda Podcast)",
+     "label": "@handle (optional; default: the brand's, @MazdaPodcast for Asho History)",
      "type": "text",
      "editable": true
     },
@@ -3983,7 +3983,7 @@ window.TEMPLATE_INDEX = [
     "template": "subscribe_nudge",
     "say": "If you're enjoying this, subscribe. It really helps a small channel.",
     "text": "If you're enjoying this, *subscribe*. It helps a small channel.",
-    "channel": "Mazda Podcast",
+    "channel": "Asho History",
     "at": "subscribe"
    }
   }
@@ -10566,6 +10566,223 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "history_map",
+  "js": "../templates/history_map/template.js",
+  "schema": {
+   "name": "history_map",
+   "label": "History map (projected vector layers or registry base map; places, features, labels, legend from data; deterministic camera)",
+   "aliases": [
+    "historical_map",
+    "نقشه_تاریخی"
+   ],
+   "category": "map",
+   "order": 72,
+   "version": 2,
+   "history_scene": true,
+   "description": "نقشه‌ی تاریخی · Historical documentary map scene (HSD contract). Two modes. Map mode (Phase 2.1): `map: {projection, bounds, basemap}` projects lon/lat features (land, water, coastline, river, lake, mountain, forest, desert, borders, empire, province, city, capital, port, fortress, road, trade_route, military_route, battle, annotation) through equirectangular / web_mercator / natural_earth into an ordered, configurable layer stack styled from the theme's atlas tokens, with collision-free deterministic labels and an automatic legend; the basemap is a registry geojson (e.g. Natural Earth, public domain). Image mode (Phase 1.3): `map_asset` = a registry base image with normalised places. Timing from events (reveal / place); one deterministic camera move. Military units (Phase 3.1, map mode): `sides`, `units` drawn from a registry unit pack with formations, facing and honest strength labels. Camera choreography and route animation (Phase 2.2). Battle movements (Phase 3.2): move_unit / unit_state / unit_strength / engage events and named `phases`. Territory states (Phase 2.3, map mode): `polities` + empire/province features with `polity`, `valid` (date range), `status` (controlled|claimed), `boundary` (defined|approximate|conjectural), changed by reveal_territory / transition_territory events (expansion, loss, fragmentation, merge, replace; crossfade or morph), one label per polity and a date chip. Historical networks (Phase 4.2, map mode): `hubs` at sites, `links` with goods / migrating groups, direction and an ordinal volume (never an invented number), drawn growing hub to hub with moving flow marks, hub pulses, reveal by date or event and highlight_path. Map integration (Phase 2.4): vertical 9:16 layouts of the cartouche, date chip, phase card, legend and sides key; map_transition carries the base map across beats.",
+   "fields": [
+    {
+     "key": "title",
+     "label": "Scene title (optional cartouche)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "period_label",
+     "label": "Period label shown under the title (never a machine date)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "map_asset",
+     "label": "Image mode: base map asset id from the history asset registry (e.g. map.synthetic.open_valley); not with map",
+     "type": "text"
+    },
+    {
+     "key": "map",
+     "label": "Map mode: {projection: equirectangular|web_mercator|natural_earth, bounds: [west, south, east, north], basemap: registry geojson id, center_lon, standard_parallel, graticule_step}",
+     "type": "text"
+    },
+    {
+     "key": "features",
+     "label": "features [{id, kind, geometry: {type: point|line|multiline|polygon|multipolygon, coordinates, space: lonlat|normalized}, label, priority, label_at, certainty, date, date_label, source_refs, style: {color: atlas token, line, width}; territory states: polity, valid, status, boundary}] (map mode)",
+     "type": "list",
+     "max_items": 400
+    },
+    {
+     "key": "layers",
+     "label": "Ordered layer stack (map mode): ids or {id, visible, opacity} from water, land, terrain, desert, forest, lakes, rivers, coastline, graticule, territories, borders_modern, borders_historical, roads, routes, symbols, labels, legend",
+     "type": "list"
+    },
+    {
+     "key": "legend",
+     "label": "legend {show, title, position: bottom_right|bottom_left|top_right|top_left} (map mode)",
+     "type": "text"
+    },
+    {
+     "key": "unit_pack",
+     "label": "Units (map mode, Phase 3.1): registry id of the unit pack the units draw from (e.g. units.app6.neutral, units.classical.achaemenid_greek)",
+     "type": "text"
+    },
+    {
+     "key": "sides",
+     "label": "sides [{id, label, color: atlas token}] — the belligerents (map mode)",
+     "type": "list",
+     "max_items": 8
+    },
+    {
+     "key": "units",
+     "label": "units [{id, side, type, anchor: [x, y] normalised, certainty, label, unit_pack, formation: preset|{type, blocks, frontage, depth, spacing, ranks, curve}, facing: degrees|compass, placement: schematic|approximate|attested, strength: {certainty, value|range, label, basis, source_refs, note}, source_refs}] (map mode)",
+     "type": "list",
+     "max_items": 60
+    },
+    {
+     "key": "polities",
+     "label": "polities [{id, label, color: atlas token, label_at: [lon, lat], priority}] — who the territory states belong to (map mode, Phase 2.3)",
+     "type": "list",
+     "max_items": 12
+    },
+    {
+     "key": "phases",
+     "label": "Battle phases (Phase 3.2, map mode): [{id, label, at_s, duration_s, certainty, caption, source_refs}] — named time windows shown as a phase card (top right); no overlaps",
+     "type": "list",
+     "max_items": 12
+    },
+    {
+     "key": "network",
+     "label": "Network (map mode, Phase 4.2): {kind: trade|migration|mixed, paths: schematic|approximate, pulse: major|all|none, flow: true|false}",
+     "type": "text"
+    },
+    {
+     "key": "hubs",
+     "label": "hubs [{id, site: place / point-feature id, importance: major|secondary|minor, kind: port|market|caravan_city|capital|city|waystation|origin|destination|gateway, certainty, source_refs, note}] (map mode)",
+     "type": "list",
+     "max_items": 40
+    },
+    {
+     "key": "links",
+     "label": "links [{id, from: hub, to: hub, certainty, kind: trade|migration|other, direction: forward|reverse|both|unknown, goods, groups, volume: {rank: major|moderate|minor|unknown, certainty, basis, source_refs, note, label}, via: [[lon, lat]], curve, date, label, source_refs, note}] (map mode)",
+     "type": "list",
+     "max_items": 80
+    },
+    {
+     "key": "places",
+     "label": "places [{id, label, x, y, certainty, kind, priority, source_refs}] — x/y normalised 0..1 (up to 40)",
+     "type": "list",
+     "max_items": 40
+    },
+    {
+     "key": "period",
+     "label": "Machine date / range of the scene (HSD 1.1, e.g. 550 BCE/450 BCE)",
+     "type": "text"
+    },
+    {
+     "key": "events",
+     "label": "events [{id, action: reveal|place|reveal_route|follow_route|reveal_territory|transition_territory|move_unit|unit_state|unit_strength|engage|reveal_network|highlight_path, target | targets, at_s | cue+fallback_s, duration_s, ease, stagger_s; transition_territory: from, to, change, mode, hold_s, date_label; reveal_network: order: listed|date; highlight_path: path: [hub ids]}] — move_unit {to | path, formation, facing}; unit_state {state: routed|withdrawing|destroyed|active, certainty, source_refs}; unit_strength {strength, casualties}; engage {against, certainty, source_refs, label}",
+     "type": "list"
+    },
+    {
+     "key": "map_transition",
+     "label": "Transition between map beats (Phase 2.4, map mode): {in: reveal|carry, out: hold|clear, duration_s} — carry: open on the previous map slide's base map (same map, camera starting where it ended) and fade the data layers in; clear: fade the data layers out over the slide's last duration_s",
+     "type": "text"
+    },
+    {
+     "key": "camera",
+     "label": "camera {from:{x,y,zoom}, to:{x,y,zoom}, at_s, duration_s, ease} — normalised centre, zoom 1–8",
+     "type": "text"
+    },
+    {
+     "key": "camera_formats",
+     "label": "Camera per export format (HSD 1.10, map mode): {\"9:16\": <camera>} replaces camera at that format only (16:9 keeps camera). A choreography may set min_zoom: contain (zoom out below the cover scale: the map becomes an inset on a paper mat) and views {fit: [ids], inset: boxes, padding} (fit inside the frame minus the cartouche, date chip, phase card, legend and sides key)",
+     "type": "text"
+    },
+    {
+     "key": "label_formats",
+     "label": "Labels per export format (HSD 1.11, map mode): {\"9:16\": {<label id>: {label: <shorter text>, priority: primary | secondary | minor}}} changes a feature, place, polity or network-link label at that format only (16:9 keeps the authored labels)",
+     "type": "text"
+    },
+    {
+     "key": "id",
+     "label": "Stable scene id (slug)",
+     "type": "text"
+    },
+    {
+     "key": "contract",
+     "label": "HSD contract of the scene (default: the project's)",
+     "type": "text"
+    },
+    {
+     "key": "coordinate_space",
+     "label": "Coordinate space (map_viewbox)",
+     "type": "text"
+    },
+    {
+     "key": "source_refs",
+     "label": "Scene-level source ids",
+     "type": "list"
+    },
+    {
+     "key": "asset_refs",
+     "label": "Other registry asset ids the scene uses",
+     "type": "list"
+    }
+   ],
+   "example": {
+    "template": "history_map",
+    "say": "A small settlement grew where the river leaves the hills.",
+    "title": "Synthetic valley",
+    "period_label": "Synthetic period (no real date)",
+    "id": "scene.synthetic.valley",
+    "seed": 3,
+    "coordinate_space": "map_viewbox",
+    "map_asset": "map.synthetic.open_valley",
+    "places": [
+     {
+      "id": "place.synthetic.ford",
+      "label": "Ford settlement",
+      "x": 0.4,
+      "y": 0.62,
+      "certainty": "low",
+      "kind": "settlement",
+      "priority": "primary"
+     }
+    ],
+    "events": [
+     {
+      "id": "ev.reveal",
+      "action": "reveal",
+      "at_s": 0,
+      "duration_s": 0.8,
+      "ease": "soft_out"
+     },
+     {
+      "id": "ev.ford",
+      "action": "place",
+      "target": "place.synthetic.ford",
+      "at_s": 0.9,
+      "duration_s": 0.6,
+      "ease": "gentle_settle"
+     }
+    ],
+    "camera": {
+     "from": {
+      "x": 0.5,
+      "y": 0.5,
+      "zoom": 1
+     },
+     "to": {
+      "x": 0.42,
+      "y": 0.6,
+      "zoom": 1.6
+     },
+     "at_s": 0.3,
+     "duration_s": 2.2,
+     "ease": "slow_in_out"
+    }
+   }
+  }
+ },
+ {
   "name": "quote_cinematic",
   "js": "../templates/quote_cinematic/template.js",
   "schema": {
@@ -10850,6 +11067,157 @@ window.TEMPLATE_INDEX = [
   }
  },
  {
+  "name": "history_timeline",
+  "js": "../templates/history_timeline/template.js",
+  "schema": {
+   "name": "history_timeline",
+   "label": "History timeline (parallel lanes, BCE/CE axis, uncertain dates drawn honestly)",
+   "aliases": [
+    "historical_timeline",
+    "parallel_timeline",
+    "گاه‌شمار_تاریخی"
+   ],
+   "category": "timeline",
+   "order": 73,
+   "version": 1,
+   "history_scene": true,
+   "description": "گاه‌شمار تاریخی · Historical documentary timeline scene (HSD contract). Draws the scene's `chronology` (dated claims with certainty and sources) on a proportional BCE/CE axis: one or more parallel `lanes` (civilizations, empires, dynasties, rulers, wars), period bars for date ranges and dots for single dates. Ticks never show a year 0 and adapt to the zoom. Uncertainty is drawn, never hidden: circa = feathered edge + 'c.', decade/century = an edge that fades across the stated interval, open end = chevron to the axis edge, unknown end = dashed '?' stub; certainty low/disputed/unknown get their own fill and a note under the label. Overlapping or simultaneous items stack into rows deterministically. `timeline.range` states the axis; `timeline.view` moves the camera over time (zoom/pan); `timeline.playhead` sweeps a year cursor; `events` reveal / place / highlight items at explicit times.",
+   "fields": [
+    {
+     "key": "title",
+     "label": "Scene title (optional cartouche)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "period_label",
+     "label": "Period label shown under the title (never a machine date)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "lanes",
+     "label": "lanes [{id, label, color (atlas token), kind}] — 1–6 parallel tracks",
+     "type": "list",
+     "max_items": 6
+    },
+    {
+     "key": "chronology",
+     "label": "chronology [{id, label, date, certainty, lane, date_label, source_refs}] — date: '53 BCE', 'c. 550 BCE/330 BCE', '260-06/?', '5th century BCE' (1–40)",
+     "type": "list",
+     "required": true,
+     "max_items": 40
+    },
+    {
+     "key": "timeline",
+     "label": "timeline {range: {start, end}, view: {from: {start, end}, to: {start, end}, at_s, duration_s, ease}, playhead: {from, to, at_s, duration_s, ease}}",
+     "type": "text",
+     "required": true
+    },
+    {
+     "key": "events",
+     "label": "events [{id, action: reveal|place|highlight, target, at_s | cue+fallback_s, duration_s, ease}] — reveal without target = axis + lanes",
+     "type": "list"
+    },
+    {
+     "key": "id",
+     "label": "Stable scene id (slug)",
+     "type": "text"
+    },
+    {
+     "key": "contract",
+     "label": "HSD contract of the scene (default: the project's)",
+     "type": "text"
+    },
+    {
+     "key": "period",
+     "label": "Machine date/range of the scene (optional)",
+     "type": "text"
+    },
+    {
+     "key": "chronology_order",
+     "label": "chronological | editorial (optional ordering claim)",
+     "type": "text"
+    },
+    {
+     "key": "source_refs",
+     "label": "Scene-level source ids",
+     "type": "list"
+    }
+   ],
+   "example": {
+    "template": "history_timeline",
+    "say": "Two powers met at the edge of their worlds.",
+    "duration": 8,
+    "title": "Rome and Parthia",
+    "period_label": "1st century BCE",
+    "id": "scene.example.rome-parthia",
+    "seed": 1,
+    "lanes": [
+     {
+      "id": "rome",
+      "label": "Rome",
+      "color": "atlasRust",
+      "kind": "state"
+     },
+     {
+      "id": "iran",
+      "label": "Iran",
+      "color": "atlasSea",
+      "kind": "empire"
+     }
+    ],
+    "chronology": [
+     {
+      "id": "ev.example.carrhae",
+      "label": "Battle of Carrhae",
+      "date": "53 BCE",
+      "certainty": "low",
+      "lane": "rome"
+     },
+     {
+      "id": "ev.example.parthia",
+      "label": "Parthian Empire",
+      "date": "c. 247 BCE/c. 224",
+      "certainty": "low",
+      "lane": "iran"
+     }
+    ],
+    "timeline": {
+     "range": {
+      "start": "300 BCE",
+      "end": "300"
+     }
+    },
+    "events": [
+     {
+      "id": "cue.axis",
+      "action": "reveal",
+      "at_s": 0,
+      "duration_s": 0.8,
+      "ease": "soft_out"
+     },
+     {
+      "id": "cue.parthia",
+      "action": "reveal",
+      "target": "ev.example.parthia",
+      "at_s": 1.0,
+      "duration_s": 1.2,
+      "ease": "slow_in_out"
+     },
+     {
+      "id": "cue.carrhae",
+      "action": "place",
+      "target": "ev.example.carrhae",
+      "at_s": 2.4,
+      "duration_s": 0.6,
+      "ease": "gentle_settle"
+     }
+    ]
+   }
+  }
+ },
+ {
   "name": "magnifier_text",
   "js": "../templates/magnifier_text/template.js",
   "schema": {
@@ -10979,6 +11347,88 @@ window.TEMPLATE_INDEX = [
     "stat": "1",
     "stat_label": "ناحیهٔ مشترک: قشر کمربندی قدامی",
     "decode_at": "طرد"
+   }
+  }
+ },
+ {
+  "name": "history_evidence",
+  "js": "../templates/history_evidence/template.js",
+  "schema": {
+   "name": "history_evidence",
+   "label": "History evidence still (original, replica, reconstruction or illustration — always labelled)",
+   "aliases": [
+    "historical_evidence",
+    "evidence_still",
+    "سند_تاریخی"
+   ],
+   "category": "history",
+   "order": 74,
+   "version": 1,
+   "history_scene": true,
+   "description": "سند تاریخی · Historical documentary evidence still (HSD 1.12, Phase 5.1). Shows ONE evidence record from the scene's `evidence` list (evidence_view.show): the registry image fitted on the atlas paper, a provenance tag in its top-left corner that says what it is — ORIGINAL / ARCHIVAL PHOTOGRAPH / RESTORED ORIGINAL / REPLICA / RECONSTRUCTION / ILLUSTRATION / SYNTHETIC FIXTURE with a plain qualifier — and a caption card (label · date of the thing, where it is held or what a reconstruction is based on, the asset credit). The tag fades in and out with the image, so a reconstruction is never on screen unlabelled; lint refuses an image shown as more authentic than its registry record, a reconstruction passed off as a photograph, an accession number without a museum / archive record, and a hidden tag on anything but an original. Phase 5.2 (HSD 1.13): `evidence_annotations` draw sourced marks in image space on the shown record — point callouts, circles, highlight boxes / polygons, underlines with a transcription / translation strip, zoom-to-detail insets — revealed by reveal_annotation / hide_annotation events; an interpretation is dashed and says so on its label; lint refuses a mark outside the image, on an image without an evidence record, an uncited claim, and a mark over the provenance tag.",
+   "fields": [
+    {
+     "key": "evidence",
+     "label": "evidence [{id, kind, status, label, asset_ref, certainty, date, date_label, holder, accession, basis, source_refs}] — what each still IS",
+     "type": "list",
+     "max_items": 12
+    },
+    {
+     "key": "evidence_view",
+     "label": "evidence_view {show: <evidence id>, provenance: shown | hidden (originals only), caption: shown | hidden}",
+     "type": "text"
+    },
+    {
+     "key": "evidence_annotations",
+     "label": "annotations [{id, record, shape: point|circle|box|polygon|underline|detail, point / r / box / points (image fractions 0..1), label, reading: observation|interpretation, transcription, translation, credit, zoom, certainty, source_refs}] — sourced marks on the shown image (HSD 1.13)",
+     "type": "list",
+     "max_items": 24
+    },
+    {
+     "key": "events",
+     "label": "events [{id, action: reveal_annotation | hide_annotation, target / targets, at_s, duration_s, stagger_s}] — when each annotation appears / goes",
+     "type": "list",
+     "max_items": 48
+    },
+    {
+     "key": "id",
+     "label": "Scene id (stable slug)",
+     "type": "text"
+    },
+    {
+     "key": "contract",
+     "label": "Scene contract (optional; else the project's history.contract)",
+     "type": "text"
+    },
+    {
+     "key": "source_refs",
+     "label": "Scene sources",
+     "type": "list"
+    }
+   ],
+   "example": {
+    "template": "history_evidence",
+    "say": "No one photographed a caravanserai in use in the 1600s; this is a drawing.",
+    "duration": 6,
+    "id": "scene.example.caravanserai",
+    "seed": 1,
+    "evidence": [
+     {
+      "id": "ev.example.courtyard",
+      "kind": "site",
+      "status": "illustrative",
+      "label": "A caravanserai courtyard",
+      "asset_ref": "illus.synthetic.caravanserai",
+      "basis": "a generic four-iwan courtyard drawn for this example, not a specific building",
+      "certainty": "low",
+      "source_refs": [
+       "src.editorial.evidence"
+      ]
+     }
+    ],
+    "evidence_view": {
+     "show": "ev.example.courtyard"
+    }
    }
   }
  },
@@ -12575,7 +13025,7 @@ window.TEMPLATE_INDEX = [
    "example": {
     "eyebrow": "THE CORE IDEA",
     "quote": "A personal boundary tells people what *you* won't do. A principled refusal can make people question what *they're* doing.",
-    "author": "Mazda Podcast",
+    "author": "Asho History",
     "role": "The thesis of this video",
     "tone": "accent",
     "layout": "SCAM"
@@ -14139,6 +14589,157 @@ window.TEMPLATE_INDEX = [
     "layout": "CAM"
    },
    "order": 160,
+   "version": 1
+  }
+ },
+ {
+  "name": "host_cam",
+  "js": "../templates/host_cam/template.js",
+  "schema": {
+   "name": "host_cam",
+   "label": "میزبان روی دوربین (Host cam)",
+   "description": "کلیپ دوربینِ ضبط‌شدهٔ خودت (وب‌کم یا گوشی) روی این قدم: تمام‌صفحه (fullframe)، تصویر در تصویر گوشه (pip) یا دوتکه «میزبان در برابر سند» (split). صدا همان صدای میکروفون می‌ماند؛ کلیپ بی‌صداست و با شروع قدم هم‌زمان می‌شود. The host on camera: your own recorded camera clip, full-frame talking head, picture-in-picture corner or split-screen host vs evidence. Muted; the mic narration stays the audio. Never an AI likeness of the host. docs/host-cam.md",
+   "aliases": [
+    "host-cam",
+    "facecam",
+    "face-cam",
+    "talking_head",
+    "webcam",
+    "میزبان"
+   ],
+   "category": "ویژه",
+   "fields": [
+    {
+     "key": "clip",
+     "label": "Camera clip (mp4 / webm / mov, relative to the video folder, e.g. cam/hook.mp4)",
+     "type": "text",
+     "required": true,
+     "editable": true
+    },
+    {
+     "key": "mode",
+     "label": "Mode",
+     "type": "select",
+     "options": [
+      [
+       "fullframe",
+       "Full-frame talking head"
+      ],
+      [
+       "pip",
+       "Picture-in-picture corner"
+      ],
+      [
+       "split",
+       "Split screen: host vs evidence"
+      ]
+     ],
+     "default": "fullframe",
+     "editable": true
+    },
+    {
+     "key": "position",
+     "label": "Position (pip: bottom-right, bottom-left, top-right, top-left · split: left, right = the host's side)",
+     "type": "select",
+     "options": [
+      [
+       "auto",
+       "Auto (pip bottom-right · split left)"
+      ],
+      [
+       "bottom-right",
+       "Bottom right"
+      ],
+      [
+       "bottom-left",
+       "Bottom left"
+      ],
+      [
+       "top-right",
+       "Top right"
+      ],
+      [
+       "top-left",
+       "Top left"
+      ],
+      [
+       "left",
+       "Left (split)"
+      ],
+      [
+       "right",
+       "Right (split)"
+      ]
+     ],
+     "default": "auto",
+     "editable": false
+    },
+    {
+     "key": "size",
+     "label": "Size (pip: width as a fraction of the frame, 0.15–0.5 · split: the host's share, 0.3–0.7)",
+     "type": "number",
+     "min": 0.15,
+     "max": 0.7,
+     "editable": false
+    },
+    {
+     "key": "start",
+     "label": "Clip start (seconds into the clip where this beat begins)",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "editable": false
+    },
+    {
+     "key": "end",
+     "label": "Clip end (seconds; the clip holds its frame after this, 0 = play to the end)",
+     "type": "number",
+     "default": 0,
+     "min": 0,
+     "editable": false
+    },
+    {
+     "key": "crop",
+     "label": "Crop: x, y (focus in %, where the face is) and zoom (1 = none, 1.4 = tighter), e.g. {x: 50, y: 40, zoom: 1.2}",
+     "type": "text",
+     "editable": false
+    },
+    {
+     "key": "mirror",
+     "label": "Mirror the clip horizontally",
+     "type": "boolean",
+     "default": false,
+     "editable": false
+    },
+    {
+     "key": "photo",
+     "label": "Evidence picture (pip: behind the host · split: the other half)",
+     "type": "image",
+     "editable": true
+    },
+    {
+     "key": "caption",
+     "label": "Evidence caption (split / pip, short)",
+     "type": "text",
+     "editable": true
+    },
+    {
+     "key": "name_tag",
+     "label": "Name tag on the host box (first name only, e.g. Dariush; empty = none)",
+     "type": "text",
+     "editable": true
+    }
+   ],
+   "example": {
+    "layout": "SLIDE",
+    "clip": "",
+    "mode": "split",
+    "photo": "",
+    "caption": "The Cyrus Cylinder, 539 BC",
+    "name_tag": "Dariush",
+    "say": "Liberator or conqueror? Here is the clay that started the argument."
+   },
+   "order": 161,
    "version": 1
   }
  },
@@ -16443,7 +17044,7 @@ window.TEMPLATE_INDEX = [
     },
     {
      "key": "channel",
-     "label": "channel name under the subscribe slot (default: the brand — Mazda Podcast)",
+     "label": "channel name under the subscribe slot (default: the brand — Asho History)",
      "type": "text",
      "editable": true,
      "max_len": 30

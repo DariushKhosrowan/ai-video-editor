@@ -89,6 +89,14 @@ def shot_count(slide: Dict[str, Any]) -> int:
     """How many pictures a beat cuts between (a montage cuts once per panel)."""
     if str(slide.get("template") or "") == "montage" and isinstance(slide.get("panels"), list):
         return max(1, len(slide["panels"]))
+    if str(slide.get("template") or "") == "history_evidence" and isinstance(slide.get("events"), list):
+        # Phase 5.2: each annotation reveal on an evidence still changes the picture (a new mark, callout or inset)
+        n = 0
+        for ev in slide["events"]:
+            if isinstance(ev, dict) and ev.get("action") == "reveal_annotation":
+                tg = ev.get("targets")
+                n += len(tg) if isinstance(tg, list) else 1
+        return 1 + n
     return 1
 
 

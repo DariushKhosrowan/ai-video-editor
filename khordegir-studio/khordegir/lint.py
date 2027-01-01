@@ -33,6 +33,8 @@ COMMON_KEYS = frozenset({
     "cine_kit",
     # private production note (hook, cold open, 00:00...): teleprompter only, never rendered
     "writer_note",
+    # prompter only: the "Look at the lens" cue on this beat forced on (true) / off (false) — live_ui/lens-cue.js
+    "lens",
     # clean screen opt-out (default: eyebrows, kickers, chapter chips and counters are not drawn)
     "presentation_labels",
     # calm cinema (edit_style: calm, stage/calm.js): shots, camera move + focal point, ambient life, chapter card
@@ -484,6 +486,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
             seen_imgs.add(ref)
             if not _find_image(ref, search_dirs, root):
                 issues.append((idx, "ERROR", f"missing image file '{ref}'"))
+        # host_cam (docs/host-cam.md): the host's own camera clip must exist next to the video
+        if isinstance(slide, dict) and isinstance(slide.get("clip"), str) and slide["clip"].strip():
+            from .project import resolve_asset_path
+            if resolve_asset_path(vdir, slide["clip"], kind="file") is None:
+                issues.append((idx, "ERROR", f"missing camera clip '{slide['clip']}' — put the host's recorded clip in the video "
+                                             "folder (e.g. cam/hook.mp4; docs/host-cam.md)"))
 
     issues.extend(focus_issues(vdir, slides))
     if doc.get("style"):
@@ -492,6 +500,9 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
         issues.extend(license_issues(vdir, doc, slides))
     from .series import series_issues
     issues.extend(series_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))  # series bible (documentary)
+    # debate format, host on camera, Iran-only editorial stance, viral packaging gate (2027-01-01; PRINCIPLES #26, #35, #36)
+    from .debate import lint_issues as debate_lint
+    issues.extend(debate_lint(vdir, doc, slides))
     if is_calm(doc):
         # calm cinema (PRINCIPLES.md → Calm cinema) replaces the fast-format density rules (#20)
         issues.extend(calm_issues(vdir, doc, [s if isinstance(s, dict) else {} for s in slides]))
@@ -506,6 +517,12 @@ def lint_video(video_dir: str | Path, pkg_root: Path | None = None) -> list[tupl
     # every beat shows a picture (#20 addendum) · circles only on real evidence (#22) — visuals.py
     from .visuals import image_issues
     issues.extend(image_issues(vdir, doc, slides, root))
+    # historical documentary system (khordegir/history, docs/historical-visual-system/HANDOFF.md): theme registration for every
+    # project; the history: block (contract version, sources, asset registry) and historical scene payloads
+    from .history.validate import project_issues, slide_scene_issues, theme_issues
+    issues.extend(theme_issues(doc, slides, root))
+    issues.extend(project_issues(vdir, doc, root))
+    issues.extend(slide_scene_issues(vdir, doc, slides, schemas, aliases))
     issues.extend(fit_issues(vdir, yaml_path))
     return issues
 

@@ -202,7 +202,10 @@
     dock.innerHTML = '<header class="jp-dock-head"><b>Jobs</b><span class="jp-mini" aria-live="polite"></span><button type="button" class="jp-toggle" title="Collapse / expand" aria-expanded="true">▾</button><button type="button" class="jp-close" title="Hide">×</button></header><div class="jp-body"></div><div class="jp-unfinished"></div>';
     document.body.appendChild(dock);
     const tg = dock.querySelector(".jp-toggle");
-    tg.onclick = () => { const c = dock.classList.toggle("collapsed"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", String(!c)); try { localStorage.setItem("kh.jobDock.collapsed", c ? "1" : ""); } catch (_) {} };
+    tg.onclick = () => {
+      // folded to its mini bar only because a panel is open (float-window.js): ▴ opens it (until the panels close)
+      if (dock.classList.contains("kh-auto-mini")) { dock.classList.remove("kh-auto-mini"); dock.dataset.khUserOpen = "1"; tg.textContent = "▾"; tg.setAttribute("aria-expanded", "true"); return; }
+      const c = dock.classList.toggle("collapsed"); tg.textContent = c ? "▴" : "▾"; tg.setAttribute("aria-expanded", String(!c)); try { localStorage.setItem("kh.jobDock.collapsed", c ? "1" : ""); } catch (_) {} };
     // × hides the dock for the jobs it shows now (a job started later brings it back); their chips then show bottom left
     dock.querySelector(".jp-close").onclick = () => { closedFor = new Set(tracked.keys()); dock.hidden = true; refloat(); };
     try { if (localStorage.getItem("kh.jobDock.collapsed")) { dock.classList.add("collapsed"); tg.textContent = "▴"; } } catch (_) {}

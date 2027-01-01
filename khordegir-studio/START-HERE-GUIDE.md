@@ -93,7 +93,42 @@ npm run setup
 
 ---
 
-## ۵. کلیدهای میانبر سریع (Quick Shortcuts)
+## ۵. ویرایش روی تایم‌لاین — بریدن، تکه‌کردن، حذف و کراپ (Editing on the timeline)
+
+پس از ضبط، کلید **T** (یا ⏱ Timeline) تایم‌لاین را باز می‌کند. هیچ فایلی پاک نمی‌شود؛ هر ویرایش با **Ctrl+Z** برمی‌گردد و
+**Export → Finish** دقیقاً همان چیزی را می‌سازد که تایم‌لاین پخش می‌کند.
+
+After recording, **T** (or ⏱ Timeline) opens the timeline. Nothing is deleted; every edit undoes with **Ctrl+Z**, and
+**Export → Finish** writes exactly what the timeline plays.
+
+- **بریدن انتهای ویدیو / Cut off the end:** playhead where the video should end → **W** (Trim end). Or drag the last clip's right edge left.
+- **بریدن ابتدای کلیپ / Cut the start:** playhead → **Q** (Trim start), or drag a clip's left edge.
+- **تکه‌کردن و حذف / Split & delete:** **S** splits at the playhead (the piece after it is selected) → **Delete** removes it; the rest moves up.
+- **حذف یک بازه / Cut a range:** **I** at its start, **O** at its end, **X** (or Delete) cuts it; **Shift+X** clears the marks.
+- **کراپ / Crop:** **C** — drag the frame or type Left/Top/Right/Bottom; presets 16:9 · 9:16 (Shorts) · 1:1 · 4:5. The MP4 is exactly the crop's size.
+- **برگشت / Undo:** **Ctrl+Z** (⌘Z) · redo **Ctrl+Shift+Z** or **Ctrl+Y** · **Reset edits** starts over.
+- **Zoom** `+ / −` or Ctrl+wheel · **0** fit · **N** snapping on/off (Shift while dragging = free).
+
+Full guide and step-by-step "cut the last part of a video": [docs/timeline-editing.md](docs/timeline-editing.md).
+
+---
+
+## ۶. پرامپتر زیر دوربین — متن درست زیر لنز، با صدای شما اسکرول می‌شود (Camera-close prompter)
+
+گوشی (Iriun) یا وبکم را **بالای** صفحهٔ لپ‌تاپ گذاشته‌اید؟ هنگام ضبط (یا هر وقت **C** را بزنید — View → Camera-close prompter):
+- نوار منوی بالا و همهٔ نوارهای بالایی پنهان می‌شوند؛ برنامهٔ دسکتاپ منوی خودش را هم پنهان می‌کند و تمام‌صفحه می‌شود.
+- متن به‌صورت یک نوار باریک (۲–۳ خط) به **لبهٔ بالای صفحه** می‌چسبد؛ خطی که می‌خوانید همیشه بالاست، نزدیک لنز.
+- دکمه‌های ضبط کوچک می‌شوند و گوشهٔ پایین‌راست می‌روند (با حرکت موس پیدا می‌شوند).
+- **اسکرول با صدای شما، کاملاً آفلاین:** با مدل گفتار آفلاین (یک‌بار: `python3 -m khordegir prompter-model --install` — انگلیسی ۴۱ مگابایت، فارسی با `--lang fa` ۵۳ مگابایت) دقیقاً کلمه‌ای را که می‌گویید دنبال می‌کند؛ بدون مدل، با بلندی صدای شما و سرعت (کلمه در دقیقه) خودتان جلو می‌رود و در سکوت می‌ایستد.
+
+**Space** مکث اسکرول · **+ / −** سرعت · **↑ / ↓** یا **D / U** (پدال) یک خط · چرخ موس روی نوار · **V** حالت (صدا / بلندی صدا / دستی) · **Esc** خروج (ضبط ادامه دارد) · موس به لبهٔ بالا = نوار منو. تنظیمات (عرض، اندازهٔ متن، تعداد خط) در ⚙ همان گوشه.
+Full guide: [docs/camera-close-prompter.md](docs/camera-close-prompter.md).
+
+---
+
+## ۷. کلیدهای میانبر سریع (Quick Shortcuts)
+- **پرامپتر زیر دوربین (Camera-close):** `C` روشن/خاموش · `Space` مکث اسکرول · `+` / `−` سرعت · `↑` / `↓` یا `D` / `U` یک خط · `V` حالت · `Esc` خروج
+- **تایم‌لاین استودیو (Timeline):** `S` تکه · `Delete` حذف · `Q` / `W` بریدن ابتدا/انتها تا playhead · `I` / `O` / `X` بازه · `C` کراپ · `Ctrl+Z` / `Ctrl+Shift+Z` · `N` چسبندگی
 - **ویرایشگر:** `Ctrl+S` ذخیره · `Ctrl+Z` / `Ctrl+Shift+Z` برگشت/بازگشت · `Space` پخش/مکث
 - **کنسول OBS:** `PageDown` / `←` مرحله بعد · `PageUp` / `→` مرحله قبل · `Space` اسکرول پرامپتر · `F` تمرکز · `M` آینه · `F9` اول پرده
 - **عروسک زنده در OBS Stage:** `1`–`0` تغییر احساس · `Q`–`O` اجرای ژست · `Space` نگه داشتن برای صحبت (PTT) · `H` نمایش HUD و نوار بلندی صدا · `D` دیباگ فنرها

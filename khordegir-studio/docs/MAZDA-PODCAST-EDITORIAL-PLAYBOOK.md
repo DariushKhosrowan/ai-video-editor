@@ -1,14 +1,14 @@
-# Mazda Podcast — Editorial, Packaging & Growth Playbook
+# Asho History — Editorial, Packaging & Growth Playbook
 
-> Channel-specific operating standard for new Mazda Podcast episodes. Written from the channel review on 2026-12-26 and the existing calm-history series decisions. This is a practical decision guide, not a promise about YouTube's recommendation system.
+> Channel-specific operating standard for new Asho History episodes. Written from the channel review on 2026-12-26 and the existing calm-history series decisions. This is a practical decision guide, not a promise about YouTube's recommendation system.
 >
 > **Read with:** [PRINCIPLES.md](../PRINCIPLES.md), [channel.yaml](../channel.yaml), and the relevant series bible in `playlists/`.
 >
-> **Scope:** the default Mazda Podcast promise is calm, carefully researched historical storytelling. A playlist may declare a deliberate format exception (for example, *One Past, Two Memories*); that exception must be explicit in its series file and must not silently change the channel's default.
+> **Scope:** the default Asho History promise is calm, carefully researched historical storytelling. A playlist may declare a deliberate format exception (for example, *One Past, Two Memories*); that exception must be explicit in its series file and must not silently change the channel's default.
 
 ## 1. The channel promise comes first
 
-Mazda Podcast should be immediately understandable as a channel:
+Asho History should be immediately understandable as a channel:
 
 **Quiet, compelling stories about how people lived, worked, ate, believed, travelled and remembered the past — told in a warm, careful human voice.**
 
@@ -44,7 +44,7 @@ Do not switch the whole channel direction after one upload. Give a coherent run 
 
 Score a proposed topic against these questions before scripting:
 
-- **Audience fit:** would a person who enjoyed the last few Mazda Podcast episodes plausibly click this?
+- **Audience fit:** would a person who enjoyed the last few Asho History episodes plausibly click this?
 - **Human curiosity:** is there a specific person, decision, object, custom, conflict or ordinary problem to follow?
 - **Evidence:** can we find reliable sources, preferably a primary source or a well-documented material record?
 - **Distinctiveness:** what will this episode reveal that a generic encyclopedia summary would not?
@@ -75,7 +75,7 @@ Accuracy is a hard requirement, not a style preference.
 
 ## 4. Originality, competitor research and monetization safety
 
-**The Original Story Rule: Mazda Podcast may learn from the success of other creators, but must never reproduce their creative work.**
+**The Original Story Rule: Asho History may learn from the success of other creators, but must never reproduce their creative work.**
 
 Competitor research is used to understand audience demand, identify subjects viewers respond to, notice unanswered historical questions and learn broad packaging lessons. It is not a production template. A successful video is evidence that an audience may care about a subject; it is not permission to copy the creator's script, hook, chapter sequence, thumbnail, scene order, visual motifs or distinctive delivery.
 
@@ -96,7 +96,7 @@ Every episode must be able to answer these questions clearly:
 
 1. **What is our own question?** State the question in a way that is specific to this episode, not copied from the competitor's title or hook.
 2. **What evidence makes our telling different?** Identify the primary source, archaeological record, object, local archive or scholarly finding that anchors the story.
-3. **What is our own angle?** Explain the interpretation or synthesis that the viewer receives from Mazda Podcast, beyond a list of facts available in a generic summary.
+3. **What is our own angle?** Explain the interpretation or synthesis that the viewer receives from Asho History, beyond a list of facts available in a generic summary.
 4. **Why is this structure right for this evidence?** Choose chapter progression based on the story. Do not reuse the same dawn-to-night sequence or five generic life categories automatically.
 5. **What did the creator contribute?** The script, historical judgement, narration direction, source selection, visual choices and final edit must reflect a real human editorial process.
 6. **What is original about the visuals?** Select visuals for this story, document their source and licence, and do not imitate another creator's distinctive artwork or thumbnail.
@@ -122,7 +122,7 @@ This playbook is an internal editorial safeguard, **not a guarantee of monetizat
 
 ### Required per-episode deliverable: ORIGINALITY-AUDIT.md
 
-Every new episode package must include `ORIGINALITY-AUDIT.md`, completed before the script is approved. Use [ORIGINALITY-AUDIT-TEMPLATE.md](ORIGINALITY-AUDIT-TEMPLATE.md). If a competitor inspired the topic, name the video only as a research lead and explain precisely how Mazda Podcast's question, evidence, structure, script and visuals differ. If the team cannot articulate a meaningful independent contribution, rework the concept before production.
+Every new episode package must include `ORIGINALITY-AUDIT.md`, completed before the script is approved. Use [ORIGINALITY-AUDIT-TEMPLATE.md](ORIGINALITY-AUDIT-TEMPLATE.md). If a competitor inspired the topic, name the video only as a research lead and explain precisely how Asho History's question, evidence, structure, script and visuals differ. If the team cannot articulate a meaningful independent contribution, rework the concept before production.
 
 ## 4. Packaging before the full script
 
@@ -153,7 +153,7 @@ Choose the package that is accurate, immediately understandable and intriguing t
 
 ### Thumbnail rules
 
-The Mazda Podcast thumbnail should look like a thoughtful human-made history thumbnail, not a busy AI poster.
+The Asho History thumbnail should look like a thoughtful human-made history thumbnail, not a busy AI poster.
 
 - Use **one primary visual idea**: one person, object, document, meal, room, building or clearly readable scene.
 - Give the eye one obvious focal point. Remove decorative objects that do not help explain the story.
@@ -178,10 +178,16 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 - Open on the most revealing true moment: a person doing something unexpected, a line in a surviving document, an unusual rule, a price, a meal, a complaint, a decision or a vivid detail.
 - Make the moment concrete. Give the viewer a person/place/action and one or two precise details, then make clear how we know.
 - State an honest question or payoff promise. Do not promise a secret, twist or revelation that the episode cannot substantiate.
-- No greeting, channel name, long musical intro or broad background lecture before the hook.
-- After the cold open, introduce Dariush and Mazda Podcast naturally, then welcome the viewer and establish the time, place and source.
+- **Default Calm History / Bedtime:** open with a warm, sensory, historically grounded human scene. Keep the first sentence compelling within about three seconds, and make the central question or point of intrigue clear within roughly the first **15–20 seconds**. A short 15–25-second scene-led movement is a guide, never a quota to pad.
+- A line such as “Come in from the cold” can work as a warm invitation when it immediately places the viewer inside a specific, believable scene. It must not become a generic greeting that delays the hook; follow it with a distinctive object, action, sound, custom or historical problem.
+- **Explicit Mystery / Current Events format:** when the episode or series deliberately selects this format, lead with one concrete, verifiable human scene and state the stakes or conflict immediately. The audience should understand what is at risk without waiting through extended atmosphere or background.
+- **First-30-second simplicity:** do not stack several names, dates, technical terms or abstract policy concepts. Start with the one human detail and the minimum context needed to understand why it matters; layer in the rest after the viewer is oriented.
+- No channel name, long musical intro, roadmap or broad background lecture before the hook. The brief host sign-on follows the hook; a short welcome may be integrated when it adds atmosphere rather than creating a second introduction.
+- Unless a playlist or episode explicitly declares another format, use Calm History / Bedtime. A high-retention current-affairs upload is not permission to change the channel's historical subject promise.
 
 **Opening diagnostic:** by roughly the first 30–45 seconds, viewers should understand what this episode is about, why its central detail matters and what sort of evidence supports it. Do not spend the first minute describing weather, scenery or general context before delivering the story's distinctive detail.
+
+**Hook-to-story transition (reinforced by the [Cuba crisis retention case study](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md)):** after the brief sign-on and, where appropriate, a short welcome, move directly into the first story beat or source-backed context. Do not insert a multi-item chapter rundown, a second introduction, a lengthy disclaimer, generic channel meta-commentary or an extended "where I stand" statement before the story has begun. During the first 60 seconds, do not tell viewers that every fact is sourced; attribute sources naturally beside the claims they support and keep the full audit in `FACT-AUDIT.md`. Let chapter cards orient the viewer later. A personal reflection belongs after the viewer has the relevant facts and context; mark it as interpretation, not evidence. For topics that require neutrality, do not insert a personal political stance as a substitute for explaining the evidence and relevant positions fairly.
 
 ### Main body
 
@@ -190,13 +196,14 @@ The default calm-history format remains the one in `channel.yaml`: approximately
 - Explain unfamiliar terms in plain English the first time they appear.
 - Let the host guide the viewer. Use active, conversational language and occasional first-person reflection, clearly separated from historical evidence.
 - Vary the chapter order when the material supports it. A series should have a recognisable promise, not identical scripts with swapped names.
+- For event-driven explainers, use a clear chronological and cause-and-effect progression when it makes developments easier to understand. Use short spoken sentences and smooth transitions. Do not force chronology onto a comparison, thematic inquiry or source-led story that benefits from another structure.
 - Answer the questions the episode raises. Calm storytelling can sustain curiosity without fake cliffhangers, artificial withholding or constant re-hooks.
 - Do not repeat the same fact in the narration, on-screen text and chapter card unless repetition genuinely helps comprehension.
 - Keep the pace unhurried but not empty. A calm pause should create atmosphere or give a fact room to land; it should not conceal a lack of substance.
 
 ### Ending
 
-End with a quiet synthesis: what the sources let us understand, what remains uncertain and what small detail connects the past to the present. A short, relevant invitation to subscribe may follow. Avoid a loud sales pitch or a generic “smash that button” CTA.
+End as soon as the central question has been answered. Give a concise, memorable synthesis of what the evidence lets us understand, preserve any important uncertainty, and add a brief, relevant invitation to subscribe. Avoid a prolonged wind-down, repeating every chapter or a loud sales pitch. The delivery can remain quiet and warm; concise does not mean abrupt.
 
 ### Authenticity
 
@@ -266,6 +273,10 @@ Review:
 
 These are diagnostic hypotheses, not guaranteed causal rules. CTR varies by traffic source, audience and impression volume. There is no universal “good CTR” or “good retention” number that applies to every video.
 
+**Case study:** [What's Happening in Cuba? The Crisis Behind the U.S. Strike — early retention review (2026-12-30)](CUBA-CRISIS-RETENTION-CASE-STUDY-2026-12-30.md). The first 27 seconds held viewers relatively well; the sharp observed fall occurred during the transition into an early personal stance and a spoken section list. The data is an early, small-sample diagnostic, not proof that either line caused the drop.
+
+**Channel-format review:** [Owner-supplied best/worst performer snapshot (2026-12-31)](CHANNEL-PERFORMANCE-REVIEW-2026-12-31.md). It distinguishes views from retention and records a provisional pattern: calm-history openings need warmth plus early intrigue; explicitly selected mystery/current-affairs openings need the stakes stated immediately. Several videos have very small view counts, so the review is a set of hypotheses to test, not a topic ranking.
+
 ### Minimum discipline
 
 - Review an upload after its first meaningful data appears, then again at roughly 7 and 28 days.
@@ -304,13 +315,13 @@ These samples are small. A 14× or 15× outlier score means a video beat the cha
 
 For each new episode, the AI assistant/editor should deliver the following, in this order:
 
-1. **Channel-fit brief:** intended viewer, editorial lane, why this topic belongs now and what makes it distinctive.
+1. **Channel-fit brief:** intended viewer, editorial lane, why this topic belongs now and what makes it distinctive; state the selected format (default Calm History / Bedtime unless explicitly overridden).
 2. **Research brief:** story question, primary-source anchor, source hierarchy, disputed points and visual source opportunities.
 3. **Originality audit:** complete `ORIGINALITY-AUDIT.md` using `docs/ORIGINALITY-AUDIT-TEMPLATE.md`; document how the episode differs from any competitor inspiration.
 4. **One-sentence angle and promise:** what the viewer will understand by the end, without exaggeration.
 5. **Cold-open options:** three genuinely different, source-backed openings; choose one and explain why it fits the calm tone.
 6. **Packaging:** three differentiated titles, two or three distinct thumbnail concepts, selected title/thumbnail pairing and a one-sentence promise check.
-7. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook.
+7. **Script:** spoken-language narration, chapter outline, source cues, pauses and a natural host sign-on after the hook. Include a separate first-60-seconds audit showing the sequence from hook to sign-on to the first real story beat; remove an opening agenda or early personal verdict.
 8. **Fact and asset audit:** `FACT-AUDIT.md`, `img/LICENSES.md`, music credit and clear markers for uncertainty or reconstruction.
 9. **Edit plan:** calm visual beats that support the spoken story, plus the required `video.yaml` fields and a successful lint.
 10. **Shorts plan:** two or three distinct, self-contained cutdowns with their own hooks and a direct connection to the long-form episode.
@@ -335,6 +346,8 @@ Before a package is approved, verify:
 - [ ] The evidence, inference and unknowns are clearly separated.
 - [ ] The first sentence and first frame are compelling, accurate and calm.
 - [ ] The host sign-on follows the hook, not precedes it.
+- [ ] After the brief sign-on, the script enters the story directly; no opening chapter rundown or extended personal stance interrupts the first minute.
+- [ ] Any personal reflection follows sufficient context and evidence, is clearly distinguished from fact, and is omitted where neutrality is required.
 - [ ] The title, thumbnail and opening make the same honest promise.
 - [ ] The thumbnail has one focal idea and remains legible at mobile size.
 - [ ] The script is original, specific and free of filler or fabricated details.

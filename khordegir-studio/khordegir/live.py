@@ -46,7 +46,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 from urllib.parse import parse_qs, quote, unquote, urlparse
 
-from . import finish as finish_mod, music as music_lib, provenance as prov, voice_enhance, voice_file, watermark
+from . import branding, finish as finish_mod, music as music_lib, natural_look, provenance as prov, timeline_edits, voice_enhance, voice_file, watermark
 from .prefs_store import PROJECT_KEYS, PrefsStore, atomic_write_json
 from .project import PKG_DIR, load_project
 
@@ -73,6 +73,10 @@ class LiveState:
         # the open project: every page that renders slides (the stage window, the desktop app's off-screen recording
         # stage, the studio) compares it with the beats it loaded and reloads them when the project was switched
         self.project = str(project or "")
+        # Presenter Studio: the live switch (Camera panel / Alt+1…5) — every stage page applies it (presenter-layer.js)
+        # (its own feed, /live/presenter/wait: a switch must never re-render the prompter or count as a beat event)
+        self.presenter: Dict[str, Any] = {"seq": 0}
+        self._presenter_cv = threading.Condition()
         self._lock = threading.Lock()
         self._subs: List[queue.Queue] = []
 
@@ -118,6 +122,35 @@ class LiveState:
             except queue.Full:
                 pass
         return snap
+
+    def set_presenter(self, change: Dict[str, Any]) -> Dict[str, Any]:
+        """Presenter Studio live switch: ``{spec: {look|layout|bg|pos|size}, enabled, view, params, plate, smart}`` (only the
+        keys given change; ``smart`` = the Smart camera's latest move ``{seq, zoom, ease, reason}``). Published to every live page at once."""
+        allowed = ("spec", "enabled", "view", "params", "plate", "autoFrame", "reset", "smart")
+        with self._lock:
+            cur = dict(self.presenter)
+            for k in allowed:
+                if k in change:
+                    cur[k] = change[k]
+            if change.get("reset"):
+                cur.pop("spec", None)
+            cur["seq"] = int(cur.get("seq") or 0) + 1
+            cur.pop("reset", None)
+            self.presenter = cur
+        with self._presenter_cv:
+            self._presenter_cv.notify_all()
+        return dict(self.presenter)
+
+    def wait_presenter(self, since: int, timeout: float = 20.0) -> Dict[str, Any]:
+        """Long poll: the presenter state as soon as its seq is past ``since`` (or after ``timeout``)."""
+        end = time.time() + max(0.0, timeout)
+        with self._presenter_cv:
+            while int(self.presenter.get("seq") or 0) <= since:
+                left = end - time.time()
+                if left <= 0:
+                    break
+                self._presenter_cv.wait(left)
+            return dict(self.presenter)
 
     def publish(self) -> Dict[str, Any]:
         """Push the current state to every live page (e.g. after a project switch: it names the new project)."""
@@ -190,6 +223,7 @@ def build_beats(proj: Dict[str, Any], extra: Optional[Dict[str, Path]] = None) -
             "num": i,
             "say": str(s.get("say") or "").strip(),
             "act": s.get("act"),
+            **({"lens": s["lens"]} if isinstance(s.get("lens"), bool) else {}),   # force the prompter's lens cue on / off
             "chapter": chapter,
             "note": _writer_note(s),
             "template": s.get("template"),
@@ -293,7 +327,7 @@ def take_length(rec: Path) -> float:
                     ln = finish_mod._duration(f) if f.is_file() else None
                 if ln is None:
                     return 0.0
-                total += float(ln)
+                total += float(ln) - (float(p.get("start") or 0) if p["keep"] is None else 0.0)  # a timeline clip to the part's end
             return total
         side = finish_mod.load_sidecar(Path(rec))
         if side.get("duration"):
@@ -603,8 +637,10 @@ class Jobs:
                     from . import perf as _perf
                     dec = _perf.current()
                     want_nice = int(dec.get("nice") or 0)
-                    prefix = _perf.priority_prefix(want_nice, dec.get("ionice")) if os.name == "posix" else []
+                    prefix = _perf.runnable_prefix(_perf.priority_prefix(want_nice, dec.get("ionice"))) if os.name == "posix" else []
                     prio_kw = _perf.popen_priority_kwargs(want_nice) if os.name != "posix" else {}
+                    if os.name == "posix" and not prefix:  # no usable `nice` here: it runs at the Studio's priority
+                        want_nice = 0
                     job["perf"] = _perf.brief(dec)
                 except Exception:  # noqa: BLE001 — never stop an export over its priority
                     prefix, prio_kw = [], {}
@@ -1612,6 +1648,7 @@ class Recorder:
         self.project = Path(project or folder.parent).resolve()
         self.open: Dict[str, Path] = {}
         self.open_project: Dict[str, Path] = {}  # rid -> the project the take was started for
+        self.cameras: Dict[str, Path] = {}  # camera rid -> its take (Presenter Studio: raw camera beside the take)
         self._lock = threading.Lock()
 
     def start(self, ext: str = "webm", name: str = "", folder: str = "", project: str = "") -> Dict[str, Any]:
@@ -1714,6 +1751,50 @@ class Recorder:
         self.journal_path(path).unlink(missing_ok=True)
         return {"file": str(path), "bytes": path.stat().st_size, "sidecar": str(side), "project": str(owner),
                 "picture": sidecar.get("picture") or {}}
+
+    # ---- Presenter Studio: the raw camera beside the take (<take>.camera.webm|mp4) + <take>.presenter.json (settings,
+    # camera offset on the take clock, layout timeline). Chunks go through append() with the camera's own id.
+    @staticmethod
+    def camera_file(take: Path, ext: str = "webm") -> Path:
+        return take.with_name(f"{take.stem}.camera.{'mp4' if str(ext).lower() == 'mp4' else 'webm'}")
+
+    def camera_start(self, take_rid: str, ext: str = "webm") -> Dict[str, Any]:
+        try:
+            take = self._resolve(str(take_rid or ""))
+        except KeyError:
+            raise KeyError("unknown take id (start the take first)") from None
+        cam = self.camera_file(take, ext)
+        cam.write_bytes(b"")  # a restarted camera for the same take starts the file again
+        rid = "cam" + uuid.uuid4().hex[:9]
+        with self._lock:
+            self.open[rid] = cam
+            self.open_project[rid] = self.open_project.get(take_rid, self.project)
+            self.cameras[rid] = take
+        return {"id": rid, "file": str(cam), "name": cam.name, "take": take.name}
+
+    def camera_stop(self, rid: str, presenter: Dict[str, Any]) -> Dict[str, Any]:
+        with self._lock:
+            take = self.cameras.pop(rid, None)
+            cam = self.open.pop(rid, None)
+            self.open_project.pop(rid, None)
+        if take is None or cam is None:
+            raise KeyError("unknown camera id")
+        doc = dict(presenter) if isinstance(presenter, dict) else {}
+        events = doc.get("events")
+        doc["events"] = sorted((e for e in events if isinstance(e, dict)), key=lambda e: float(e.get("t") or 0)) \
+            if isinstance(events, list) else []
+        doc.setdefault("version", 1)
+        doc["camera"] = cam.name
+        doc["take"] = take.name
+        doc["bytes"] = cam.stat().st_size if cam.is_file() else 0
+        doc["savedAt"] = time.time()
+        if not doc["bytes"]:  # nothing arrived: no empty camera file to trip the export over
+            cam.unlink(missing_ok=True)
+            doc["camera"] = None
+        from .steps import atomic_write_text
+        side = take.with_name(take.stem + ".presenter.json")
+        atomic_write_text(side, json.dumps(doc, ensure_ascii=False, indent=1))
+        return {"file": str(cam) if doc["camera"] else None, "bytes": doc["bytes"], "sidecar": str(side), "events": len(doc["events"])}
 
     def orphans(self) -> List[Dict[str, Any]]:
         """Takes interrupted by a crash / closed tab / power loss (a journal, not open in this server): offered as
@@ -1848,6 +1929,10 @@ class Recorder:
             raise ValueError(f"{f.name} belongs to the project {self.owner(f).name} — start a new session (nothing was saved)")
         session = dict(session, name=name, saved=datetime.now().isoformat(timespec="seconds"), project=str(self.project),
                        projectId=prov.project_id(self.project))
+        if session.get("edits") is not None:  # the Timeline's trim / split / cut / crop: stored checked against the parts
+            session = timeline_edits.migrate(session)
+        else:
+            session.pop("edits", None)
         f.write_text(json.dumps(session, ensure_ascii=False, indent=1), encoding="utf-8")
         return {"file": str(f), "name": f.name}
 
@@ -2037,7 +2122,10 @@ class LiveApp:
         write_script(self.pdir)  # PRINCIPLES #24: script.md always matches video.yaml
         self.extra: Dict[str, Path] = {}
         self.beats = build_beats(self.proj, self.extra)
+        old_state = getattr(self, "state", None)
         self.state = LiveState(len(self.beats), str(self.pdir))
+        if old_state is not None:  # File → Open project keeps the Camera panel's live presenter state (and its seq)
+            self.state.presenter = dict(old_state.presenter)
         ltr = "english" in str(self.proj.get("theme") or "").lower() or str(self.proj.get("lang") or "").lower().startswith("en")
         self.meta = {
             "title": self.proj.get("title") or self.pdir.name,
@@ -2050,6 +2138,14 @@ class LiveApp:
             "name": self.pdir.name,
             "lan": lan_ip(),
         }
+        try:  # Presenter Studio: the project's default look / layout, and calm timing (presenter_studio.py)
+            from . import presenter_studio as _ps
+            raw = self.proj.get("raw") or {}
+            self.meta["presenter"] = {"initial": _ps.initial_state(raw), "calm": _ps.is_calm(raw),
+                                      "hidden": self.proj.get("presenter") == "hidden",
+                                      "plate": "/project/presenter/plate.png" if (self.pdir / "presenter" / "plate.png").is_file() else ""}
+        except Exception as e:  # never block the Studio on it
+            self.meta["presenter"] = {"error": str(e)}
         self.recorder = Recorder(self.pdir / "recordings", self.pdir)
         pf = str(self.prefs().get("folder") or "")
         if pf:
@@ -2297,11 +2393,45 @@ class LiveApp:
                                                          for x in sess.get("segments") or [] if (d / Path(str(x.get("name") or "")).name).is_file()),
                             "session": True, "parts": len(sess.get("segments") or []), "flags": len(sess.get("flags") or []),
                             "sidecar": True, "mp4": (d / f"{base}-final.mp4").is_file()})
-            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4")) and not VOICE_OUT.search(f.name):
+            elif f.suffix in (".webm", ".mp4") and not f.name.endswith((".visuals.mp4", "-final.mp4", ".stitched.mp4", ".camera.webm", ".camera.mp4")) \
+                    and not VOICE_OUT.search(f.name):
                 out.append({"name": f.name, "bytes": f.stat().st_size, "sidecar": f.with_name(f.stem + ".beats.json").is_file(),
                             "mp4": f.with_suffix(".mp4").is_file(), "voice": f.with_name(f.stem + "-voice" + f.suffix).is_file(),
                             "ab": f.with_name(f.stem + ".voice-ab.mp3").is_file()})
         return out
+
+    # ---- Best takes (best_take.py): Export → Best takes… scores every take of every beat of a flagged session
+    def _session_file(self, name: str) -> Path:
+        n = Path(str(name or "")).name
+        f = self.recorder.folder / n
+        if not n.endswith(".session.json") or not f.is_file():
+            raise ValueError(f"no such session: {name!r}")
+        if not self.recorder.belongs(f):
+            raise ValueError(f"{f.name} was recorded for another project — open that project first")
+        return f
+
+    def best_take_info(self, name: str) -> Dict[str, Any]:
+        from . import best_take as bt
+        f = self._session_file(name)
+        picks = bt.load(f)
+        return {"session": f.name, "picks": picks, "stale": bt.is_stale(f, picks) if picks else False, "summary": bt.summary(picks)}
+
+    def best_take_action(self, body: Dict[str, Any]) -> Dict[str, Any]:
+        """{session, action: analyze | pick | use, beat, take, use, asr}"""
+        from . import best_take as bt
+        f = self._session_file(str(body.get("session") or ""))
+        act = str(body.get("action") or "")
+        if act == "analyze":
+            args = ["best-take", str(f)] + (["--asr"] if body.get("asr") else [])
+            return {"job": self.jobs.start(args, PKG_DIR.parent), "session": f.name}
+        if act == "pick":
+            take = body.get("take")
+            picks = bt.set_pick(f, int(body.get("beat") or 0), None if take in (None, "", "auto") else str(take))
+        elif act == "use":
+            picks = bt.set_use(f, bool(body.get("use")))
+        else:
+            raise ValueError("action: analyze | pick | use")
+        return {"session": f.name, "picks": picks, "stale": bt.is_stale(f, picks), "summary": bt.summary(picks)}
 
     def run_tool(self, tool: str, recording: str = "") -> str:
         if tool not in TOOLS:
@@ -2322,6 +2452,8 @@ class LiveApp:
         if TOOLS[tool][0] == "finish":  # Preferences → Logo: watermark the finished MP4; → Voice: Podcast voice first
             args += ["--project", str(self.pdir)]  # the expectation: finish refuses a take of another project
             args += watermark.cli_args(watermark.from_prefs(self.prefs(), self.pdir))
+            args += branding.cli_args(branding.from_prefs(self.prefs(), self.pdir))  # → Channel branding: intro / lower-third / end
+            args += natural_look.cli_args(natural_look.from_prefs(self.prefs()))  # Export → Gentle room & echo reduction
             args += voice_enhance.cli_args(voice_enhance.from_prefs(self.prefs()), "--voice")
             args += music_lib.cli_args(music_lib.from_prefs(self.prefs(), self.pdir), "--music")  # → Music: under the voice, last
         if TOOLS[tool][0] == "music":  # the Music settings apply whether or not Finish uses them
@@ -2416,6 +2548,8 @@ class LiveApp:
         if out is not None:
             args += ["-o", str(out)]
         args += watermark.cli_args(watermark.from_prefs(prefs, tproj))
+        args += branding.cli_args(branding.from_prefs(prefs, tproj))  # crest intro / lower-third / end screen (branding.py)
+        args += natural_look.cli_args(natural_look.from_prefs(prefs))  # gentle room & echo reduction (natural_look.py)
         vf = None
         if body.get("voiceFile"):  # your own enhanced voice (Adobe Podcast …) instead of the built-in clean-up
             vf = voice_file.find_enhanced(rec)
@@ -2443,7 +2577,7 @@ class LiveApp:
         info = {"out": str(out), "outName": out.name, "folder": str(self.recorder.folder), "recording": rec_name,
                 "profile": prof.get("badge", ""), "profileId": prof.get("id", ""),
                 "voiceFile": vf.name if vf else "", **prov.identity(tproj),
-                "music": bool(music_lib.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
+                "music": bool(music_lib.from_prefs(prefs, tproj)), "branding": branding.describe(branding.from_prefs(prefs, tproj)), "extras": [s["label"] for s in steps[1:]],
                 "publish": pub["publish"] if pub else None,
                 # Export when plugged in (the button, or the setting exportWhenPlugged): on battery it waits for the charger
                 "whenPlugged": bool(body.get("whenPlugged") if body.get("whenPlugged") is not None else prefs.get("exportWhenPlugged"))}
@@ -2862,6 +2996,78 @@ class LiveApp:
     def music_file(self, track: str) -> Path:
         return Path(music_lib.resolve(track, self.pdir)["path"])
 
+    # ---- Presenter Studio (presenter_studio.py, live_ui/presenter/*)
+    def save_plate(self, data: bytes) -> Dict[str, Any]:
+        """Calibrate wall: the clean plate (PNG of the empty wall) for this project → <project>/presenter/plate.png."""
+        if not data.startswith(b"\x89PNG") or len(data) > 20 << 20:
+            raise ValueError("expected a PNG image of the empty wall")
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate.png", data)
+        url = "/project/presenter/plate.png?v=%d" % int(time.time())
+        if isinstance(self.meta.get("presenter"), dict):
+            self.meta["presenter"]["plate"] = url
+        self.state.set_presenter({"plate": url})
+        return {"plate": url, "file": str(d / "plate.png")}
+
+    def save_plate_noise(self, data: bytes) -> Dict[str, Any]:
+        """Calibrate room: the empty room's per-pixel sensor noise (grey PNG, value = σ × 4) → presenter/plate-noise.png.
+        Posted just before the plate, so the stage that reloads the plate finds its noise map beside it (dark room key)."""
+        if not data.startswith(b"\x89PNG") or len(data) > 20 << 20:
+            raise ValueError("expected a PNG noise map")
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate-noise.png", data)
+        return {"noise": "/project/presenter/plate-noise.png?v=%d" % int(time.time()), "file": str(d / "plate-noise.png")}
+
+    def save_plate_meta(self, data: bytes) -> Dict[str, Any]:
+        """Scan background: which camera made the scan and at what size ({cam: {label, w, h}, luma, at}) →
+        presenter/plate.json beside the plate. Every stage compares it with its own camera and ignores a scan made with
+        another one ("Background scan out of date — re-scan"). Posted just before the plate."""
+        if len(data) > 64 << 10:
+            raise ValueError("plate meta too large")
+        meta = json.loads(data or b"{}")
+        if not isinstance(meta, dict):
+            raise ValueError("expected a JSON object")
+        cam = meta.get("cam") if isinstance(meta.get("cam"), dict) else {}
+        clean = {"cam": {"label": str(cam.get("label", ""))[:200], "w": int(cam.get("w") or 0), "h": int(cam.get("h") or 0)},
+                 "luma": float(meta.get("luma") or 0), "at": int(meta.get("at") or 0)}
+        d = self.pdir / "presenter"
+        d.mkdir(parents=True, exist_ok=True)
+        from .steps import atomic_write_bytes
+        atomic_write_bytes(d / "plate.json", json.dumps(clean).encode())
+        return {"meta": clean}
+
+    def clear_plate(self) -> Dict[str, Any]:
+        """Camera panel → Reset / Forget the scan: remove the background scan (plate + noise map) of this project, so
+        the cutout no longer compares against an empty room that may be stale."""
+        d = self.pdir / "presenter"
+        removed = []
+        for name in ("plate.png", "plate-noise.png", "plate.json"):
+            f = d / name
+            if f.is_file():
+                f.unlink()
+                removed.append(name)
+        if isinstance(self.meta.get("presenter"), dict):
+            self.meta["presenter"]["plate"] = ""
+        self.state.set_presenter({"plate": ""})
+        return {"removed": removed}
+
+    def presenter_info(self) -> Dict[str, Any]:
+        from . import presenter_studio as _ps
+        sets = []
+        for sj in sorted(_ps.SETS_DIR.glob("*/set.json")):
+            try:
+                m = json.loads(sj.read_text(encoding="utf-8"))
+                sets.append({"id": m.get("id") or sj.parent.name, "name": m.get("name") or sj.parent.name,
+                             "thumb": f"/assets/presenter/sets/{sj.parent.name}/thumb.jpg"})
+            except (OSError, ValueError):
+                continue
+        return {"looks": _ps.presets_for_ui(), "sets": sets, "state": dict(self.state.presenter),
+                "meta": self.meta.get("presenter") or {}}
+
     def save_music(self, name: str, data: bytes) -> Dict[str, Any]:
         """Store an uploaded track in ``<project>/music/`` — it shows up in the picker as project:<file>."""
         fn = re.sub(r"[^\w.\- ]+", "_", Path(name or "").name).strip() or "track"
@@ -2877,7 +3083,7 @@ class LiveApp:
     # ---- logo watermark (Preferences → Logo)
     def logo_file(self, name: Optional[str] = None) -> Path:
         """The logo the next export uses: the project's own (``logoFile``, or ``name`` while the Preferences dialog is
-        still open) or the bundled Mazda Podcast logo."""
+        still open) or the bundled Asho History logo."""
         prefs = self.prefs() if name is None else {"logoFile": name}
         return watermark.custom_logo(prefs, self.pdir) or watermark.DEFAULT_LOGO
 
@@ -3055,6 +3261,13 @@ class LiveApp:
                 if p in ("/dict", "/live/dict", "/translate", "/live/translate"):
                     q = {k: v[0] for k, v in parse_qs(url.query).items()}
                     return self._dict("dict" if p.endswith("/dict") else "translate", q)
+                if p == "/live/asr/status":  # camera-close prompter: which offline recogniser voice follow would use
+                    from . import prompter_asr
+                    q = parse_qs(url.query)
+                    lang = (q.get("lang") or [""])[0]
+                    if lang not in ("en", "fa"):
+                        lang = prompter_asr.lang_of(" ".join(str(b.get("say") or "") for b in app.beats))
+                    return self._json(prompter_asr.status(lang))
                 if p == "/live/ping":
                     return self._json({"ok": True, "app": "khordegir", "title": app.meta.get("title"), "pid": os.getpid()})
                 if p == "/live/setup/status":
@@ -3174,6 +3387,25 @@ class LiveApp:
                     return self._json(app.voice_status())
                 if p == "/live/soundcheck":
                     return self._json(app.last_sound_check())
+                if p == "/live/besttake":  # Export → Best takes…: the saved picks of a session (None before an analysis)
+                    try:
+                        return self._json(app.best_take_info(unquote(parse_qs(url.query).get("session", [""])[0])))
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 404)
+                if p == "/live/branding":  # Export → Channel branding…: what the cards will say (channel.yaml ⊕ video.yaml)
+                    from . import branding as _brand
+                    spec = _brand.make("intro,lower,end", app.pdir)
+                    return self._json(dict(_brand.describe(spec), on=bool(_brand.from_prefs(app.prefs(), app.pdir))))
+                if p == "/live/branding/preview":  # one card as PNG (headless Chromium draws it, Persian shaped)
+                    from . import branding as _brand
+                    card = (parse_qs(url.query).get("card") or ["end"])[0]
+                    if card not in ("title", "lower", "end"):
+                        return self._json({"error": "card: title | lower | end"}, 400)
+                    spec = _brand.from_prefs(dict(app.prefs(), brandIntro=True, brandLower=True, brandEnd=True), app.pdir)
+                    try:
+                        return self._send(200, _brand.preview_png(spec, card), "image/png", {"Cache-Control": "no-store"})
+                    except Exception as e:  # noqa: BLE001
+                        return self._json({"error": str(e)}, 503)
                 if p == "/live/logo":
                     qs = dict(x.split("=", 1) for x in url.query.split("&") if "=" in x)
                     return self._file(app.logo_file(unquote(qs["file"]) if "file" in qs else None))
@@ -3327,6 +3559,16 @@ class LiveApp:
                     return self._json(_perf.summary())
                 if p == "/live/meta":
                     return self._json(app.meta)
+                if p == "/live/presenter":
+                    return self._json({"ok": True, **app.presenter_info()})
+                if p == "/live/presenter/wait":
+                    q = parse_qs(url.query)
+                    try:
+                        since = int((q.get("since") or ["-1"])[0])
+                        tmo = min(25.0, float((q.get("timeout") or ["20"])[0]))
+                    except ValueError:
+                        since, tmo = -1, 20.0
+                    return self._json({"ok": True, "presenter": app.state.wait_presenter(since, tmo)})
                 if p == "/live/beats":
                     return self._json({"meta": app.meta, "beats": app.beats})
                 if p == "/live/events":
@@ -3609,6 +3851,48 @@ class LiveApp:
                     except (ValueError, OSError) as e:
                         self.close_connection = True  # the body may be unread
                         return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate":
+                    try:
+                        return self._json({"ok": True, **app.save_plate(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate/clear":
+                    try:
+                        return self._json({"ok": True, **app.clear_plate()})
+                    except OSError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate-meta":
+                    try:
+                        return self._json({"ok": True, **app.save_plate_meta(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/plate-noise":
+                    try:
+                        return self._json({"ok": True, **app.save_plate_noise(self.rfile.read(n) if n else b"")})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/crop-takes":
+                    # Camera panel → "Apply this crop to earlier takes": every take of this video with a raw camera
+                    # (<take>.camera.webm + <take>.presenter.json) gets the crop; the next Export crops it at full resolution
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        from . import presenter_composite as _pcmp
+                        cut = body.get("cutout")
+                        done = [_pcmp.apply_crop(t, body.get("crop"), None if cut is None else bool(cut))
+                                for t in _pcmp.takes_with_camera([app.recorder.folder])]
+                        return self._json({"ok": True, "takes": done})
+                    except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/presenter/set":
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        return self._json({"ok": True, "presenter": app.state.set_presenter(body)})
+                    except ValueError as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/music/upload":
                     try:
                         return self._json({"ok": True, **app.save_music(unquote(qs.get("name", "")), self.rfile.read(n) if n else b"")})
@@ -3620,6 +3904,25 @@ class LiveApp:
                         return self._json({"ok": True, **rep})
                     except (ValueError, RuntimeError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/asr/feed":  # camera-close prompter: 16 kHz mono PCM16 → the words heard (offline)
+                    from . import prompter_asr
+                    try:
+                        return self._json(prompter_asr.feed(qs.get("id", ""), self.rfile.read(n) if n else b""))
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e), "gone": True}, 404)
+                    except Exception as e:  # noqa: BLE001 — the recogniser broke: the page falls back to the pacer
+                        return self._json({"ok": False, "error": str(e)}, 500)
+                if url.path in ("/live/asr/start", "/live/asr/stop"):
+                    from . import prompter_asr
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}") if n else {}
+                    except ValueError:
+                        body = {}
+                    body = body if isinstance(body, dict) else {}
+                    if url.path.endswith("/stop"):
+                        return self._json(prompter_asr.stop(str(body.get("id") or qs.get("id", ""))))
+                    texts = [str(b.get("say") or "") for b in app.beats]
+                    return self._json(prompter_asr.start(texts, body.get("lang"), body.get("grammar", True) is not False))
                 if url.path == "/live/rec/append":
                     try:
                         off = qs.get("offset")
@@ -3642,6 +3945,18 @@ class LiveApp:
                         out = app.profiles_action(body if isinstance(body, dict) else {})
                         return self._json({"ok": True, **out, **app.profiles_info()})
                     except (ValueError, OSError, KeyError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path in ("/live/rec/camera/start", "/live/rec/camera/stop"):
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        if not isinstance(body, dict):
+                            raise ValueError("expected a JSON object")
+                        if url.path.endswith("/start"):
+                            return self._json({"ok": True, **app.recorder.camera_start(str(body.get("take") or ""), str(body.get("ext") or "webm"))})
+                        return self._json({"ok": True, **app.recorder.camera_stop(qs.get("id", ""), body.get("presenter") or {})})
+                    except KeyError as e:
+                        return self._json({"ok": False, "error": str(e).strip("'\"")}, 404)
+                    except (ValueError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path == "/live/rec/journal":
                     try:
@@ -3670,6 +3985,18 @@ class LiveApp:
                         body = json.loads(self.rfile.read(n) or b"{}")
                         return self._json({"ok": True, **app.recorder.recover(str(body.get("name") or ""), str(body.get("mode") or "keep"))})
                     except (ValueError, OSError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/camera/antiflicker":  # Record → Anti-flicker: the webcams' own power-line filter (Linux)
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json(natural_look.set_power_line((body or {}).get("hz", "off")))
+                    except (ValueError, TypeError) as e:
+                        return self._json({"ok": False, "error": str(e)}, 400)
+                if url.path == "/live/besttake":  # Export → Best takes…: analyze / your pick for a beat / use the picks
+                    try:
+                        body = json.loads(self.rfile.read(n) or b"{}")
+                        return self._json({"ok": True, **app.best_take_action(body if isinstance(body, dict) else {})})
+                    except (ValueError, TypeError, OSError) as e:
                         return self._json({"ok": False, "error": str(e)}, 400)
                 if url.path in ("/live/rec/start", "/live/rec/stop", "/live/session", "/live/prefs", "/live/run", "/live/open",
                                 "/live/export", "/live/reveal", "/live/state", "/live/recent/clear", "/live/recent/open",

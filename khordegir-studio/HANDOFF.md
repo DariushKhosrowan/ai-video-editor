@@ -6,6 +6,157 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+
+## Prompter voice v2 (2027-01-01) — branch `feat/prompter-voice-v2` (usable slice P0–P5 + P11 merged to master; rest in progress)
+
+Owner asks: strip always centred, Voice follow on by default with auto next slide, auto model install + status chip +
+mic meter + mic picker, fa/en, ≤300 ms latency, **reverse flow** (current line on top, spoken lines kept below, dimmed),
+minimal slide preview while recording, in every recording surface (incl. editor `recording-studio-ui.js`, phone /prompter).
+Full plan, checklist, file map and tests: [docs/plans/prompter-voice-v2.md](docs/plans/prompter-voice-v2.md).
+Done in /studio: centred strip (50 % default), reverse flow (current line on top, 4 past lines fading to 40 %, Classic
+option), visible 🎙 Voice follow toggle (on by default), auto next slide on matched last words (0.6 s grace), slide
+preview → 160 px corner thumbnail while recording (not when the take crops the tab to the stage). Tests: camera-close +
+flow + above-stage 30 passed, 2 skipped. Next: P6 status chip / mic meter / word highlight, P7 mic picker, P8 model
+auto-install, P9 fa + stall re-sync, P10 editor recording window + phone, P12–P13. Sandbox test setup: see plan log.
+
+## Research: small-channel breakouts (2027-01-01) — branch `research/small-channel-breakouts`
+
+Packaging research for Asho History lives in [research/](research/README.md) (cases, every channel looked at incl. rejects, patterns,
+History on Trial scoring + recommended order, sources, raw notes, tools). Its own handoff: [research/HANDOFF.md](research/HANDOFF.md).
+New rule PRINCIPLES.md #39: every `package.md` cites ≥ 2 `research:<key>` entries (MASTER-PROMPT.md → VIRAL PACKAGING GATE item 1).
+
+## Status (2027-01-01) — branch `feat/pro-camera-default`: Pro camera ON by default for every recording
+* **Owner's ask:** every recording uses the full Pro camera look and the smart features automatically, no setup; never
+  background removal / segmentation.
+* **Done:** `smart-look.js proDefault` = `pro_camera.pro_default` (+ `PRO_OFF`, `proOn`/`pro_on`, `PRO_DEFAULT_GRADE`
+  "natural"): a `params.look` without `pro` gets `pro_look(0.7)` with the Natural grade (user keys win); `pro: 0` is an
+  explicit off and is kept; `smartCam` → on/Calm unless `on` was set; `cutout` only ever stays as set. The Camera panel
+  applies it at boot (persisted, posted to the stages, lands in the take sidecar → export) and on Reset. Badge
+  `#khProBadge` "🎬 Pro camera: On ✕" (bottom left, natural camera on) and the `#cpPro` button toggle on/off; turning on
+  keeps a picked grade. Cache-busters → `20270101p2`. Doc: `docs/pro-camera-look.md` "On by default".
+* **Tests:** new `tests/test_pro_camera_default.py` (5: defaults, explicit off / user keys / idempotent, JS ↔ Python
+  parity in node, export really applies it, panel wiring). Updated: `test_pro_camera.py` browser flow (default on,
+  badge off, off survives reload, on again), `test_presenter_camera_reset.py` (Reset = defaults),
+  `test_smart_camera.py` (Smart camera on by default, then explicit off). Green: test_pro_camera 26, default 5,
+  camera_reset 3, smart_camera 19, visuals_off 14, presenter_camera 13 (+1 skip), dark_studio + natural_look 24,
+  p13 5, presenter_recording 2, presenter_browser 2 of 3 — `test_live_cutout_still_subject_does_not_flicker` fails
+  (0.019 vs 0.01): it loads only `cutout-gl.js` (background-removal path, untouched here), so it is pre-existing.
+* **Left:** nothing for this ask.
+
+## Status (2027-01-01) — branch `feat/record-prompter-top`: camera-close prompter with offline voice-following scroll
+* **Owner's ask:** "in the record hide the top menu bar to make the prompter much more closer to the camera to top" — he
+  reads from the Studio with a phone webcam (Iriun) on top of the laptop screen; then: auto-scroll with his voice, fully
+  offline.
+* **Done:** `live_ui/camera-close.js` (strip docked at the top edge, top chrome hidden, controls as a bottom-right pill,
+  keys, ⚙ settings persisted as `cc*` prefs), `live_ui/prompter-align.js` (pure matcher / VAD pacer / smoothing /
+  fallback), `live_ui/prompter-mic-worklet.js` (level + 16 kHz PCM), `prompter_asr.py` + `/live/asr/*` routes + CLI
+  `prompter-model` (Vosk small model with the script as grammar; faster-whisper fallback), `desktop/lib/camclose.js`
+  (native menu bar hidden + full screen, IPC `kd:camclose`). Hooks in studio.js: countdown / rolling / pause / stop /
+  beat. Docs: [docs/camera-close-prompter.md](docs/camera-close-prompter.md), START-HERE-GUIDE §6, STUDIO-FEATURES, Help
+  → Keyboard shortcuts.
+* **Shortcuts:** C toggle · Space pause scroll · + / − WPM · ↑ / ↓ and D / U lines · wheel · V mode · Esc leave.
+* **CPU:** Vosk + grammar ≈ 1.5–2 % of one core; page cost within noise (the strip only animates while moving).
+* **Tests:** `lib/prompterAlign.test.js` (18, node --test), `desktop/test/camclose.test.js` (5),
+  `tests/test_camera_close_prompter.py` (16 + 1 real-Vosk test when `KHORDEGIR_VOSK_MODEL` is set).
+* **Suite run before merge (2027-01-01):** root `npm test` 101/101, desktop 121/121, lint ok; 30 related pytest files
+  (studio record, settings, theme, export, lens cue, vibe, timeline, presenter, branding, …) green except pre-existing /
+  load-dependent ones that fail the same on origin/master: `test_export_errors_visible::test_dialog_shows_the_reason…`
+  (jobDock intercepts the click), `test_upload_only_mode::…pauses_everything…` (poll timing), `test_branding::
+  test_finish_through_the_job_system` (ffmpeg in the sandbox); `test_studio_record::test_every_beat_served_stage_prompter_studio…`
+  needs > 2 min on the shared box (crash / timeout, not related: /stage and /prompter do not load the new scripts).
+* **Left / ideas:** voice follow on the phone /prompter page; per-beat grammar for very long scripts.
+
+## Status (2027-01-01) — branch `feat/pro-camera`: the Pro camera look (natural camera, no segmentation)
+* **Owner's ask:** "make the camera look much more expert, like a real, well-experienced camera man is behind my camera"
+  (a phone through Iriun Webcam), then "his room isn't a good YouTube set". **Changed by the owner:** no background
+  removal or segmentation of any kind (heavy and inaccurate) — the real room kept, polished. Phase 4 (mask blur) and
+  6b/6c (replace background, mask quality), mask rim light / separation and procedural backdrops are **dropped** (none
+  was ever committed).
+* **Done (each its own commit, pushed):** `khordegir/pro_camera.py` (export) + the Smart look shader and helpers in
+  `live_ui/presenter/smart-look.js` (live), same maths, every step a `params.look` switch (off by default):
+  1 grade (`grade` natural / cinematic-warm / moody, `gradeAmt`; S-curve, lift, warmth, saturation, skin protected) ·
+  2 cleanup (`tdn` temporal denoise with the last frame — two swapped textures live, `_prev_view` on export; `sharpen`
+  cored luma-only; `deband`) · 3 operator (`follow`: face from skin colour on the meter's 96×54 picture, critically
+  damped spring + 3 % dead-zone, headroom 0.42; `followZoom`; `zoomCap` resolution budget; Smart camera Calm does the
+  punch-ins / sentence-break cuts) · 4 room polish (`subject` light around the face box, `edge` falloff, `roll`
+  highlight roll-off, `split` tone, optional `wash` amber/teal/purple + `washAmt` + `washSide`, optional `grain` —
+  Wang hash, bit-identical live/export) · 5 one-click **Pro camera** (`pro_look(strength)` / `proLook`, default 0.7)
+  in the Camera panel (Smart camera section) with a switch per part, pickers, a low-res hint; `smart-look.js` now also
+  loads in studio.html; cache-busters bumped. Doc: `docs/pro-camera-look.md` (Iriun tips + "Make the real room look
+  better").
+* **Tests:** `tests/test_pro_camera.py` (per phase: maths, JS ↔ Python parity in node, shader ↔ export parity in
+  Chromium/WebGL2, export determinism hashes, the Camera panel one-click flow, the doc).
+* **Export cost:** 1080p full-screen natural camera ≈0.68 s/frame with the preset vs 0.35 s plain Smart look (≈1.9×) on
+  the sandbox CPU; live preview is GPU.
+* **Frames:** `/workspace/work/procam-*.png` (grade / cleanup / operator / room before–after, full preset).
+* **Tests on the branch (final):** general suite (browser skipped) **1198 passed / 0 failed / 195 skipped**;
+  `test_pro_camera.py` 26/26 and `test_smart_camera.py` 19/19 with Chromium; camera/presenter browser tests run in
+  chunks **94 passed / 2 failed**, both failing identically on master (pre-existing, not from this branch):
+  `test_presenter_browser.py::test_live_cutout_still_subject_does_not_flicker` (background-removal engine only, flicker
+  0.019 > 0.01) and `test_presenter_crop.py::test_stage_layer_runs_the_natural_camera_with_no_model` (headless Chromium
+  page closes mid-glide — `TargetClosedError` — on the sandbox's software GPU; same on origin/master).
+  `test_presenter_visuals_off.py::test_uncalibrated_dim_wall_with_lamp_is_cut_cleanly` needs >2 min (3 params, 106 s
+  alone) — give it a longer limit. History suite not rerun for this branch (no history code touched).
+* **Latest master merged in** (Jobs panel / Export dialog #101 + #102; studio.html auto-merged, no conflicts). Rerun
+  after the merge: `test_pro_camera` 26/26, `test_smart_camera` 19/19, `test_export_queue` 9/9,
+  `test_jobs_panel_layout` 4/4, `test_export_dialog` 7/7, `test_export_floating` 13/13, `test_system_theme` 8/8,
+  `npm run build` OK. `test_upload_only_mode.py::test_upload_only_mode_pauses_everything_but_the_jobs_and_resume_restores_it`
+  fails (dock polls 1–2× in 3 s, wants ≥4) — **also fails with master's own studio.html / presenter files** on this
+  loaded sandbox (timing under headless software GL); pre-existing, not from this branch.
+* **Merged** to master `--no-ff`.
+
+## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
+* **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
+* **Done:** `smart_look.vignette_in_window(win, amount, ow, oh, radius)` (export) and `vig()` in the Smart look shader
+  (`live_ui/presenter/smart-look.js`, live) share one formula: corner falloff `smoothstep(0.55, 1.40, r)` (r = the
+  window-normalised radius, y × 0.9; nothing inside 0.55 → the face is untouched) × a soft inner shadow along the rounded
+  edges (width 7 % of the short side, 0.5 × the strength). Default `look.vignette` **0.4** (was 0.18); Camera panel →
+  Smart camera → **Corner shadow** slider 0…1. Also fixed: the live natural camera drew black with Smart look off
+  (mipmap min filter without mipmaps).
+* **Tests:** `tests/test_smart_camera.py` (visible default, face untouched, smooth, hashed determinism, slider/default in
+  the panel, shader ↔ export parity in Chromium/WebGL2). Before/after: `/workspace/work/vignette-{before,after}.png`.
+* **Merged** to master as fcf3bb0 (general suite 1175 passed / 0 failed / 192 skipped).
+
+## Status (2027-01-01) — branch `feat/timeline-editing`: trim, split, cut range and crop on the Studio timeline
+* **What the owner asked:** "edit on the timeline … cropping or trimming … cut some part of the last of my video".
+  The Studio Timeline (`live_ui/timeline.js`, Record → Timeline / T) now edits the session's video: drag a clip's edge
+  to trim, **S** split, **Delete** ripple-delete the selected clip or the I–O range, **Q / W** trim to the playhead
+  (W on the last clip = cut off the end), **I / O / X** cut a range, **C** crop (drag / exact edges / 16:9 · 9:16 ·
+  1:1 · 4:5), **Ctrl/⌘+Z** undo, **Ctrl/⌘+Shift+Z / Ctrl+Y** redo, Reset edits. Snapping toggle moved from S to **N**.
+  User guide + contract: `docs/timeline-editing.md`; START-HERE-GUIDE §5.
+* **Model:** `khordegir/timeline_edits.py` + JS twin `live_ui/timeline-edits.js` (pure functions, same rounding;
+  shared cases `tests/fixtures/timeline_edits_cases.json` run through both, outputs compared). Stored as optional
+  `session.edits` (v1: `clips[{part,in,out}]`, `known`, `crop{x,y,w,h}` on the 1920×1080 frame). No key = v0 = no
+  edits (old sessions unchanged); identity edits are removed; newer `v` refused. The server normalises on save.
+  Retakes on an edited session: dropped parts lose their clips, new parts are appended whole.
+* **Export:** `finish.session_plan` → edited program; `stitch_session` cuts each clip with `-ss/-t` and concats video +
+  audio together (sync), merged beats on the edited clock (crisp re-render follows), crop before the logo; crisp path
+  crops in `mux_visuals`; crop + plan in the step options (cache invalidation). All paths (Studio Finish, background
+  exporter, CLI, `take_length`) go through it. An edited session is always exported as the session (Export source
+  "last take" included); edits win over Best takes picks.
+* **Tests:** `tests/test_timeline_edits.py` (model, migration, JS parity, server save), `tests/test_timeline_edits_export.py`
+  (last seconds cut → duration + flash/beep sync via ffprobe/signalstats/silencedetect; split+delete+9:16 = 606×1080;
+  numeric crop; crisp mux crop; old session unchanged; merged beats), `tests/test_timeline_editing_ui.py` (the real
+  page: W, undo/redo, S+Delete, I/O/X, edge drag, crop preset + numeric, then Finish = the timeline's length and size),
+  `lib/timelineEdits.test.js` (root `npm test`: model + History).
+* **Verified** (2027-01-01, branch tip on `origin/master` `5cb7540`, 2-CPU arm64 sandbox, file-by-file runs): general suite
+  (`KHORDEGIR_SKIP_BROWSER=1`, `-k "not history"`) 1174 passed / 0 failed / 190 skipped; history tests (browser)
+  785 passed / 1 skipped (`NATURAL_EARTH_DIR` not set); `test_timeline_editing_ui.py` + `test_timeline_project_switch.py` with the browser 5 / 5; desktop
+  `node --test` 114 / 114; root `npm test` 83 / 83. Fixed on the way (all also failing on master, none caused by the
+  timeline work): (1) `perf.runnable_prefix` probed the nice/ionice wrapper by running `sys.executable -c ""` — the
+  export tests stand a slow script in for Python, so the probe blocked the first export of a process up to 10 s and its
+  grandchild was taken for the export's; `test_export_floating::test_stop_ends_the_command…` and
+  `test_export_queue::test_exports_queue_one_at_a_time…` failed whenever they ran first in a process. The probe now
+  execs `true` (regression test `test_perf.py::test_priority_probe_never_runs_the_python_executable`); test_export_queue
+  ×5 and test_export_floating ×3 green after it. (2) `test_vibe_music` anchored on `startRecording() {`, which #98 made
+  `startRecording(opts)`. (3) two queue-only `test_export_worker` tests let a real worker pick up the queued step (race).
+  Sandbox note: `ai-edge-litert`, `brotli` and `shapely` had to be reinstalled (`test_presenter_p12_face` fails and two
+  history tests skip without them).
+* **Limits / open:** one crop for the whole video (no per-clip crop, no keyframed reframing); no clip reordering, no
+  gaps, no speed/fade per clip; the timeline needs Flags on (the default) — with Flags off a take has no session to
+  edit; undo history lasts while the timeline is open; the slide Editor's separate voice NLE (`lib/nleTimeline.js`,
+  node editor) is untouched.
+
 ## Status (2026-12-09) — branch `quest-dopamine`: Creator Quest motivation layer + YouTube stats
 * **Engine** `khordegir/creator_quest.py` (stdlib, pure functions; state `.creator/quest-state.json`, gitignored,
   `KHORDEGIR_CREATOR_DIR` overrides): XP/levels (100 XP, ×1.35 per level, Persian level names), **weekly** upload

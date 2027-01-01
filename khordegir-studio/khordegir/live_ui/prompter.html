@@ -9,6 +9,7 @@
 <script src="/live_ui/theme.js?v=20261223theme"></script>
 <link rel="stylesheet" href="/live_ui/theme.css?v=20261223theme">
 <script src="/live_ui/live-sync.js?v=20261215a"></script>
+<script src="/live_ui/lens-cue.js?v=20261231p"></script>
 <style>
   /* colours: theme.css — the prompter page is all prompter: dark while "Prompter always dark" is on (the default) */
   :root { --fs: 56px; --bg: var(--p-bg); --fg: var(--p-fg); --dim: var(--p-dim); --acc: var(--p-acc); }
@@ -72,9 +73,10 @@
   <button id="bPlus">A+</button>
   <button id="bMirror">Mirror (M)</button>
   <button id="bThumbs">Thumbs (T)</button>
+  <button id="bLens" title="Look at the lens: on hook lines (the first beat, questions, “imagine…”…) a cue at the top says to look into the camera — the Studio's View → Eye-contact cue, here on the phone too">👁 Lens (L)</button>
   <button id="bCueFlag" title="Flag: good up to here (the studio that is recording sets it)">⚑ Flag</button>
   <button id="bCueRetake" title="Retake this beat: the studio stops and records again from the start of the current beat">↺ Retake beat</button>
-  <span class="keys">→ / Space / PageDown next · ← / PageUp back · B blank · M mirror · +/− size</span>
+  <span class="keys">→ / Space / PageDown next · ← / PageUp back · B blank · M mirror · L lens cue · +/− size</span>
 </footer>
 <script>
 (function () {
@@ -88,6 +90,14 @@
 
   function setFs(v) { fs = Math.max(20, Math.min(160, v)); document.documentElement.style.setProperty("--fs", fs + "px"); store.set("fs", fs); }
   function setMirror(on) { document.body.classList.toggle("mirror", on); $("bMirror").classList.toggle("on", on); store.set("mirror", on ? "1" : "0"); }
+  // Lens cue on hook lines (lens-cue.js): this screen's own switch (L) once used, else the Studio's View switch
+  let lensOn = store.get("lens", null) === null ? true : store.get("lens", "1") === "1", lensOwn = store.get("lens", null) !== null;
+  function setLens(on, own) {
+    lensOn = !!on; $("bLens").classList.toggle("on", lensOn);
+    if (own) { lensOwn = true; store.set("lens", lensOn ? "1" : "0"); }
+    if (window.KhLensCue && state) { const b = beats[state.beat - 1]; if (b) window.KhLensCue.onBeat(b, state.beat); }
+  }
+  if (window.KhLensCue) window.KhLensCue.useEnabled(() => lensOn);
   function setThumbs(on) {
     document.body.classList.toggle("nothumbs", !on); $("bThumbs").classList.toggle("on", on); store.set("thumbs", on ? "1" : "0");
     if (on && !$("thNow").src && innerWidth > 820) { $("thNow").src = "/stage?thumb=1&offset=0"; $("thNext").src = "/stage?thumb=1&offset=1"; }
@@ -107,6 +117,7 @@
     $("next").style.visibility = "visible";
     document.body.classList.toggle("is-blank", Boolean(s.blank));
     $("bBlank").classList.toggle("on", Boolean(s.blank));
+    if (window.KhLensCue) window.KhLensCue.onBeat(b, s.beat);
     $("read").scrollTop = 0;
     window.livePrompter.beat = s.beat;
     document.title = `prompter ${s.beat}/${s.total}`;
@@ -134,14 +145,18 @@
   $("bPlus").onclick = () => setFs(fs + 6);
   $("bMirror").onclick = () => setMirror(!document.body.classList.contains("mirror"));
   $("bThumbs").onclick = () => setThumbs(document.body.classList.contains("nothumbs"));
+  $("bLens").onclick = () => setLens(!lensOn, true);
   window.addEventListener("keydown", (ev) => {
     if (ev.ctrlKey || ev.metaKey) return;
     if (ev.key === "m" || ev.key === "M") setMirror(!document.body.classList.contains("mirror"));
     else if (ev.key === "+" || ev.key === "=") setFs(fs + 6);
     else if (ev.key === "-" || ev.key === "_") setFs(fs - 6);
     else if (ev.key === "t" || ev.key === "T") setThumbs(document.body.classList.contains("nothumbs"));
+    else if (ev.key === "l" || ev.key === "L") setLens(!lensOn, true);
   });
   setFs(fs);
+  setLens(lensOn, false);
+  if (!lensOwn) fetch("/live/prefs").then((r) => r.json()).then((p) => { if (!lensOwn && p && p.lensCue === false) setLens(false, false); }).catch(() => {});
   setMirror(q.get("mirror") === "1" || store.get("mirror", "0") === "1");
   setThumbs(q.get("thumbs") !== "0" && store.get("thumbs", "1") === "1");
 })();

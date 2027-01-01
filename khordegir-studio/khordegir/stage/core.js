@@ -371,17 +371,21 @@
     S.themes[t.name] = t;
     if (!S.theme || t.name === "khordegir-dark") S.useTheme(t.name);
   };
-  /* The channel brand (2026-12-17: Mazda Podcast is the default everywhere). A theme may carry its own `brand`
+  /* The channel brand (2026-12-17: Asho History is the default everywhere). A theme may carry its own `brand`
      ({channel, handle, logo, mark}); a theme without one (khordegir-dark, …) gets the default brand. A slide's own
      channel / handle / avatar always wins. Logo paths are relative to stage/ (../assets/logos/…). */
-  S.DEFAULT_BRAND = { channel: "Mazda Podcast", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" };
+  S.DEFAULT_BRAND = { channel: "Asho History", handle: "@MazdaPodcast", logo: "../assets/logos/mazda-media-512.png", mark: "../assets/logos/mazda-media-256.png" };
   S.brand = function () {
     const b = Object.assign({}, S.DEFAULT_BRAND, (S.theme && S.theme.brand) || {});
     const abs = (u) => { if (!u || /^(https?:|file:|data:|blob:|\/)/.test(u)) return u || ""; try { return new URL(u, document.baseURI).href; } catch (_) { return u; } };
     b.logo = abs(b.logo); b.mark = abs(b.mark);
     return b;
   };
+  /* Theme aliases (2027-01-01: the channel is Asho History; the theme ids stay mazda-media / mazda-media-fa so every
+     existing project, test and file path keeps working). Mirrored in khordegir/history/themes.py THEME_ALIASES. */
+  S.THEME_ALIASES = { "asho-history": "mazda-media", "asho-history-fa": "mazda-media-fa" };
   S.useTheme = function (name) {
+    if (S.THEME_ALIASES[name] && !S.themes[name]) name = S.THEME_ALIASES[name];
     const t = S.themes[name] || S.themes["khordegir-dark"] || Object.values(S.themes)[0];
     if (!t) return;
     S.theme = t;
@@ -1947,6 +1951,7 @@
   S.load = async function (slide, opts = {}) {
     S._loadSeq = (S._loadSeq || 0) + 1;
     const loadSeq = S._loadSeq;
+    S._noClipFade = false; // set by a template whose clip opens on the previous clip's last frame (history_map map_transition in: carry)
     if (S.stop) S.stop(false);
     const reqTheme = opts.theme || (slide && slide.theme);
     if (reqTheme) S.useTheme(reqTheme);
@@ -2250,7 +2255,7 @@
     }
     // Transition in (default "soft-fade" matches classic .fadein); calm cinema beats get their own (stage/calm.js)
     const isCalm = Boolean(S.calm && S.calm.isOn(slide)) && !isTrans;
-    if (!isTrans && !isCalm) {
+    if (!isTrans && !isCalm && !S._noClipFade) {
       if (S.fx && S.fx.transitionIn) {
         S.fx.transitionIn(stage, slide, th);
       } else {

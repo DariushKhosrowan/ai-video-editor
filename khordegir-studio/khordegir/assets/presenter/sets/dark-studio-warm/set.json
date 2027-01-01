@@ -1,0 +1,47 @@
+{
+ "name": "Dark studio – warm lamp",
+ "kind": "plate",
+ "light": {
+  "dir": [
+   0.55,
+   -0.55
+  ],
+  "color": [
+   1.0,
+   0.8,
+   0.58
+  ]
+ },
+ "pos": "center",
+ "deskY": 1.0,
+ "grain": 0.011,
+ "flicker": 0.0,
+ "mood": "dark studio at night: warm Edison bulbs and a softly lit shelf behind",
+ "breathe": 0.004,
+ "source": {
+  "title": "Colorful Studio",
+  "author": "Sergej Majboroda",
+  "url": "https://polyhaven.com/a/colorful_studio",
+  "file": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/8k/colorful_studio_8k.hdr",
+  "sha256": "cce42bcff0dc2118fe90d0fecbb66ba597e28a00134b73e91c60602b41c84064",
+  "view": {
+   "yaw": 333.0,
+   "pitch": 3.0,
+   "fov": 60.0
+  }
+ },
+ "licence": "Photograph: 'Colorful Studio' HDRI by Sergej Majboroda, Poly Haven, CC0 1.0 (public domain dedication) — https://polyhaven.com/license; re-projected, lens-blurred and graded by khordegir/presenter_plates.py (MIT)",
+ "id": "dark-studio-warm",
+ "size": [
+  1920,
+  1080
+ ],
+ "layers": {
+  "bg": "bg.jpg"
+ },
+ "mean": [
+  0.0812,
+  0.0512,
+  0.0442
+ ]
+}

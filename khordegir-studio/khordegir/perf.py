@@ -859,6 +859,53 @@ def priority_prefix(nice: int, ionice: Optional[int] = None, *, which: Callable[
     return out
 
 
+_PREFIX_OK: Dict[tuple, List[str]] = {}
+
+
+def runnable_prefix(prefix: Sequence[str], *, run: Optional[Callable[[List[str]], int]] = None) -> List[str]:
+    """``prefix`` if it really starts a program here, else the longest leading part that does (``nice -n N`` without
+    ``ionice``), else ``[]``: a priority wrapper the system refuses (a container / sandbox where ``ionice`` may not set
+    the class, a ``nice`` that cannot exec) must never fail the export itself — it then runs at normal priority.
+    Checked once per distinct prefix (one ``true``-like child) and cached."""
+    prefix = list(prefix)
+    if not prefix:
+        return []
+    key = tuple(prefix)
+    if key in _PREFIX_OK:
+        return list(_PREFIX_OK[key])
+
+    def _run(cmd: List[str]) -> int:
+        # os.posix_spawnp, not subprocess: the probe must not go through (a test's stand-in for) subprocess.Popen
+        try:
+            fa = [(os.POSIX_SPAWN_OPEN, fd, os.devnull, os.O_RDWR, 0) for fd in (0, 1, 2)]
+            pid = os.posix_spawnp(cmd[0], cmd, os.environ, file_actions=fa)
+            end = time.time() + 10
+            while time.time() < end:
+                done, status = os.waitpid(pid, os.WNOHANG)
+                if done:
+                    return os.waitstatus_to_exitcode(status)
+                time.sleep(0.01)
+            os.kill(pid, 9); os.waitpid(pid, 0)
+            return -1
+        except Exception:  # noqa: BLE001 — missing / not executable / no posix_spawn: not usable
+            return -1
+    run = run or _run
+    # the probe is `true`, not the Python interpreter: it only asks whether the wrapper itself can exec a program, and
+    # `sys.executable` may be anything at call time (a test's stand-in for `python -m khordegir` that starts children
+    # and runs for seconds, an embedded / frozen build) — probing with it blocked the first export up to 10 s and
+    # leaked the stand-in's grandchild
+    tru = shutil.which("true")
+    probe = [tru] if tru else [sys.executable, "-c", ""]
+    cuts = [len(prefix)] + ([3] if len(prefix) > 3 and prefix[0] == "nice" else [])
+    got: List[str] = []
+    for n in cuts:
+        if run(prefix[:n] + probe) == 0:
+            got = prefix[:n]
+            break
+    _PREFIX_OK[key] = got
+    return list(got)
+
+
 def popen_priority_kwargs(nice: int, platform: Optional[str] = None) -> Dict[str, Any]:
     """Windows: the creation flag for a lower priority (POSIX callers use ``priority_prefix``)."""
     if (platform or sys.platform) == "win32" and nice > 0:
@@ -915,10 +962,14 @@ def run(cmd: Sequence[str], runner: Callable[[List[str]], Any], *, decision: Opt
         return runner(prepare(cmd, dict(d, backend="cpu", device=None)))
 
 
-def popen_stream(cmd: Sequence[str], **kw: Any) -> tuple:
+def popen_stream(cmd: Sequence[str], *, pin_threads: Optional[int] = None, **kw: Any) -> tuple:
     """Start a streaming encode (frames on stdin) on the chosen backend: (Popen, decision). It cannot be replayed, so
-    a failure is reported with ``stream_failed`` and the step / beat is retried — on the CPU, as remembered."""
+    a failure is reported with ``stream_failed`` and the step / beat is retried — on the CPU, as remembered.
+    ``pin_threads`` (history renders, history/contract.x264_threads): libx264 on the CPU with exactly that many
+    threads, whatever the machine or its load — the MP4 bytes then depend on the frames only."""
     d = current(cmd[0] if cmd else None)
+    if pin_threads:
+        d = dict(d, backend="cpu", device=None, threads=int(pin_threads))
     return subprocess.Popen(prepare(cmd, d), **kw), d
 
 

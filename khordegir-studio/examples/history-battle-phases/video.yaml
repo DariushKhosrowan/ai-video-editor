@@ -1,0 +1,179 @@
+# history-battle-phases — Phase 3.2 example of the historical documentary visual system: the battle of Gaugamela
+# (331 BCE) in five phases as ARRIAN tells it (Anabasis 3.13–3.15), with unit movements, formation / facing changes,
+# engagements, unit states and casualty figures, on a history_map in map mode, through the real pipeline.
+#
+# What is a claim and what is not:
+# * The SEQUENCE is Arrian's (a Macedonian-based account). Livius (Lendering) stresses that the course of the
+#   battle cannot really be known and that the Babylonian Astronomical Diary contradicts Arrian on Darius' flight;
+#   phase cards say "ACCOUNT UNCERTAIN" / "ACCOUNTS DIFFER" accordingly, and Darius' flight is marked DISPUTED.
+# * Unit POSITIONS and PATHS are SCHEMATIC (placement: schematic): left/right order and who moved against whom follow
+#   Arrian 3.12–3.15; distances, angles, frontages, speeds and timings are an explanatory layout, not a reconstruction.
+#   The site itself is disputed (see examples/history-units-formations); the units key says "Unit positions schematic".
+# * Troop and casualty figures are ancient authors' numbers, shown as ranges where the authors disagree (Arrian;
+#   Curtius and Diodorus as quoted in Chinnock's note to 3.15). No modern estimate is invented.
+# * Simplified order of battle: the elephants, the right / centre chariots and the levies of the 3.1 example are left
+#   out — the sources used here do not say what part they played in the fighting (Arrian 3.15.4 / 3.15.6 only says the
+#   elephants and the surviving chariots were captured afterwards).
+# * Unit pack units.classical.achaemenid_greek: synthetic, illustrative silhouettes (MIT), not archaeological evidence.
+#   python3 -m khordegir lint examples/history-battle-phases
+#   python3 -m khordegir render examples/history-battle-phases --fps 30 -o /tmp/hist-battle
+title: "Gaugamela, 331 BCE — the battle in five phases (Arrian's account, schematic)"
+theme: mazda-living-atlas
+seed: 19
+presenter: hidden
+history:
+  contract: hsd/1.7.0
+  asset_registry: builtin
+  assets: [geo.ne50m.east_med, units.classical.achaemenid_greek]
+  sources:
+    - id: src.arrian
+      title: "Arrian, Anabasis of Alexander 3.8 (Persian army), 3.11 (Persian order), 3.12 (Macedonian order, totals)"
+      type: primary_source
+      author: "Arrian (tr. E. J. Chinnock, 1884)"
+      url: https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_III/Chapter_XII
+      access_date: 2026-12-27
+      note: "3.8.6: Darius' army 'said to contain' 40,000 cavalry, 1,000,000 infantry, 200 scythed chariots, about 15 elephants. 3.12: second line ordered to wheel round if the army is surrounded; on the right Menidas' Greek mercenary cavalry in front, Aretes' and Aristo's light cavalry and Paeonians, Agrianians and Balacrus' javelin-men in front of the Companions opposite the chariots; Thracian infantry guarding the baggage; 7,000 cavalry and about 40,000 infantry."
+      supports: [side.mac.strength, side.per.strength, u.per.left, u.per.chariots_left, u.per.centre, u.per.right,
+                 u.mac.companions, u.mac.second_line, u.mac.flank, u.mac.camp]
+    - id: src.arrian_battle
+      title: "Arrian, Anabasis of Alexander 3.13–3.15 (the battle, the flight of Darius, losses)"
+      type: primary_source
+      author: "Arrian (tr. E. J. Chinnock, 1884)"
+      url: https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_III/Chapter_XIII
+      access_date: 2026-12-27
+      note: "3.13: Alexander leads his army to the right, the Persians march parallel and outflank him on their left; Darius orders the left-wing cavalry to ride round Alexander's right; Menidas' mercenaries routed, Aristo's Paeonians and the Greek auxiliaries push the Scythians back, a general cavalry engagement; the scythed chariots launched against Alexander are disabled by the Agrianians and Balacrus' javelin-men or pass through opened ranks. 3.14 (Chapter XIV): Aretes attacks the outflanking horse; a gap opens in the Persian front; Alexander forms a wedge of Companions and part of the phalanx and charges towards Darius; Darius 'the first to turn and flee'; the outflanking Persians flee before Aretes; Indian and Persian cavalry break through the Macedonian line to the baggage; the reserve (second line) turns, attacks them in the rear and they flee; the Persian right attacks Parmenion in flank. 3.15 (Chapter XV): Parmenion asks for help; Alexander turns back with the Companions, the hardest cavalry fight, about sixty Companions fall; the Persian right flees; pursuit to the Lycus and Arbela. Losses: of Alexander's men about 100 killed; of the Persians 'said to have been about 300,000 slain'."
+      supports: [ph.march, ph.cavalry, ph.charge, ph.camp, ph.pursuit, u.mac.flank, u.per.breakthrough, u.mac.camp,
+                 ev.e.cavalry, ev.e.chariots, ev.s.chariots, ev.e.charge, ev.s.darius, ev.e.aretes, ev.s.bessus,
+                 ev.e.camp, ev.e.reserve, ev.s.breakthrough, ev.e.mazaeus, ev.e.return, ev.c.companions, ev.s.mazaeus,
+                 ev.c.mac, ev.c.per]
+    - id: src.chinnock_note
+      title: "E. J. Chinnock, translator's note 6 to Arrian, Anabasis 3.15 (Curtius and Diodorus on the losses)"
+      type: secondary_source
+      author: "E. J. Chinnock (1884)"
+      url: https://en.wikisource.org/wiki/The_Anabasis_of_Alexander/Book_III/Chapter_XV
+      access_date: 2026-12-27
+      note: "'Curtius (iv. 63) says that 40,000 of the Persians were slain, and that less than 300 Macedonians were killed. Diodorus (xvii. 61) states that more than 90,000 Persians and 500 Macedonians were slain.'"
+      supports: [ev.c.mac, ev.c.per]
+    - id: src.livius
+      title: "Gaugamela (331 BCE)"
+      type: secondary_source
+      author: "Jona Lendering (Livius.org)"
+      url: https://www.livius.org/articles/battle/gaugamela-331-bce/
+      access_date: 2026-12-27
+      note: "Macedonian order (phalanx centre; hypaspists, Companions and light cavalry right; Parmenion's Thessalians left; a second line); 'we simply have no idea what happened' in the engagement itself — the ancient narratives are the Macedonian reconstruction; 'firm evidence' that Mazaeus' Babylonian horsemen broke through the Macedonian lines and took the camp; the Astronomical Diary says the troops abandoned their king, contradicting Arrian 3.14.3 (Darius first to flee)."
+      supports: [ph.march, ph.cavalry, ph.charge, ph.camp, ph.pursuit, u.mac.hypaspists, u.mac.phalanx,
+                 u.mac.thessalian, u.per.breakthrough, ev.e.charge, ev.s.darius, ev.e.camp, ev.e.reserve, ev.s.breakthrough]
+    - id: src.britannica
+      title: "Battle of Gaugamela"
+      type: secondary_source
+      author: "The Editors of Encyclopaedia Britannica"
+      url: https://www.britannica.com/event/Battle-of-Gaugamela
+      access_date: 2026-12-27
+      note: "Bessus left, Mazaeus right, Darius centre; Alexander right with the Companions, hypaspists, phalanx battalions; Parmenion with the Thessalian and Greek cavalry on the left; second infantry line."
+      supports: [u.per.left, u.per.centre, u.per.right, u.mac.companions, u.mac.hypaspists, u.mac.phalanx,
+                 u.mac.thessalian, u.mac.second_line]
+    - id: src.iranica
+      title: "GAUGAMELA"
+      type: scholarly_source
+      author: "Ernst Badian (Encyclopaedia Iranica X/3)"
+      year: 2000
+      url: https://www.iranicaonline.org/articles/gaugamela-/
+      access_date: 2026-12-27
+      note: "Exact location cannot be recovered; ancient figures for the Persian army (40,000–200,000 cavalry, 200,000–1,000,000 infantry) are 'worthless'."
+      supports: [side.per.strength]
+slides:
+  - template: history_map
+    say: "As Arrian tells it: the armies edged to the right, cavalry clashed on the flank, the chariots failed, Alexander drove into a gap towards Darius, Persian horse broke through to the camp, and Alexander turned back to save his left. How far this is what really happened, the sources do not let us say."
+    duration: 36
+    seed: 9
+    id: scene.gaugamela.phases
+    title: "Gaugamela: the battle"
+    period_label: "1 October 331 BCE · Arrian's account · positions schematic"
+    period: 331 BCE
+    map:
+      projection: natural_earth
+      bounds: [43.05, 36.25, 43.85, 36.62]
+      basemap: geo.ne50m.east_med
+      graticule_step: 0.5
+    layers: [water, land, graticule, symbols, labels, legend]
+    legend: {show: false}
+    unit_pack: units.classical.achaemenid_greek
+    sides:
+      - id: side.mac
+        label: "Macedonians & allies (Alexander)"
+        color: atlasRust
+        strength: {certainty: medium, value: 47000, basis: ancient_source, label: "c. 47,000 (Arrian: 7,000 horse, c. 40,000 foot)", source_refs: [src.arrian]}
+      - id: side.per
+        label: "Achaemenid army (Darius III)"
+        color: atlasSea
+        strength: {certainty: disputed, range: [240000, 1200000], basis: ancient_source, label: "240,000–1,200,000 in ancient sources (not credible)", source_refs: [src.arrian, src.iranica]}
+    phases:
+      - {id: ph.march, label: "The march to the right", caption: "Arrian 3.13.1–2", at_s: 0.6, duration_s: 6.4, certainty: low, source_refs: [src.arrian_battle, src.livius]}
+      - {id: ph.cavalry, label: "Cavalry fight on the flank; the chariots fail", caption: "Arrian 3.13.2–6", at_s: 7.0, duration_s: 7.6, certainty: low, source_refs: [src.arrian_battle, src.livius]}
+      - {id: ph.charge, label: "The gap and Alexander's charge", caption: "Arrian 3.14.1–3 · Darius' flight disputed", at_s: 14.6, duration_s: 7.6, certainty: disputed, source_refs: [src.arrian_battle, src.livius]}
+      - {id: ph.camp, label: "Breakthrough to the baggage camp", caption: "Arrian 3.14.4–6 · Livius", at_s: 22.2, duration_s: 6.6, certainty: medium, source_refs: [src.arrian_battle, src.livius]}
+      - {id: ph.pursuit, label: "Alexander turns back; the rout", caption: "Arrian 3.15 · losses: ancient figures", at_s: 28.8, duration_s: 4.8, certainty: low, source_refs: [src.arrian_battle, src.livius]}
+    units:
+      # Schematic frame (as in history-units-formations): Achaemenid line east facing west (Persian right = north);
+      # Macedonians west facing east (Macedonian left = north, Parmenion; right = south, Alexander).
+      - {id: u.per.right, side: side.per, type: cavalry_heavy, label: Mazaeus, anchor: [0.591, 0.34], facing: west, formation: {type: line, blocks: 3, frontage: 0.087, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.centre, side: side.per, type: infantry_heavy, label: Darius, anchor: [0.591, 0.533], facing: west, formation: {type: phalanx, blocks: 6, ranks: 2, frontage: 0.0928, depth: 0.0348}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.left, side: side.per, type: cavalry_heavy, label: Bessus, anchor: [0.591, 0.738], facing: west, formation: {type: line, blocks: 3, frontage: 0.0928, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.per.chariots_left, label: Chariots, side: side.per, type: chariots, anchor: [0.524, 0.738], facing: west, formation: {type: single, frontage: 0.0406, depth: 0.0145}, certainty: medium, source_refs: [src.arrian], strength: {certainty: medium, value: 100, basis: ancient_source, label: 100 (Arrian), source_refs: [src.arrian]}}
+      - {id: u.per.breakthrough, label: "Persian & Indian horse", side: side.per, type: cavalry_light, anchor: [0.535, 0.44], facing: west, formation: {type: column, blocks: 3, frontage: 0.016, depth: 0.05}, certainty: disputed, source_refs: [src.arrian_battle, src.livius]}
+      - {id: u.mac.thessalian, side: side.mac, type: cavalry_heavy, label: Parmenion, anchor: [0.389, 0.417], facing: east, formation: {type: line, blocks: 2, frontage: 0.0464, depth: 0.029}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.phalanx, side: side.mac, type: infantry_heavy, label: Phalanx, anchor: [0.389, 0.564], facing: east, formation: {type: phalanx, blocks: 6, ranks: 1, frontage: 0.087, depth: 0.0232}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.hypaspists, label: Hypaspists, side: side.mac, type: infantry_heavy, anchor: [0.389, 0.684], facing: east, formation: {type: line, blocks: 3, frontage: 0.0319, depth: 0.0232}, certainty: high, source_refs: [src.britannica, src.livius]}
+      - {id: u.mac.companions, side: side.mac, type: cavalry_heavy, label: Alexander, anchor: [0.395, 0.776], facing: east, formation: {type: wedge, blocks: 6, frontage: 0.0348, depth: 0.029}, certainty: high, source_refs: [src.arrian, src.britannica]}
+      - {id: u.mac.flank, label: "Menidas · Aristo · Aretes", side: side.mac, type: cavalry_light, anchor: [0.405, 0.885], facing: east, formation: {type: line, blocks: 3, frontage: 0.05, depth: 0.014}, certainty: medium, source_refs: [src.arrian, src.arrian_battle]}
+      - {id: u.mac.second_line, label: Second line, side: side.mac, type: infantry_heavy, anchor: [0.331, 0.583], facing: east, formation: {type: line, blocks: 4, frontage: 0.0986, depth: 0.0174}, certainty: medium, source_refs: [src.arrian, src.britannica]}
+      - {id: u.mac.camp, label: "Baggage camp", side: side.mac, type: baggage, anchor: [0.185, 0.5], facing: east, formation: {type: single, frontage: 0.03, depth: 0.03}, certainty: medium, source_refs: [src.arrian, src.arrian_battle]}
+    events:
+      - {id: ev.reveal, action: reveal, at_s: 0, duration_s: 0.6, ease: soft_out}
+      - {id: ev.p.break, action: place, target: u.per.breakthrough, at_s: 22.4, duration_s: 0.6, ease: gentle_settle}
+      # 1 — the march to the right (3.13.1–2): the Macedonian line edges south (its right), the Persian left follows and overlaps it
+      - {id: ev.m.thessalian, action: move_unit, target: u.mac.thessalian, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.389, 0.447]}
+      - {id: ev.m.phalanx, action: move_unit, target: u.mac.phalanx, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.389, 0.614]}
+      - {id: ev.m.hypaspists, action: move_unit, target: u.mac.hypaspists, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.389, 0.734]}
+      - {id: ev.m.companions, action: move_unit, target: u.mac.companions, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.395, 0.826]}
+      - {id: ev.m.flank, action: move_unit, target: u.mac.flank, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.41, 0.92]}
+      - {id: ev.m.second, action: move_unit, target: u.mac.second_line, at_s: 1.4, duration_s: 4.6, ease: soft_in_out, to: [0.331, 0.633]}
+      - {id: ev.m.bessus1, action: move_unit, target: u.per.left, at_s: 1.8, duration_s: 4.6, ease: soft_in_out, to: [0.591, 0.80]}
+      - {id: ev.m.chariots1, action: move_unit, target: u.per.chariots_left, at_s: 1.8, duration_s: 4.6, ease: soft_in_out, to: [0.524, 0.80]}
+      # 2 — cavalry fight on the flank; the chariots fail (3.13.2–6)
+      - {id: ev.m.bessus2, action: move_unit, target: u.per.left, at_s: 7.2, duration_s: 2.6, ease: soft_in_out, path: [[0.59, 0.9], [0.5, 0.91]], formation: {type: line, blocks: 3, frontage: 0.06, depth: 0.025}}
+      - {id: ev.e.cavalry, action: engage, target: u.mac.flank, against: u.per.left, at_s: 10.0, duration_s: 4.4, certainty: medium, source_refs: [src.arrian_battle], label: "Cavalry fight on the flank"}
+      - {id: ev.m.chariots2, action: move_unit, target: u.per.chariots_left, at_s: 10.0, duration_s: 1.6, ease: soft_in_out, to: [0.47, 0.8]}
+      - {id: ev.e.chariots, action: engage, target: u.per.chariots_left, against: u.mac.companions, at_s: 11.2, duration_s: 2.2, certainty: medium, source_refs: [src.arrian_battle], label: "Scythed chariots"}
+      - {id: ev.s.chariots, action: unit_state, target: u.per.chariots_left, state: destroyed, at_s: 13.0, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle], note: "disabled by the Agrianians and javelin-men or let through opened ranks (3.13.5–6)"}
+      # 3 — the gap and Alexander's charge (3.14.1–3)
+      - {id: ev.m.charge, action: move_unit, target: u.mac.companions, at_s: 15.2, duration_s: 3.0, ease: soft_in_out, path: [[0.47, 0.76], [0.545, 0.69]], facing: 45}
+      - {id: ev.m.phalanx2, action: move_unit, target: u.mac.phalanx, at_s: 15.6, duration_s: 3.0, ease: soft_in_out, to: [0.45, 0.614]}
+      - {id: ev.e.charge, action: engage, target: u.mac.companions, against: u.per.centre, at_s: 18.0, duration_s: 3.4, certainty: disputed, source_refs: [src.arrian_battle, src.livius], label: "Alexander's charge (Arrian)"}
+      - {id: ev.s.darius, action: unit_state, target: u.per.centre, state: routed, at_s: 20.2, duration_s: 0.8, certainty: disputed, source_refs: [src.arrian_battle, src.livius], note: "Arrian: Darius first to flee; Astronomical Diary (Livius): the troops abandoned their king"}
+      - {id: ev.m.darius, action: move_unit, target: u.per.centre, at_s: 20.4, duration_s: 1.8, ease: soft_in_out, path: [[0.7, 0.533], [0.78, 0.47]], formation: {type: column, blocks: 6, frontage: 0.03, depth: 0.06}}
+      - {id: ev.e.aretes, action: engage, target: u.mac.flank, against: u.per.left, at_s: 16.4, duration_s: 3.0, certainty: medium, source_refs: [src.arrian_battle], label: "Aretes attacks"}
+      - {id: ev.s.bessus, action: unit_state, target: u.per.left, state: routed, at_s: 19.6, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle]}
+      - {id: ev.m.bessus3, action: move_unit, target: u.per.left, at_s: 19.8, duration_s: 2.2, ease: soft_in_out, to: [0.66, 0.92]}
+      # 4 — breakthrough to the baggage camp (3.14.4–6)
+      - {id: ev.m.break, action: move_unit, target: u.per.breakthrough, at_s: 23.0, duration_s: 2.6, ease: soft_in_out, path: [[0.44, 0.508], [0.31, 0.508], [0.295, 0.5]]}
+      - {id: ev.e.camp, action: engage, target: u.per.breakthrough, against: u.mac.camp, at_s: 25.4, duration_s: 2.6, certainty: medium, source_refs: [src.arrian_battle, src.livius], label: "Attack on the baggage"}
+      - {id: ev.m.second2, action: move_unit, target: u.mac.second_line, at_s: 25.0, duration_s: 1.8, ease: soft_in_out, to: [0.3, 0.62], facing: west}
+      - {id: ev.e.reserve, action: engage, target: u.mac.second_line, against: u.per.breakthrough, at_s: 26.6, duration_s: 2.0, certainty: disputed, source_refs: [src.arrian_battle, src.livius], label: "The reserve turns about"}
+      - {id: ev.s.breakthrough, action: unit_state, target: u.per.breakthrough, state: routed, at_s: 28.0, duration_s: 0.6, certainty: disputed, source_refs: [src.arrian_battle, src.livius], note: "Arrian: killed or put to flight; Livius: Mazaeus' horsemen took the camp"}
+      - {id: ev.m.mazaeus, action: move_unit, target: u.per.right, at_s: 23.0, duration_s: 2.6, ease: soft_in_out, path: [[0.56, 0.25], [0.47, 0.33]], facing: 240}
+      - {id: ev.e.mazaeus, action: engage, target: u.per.right, against: u.mac.thessalian, at_s: 25.2, duration_s: 4.2, certainty: medium, source_refs: [src.arrian_battle], label: "Mazaeus presses Parmenion"}
+      # 5 — Alexander turns back; the rout (3.15)
+      - {id: ev.m.return, action: move_unit, target: u.mac.companions, at_s: 29.2, duration_s: 2.4, ease: soft_in_out, path: [[0.49, 0.52], [0.53, 0.43]], facing: north}
+      - {id: ev.e.return, action: engage, target: u.mac.companions, against: u.per.right, at_s: 31.0, duration_s: 2.1, certainty: medium, source_refs: [src.arrian_battle], label: "The hardest cavalry fight"}
+      - {id: ev.c.companions, action: unit_strength, target: u.mac.companions, at_s: 31.8, duration_s: 0.6, casualties: {certainty: medium, value: 60, basis: ancient_source, label: "c. 60 Companions fell (Arrian)", source_refs: [src.arrian_battle]}}
+      - {id: ev.s.mazaeus, action: unit_state, target: u.per.right, state: routed, at_s: 32.2, duration_s: 0.8, certainty: medium, source_refs: [src.arrian_battle]}
+      - {id: ev.c.mac, action: unit_strength, target: side.mac, at_s: 32.6, duration_s: 0.8, casualties: {certainty: disputed, range: [100, 500], basis: ancient_source, label: "100–500 killed (Arrian 100, Curtius <300, Diodorus 500)", source_refs: [src.arrian_battle, src.chinnock_note]}}
+      - {id: ev.c.per, action: unit_strength, target: side.per, at_s: 32.8, duration_s: 0.8, casualties: {certainty: disputed, range: [40000, 300000], basis: ancient_source, label: "40,000–300,000 killed in ancient accounts", source_refs: [src.arrian_battle, src.chinnock_note]}}
+    camera:
+      start: {x: 0.5, y: 0.55, zoom: 1}
+      keyframes:
+        - {id: kf.flank, to: {fit: [u.mac.companions, u.mac.flank, u.per.left, u.per.chariots_left], zoom: 1.6}, "on": ph.cavalry, duration_s: 1.6, ease: slow_in_out}
+        - {id: kf.charge, to: {fit: [u.mac.companions, u.per.centre, u.mac.phalanx, u.per.left], zoom: 1.5}, "on": ph.charge, duration_s: 1.6, ease: slow_in_out}
+        - {id: kf.camp, to: {x: 0.37, y: 0.47, zoom: 1.35}, "on": ph.camp, duration_s: 1.6, ease: slow_in_out}
+        - {id: kf.pursuit, to: {x: 0.5, y: 0.55, zoom: 1}, "on": ph.pursuit, duration_s: 1.8, ease: slow_in_out}

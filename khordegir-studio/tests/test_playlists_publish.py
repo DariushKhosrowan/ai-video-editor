@@ -166,15 +166,27 @@ def test_compile_keeps_episode_music_and_errors_when_nothing_rendered(studio):
 # ------------------------------------------------------------------ channel.yaml + slots
 def test_channel_yaml_defaults_and_rules_in_sync_with_principles():
     ch = chn.load(ROOT)
-    assert ch["name"] == "Mazda Podcast" and ch["language"] == "en" and ch["category_id"] == "27" and ch["made_for_kids"] is False
-    assert ch["music_profile"] == "sleep" and ch["title_pattern"] == "{story} | Calm History for Bedtime"
+    assert ch["name"] == "Asho History" and ch["language"] == "en" and ch["category_id"] == "27" and ch["made_for_kids"] is False
+    assert ch["music_profile"] == "documentary" and ch["title_pattern"] == "{story}" and ch["format"]["type"] == "debate"
+    assert ch["debate"]["style"] == "viral-v2" and ch["debate"]["shorts_min"] >= 3 and ch["editorial_stance"]["applies_to"] == "iran-related"
+    calm = chn.for_series(ch, "calm")                  # the retired calm format, kept as an engine option for calm playlists
+    assert calm["music_profile"] == "sleep" and calm["title_pattern"] == "{story} | Calm History for Bedtime"
     assert chn.slots(ch) == [(0, 20, 0), (2, 20, 0), (4, 20, 0), (6, 20, 0)]
     principles = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
-    for rule in ch["rules"]:
-        key = rule.split(";")[0].split("(")[0].strip().rstrip(".")[:45]
+    for sect in (ch, ch["authenticity"]):
+        for lst in ("rules", "checklist"):
+            # every rule is one string: an unquoted "- Text: more" list item is parsed by YAML as a {Text: more} mapping
+            # and printed into the master prompt as a Python dict
+            bad = [r for r in sect.get(lst) or [] if not isinstance(r, str)]
+            assert not bad, f"channel.yaml {lst} item is not a string (quote it): {bad}"
+    for rule in ch["rules"] + calm["rules"]:
+        key = rule.split(";")[0].split("(")[0].strip().rstrip(".")[:45].replace("`", "")
         assert key in principles.replace("`", ""), f"channel.yaml rule not in PRINCIPLES.md: {key}"
-    for tag in ch["default_tags"]:
+    for tag in ch["default_tags"] + calm["default_tags"]:
         assert tag in principles
+    for sect in (calm,):
+        bad = [r for r in sect.get("rules") or [] if not isinstance(r, str)]
+        assert not bad
     assert "| Calm History for Bedtime" in principles and "15 minutes maximum" in principles
 
 
@@ -210,7 +222,7 @@ def test_master_prompt_has_context_slot_and_youtube_block(studio):
         assert k in mp
     full = cat.prompt_with_context(root=studio)
     assert cat.CONTEXT_PLACEHOLDER not in full
-    assert "CHANNEL PROFILE" in full and "Mazda Podcast" in full and "never mentions sleep" in full
+    assert "CHANNEL PROFILE" in full and "Asho History" in full and "never mentions sleep" in full
     assert "TOPIC / SCRIPT: How Medieval Peasants Got Through the Long Winter Nights" in full
     assert "1. [scripted] What Christmas Was Really Like" in full and "NEXT FREE PUBLISH SLOT: 20" in full
     assert "LANGUAGE: English (en)" in full
@@ -235,7 +247,7 @@ GOOD_BLOCK = {
 
 
 def test_validate_youtube_block():
-    ch = chn.load(ROOT)
+    ch = chn.for_series(chn.load(ROOT), "calm")      # a Calm Medieval Life episode (series_type: calm since 2027-01-01)
     ok = yt.validate_block(GOOD_BLOCK, ch)
     assert ok == {"errors": [], "warnings": []}
     bad = dict(GOOD_BLOCK, title="x" * 101, alternate_titles=["One"], tags=["t" * 30] * 20, publish_at="soon",
@@ -260,7 +272,7 @@ Alternates:
 
 ## Description
 ```text
-Welcome to Mazda Podcast.
+Welcome to Asho History.
 
 Chapters
 0:00 Welcome
@@ -278,7 +290,7 @@ Chapters
 def test_parse_plan_robust():
     p = yt.parse_plan(PLAN)
     assert p["title"] == "What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime"
-    assert p["description"].startswith("Welcome to Mazda Podcast.") and "0:00 Welcome" in p["description"]
+    assert p["description"].startswith("Welcome to Asho History.") and "0:00 Welcome" in p["description"]
     assert p["tags"] == ["medieval christmas", "medieval peasants", "twelve days of christmas"]
     assert p["thumbnail"] == {"file": "thumbnails/thumb-a.png"}
     assert p["publish_at"] == "2027-01-04T20:00Z" and p["synthetic_media"] is True and p["playlist"] == "calm-medieval-life"
@@ -407,7 +419,7 @@ class FakeGoogle:
         if "/videos?" in url:
             return 200, {}, json.dumps({"items": self.videos}).encode()
         if "channels?" in url:
-            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Mazda Podcast"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}'
+            return 200, {}, b'{"items": [{"id": "UC1", "snippet": {"title": "Asho History"}, "contentDetails": {"relatedPlaylists": {"uploads": "UU1"}}}]}'
         return 404, {}, b'{"error": {"message": "unexpected"}}'
 
 
@@ -482,7 +494,7 @@ def test_token_refresh_and_whoami(monkeypatch, tmp_path):
             return 200, {}, b'{"access_token": "new", "expires_in": 3600}'
         return FakeGoogle()(method, url, headers, data)
     monkeypatch.setattr(yt, "http", fake)
-    assert yt.whoami()["title"] == "Mazda Podcast"
+    assert yt.whoami()["title"] == "Asho History"
     assert b"grant_type=refresh_token" in calls[0][1]
     tok = json.loads(yt.token_file().read_text())
     assert tok["access_token"] == "new" and tok["refresh_token"] == "r1"

@@ -10,7 +10,7 @@ parts of that bible:
 * a script outside ``format.words``;
 * a title still carrying the calm "Calm History" suffix.
 
-Episodes outside a series type get nothing from here (the calm rules stay exactly as they were).
+Episodes outside a series type, and the `calm` series type (calm.py checks it), get nothing from here.
 """
 from __future__ import annotations
 
@@ -22,7 +22,7 @@ PEOPLES = ("Iranians|Persians|Greeks|Arabs|Turks|British|Britons|English|Indians
            "Mongols|Mongolians|Italians|Ethiopians|Germans|Russians|Soviets|Japanese|French|Scandinavians|Byzantines|Ottomans")
 VERBS = "believe|believed|believes|think|thought|feel|felt|remember|remembered|see|saw|view|viewed|hate|hated|love|loved|insist|insisted"
 COUNTRY_AS_PERSON = re.compile(rf"\b(?:the\s+)?(?:{PEOPLES})\s+(?:all\s+|still\s+|always\s+)?(?:{VERBS})\b", re.I)
-GREETING = re.compile(r"\b(welcome (?:back )?to|hello(?:,)? (?:everyone|friends)|hi everyone|subscribe|mazda (?:media|podcast))\b", re.I)
+GREETING = re.compile(r"\b(welcome (?:back )?to|hello(?:,)? (?:everyone|friends)|hi everyone|subscribe|mazda (?:media|podcast)|asho history)\b", re.I)
 PAUSE = re.compile(r"\[pause[^\]]*\]", re.I)
 
 
@@ -35,7 +35,8 @@ def profile(vdir: Optional[Path]) -> Dict[str, Any]:
         ch = chn.for_episode(chn.load(chn.find_root(vdir)), vdir)
     except Exception:
         return {}
-    return ch if ch.get("_series_type") else {}
+    # `calm` (the retired calm night-time format, series_types.calm since 2027-01-01) is checked by calm.py, not by a series bible
+    return ch if ch.get("_series_type") and ch.get("_series_type") != "calm" else {}
 
 
 def series_issues(vdir: Optional[Path], doc: Dict[str, Any], slides: List[Dict[str, Any]],

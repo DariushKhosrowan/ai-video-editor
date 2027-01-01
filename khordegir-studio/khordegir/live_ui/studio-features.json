@@ -220,9 +220,15 @@
   {
    "id": "timeline",
    "before": "(new) — flags only at the moment you press A",
-   "after": "⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview, waveform, labelled beats, flags; scrub, play (Space/J/K/L), frame step (←/→), beat (↑/↓) and pause (, .) jumps, zoom (+/−/0, Ctrl+wheel), snap to beats & pauses (Shift = free), Flag here (M/double-click), drag flags, Delete, Record from here (R)",
+   "after": "⏱ Timeline / Record → Timeline (T) / double-click a flag chip: video preview, waveform, labelled beats, flags; scrub, play (Space/J/K/L), frame step (←/→), beat (↑/↓) and pause (, .) jumps, zoom (+/−/0, Ctrl+wheel), snap to beats, pauses, cuts, marks and the playhead (Shift = free, N toggles), Flag here (M/double-click), drag flags, Delete, Record from here (R); editing: drag a clip's edge to trim, S split, Delete removes the selected clip or the I–O range (ripple), Q/W trim to the playhead, I/O + X cut a range, C crop (16:9 · 9:16 · 1:1 · 4:5 or exact edges), Ctrl+Z / Ctrl+Shift+Z undo/redo — Export → Finish writes exactly the edited video",
    "selector": "#bTimeline,#dlgTimeline,#kTimeline,[data-feature='record.timeline']",
    "key": "t"
+  },
+  {
+   "id": "timeline_editing",
+   "before": "(new) — the timeline could only place flags; cutting the end of a video meant re-recording or another editor",
+   "after": "Timeline → Edit row: trim a clip by dragging its edge (the first/last clip's edge = the video's start/end), ✂ Split (S), 🗑 Delete the selected clip or the marked range with the gap closed (Delete/Backspace), Trim start / Trim end at the playhead (Q / W — W on the last clip cuts off the end of the video), [ In (I) / Out ] (O) / ✂ Cut In–Out (X, Shift+X clears), ⛶ Crop (C: drag the frame or type left/top/right/bottom, presets 16:9 · 9:16 · 1:1 · 4:5), ↶ Undo / ↷ Redo (Ctrl/⌘+Z, Ctrl/⌘+Shift+Z or Ctrl+Y), Reset edits. Non-destructive (session.edits v1); the preview plays the edit; Finish exports exactly it (cuts removed, sound in sync, crop = the output size)",
+   "selector": "[data-feature='record.timeline_edit'],[data-feature='record.timeline_crop'],#tlSplit,#tlDelClip,#tlTrimStart,#tlTrimEnd,#tlMarkIn,#tlMarkOut,#tlCutRange,#tlCrop,#tlUndo,#tlRedo,#tlReset"
   },
   {
    "id": "performance",
@@ -309,7 +315,7 @@
   {
    "id": "logo",
    "before": "(new)",
-   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: Mazda Podcast) — live preview on the stage, burned in bottom-right by Finish → MP4",
+   "after": "Export → Logo watermark on finished videos (toggle) / Logo watermark options…; Preferences → Logo: on/off, opacity, size, margin, choose a logo file (default: Asho History) — live preview on the stage, burned in bottom-right by Finish → MP4",
    "selector": "#mLogo,[data-feature='export.logo'],#pLogo,#pLogoOpacity,#pLogoSize,#logoPreview,#pLogoPos"
   },
   {
@@ -327,8 +333,14 @@
   {
    "id": "layouts",
    "before": "(fixed)",
-   "after": "View → 4 layouts; F = stage only",
-   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter']"
+   "after": "View → 5 layouts (side by side · stage above prompter · stage only · prompter only · prompter above stage); F = stage only",
+   "selector": "[data-feature='view.layout.side'],[data-feature='view.layout.stack'],[data-feature='view.layout.stage'],[data-feature='view.layout.prompter'],[data-feature='view.layout.top']"
+  },
+  {
+   "id": "prompter_above_stage",
+   "before": "(new) — the script was beside or below the stage, far from a webcam on top of the screen",
+   "after": "View → **Prompter above stage (camera above screen)**: the script fills the top 38 % of the window right under the webcam, the line being read at the top edge, the stage below; height in Preferences → Prompter → Prompter height (20–60 %); F still toggles stage only and back",
+   "selector": "[data-feature='view.layout.top'],#pTopH"
   },
   {
    "id": "fullscreen",
@@ -424,7 +436,7 @@
   {
    "id": "export_profiles",
    "before": "one set of export settings for every channel",
-   "after": "Export → Profile: brand presets (Mazda Podcast, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
+   "after": "Export → Profile: brand presets (Asho History, Khordegir, your own), auto from the video's language with a badge, remembered per project; duplicate / rename / delete / import / export JSON; language → profile map",
    "selector": "#exProfile"
   },
   {
@@ -542,6 +554,12 @@
    "selector": "[data-feature='export.upload_fields'],#exUpFields,#pubUseGen,#pubSaved"
   },
   {
+   "id": "export.jobs_panel",
+   "before": "Jobs & queue was a wide 7-column table that opened under the Jobs dock; a running export's job card (10 steps + open log) crushed the Export form into a strip, and the Jobs dock / the pill sat on top of the panels",
+   "after": "Jobs & queue (J, the ☰ pill, Export → Jobs & queue…, Jobs ↗ in Export) is a compact non-modal panel of job cards — state, name, project, progress bar, step · % · ETA, Pause / Resume / Cancel / Retry / Open file / Details / Remove, a Log folded into its own scroll area — filtered All / Active / Done / Failed; Export shows its running job as a one-line strip (Details opens steps + log, capped) and its form keeps its room and stays editable (edits apply to the next export); panels come to the front when clicked, dock to the right / left (⇥, the stage makes room), docks step out of their way; Esc closes the panel, never the job",
+   "selector": "[data-feature='export.queue'],[data-feature='export.job_strip'],#exStrip,#exSDetails,#exSJobs,#exSPause,#exPBody"
+  },
+  {
    "id": "export.jobsWindow",
    "before": "exports ran inside the Studio and ended with it; progress only in the Studio's job panel",
    "after": "Export → Exports & Uploads window… (desktop: its own window, Ctrl+J, tray): every export / upload, compact or detailed, expandable, keeps working when the Studio is closed; When all jobs finish: sleep / shut down",
@@ -642,6 +660,75 @@
    "before": "the desktop app always forced the NVIDIA GPU (or KHORDEGIR_GPU by hand)",
    "after": "Preferences → Performance → App drawing GPU (desktop app): Auto (NVIDIA on AC power, onboard GPU on battery; default) · NVIDIA always · Onboard always — applied at the next start; NVIDIA keeps the X11 fix for the NVIDIA + Wayland crash; KHORDEGIR_GPU still overrides",
    "selector": "[data-feature='prefs.app_gpu'],#pAppGpu"
+  },
+  {
+   "id": "presenter_cutout",
+   "before": "(new) — the webcam was a rectangle picture-in-picture over the slides; no way to stand in front of the slides or sit in a set without a green screen",
+   "after": "Record → Camera & cutout… (Alt+0 on/off): live white-wall cutout in the stage preview (GPU), looks Dark studio (default for full: a real dim room, CC0 photo plate, lens-blurred, presenter relit / edge-cleaned / grained into it) / Dark studio – warm lamp / Dark studio – cool / Black / Neutral / Calm study / Library by window / Modern studio / In front of the slide / Corner bubble, layouts off/corner/side/full (Alt+1…4, Alt+5 next look), backgrounds (slide, blurred slide, sets, image, video, colour), Calibrate wall, Before/Matte views, guides, auto-frame, edge/light/colour sliders; raw camera recorded beside the take for the export's HQ cutout; video.yaml presenter / presenter_look / presenter_bg / presenter_pos per beat",
+   "selector": "[data-feature='record.camera_panel']"
+  },
+  {
+   "id": "presenter_camera_test",
+   "before": "(new) — Full / Corner showed an empty stage with no reason when the camera or the stage preview failed; no way to see the raw camera or pick a camera from the Camera panel",
+   "after": "Record → Test camera… (Alt+9, also the Test camera button in Camera & cutout): the raw camera feed, a camera picker, resolution and measured fps, and a plain message for permission denied / no camera / camera in use by another app; a red box in the panel and an error card on the stage preview instead of a blank stage",
+   "selector": "[data-feature='record.camera_test']"
+  },
+  {
+   "id": "ready_check",
+   "before": "(new) — nothing told you before a take that you were out of frame, soft, too dark or the mic was off",
+   "after": "Record → **Ready to record?** (Alt+R): Framing, Focus, Light and Mic checked live, each green / amber / red with what to fix, then ● Record now; while recording a health light beside the mic meter turns amber / red and names the problem (mic clipping or silent, too dark, out of frame, camera frozen or lost)",
+   "selector": "[data-feature='record.ready_check']"
+  },
+  {
+   "id": "lens_cue",
+   "before": "(new) — nothing told you which lines to say into the camera",
+   "after": "On a hook line (the first beat, a question, “imagine…”, “what if…”, “the real reason”…, Persian too) the prompter shows **Look at the lens ▲** at its top edge, pulsing at first, and the line gets an accent; `lens: true / false` on a beat in video.yaml forces it; View → **Eye-contact cue on hook lines** (on by default). Only in the prompter, never in the video",
+   "selector": "[data-feature='prompter.lens_cue']"
+  },
+  {
+   "id": "channel_branding",
+   "before": "(new) — finished videos had no channel intro, name card or end screen",
+   "after": "Export → **Channel branding on finished videos** (all three at once) / **Channel branding…** (each part, timing, preview), and Export… → Channel branding per export: a short animated **crest intro** (~2.5 s, 1.5–4), a **lower-third** (name / title, bottom-left; bottom-right in Persian) and an **end screen** (thank-you, Subscribe under the crest, a Next-video frame; 5–20 s, default 10) added by Finish → MP4 as its last step. Name and handle from channel.yaml, a video's `branding:` block in video.yaml overrides them; Persian videos right-to-left in Vazirmatn. Off by default; CLI `khordegir finish <take> --brand intro,lower,end`",
+   "selector": "#mBrand,[data-feature='export.branding'],#exSecBrand"
+  },
+  {
+   "id": "best_takes",
+   "before": "(new) — Finish session always kept the newest attempt of a beat (each part cut at its flag)",
+   "after": "Export → **Best takes…**: every take of every beat across the session's parts is scored (sound level, clipping, silence and long pauses, restarts / fillers against the script when a transcript exists — else how complete the take is —, a take you flagged, face in frame, sharpness); the best one per beat is picked and saved next to the session (`<name>.picks.json`), each take with its score and the reasons; ▶ plays a take, choose another to override (kept by a new analysis, Auto goes back). With \"Use the best takes when finishing this session\" (on after an analysis) Export → Finish session stitches the picks beat by beat. CLI `khordegir best-take <session> [--asr] [--pick BEAT=N] [--off]`, `khordegir finish <session> --no-picks`",
+   "selector": "[data-feature='export.best_takes']"
+  },
+  {
+   "id": "framing_guide",
+   "before": "(new) — nothing showed where your head and eyes should sit",
+   "after": "View → **Framing guide on camera previews** (Alt+G, off by default): thirds, a blue eye line a little above the upper third and a headroom band for the top of your head, drawn over the picture-in-picture preview, Ready to record? and Test camera. A page overlay beside the video — never in the stage or the video, hidden while recording",
+   "selector": "#mFramingGuide"
+  },
+  {
+   "id": "camera_lock",
+   "before": "Camera panel → Lock only, per session; no anti-flicker",
+   "after": "Record → **Lock exposure & white balance** (off by default): once the camera has settled its exposure and white balance switch to manual at their current values on every camera stream (no brightness / colour pumping). Record → **Anti-flicker 50 Hz / 60 Hz**: the locked exposure time is a whole number of mains half-cycles (10 ms / 8.3 ms steps) and on Linux the webcams' own power-line filter is set (v4l2-ctl)",
+   "selector": "#mCamLock,#mAntiFlicker"
+  },
+  {
+   "id": "room_clean",
+   "before": "(new) — only Podcast voice cleaned the room",
+   "after": "Export → **Gentle room & echo reduction on finished videos** (also Export… → Podcast voice section, Gentle / A little more; off by default): a light chain on the finished audio — soft high-pass, tracked FFT noise reduction (6 / 10 dB), a slow downward expander on the echo tails between words (4 / 7 dB); picture copied, music bed untouched (the step runs before music and branding). CLI `khordegir finish <take> --room-clean gentle|more`",
+   "selector": "#mRoomClean,#exRoomClean,#exRoomCleanAmount"
+  },
+  {
+   "id": "lens_cue_phone",
+   "before": "the lens cue was only in the Studio's own prompter",
+   "after": "The phone / second-screen prompter (/prompter) shows the same **Look at the lens ▲** cue on hook lines; **👁 Lens (L)** switches it on that screen (remembered there), else it follows View → Eye-contact cue on hook lines",
+   "selector": "[data-feature='prompter.lens_cue']",
+   "prompter_ids": [
+    "bLens"
+   ]
+  },
+  {
+   "id": "ready_before_take",
+   "before": "Ready to record? only on demand (Alt+R)",
+   "after": "Record → **Run Ready check before every take** (off by default): Record opens Ready to record? instead of starting; its ● Record now — or Record again while it is open — starts the take. X's automatic retake starts at once",
+   "selector": "#mReadyBeforeTake"
   }
  ]
 }

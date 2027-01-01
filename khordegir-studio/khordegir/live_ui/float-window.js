@@ -194,7 +194,7 @@
   // here would only repeat it (and cover the Studio's buttons), so they show only once you close it
   function jobDockOn() {
     const jd = typeof document !== "undefined" && document.getElementById("jobDock");
-    return !!(jd && !jd.hidden);
+    return !!(jd && !jd.hidden);  // stepped aside for an open panel (kh-yield) still counts: the pill stands for it
   }
 
   // the panels that show a job (the Export panel for the job it started last, the job's own window); the open one first
@@ -220,8 +220,10 @@
       const n = live.filter((x) => x.chip.status === "running").length, nq = live.filter((x) => x.chip.queued).length;
       html.push(`<button type="button" class="fl-chip panel fl-queue" data-queue="1" title="Every export / upload, its queue place — reorder, start now, pause, cancel, resume">☰ Jobs &amp; queue${n ? ` · ${n} running` : ""}${nq ? ` (${nq} queued)` : ""}</button>`);
     }
+    const qOpen = !!(qp && qp.expanded());
     jobs.forEach((x) => {
       if (x.dismissed) return;
+      if (qOpen && !ownersOf(x.job).some((p) => p.minimized())) return;  // the Jobs panel lists it (a minimised window keeps its chip)
       if (shown(x.job)) return;  // its panel shows it
       if (jd) return;            // the Jobs dock shows it
       const c = x.chip;
@@ -233,8 +235,13 @@
         `<span class="fl-bar"><i style="width:${c.status === "running" ? c.pct : 100}%"></i></span></button>` +
         (c.status !== "running" ? '<button type="button" class="fl-x" title="Dismiss" aria-label="Dismiss">×</button>' : "") + "</span>");
     });
-    items.innerHTML = html.join("");
+    const out = html.join("");
     dock.hidden = !html.length;
+    // the same chips as last time (a job ticks once a second): no rebuild — a click that started on a chip must land
+    // on that same chip (a rebuilt chip under the pointer swallowed the click: "Jobs & queue does nothing")
+    if (items.__khHtml === out && items.childElementCount) { avoidSoon(); taskbar(); return; }
+    items.__khHtml = out;
+    items.innerHTML = out;
     if (dock._setFold) dock._setFold(dock.classList.contains("folded"));
     dock.querySelectorAll("[data-queue]").forEach((b) => { b.onclick = () => root.KhJobs && root.KhJobs.openQueue(); });
     dock.querySelectorAll("[data-panel]").forEach((b) => { b.onclick = () => { const p = panels.find((q) => q.key === b.dataset.panel); if (p) p.restore(); }; });
@@ -251,6 +258,7 @@
       };
       const xb = el.querySelector(".fl-x"); if (xb) xb.onclick = () => { if (x) x.dismissed = true; renderDock(); };
     });
+    avoidSoon();
     taskbar();
   }
 
@@ -288,6 +296,90 @@
   // the running jobs a restart / an update would cut off (not the uploads of the background uploader)
   function blocking() { return running().filter((c) => !c.background); }
 
+  // ---------------------------------------------------------------- never on top of a panel's content
+  /** Do two rectangles ({x, y, w, h}) overlap (by more than ``pad`` px)? Pure. */
+  function overlaps(a, b, pad) {
+    pad = pad || 0;
+    return !!a && !!b && a.x < b.x + b.w - pad && b.x < a.x + a.w - pad && a.y < b.y + b.h - pad && b.y < a.y + a.h - pad;
+  }
+  /** Where a dock of size w×h goes so it covers none of ``rects`` (the open panels) and none of ``taken``: its own
+   *  place first, then the four corners (bottom-left, bottom-right, top-right, top-left, under the menu bar). null when
+   *  every spot is covered. Pure (node-tested). */
+  function freeSpot(own, w, h, rects, vw, vh, taken) {
+    const M = 16, all = (rects || []).concat(taken || []);
+    const spots = [own, { x: M, y: vh - h - M }, { x: vw - w - M, y: vh - h - M }, { x: vw - w - M, y: TOP + 8 }, { x: M, y: TOP + 8 }];
+    for (const s of spots) {
+      if (!s) continue;
+      const r = { x: Math.max(0, s.x), y: Math.max(TOP, s.y), w, h };
+      if (!all.some((o) => overlaps(r, o, 2))) return r;
+    }
+    return null;
+  }
+  const rectOf = (el) => { const b = el.getBoundingClientRect(); return { x: b.left, y: b.top, w: b.width, h: b.height }; };
+  /** The docks (the pill / chips bottom left, the Jobs dock bottom right, the pop-out chip) step out of the way of every
+   *  open panel: to a free corner; when nothing is free they stay UNDER the panel (panels are above the docks), never on
+   *  top of its fields. While a panel is open the Jobs dock steps aside completely (the panel / the pill show the jobs). */
+  let avoidTimer = 0;
+  function avoidSoon() { if (typeof document === "undefined") return; clearTimeout(avoidTimer); avoidTimer = setTimeout(avoid, 30); }
+  function avoid() {
+    if (typeof document === "undefined") return;
+    const vw = root.innerWidth || 1280, vh = root.innerHeight || 800;
+    const open = panels.filter((p) => p.expanded());
+    const rects = open.map((p) => rectOf(p.dialog)).filter((r) => r.w && r.h);
+    const jd = document.getElementById("jobDock");
+    if (jd) {
+      // a panel is open (Export with its job strip, the Jobs panel, a job's window): the Jobs dock would only repeat
+      // it and cover the Studio — it steps aside; the "☰ Jobs & queue" pill stays the one way to every job
+      jd.classList.toggle("kh-yield", open.length > 0);
+    }
+    const taken = [];
+    [document.getElementById("floatDock"), jd, document.querySelector(".jobs-popout-chip")].forEach((el) => {
+      if (!el || el.hidden || el.classList.contains("kh-yield") || el.classList.contains("dragging")) return;
+      // back to its own place first (its corner, or where you dragged it), then measure
+      if (el.classList.contains("kh-avoid")) {
+        el.classList.remove("kh-avoid");
+        el.style.left = el.style.top = el.style.right = el.style.bottom = "";
+        if (el._dockPlace) el._dockPlace.apply();
+        else if (el.__khStyle != null) el.style.cssText = el.__khStyle;
+      }
+      const own = rectOf(el);
+      if (!own.w) return;
+      const hit = rects.some((r) => overlaps(own, r, 2)) || taken.some((r) => overlaps(own, r, 2));
+      if (!hit) { taken.push(own); return; }
+      const spot = freeSpot(null, own.w, own.h, rects, vw, vh, taken);
+      if (!spot) return;  // nowhere free: it stays under the panel (the panel is above it)
+      if (el.__khStyle == null && !el._dockPlace) el.__khStyle = el.style.cssText;
+      el.classList.add("kh-avoid");
+      el.style.left = spot.x + "px"; el.style.top = spot.y + "px"; el.style.right = "auto"; el.style.bottom = "auto";
+      taken.push(spot);
+    });
+  }
+  if (root.addEventListener) root.addEventListener("resize", avoidSoon);
+
+  // the panel you touch comes to the front (Export over Jobs and back); at most 5 levels, all under the menus
+  let stackN = 0;
+  function front(p) {
+    if (p._front === stackN && stackN) return;
+    p._front = ++stackN;
+    panels.slice().sort((a, b) => (a._front || 0) - (b._front || 0)).forEach((q, i, arr) => {
+      q.dialog.style.setProperty("--fl-z", String(Math.max(0, 4 - (arr.length - 1 - i))));
+    });
+  }
+
+  // docked to a side: the Studio (stage, prompter, controls) makes room for it instead of going under it
+  function applyDockRoom() {
+    if (typeof document === "undefined" || !document.body) return;
+    const sides = { left: 0, right: 0 };
+    panels.forEach((p) => { const d = p.docked(); if (d && p.expanded()) sides[d] = Math.max(sides[d], p.dialog.offsetWidth || 0); });
+    const b = document.body, before = b.dataset.khDock || "";
+    b.classList.toggle("kh-dock-r", !!sides.right); b.classList.toggle("kh-dock-l", !!sides.left);
+    b.style.setProperty("--kh-dock-r", sides.right + "px"); b.style.setProperty("--kh-dock-l", sides.left + "px");
+    const now = sides.left + ":" + sides.right;
+    b.dataset.khDock = now;
+    // the stage scales itself on a window resize: tell it the room changed
+    if (now !== before) { try { root.dispatchEvent(new Event("kh-dock-room")); root.dispatchEvent(new Event("resize")); } catch (_) {} }
+  }
+
   // ---------------------------------------------------------------- a panel
   function make(dlg, opts) {
     opts = Object.assign({ key: dlg.id, label: "Panel", load: () => ({}), save: () => {} }, opts || {});
@@ -298,16 +390,58 @@
     const persist = () => { try { opts.save(Object.assign({}, st)); } catch (_) {} };
 
     function place() {
-      const r = clampRect(st, vw(), vh());
-      dlg.style.left = r.x + "px"; dlg.style.top = r.y + "px";
-      dlg.style.width = r.w ? r.w + "px" : ""; dlg.style.height = r.h ? r.h + "px" : "";
-      dlg.style.maxHeight = Math.max(200, vh() - r.y - 8) + "px";  // its bottom edge (and resize corner) stays on screen
+      if (st.dock === "left" || st.dock === "right") {  // docked: full height at one side, its own width
+        const w = Math.round(Math.max(Math.min(360, vw()), Math.min(+st.dw || dockWidth(), vw() - 320)));
+        dlg.style.left = (st.dock === "right" ? vw() - w : 0) + "px"; dlg.style.top = TOP + "px";
+        dlg.style.width = w + "px"; dlg.style.height = vh() - TOP + "px"; dlg.style.maxHeight = vh() - TOP + "px";
+        dlg.classList.add("docked"); dlg.classList.toggle("docked-left", st.dock === "left"); dlg.classList.toggle("docked-right", st.dock === "right");
+      } else {
+        dlg.classList.remove("docked", "docked-left", "docked-right");
+        const r = clampRect(st, vw(), vh());
+        dlg.style.left = r.x + "px"; dlg.style.top = r.y + "px";
+        dlg.style.width = r.w ? r.w + "px" : ""; dlg.style.height = r.h ? r.h + "px" : "";
+        dlg.style.maxHeight = Math.max(200, vh() - r.y - 8) + "px";  // its bottom edge (and resize corner) stays on screen
+      }
+      syncDockBtn();
+      applyDockRoom(); avoidSoon();
+    }
+    const dockWidth = () => Math.round(Math.min(opts.dockWidth || 460, Math.max(360, vw() * 0.34)));
+    // the ⇥ button: Float → Dock right → Dock left → Float (the Studio makes room for a docked panel)
+    const NEXT = { "": "right", right: "left", left: "" };
+    const wb = handle.querySelector(".ex-wbtns");
+    let dockBtn = null;
+    if (wb && opts.dockable !== false) {
+      dockBtn = document.createElement("button");
+      dockBtn.type = "button"; dockBtn.className = "ex-x fl-dockbtn";
+      wb.insertBefore(dockBtn, wb.firstChild);
+      dockBtn.onclick = () => p.dock(NEXT[st.dock || ""]);
+    }
+    function syncDockBtn() {
+      if (!dockBtn) return;
+      const nx = NEXT[st.dock || ""];
+      dockBtn.textContent = st.dock === "right" ? "⇤" : st.dock === "left" ? "❐" : "⇥";
+      const t = nx === "right" ? "Dock to the right side — the stage makes room, nothing is covered" : nx === "left" ? "Dock to the left side" : "Float again (drag it anywhere)";
+      dockBtn.title = t; dockBtn.setAttribute("aria-label", t); dockBtn.dataset.next = nx || "float";
     }
     const p = {
       key: opts.key, opts, dialog: dlg,
       minimized: () => dlg.open && dlg.classList.contains("minimized"),
       expanded: () => dlg.open && !dlg.classList.contains("minimized"),
       state: () => Object.assign({}, st),
+      docked: () => (st.dock === "left" || st.dock === "right" ? st.dock : ""),
+      /** Dock it to a side ("left" / "right") or float it again ("" / null); remembered like its place. */
+      dock(side) {
+        side = side === "left" || side === "right" ? side : "";
+        if (side && !st.dock && dlg.offsetWidth) st.fw = dlg.offsetWidth;   // its floating width, for later
+        st.dock = side;
+        if (!side && st.fw) st.w = st.fw;
+        persist();
+        if (dlg.open) place();
+        applyDockRoom();
+      },
+      front: () => front(p),
+      /** On top of every other open panel? (J / Jobs ↗ bring a covered panel forward instead of closing it) */
+      isFront: () => !panels.some((q) => q !== p && q.expanded() && (q._front || 0) > (p._front || 0)),
       show() {
         const was = p.expanded();
         if (!dlg.open) dlg.show();
@@ -317,7 +451,8 @@
         // (Tab goes on into it); every Studio key still works until you click or Tab into a control.
         if (!was) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (_) {} }
         if (st.min) { st.min = false; persist(); }
-        renderDock();
+        front(p);
+        renderDock(); applyDockRoom(); avoidSoon();
       },
       minimize() {
         if (!dlg.open) return;
@@ -325,7 +460,7 @@
         dlg.classList.add("minimized");
         st.min = true; persist();
         jobs.forEach((x) => { if (ownersOf(x.job).includes(p)) x.dismissed = false; });
-        renderDock();
+        renderDock(); applyDockRoom(); avoidSoon();
         if (opts.onMinimize) opts.onMinimize();
       },
       restore(job) {
@@ -338,26 +473,54 @@
     panels.push(p);
 
     if (opts.minButton) opts.minButton.onclick = () => p.minimize();
-    dlg.addEventListener("close", () => { dlg.classList.remove("minimized"); if (st.min) { st.min = false; persist(); } renderDock(); });
-    // Esc inside the panel closes it (a non-modal dialog does not do that by itself); the job keeps running
-    dlg.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ev.defaultPrevented) { ev.preventDefault(); dlg.close(); } });
+    dlg.addEventListener("close", () => { dlg.classList.remove("minimized"); if (st.min) { st.min = false; persist(); } renderDock(); applyDockRoom(); avoidSoon(); });
+    // Esc inside the panel closes THIS panel (a non-modal dialog does not do that by itself) — never the job, which
+    // keeps running; an open <details> / menu inside it is not a reason to keep it (one Esc, one panel)
+    dlg.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !ev.defaultPrevented) { ev.preventDefault(); ev.stopPropagation(); dlg.close(); } });
+    // docked: drag its inner edge to make it wider / narrower
+    const edge = document.createElement("div");
+    edge.className = "fl-edge"; edge.title = "Drag to make it wider or narrower"; edge.setAttribute("aria-hidden", "true");
+    dlg.appendChild(edge);
+    let ed = null;
+    edge.addEventListener("pointerdown", (ev) => { if (!st.dock || ev.button !== 0) return; ed = { id: ev.pointerId }; try { edge.setPointerCapture(ev.pointerId); } catch (_) {} ev.preventDefault(); });
+    edge.addEventListener("pointermove", (ev) => {
+      if (!ed || ev.pointerId !== ed.id) return;
+      st.dw = Math.round(st.dock === "right" ? vw() - ev.clientX : ev.clientX);
+      place();
+    });
+    const edEnd = (ev) => { if (!ed || ev.pointerId !== ed.id) return; ed = null; persist(); };
+    edge.addEventListener("pointerup", edEnd); edge.addEventListener("pointercancel", edEnd);
+    // the panel you click / Tab into comes to the front
+    dlg.addEventListener("pointerdown", () => front(p), true);
+    dlg.addEventListener("focusin", () => front(p));
 
     // drag by the title bar
     let drag = null;
     handle.addEventListener("pointerdown", (ev) => {
       if (ev.button !== 0 || (ev.target.closest && ev.target.closest("button, input, select, textarea, a"))) return;
       const r = dlg.getBoundingClientRect();
-      drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId };
+      drag = { dx: ev.clientX - r.left, dy: ev.clientY - r.top, id: ev.pointerId, docked: !!st.dock, sx: ev.clientX, sy: ev.clientY };
       try { handle.setPointerCapture(ev.pointerId); } catch (_) {}
+      // preventDefault below keeps the focus where it was: the panel takes it, so Esc closes THIS panel
+      if (!dlg.contains(document.activeElement)) { dlg.tabIndex = -1; try { dlg.focus({ preventScroll: true }); } catch (_) {} }
       handle.classList.add("dragging");
       ev.preventDefault();
     });
     handle.addEventListener("pointermove", (ev) => {
       if (!drag || ev.pointerId !== drag.id) return;
+      if (drag.docked) {  // pulled off its side: it floats again, at its floating size, under the pointer
+        if (Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) < 12) return;
+        drag.docked = false;
+        const fw = st.fw || Math.min(820, dlg.offsetWidth);
+        st.dock = ""; st.w = fw; st.h = Math.min(st.h || vh() * 0.8, vh() - TOP - 20);
+        drag.dx = Math.min(drag.dx, fw - 60);
+        place(); applyDockRoom();
+      }
       const r = clampRect({ x: ev.clientX - drag.dx, y: ev.clientY - drag.dy, w: dlg.offsetWidth, h: st.h }, vw(), vh());
       dlg.style.left = r.x + "px"; dlg.style.top = r.y + "px";
       st.x = r.x; st.y = r.y;
       dlg.style.maxHeight = Math.max(200, vh() - r.y - 8) + "px";
+      avoidSoon();
     });
     const endDrag = (ev) => {
       if (!drag || (ev && ev.pointerId !== drag.id)) return;
@@ -375,8 +538,12 @@
     let sizeTimer = 0;
     const keepSize = () => {
       if (!dlg.open || dlg.classList.contains("minimized") || !dlg.offsetWidth) return;
+      if (st.dock) {  // docked: only its width is yours; the Studio makes room for it
+        if (st.dw === dlg.offsetWidth) return;
+        st.dw = dlg.offsetWidth; persist(); place(); return;
+      }
       if (st.w === dlg.offsetWidth && st.h === dlg.offsetHeight) return;
-      st.w = dlg.offsetWidth; st.h = dlg.offsetHeight; persist();
+      st.w = dlg.offsetWidth; st.h = dlg.offsetHeight; persist(); avoidSoon();
     };
     // the browser's own resizer may keep the pointer up to itself: the size is also taken while it changes
     if (root.ResizeObserver) new root.ResizeObserver(() => { if (sizing) { clearTimeout(sizeTimer); sizeTimer = setTimeout(keepSize, 250); } }).observe(dlg);
@@ -385,7 +552,7 @@
     return p;
   }
 
-  const api = { make, movable, jobDockOn, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, blocking, renderDock, panels, jobs };
+  const api = { make, movable, jobDockOn, overlaps, freeSpot, avoid, front, keyOwner, handOver, _setPointer: (v) => { viaPointer = !!v; }, clampRect, chipModel, progressSummary, fmtTime, onJob, wantsNotice, running, blocking, renderDock, panels, jobs };
   root.KhFloat = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined" && document.addEventListener) {

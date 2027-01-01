@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from .browser import launch_chromium
+from .ffstream import QUIET_ARGS, FfmpegError, FfmpegStream, StderrDrain  # noqa: F401 — StderrDrain re-exported
 from .outputs import export_obs_bundle
 from .project import PKG_DIR, load_project, resolve_format_size
 from .srt import build_ffmpeg_srt_filter, load_srt_file
@@ -131,7 +132,7 @@ def build_ffmpeg_command(
         raise ValueError(f"Unsupported ffmpeg output_format '{fmt}'")
 
     cmd: List[str] = [
-        str(ffmpeg_bin), "-y",
+        str(ffmpeg_bin), "-y", *QUIET_ARGS,  # no progress lines on stderr (logging only: same bytes)
         "-f", "image2pipe", "-vcodec", "png", "-r", str(int(fps)), "-i", "pipe:0",
     ]
     has_audio = bool(audio_path and Path(audio_path).is_file())
@@ -348,6 +349,13 @@ def render_project(
         shard=shard,
     )
 
+    # Phase 2.4 (history/contract.X264_THREADS): a project with a history: block encodes with a pinned libx264 thread
+    # count on the CPU, so its MP4 bytes do not depend on the machine's cores or load (recorded in the manifest)
+    x264_pin: Optional[int] = None
+    if isinstance(proj.get("raw"), dict) and "history" in proj["raw"]:
+        from .history.contract import x264_threads
+        x264_pin = x264_threads()
+
     manifest_summary = {
         "schema": "khordegir-render-manifest",
         "version": 1,
@@ -357,6 +365,7 @@ def render_project(
         "output_format": output_format,
         "transparent": bool(transparent),
         "shard": shard,
+        "encoder": {"x264_threads": x264_pin, "pinned": x264_pin is not None},
         "jobs": [
             {
                 "index": j["index"],
@@ -531,32 +540,34 @@ def render_project(
                         srt_burnin_path=srt_for_ff,
                     )
                     from . import perf as _perf
-                    ff, ff_dec = _perf.popen_stream(ff_cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-                    assert ff.stdin is not None
-                    last_png = None
-                    for f_idx in range(f_lo, f_hi):
-                        t_sec = f_idx / float(job_fps)
-                        sig = page.evaluate(
-                            "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
-                            t_sec,
-                        )
-                        sig_key = cache.hash_signature([job["index"], job["format"], sig])
-                        png_bytes = cache.get(sig_key)
-                        if png_bytes is None:
-                            png_bytes = page.screenshot(type="png", omit_background=job["transparent"])
-                            cache.put(sig_key, png_bytes)
-                        ff.stdin.write(png_bytes)
-                        if (f_idx - f_lo) % 15 == 0:
-                            ctx.progress(f_idx - f_lo + 1, f_hi - f_lo, "frame", None, "", f"clip {job['index']:02d}")
-                        last_png = png_bytes
-                    if last_png is not None:
-                        still_path.write_bytes(last_png)
-                    ff.stdin.close()
-                    rc = ff.wait()
-                    if rc != 0:
-                        err = ff.stderr.read().decode("utf-8", errors="replace") if ff.stderr else ""
-                        _perf.stream_failed(ff_dec, ff_cmd, err)  # a GPU encode: remembered, the step is retried on the CPU
-                        raise RuntimeError(f"ffmpeg failed rendering {out_path.name}: {err}")
+                    ff, ff_dec = _perf.popen_stream(ff_cmd, pin_threads=x264_pin, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+                    # FfmpegStream drains stderr on a thread while frames are written (a full stderr pipe hangs ffmpeg
+                    # and the render), kills an encoder that stops taking frames, bounds the wait after the last frame,
+                    # and kills + reaps it when anything here raises (a retried step never races a stale encoder)
+                    with FfmpegStream(ff, label=f"ffmpeg ({out_path.name})") as ffs:
+                        last_png = None
+                        try:
+                            for f_idx in range(f_lo, f_hi):
+                                t_sec = f_idx / float(job_fps)
+                                sig = page.evaluate(
+                                    "async t => { Stage.seek(t); if (Stage.mediaReady) await Stage.mediaReady(); return { m: Stage.getMascotState ? Stage.getMascotState() : null, s: Stage._shotState || null, c: Stage._captionEl ? Stage._captionEl.textContent : '', tl: Stage.tl ? +(Stage.tl.progress().toFixed(4)) : 0, amb: +(t.toFixed(4)) }; }",
+                                    t_sec,
+                                )
+                                sig_key = cache.hash_signature([job["index"], job["format"], sig])
+                                png_bytes = cache.get(sig_key)
+                                if png_bytes is None:
+                                    png_bytes = page.screenshot(type="png", omit_background=job["transparent"])
+                                    cache.put(sig_key, png_bytes)
+                                ffs.write(png_bytes)
+                                if (f_idx - f_lo) % 15 == 0:
+                                    ctx.progress(f_idx - f_lo + 1, f_hi - f_lo, "frame", None, "", f"clip {job['index']:02d}")
+                                last_png = png_bytes
+                            if last_png is not None:
+                                still_path.write_bytes(last_png)
+                            ffs.finish()
+                        except FfmpegError as e:
+                            _perf.stream_failed(ff_dec, ff_cmd, e.stderr)  # a GPU encode: remembered, the step is retried on the CPU
+                            raise
                     rendered.append(str(target_out / job["output_name"]))
                 page.close()
         return {"output": job["output_name"]}

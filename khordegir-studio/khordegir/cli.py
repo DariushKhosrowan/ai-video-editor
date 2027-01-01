@@ -114,6 +114,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_scr = sub.add_parser("script", help="Write <project>/script.md: the whole narration as clean Markdown, easy to copy into an AI tool")
     p_scr.add_argument("project", nargs="?", default=".")
+    p_hist = sub.add_parser("history", help="Historical scene system: validate a project's history: block + scenes and print its reproducibility fingerprint")
+    p_hist.add_argument("project", nargs="?", default=".", help="Project directory containing video.yaml")
+    p_hist.add_argument("--json", action="store_true", help="Print the full report as JSON")
+    p_hist.add_argument("--expect", metavar="SHA256", help="Fail unless the fingerprint equals this value (reproducibility check)")
     p_lint = sub.add_parser("lint", help="Check a video.yaml project (templates, fields, images, markup, layouts) before building")
     p_lint.add_argument("folder", help="Project directory containing video.yaml")
     p_lint.add_argument("--strict", action="store_true", help="Treat WARN as failure too")
@@ -229,6 +233,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_voi.add_argument("--from", dest="source", default=None, help="Copy the model from a folder or .onnx file instead of downloading (when Hugging Face is blocked)")
     p_voi.add_argument("--url", default=None, help="Download from this mirror base URL instead of Hugging Face")
     p_voi.add_argument("--say", default=None, help="Speak this text into a WAV file (voices-test.wav) to hear the voice")
+    p_pm = sub.add_parser("prompter-model", help="Offline speech model for the camera-close prompter's voice follow (Vosk small model): show status; --install downloads it once (English 41 MB, Persian 53 MB)")
+    p_pm.add_argument("--install", action="store_true", help="Download + unpack the small Vosk model into ~/.khordegir/models/vosk (md5 checked); runs offline afterwards")
+    p_pm.add_argument("--lang", choices=["en", "fa"], default="en", help="Script language (default en)")
+    p_pm.add_argument("--remove", action="store_true", help="Delete the downloaded model")
     p_dic = sub.add_parser("dictionary", help="Offline English dictionary for the Studio prompter (simple + WordNet definitions, pictures, synonyms, antonyms, IPA): show status; --install downloads the data once and verifies it")
     p_dic.add_argument("--install", action="store_true", help="Download WordNet + CMUdict + simple definitions + the picture index (English only) into ~/.cache/khordegir/dictionary, then verify")
     g_dic = p_dic.add_mutually_exclusive_group()
@@ -255,11 +263,19 @@ def build_parser() -> argparse.ArgumentParser:
                             "best (CRF 15, biggest), small (CRF 23). See docs/export-quality.md")
     p_fin.add_argument("--crf", type=int, default=None, help="x264 CRF by hand (plain constant quality, no Upload tuning); "
                                                             "with --quality upload: the Upload level's CRF")
-    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled Mazda Podcast logo) or an image file (PNG with transparency works best)")
+    p_fin.add_argument("--logo", default=None, help="Burn a logo watermark into a corner (--logo-position, default bottom-right): 'default' (bundled Asho History logo) or an image file (PNG with transparency works best)")
     p_fin.add_argument("--logo-opacity", type=float, default=0.35, help="Logo opacity 0-1 (default 0.35)")
     p_fin.add_argument("--logo-size", type=float, default=12.0, help="Logo width in %% of the video width (default 12)")
     p_fin.add_argument("--logo-margin", type=float, default=2.5, help="Gap to the edges in %% of the video width (default 2.5)")
     p_fin.add_argument("--logo-position", default="br", choices=("br", "bl", "tr", "tl"), help="Logo corner: br (bottom-right, default), bl, tr, tl")
+    p_fin.add_argument("--room-clean", default=None, choices=("gentle", "more", "off"), help="Gentle room & echo reduction on the finished audio (natural_look.py): gentle (default when on) or more; off = none")
+    p_fin.add_argument("--no-picks", action="store_true", help="Sessions: stitch the parts at their flags even when Best takes are switched on (best_take.py)")
+    p_fin.add_argument("--brand", default=None, help="Channel branding on the finished MP4 (branding.py): any of intro,lower,end — a short animated crest intro, a name/title lower-third and an end screen (subscribe + next video); name and handle from channel.yaml / video.yaml branding:, English or Persian (RTL) from the video's language; off = none")
+    p_fin.add_argument("--brand-intro-sec", type=float, default=2.5, help="Crest intro length, 1.5-4 s (default 2.5)")
+    p_fin.add_argument("--brand-end-sec", type=float, default=10.0, help="End screen length, 5-20 s (default 10)")
+    p_fin.add_argument("--brand-lower-at", type=float, default=3.0, help="Lower-third start, seconds into the video (default 3)")
+    p_fin.add_argument("--brand-lower-sec", type=float, default=6.0, help="Lower-third length, 2-20 s (default 6)")
+    p_fin.add_argument("--brand-crest", default=None, help="Crest image for the intro / end screen (default: the bundled channel crest, assets/logos/mazda-media-512.png)")
     p_fin.add_argument("--voice", default=None, choices=("podcast", "light", "max", "normalize", "off"), help="Podcast voice: enhance the recorded voice before the video is finished (podcast = smart, recommended; normalize = loudness only, the sound itself unchanged: one gain to --voice-lufs + a true-peak safety limiter ≤ -1.5 dBTP)")
     p_fin.add_argument("--voice-strength", default="auto", help="AI clean-up blended with the original: auto (from the analysis) or 0-1")
     p_fin.add_argument("--voice-lufs", type=float, default=-16.0, help="Target loudness in LUFS (default -16; YouTube plays -14 at full level)")
@@ -269,7 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_fin.add_argument("--voice-file", default=None, help="Your own enhanced voice (Adobe Podcast Enhance …, WAV/MP3): replaces the take's sound — aligned, trimmed to the take — instead of the built-in clean-up; picture copied")
     p_fin.add_argument("--voice-file-lufs", default="-16", help="Loudness for --voice-file: LUFS (default -16) or off to keep it as delivered")
     _job_flags(p_fin)
-    p_fin.add_argument("--profile", default="auto", help="Export profile (brand preset): auto (from the video's language: Persian → Khordegir, English → Mazda Podcast), a profile id, or none. Its logo is used when --logo is not given")
+    p_fin.add_argument("--profile", default="auto", help="Export profile (brand preset): auto (from the video's language: Persian → Khordegir, English → Asho History), a profile id, or none. Its logo is used when --logo is not given")
     p_prof = sub.add_parser("profiles", help="Export profiles (brand presets): list; --detect PROJECT; --use ID --project P; --map fa=khordegir; --set-logo ID FILE; --export ID; --import FILE")
     p_prof.add_argument("--detect", metavar="PROJECT", help="Which profile a project gets (and why)")
     p_prof.add_argument("--use", metavar="ID", help="Remember this profile for --project (auto = detect)")
@@ -281,6 +297,15 @@ def build_parser() -> argparse.ArgumentParser:
     p_prof.add_argument("--delete", metavar="ID")
     p_prof.add_argument("--export", metavar="ID", help="Print a profile as JSON")
     p_prof.add_argument("--import", dest="import_file", metavar="FILE", help="Add a profile from a JSON file")
+    p_bt = sub.add_parser("best-take", help="Best takes of a flagged session: score every take of every beat (level, clipping, silence, restarts against the script, face, sharpness), save <session>.picks.json; Finish session then stitches the picks")
+    p_bt.add_argument("session", help="recordings/<name>.session.json")
+    p_bt.add_argument("--asr", action="store_true", help="Transcribe the parts with faster-whisper (when installed) to check restarts against the script; cached as <part>.words.json")
+    p_bt.add_argument("--pick", action="append", default=[], metavar="BEAT=TAKE", help="Your pick for a beat (a take id from the list, or its number 1, 2 …); repeatable")
+    p_bt.add_argument("--auto", action="append", default=[], type=int, metavar="BEAT", help="Back to the automatic pick for a beat")
+    p_bt.add_argument("--on", action="store_true", help="Use the picks when finishing the session (default after an analysis)")
+    p_bt.add_argument("--off", action="store_true", help="Do not use the picks (Finish session stitches at the flags again)")
+    p_bt.add_argument("--show", action="store_true", help="Only show the saved picks (no new analysis)")
+    p_bt.add_argument("--json", action="store_true", help="Machine-readable output")
     p_jobs = sub.add_parser("jobs", help="List unfinished / failed jobs that can be resumed (--all: finished ones too)")
     p_jobs.add_argument("--all", action="store_true", help="Also list finished jobs")
     p_jobs.add_argument("--json", action="store_true", help="Machine-readable output")
@@ -561,6 +586,34 @@ def _dictionary_cmd(args) -> int:
     return 0
 
 
+def _prompter_model_cmd(args) -> int:
+    """Camera-close prompter → voice follow: the offline Vosk model (prompter_asr.py)."""
+    from . import prompter_asr as pa
+    if args.remove:
+        print("removed" if pa.remove(args.lang) else "nothing to remove")
+        return 0
+    if args.install:
+        if not pa._have("vosk"):
+            print("Installing the recogniser first: pip install vosk")
+            import subprocess
+            import sys as _sys
+            r = subprocess.run([_sys.executable, "-m", "pip", "install", "--user", "vosk"])
+            if r.returncode != 0:
+                print("pip install vosk failed — install it yourself, then run this again")
+                return 1
+        try:
+            pa.install(args.lang)
+        except Exception as e:  # noqa: BLE001
+            print(f"install failed: {e}")
+            return 1
+    st = pa.status(args.lang)
+    if st["engine"]:
+        print(f"voice follow: {st['engine']} · {st['model']}")
+        return 0
+    print(f"voice follow: not available — {st['reason']}. The prompter follows your voice level instead. Install: {st['install']}")
+    return 0 if not args.install else 1
+
+
 def _voices_cmd(args) -> int:
     from . import offline_tts as tts
     if args.install or args.source:
@@ -728,6 +781,51 @@ def _resume_cmd(args) -> int:
     return main(argv)
 
 
+def _room_spec(args: argparse.Namespace) -> Optional[dict]:
+    from . import natural_look
+    return natural_look.make(getattr(args, "room_clean", None) or "off")
+
+
+def _best_take_cmd(args: argparse.Namespace) -> int:
+    from . import best_take as bt
+    sf = Path(args.session).expanduser().resolve()
+    if not sf.is_file():
+        print(f"✗ session not found: {sf}", flush=True)
+        return 2
+    try:
+        picks = bt.load(sf) if (args.show or args.pick or args.auto or args.on or args.off) else None
+        if picks is None and not args.show:
+            picks = bt.analyze(sf, asr=args.asr, log=lambda m: print(m, flush=True))
+        if picks is None:
+            print("no best-take analysis yet — run without --show", flush=True)
+            return 1
+        for spec in args.pick:
+            beat, _, take = spec.partition("=")
+            b = next((x for x in picks["beats"] if str(x["beat"]) == beat.strip()), None)
+            if b and take.strip().isdigit() and 1 <= int(take) <= len(b["takes"]):
+                take = b["takes"][int(take) - 1]["id"]
+            picks = bt.set_pick(sf, int(beat), take.strip())
+        for beat in args.auto:
+            picks = bt.set_pick(sf, beat, None)
+        if args.on or args.off:
+            picks = bt.set_use(sf, bool(args.on and not args.off))
+    except (ValueError, FileNotFoundError, RuntimeError) as e:
+        print(f"✗ {e}", flush=True)
+        return 1
+    if args.json:
+        print(json.dumps(picks, ensure_ascii=False, indent=1))
+        return 0
+    for b in picks["beats"]:
+        for i, t in enumerate(b["takes"], start=1):
+            mark = "▶" if t["id"] == b["pick"] else " "
+            print(f" {mark} beat {b['beat']:>3} take {i} {t['id']:<32} {t['score']:5.1f}  " + "; ".join(t.get("reasons") or ["good"]))
+    st = bt.summary(picks)
+    print(f"best takes: {st['beats']} beats · {st['multi']} with several takes · {st['overrides']} your picks · "
+          + ("used by Finish session" if st["use"] else "off (Finish session stitches at the flags)")
+          + (" · OUT OF DATE: run again" if bt.is_stale(sf, picks) else ""))
+    return 0
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -786,6 +884,33 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             print(f"Indexed {len(res['templates'])} templates and {len(res['themes'])} themes.")
         return 0
+
+    if args.command == "history":
+        from .history import project_report
+        rep = project_report(args.project)
+        if args.json:
+            print(json.dumps(rep, ensure_ascii=False, indent=2))
+        else:
+            th = rep["theme"]
+            print(f"history: contract {rep['contract']} (project declares {rep['declared_contract'] or '—'}) · engine {rep['engine']}")
+            print(f"  theme {th['name']} {th['version'] or ''} sha256 {str(th['sha256'])[:12] if th['sha256'] else 'UNREGISTERED'}")
+            for a in rep["assets"]:
+                print(f"  asset {a['id']} sha256 {a['sha256'][:12]}")
+            for a in rep["unresolved_assets"]:
+                print(f"  asset {a} UNRESOLVED")
+            print(f"  sources {len(rep['sources'])}")
+            cov = rep["source_coverage"]["summary"]
+            print(f"  claims {cov['claims']} · sourced {cov['sourced']} · uncertain {cov['uncertain']} · "
+                  f"unsupported {cov['unsupported']} · unresolved {cov['unresolved']} · invalid {cov['invalid']}"
+                  + (f" · unused sources {', '.join(cov['unused_sources'])}" if cov["unused_sources"] else ""))
+            for n, lvl, msg in rep["history_issues"]:
+                print("  " + format_issue(n, lvl, msg))
+            print(f"  fingerprint {rep['fingerprint']}")
+            print(f"history: {len(rep['errors'])} lint error(s)")
+        if args.expect and args.expect != rep["fingerprint"]:
+            print(f"history: fingerprint mismatch (expected {args.expect})", file=sys.stderr)
+            return 2
+        return 1 if rep["errors"] else 0
 
     if args.command == "benchmark":
         res = run_benchmark(duration_sec=args.duration, fps=args.fps)
@@ -936,6 +1061,8 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if args.command == "jobs":
         return _jobs_cmd(args)
+    if args.command == "best-take":
+        return _best_take_cmd(args)
     if args.command == "resume":
         return _resume_cmd(args)
     if args.command == "finish":
@@ -960,6 +1087,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         from .music import make as make_music
         mus = make_music(args.music, args.music_level, args.music_duck, args.music_fade_in, args.music_fade_out,
                          args.music_project or args.project, auto=args.music_mix, strength=args.music_strength) if args.music and args.music != "off" else None
+        brand = None
+        if args.brand and args.brand != "off":
+            from . import branding as _brand
+            from . import provenance as _prov
+            try:
+                _bdir = _prov.take_project(Path(args.recording).resolve(), args.project)
+            except Exception:
+                _bdir = Path(args.project).resolve() if args.project else None
+            brand = _brand.make(args.brand, _bdir, intro_sec=args.brand_intro_sec, end_sec=args.brand_end_sec,
+                                lower_at=args.brand_lower_at, lower_sec=args.brand_lower_sec, crest=args.brand_crest)
         from .voice_file import parse_lufs
         from .provenance import ProvenanceError
         try:
@@ -972,7 +1109,9 @@ def main(argv: Optional[List[str]] = None) -> int:
             res = finish(args.recording, out=args.out, rerender_slides=args.rerender, project=args.project, crf=_crf, upload=level_of(_q), watermark=wm,
                          voice=voice, log=lambda m: print(m, flush=True), music=mus,
                          voice_file=args.voice_file, voice_file_lufs=parse_lufs(args.voice_file_lufs), auto_crisp=args.auto_crisp,
-                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv))
+                         resume=args.resume, only=args.only, progress=_progress_sink(args), argv=_argv_for_resume(argv), branding=brand,
+                         picks=None if getattr(args, "no_picks", False) else "auto",
+                         room=_room_spec(args))
         except ProvenanceError as e:
             print(f"✗ {e}", flush=True)
             return 3
@@ -995,6 +1134,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             print(f"  logo: {Path(wm['file']).name} · opacity {round(wm['opacity'] * 100)}% · {wm['size']:g}% wide · {POSITIONS[wm['position']]}")
         if res.get("music"):
             _print_music(res["music"])
+        if res.get("room"):
+            print(f"  room & echo: {res['room']} reduction on the audio")
+        if res.get("best_takes"):
+            print(f"  best takes: {res['best_takes']} beats, each from its best take (Export → Best takes… to change)")
+        if res.get("branding"):
+            _b = res["branding"]
+            print(f"  branding: {' + '.join(_b.get('parts') or [])} · {_b.get('name', '')} {_b.get('handle', '')}".rstrip()
+                  + (" · Persian (RTL)" if _b.get("lang") == "fa" else ""))
         if res.get("note"):
             print("  note:", res["note"])
         try:  # a finished take of a playlist episode: planned/scripted → recorded
@@ -1032,6 +1179,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         return _sound_check(args)
     if args.command == "music":
         return _music_cmd(args)
+    if args.command == "prompter-model":
+        return _prompter_model_cmd(args)
     if args.command == "voices":
         return _voices_cmd(args)
     if args.command == "dictionary":
