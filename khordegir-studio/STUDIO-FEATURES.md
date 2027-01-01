@@ -46,6 +46,7 @@ big **Record** and **Next**) and every other feature in the menu bar (File · Cr
 | ☑ | sources | (OBS) | Record → Source: tab / window / voice |
 | ☑ | webcam | (OBS) | Record → Webcam picture-in-picture; Preferences → Recording |
 | ☑ | mic | (OBS) | mic level meter; Record → Test microphone; Preferences → Recording (devices, countdown, folder) |
+| ☑ | mic_setup | (new) — one clean switch for all browser processing; lossy Opus / AAC voice only; a one-sided stereo interface recorded in one ear | Record → **Microphone settings…** (**Alt+M**, or click the footer meter) = Preferences → Recording → 🎙 Microphone: picker + live peak/RMS meter, CLIP light, level coach, ⏺ 5 s test with play-back, room noise & sound check, Mic channel Auto (detects and remembers a one-sided input) / Left / Right, Recording format **Lossless** (default) / Compressed, noise suppression · echo cancellation · auto gain each on its own (off), remembered per mic — see *Setting up your microphone* below |
 | ☑ | finish | (OBS file) | Export → Recordings… / Finish last take → MP4 (+ crisp re-render) |
 | ☑ | logo | (new) — logo watermark on finished videos | Export → *Logo watermark on finished videos* (on/off) / *Logo watermark options…*; Preferences → **Logo**: on/off, opacity slider (live %, default 35 %), size (% of video width, default 12 %), margin (default 2.5 %), *Choose another logo…* (copied into the project as `logo.png`/`.webp`/`.jpg`) or *Use the English Convey logo* (default, `khordegir/assets/logos/english-convey-transparent.png`) · live preview on the stage (hidden while recording) · burned in bottom-right only by Finish → MP4 (`khordegir finish … --logo default\|<file> --logo-opacity 0.35 --logo-size 12 --logo-margin 2.5`), so raw takes stay clean · the slide editor's recording-studio export (*مونتاژ و ساخت فایل نهایی*) uses the same settings and has its own on/off + opacity + size controls |
 | ☑ | export_dialog | (new) — export settings were spread over ~20 Export-menu items + 3 Preferences tabs | **Export → Export…** (Ctrl/Cmd+Shift+E): one page — Source (last take / any recording / flagged session; unavailable ones disabled with the reason) · Video (slides as recorded or re-rendered crisp; quality Upload — smaller, same look (default: CRF 21 + aq-mode 3 + peak cap, docs/export-quality.md) / High CRF 18 / Best CRF 15 / Smaller CRF 23) · Podcast voice (on/off, preset, loudness, A/B preview, *Every stage…*) · Background music (picker sorted by neutral score, ▶ Play/■ Stop preview, playlist, your own file, level, ducking, fades) · Logo (on/off, file, corner, opacity, size) · Extras (stills, cues, build, golden) · Output (file name, folder, *Open folder*, open after export) · summary line · live progress + result links · *Save as my default* / *Use my default* / *Reset to recommended*. Edits the same prefs as Preferences; runs as one server job (`POST /live/export`: `khordegir finish` with voice → logo → music in one run, then the extras). |
@@ -289,3 +290,33 @@ slides:
   speckles, lower it or raise **Denoise**.
 * **For the Dark studio look**, light your face from the side the set's lamp is on (the left for Dark studio and cool,
   the right for warm lamp) and keep the light soft — the relight does the rest; a dark or mid-tone top sits best in a dark room.
+
+## Setting up your microphone (2027-01-01)
+
+The voice is the one thing in a calm narration video nobody forgives. What the Studio now does for it, and how to set
+your mic up once.
+
+**Open it:** Record → **Microphone settings…** (**Alt+M**), or click the level meter in the footer. It is the 🎙
+Microphone box at the top of Preferences → Recording.
+
+| Feature | Where |
+|---|---|
+| **Lossless voice in every take** (default *Recording format: Lossless*). While the browser's recorder writes the take (Opus / AAC), an AudioWorklet writes the microphone's own samples beside it as `<take>.voice.wav` — 24-bit PCM, the mic's native rate, every channel, untouched (no gain, no filter, no resampling), streamed to the server while you record. At Stop the server lines it up with the take (cross-correlation per segment — a pause starts a new one — checked for drift and verified after the merge) and puts it **into the take as FLAC 24-bit mono** (only the constant DC offset taken off; the picture is copied). Finish, sessions, best takes, the Timeline, Podcast voice and Normalize only all work on the untouched voice. The WAV stays beside the take. When the alignment cannot be proven the take stays exactly as recorded and the status line says why. The desktop app's native recorder already records lossless FLAC itself | automatic; Preferences → Recording → Recording format (*Compressed only* = Opus / AAC 192 kb/s, no WAV) — `khordegir/raw_voice.py`, `live_ui/raw-voice.js`, `raw-voice-worklet.js` |
+| **Mic channel Auto** detects a **one-sided input** (a mic on input 1 or 2 of a two-input interface): the footer meter, *Listen*, the 5 s test and every take's raw voice look at both sides; a side 20 dB quieter while you speak is the empty input. The side is remembered for that mic; takes then record that side only (no -6 dB mono mix, no hiss from the empty input, no podcast in one ear) — in the browser and in the desktop app's native recorder. Left / Right force it | Preferences → Recording → Mic channel |
+| **Export reads old one-sided takes correctly**: Normalize only and Podcast voice take a stereo take with the voice on one side from that side, mono | automatic (`voice_enhance.voice_side`) |
+| **Live meter + coach** in the box: peak (bright) and RMS (dim) bars, hold tick, the green target band (-12…-6 dBFS), a CLIP light (last 2 s), numbers, and one plain line: *Perfect level* / *a little low* / *Too quiet — raise the gain or move the lav closer* / *Hot* / *Clipping* / *room is noisy* | 🎙 Listen |
+| **⏺ Test: record 5 s & play back** — exactly as a take records (raw), then played back, with peak, noise floor, rate, which input the voice is on, DC offset | 🎙 box |
+| **Room noise & sound check** — 5 s silence + 10 s talking → noise floor, hum, echo, level advice; the silence is saved as the room tone Podcast voice uses | 🎙 box / Record → Sound check… |
+| **Browser processing, each on its own, all off by default**: noise suppression, echo cancellation, auto gain. Leave them off for narration (auto gain pumps the room up in every pause, noise suppression smears the voice — Podcast voice cleans the untouched signal far better). A saved "browser processing on" from before turns all three on once | 🎙 box |
+| **Remembered per microphone**: channel and processing follow the mic you pick; the saved mic is found again by name if its id changed, else the system default is used with a warning (Record never fails over a missing mic) | automatic |
+| **Mic unplugged during a take**: the take stops and is saved up to that moment with a clear message (it no longer records silence); the mic list refreshes when a device is plugged in or out | automatic |
+
+**Recommended settings for calm narration** (BOYA lav or any USB / XLR mic):
+
+1. Mic channel **Auto** (or the input your mic is on), Recording format **Lossless**, noise suppression / echo cancellation / auto gain **off**.
+2. Lav about **15 cm (one hand) below the chin**, centred, capsule up. Headphones for monitoring, never speakers.
+3. *Listen*, talk as loud as on the recording, set the system / interface input gain so your **loudest words peak -12…-6 dBFS** (green band) and never light CLIP. Calm speech around -18…-12 is fine too.
+4. Run **Room noise & sound check** once per session (saves the room tone): aim for a noise floor under -60 dBFS; switch off fans / chargers if it finds **50 Hz hum**.
+5. Export with **Podcast voice** (Auto: high-pass ~80 Hz, gentle de-noise from the measured SNR, de-esser, levelling, -16 LUFS, true peak -1 dBTP) or **Normalize only** (-16 LUFS, true peak ≤ -1.5 dBTP, nothing else). Either works on the lossless voice; neither runs twice.
+
+Check it yourself: `PLAYWRIGHT_BROWSERS_PATH=… python3 tools/mic_audit.py --case default stereo-left-auto` records real Studio takes from a synthetic fake mic and measures them (codec, rate, peak, LUFS, noise, DC, sync clicks). Tests: `tests/test_raw_voice.py`, `tests/test_mic_recording.py`.
