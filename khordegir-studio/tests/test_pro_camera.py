@@ -539,3 +539,11 @@ def test_camera_panel_pro_camera_one_click(tmp_path):
             b.close()
     finally:
         srv.shutdown()
+
+
+def test_pro_camera_doc_has_the_capture_and_room_tips():
+    doc = (PKG_DIR.parent / "docs" / "pro-camera-look.md").read_text(encoding="utf-8")
+    for s in ("rear main camera", "USB", "1080p", "Lock exposure, focus and white balance", "eye level", "no window behind",
+              "Make the real room look better", "corner", "1–2 m", "radiator", "solid dark", "lamp, a plant or a shelf", "45°", "LED strip"):
+        assert s in doc, s
+    assert "no background removal" in doc.lower() or "No background removal" in doc

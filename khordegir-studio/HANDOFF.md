@@ -6,6 +6,31 @@ OBS prompter template) live **inside** the `khordegir/` package so they ship wit
 package-data for `khordegir/**/*.{js,css,html,json,woff2,png,jpg,yaml}`. Python Playwright (sync API) is the renderer.
 See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [README-fa.md](README-fa.md).
 
+## Status (2027-01-01) — branch `feat/pro-camera`: the Pro camera look (natural camera, no segmentation)
+* **Owner's ask:** "make the camera look much more expert, like a real, well-experienced camera man is behind my camera"
+  (a phone through Iriun Webcam), then "his room isn't a good YouTube set". **Changed by the owner:** no background
+  removal or segmentation of any kind (heavy and inaccurate) — the real room kept, polished. Phase 4 (mask blur) and
+  6b/6c (replace background, mask quality), mask rim light / separation and procedural backdrops are **dropped** (none
+  was ever committed).
+* **Done (each its own commit, pushed):** `khordegir/pro_camera.py` (export) + the Smart look shader and helpers in
+  `live_ui/presenter/smart-look.js` (live), same maths, every step a `params.look` switch (off by default):
+  1 grade (`grade` natural / cinematic-warm / moody, `gradeAmt`; S-curve, lift, warmth, saturation, skin protected) ·
+  2 cleanup (`tdn` temporal denoise with the last frame — two swapped textures live, `_prev_view` on export; `sharpen`
+  cored luma-only; `deband`) · 3 operator (`follow`: face from skin colour on the meter's 96×54 picture, critically
+  damped spring + 3 % dead-zone, headroom 0.42; `followZoom`; `zoomCap` resolution budget; Smart camera Calm does the
+  punch-ins / sentence-break cuts) · 4 room polish (`subject` light around the face box, `edge` falloff, `roll`
+  highlight roll-off, `split` tone, optional `wash` amber/teal/purple + `washAmt` + `washSide`, optional `grain` —
+  Wang hash, bit-identical live/export) · 5 one-click **Pro camera** (`pro_look(strength)` / `proLook`, default 0.7)
+  in the Camera panel (Smart camera section) with a switch per part, pickers, a low-res hint; `smart-look.js` now also
+  loads in studio.html; cache-busters bumped. Doc: `docs/pro-camera-look.md` (Iriun tips + "Make the real room look
+  better").
+* **Tests:** `tests/test_pro_camera.py` (per phase: maths, JS ↔ Python parity in node, shader ↔ export parity in
+  Chromium/WebGL2, export determinism hashes, the Camera panel one-click flow, the doc).
+* **Export cost:** 1080p full-screen natural camera ≈0.68 s/frame with the preset vs 0.35 s plain Smart look (≈1.9×) on
+  the sandbox CPU; live preview is GPU.
+* **Frames:** `/workspace/work/procam-*.png` (grade / cleanup / operator / room before–after, full preset).
+* **Left:** general + history suites on the branch, merge to master `--no-ff`.
+
 ## Status (2027-01-01) — branch `feat/camera-vignette`: stronger corner shadow on the camera frame
 * **Owner's ask:** darker, more cinematic corners on the camera (presenter) frame — visible but tasteful, face never darker.
 * **Done:** `smart_look.vignette_in_window(win, amount, ow, oh, radius)` (export) and `vig()` in the Smart look shader
@@ -16,7 +41,7 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
   (mipmap min filter without mipmaps).
 * **Tests:** `tests/test_smart_camera.py` (visible default, face untouched, smooth, hashed determinism, slider/default in
   the panel, shader ↔ export parity in Chromium/WebGL2). Before/after: `/workspace/work/vignette-{before,after}.png`.
-* **Left:** general suite run + merge to master, then the Pro camera look phases (see below once started).
+* **Merged** to master as fcf3bb0 (general suite 1175 passed / 0 failed / 192 skipped).
 
 ## Status (2027-01-01) — branch `feat/timeline-editing`: trim, split, cut range and crop on the Studio timeline
 * **What the owner asked:** "edit on the timeline … cropping or trimming … cut some part of the last of my video".
