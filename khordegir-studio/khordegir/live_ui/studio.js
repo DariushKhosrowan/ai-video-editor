@@ -2406,7 +2406,7 @@
     ex.gen = (ex.gen || 0) + 1; clearTimeout(ex.poll);
     ex.job = null; ex.unseen = false; ex.sawRun = "";
     if (window.KhAutoClose && KhAutoClose.disarm) KhAutoClose.disarm($("dlgExport"), false);
-    exReset(); $("exProgress").hidden = true; $("exProgress").className = "ex-progress";
+    exReset(); $("exProgress").hidden = true; $("exProgress").classList.remove("ok", "bad");
     if (was && was.job && window.JobPanel) window.JobPanel.track(was.job);  // stays in the Jobs dock / queue
     return !!was;
   }
@@ -2719,7 +2719,7 @@
     await saving;
     exReset();
     $("exError").dataset.khBusy = "1";  // an uncaught page error while starting shows up here too
-    $("exProgress").hidden = false; $("exProgress").className = "ex-progress"; $("exBar").removeAttribute("value");
+    $("exProgress").hidden = false; $("exProgress").classList.remove("ok", "bad"); $("exBar").removeAttribute("value");
     $("exStep").textContent = "Starting…";
     const r = await KhError.fetchJSON("/live/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }, body);
     if (!r.ok) {
@@ -2729,7 +2729,48 @@
     }
     exWatch(r, body);
   }
+  // ---- the job strip: the running export in one line (title · bar · % · step · ETA · Pause · Details · Jobs), so the
+  // form above keeps its room and stays editable; Details opens the steps + log in their own capped scroll area
+  const EX_DET = "kh.export.details";
+  function exDetails(open, remember) {
+    const pr = $("exProgress");
+    pr.classList.toggle("collapsed", !open);
+    $("exSDetails").setAttribute("aria-expanded", String(!!open));
+    $("exSDetails").textContent = open ? "Details ▴" : "Details ▾";
+    if (remember) { try { localStorage.setItem(EX_DET, open ? "1" : ""); } catch (_) {} }
+  }
+  const exDetailsPref = () => { try { return localStorage.getItem(EX_DET) === "1"; } catch (_) { return false; } };
+  function exStrip(s, m) {
+    const st = !s ? "starting" : s.status === "running" ? (s.pause_req ? "pausing" : "running") : s.status;
+    const exj = (s && s.export) || ex.job || {};
+    const name = exj.outName || (ex.job && ex.job.outName) || "";
+    $("exSTitle").textContent = (exj.publish || (ex.job && ex.job.publish) ? "Export + upload " : "Export ") + name;
+    $("exSIco").innerHTML = st === "done" ? "✓" : st === "failed" ? "✗" : st === "paused" ? "⏸" : '<i class="fl-spin"></i>';
+    const pct = m ? Math.floor(m.overall) : 0;
+    $("exSPct").textContent = m && st !== "failed" ? pct + "%" : "";
+    $("exSEta").textContent = m && m.eta != null ? "ETA " + window.JobPanel.fmtTime(m.eta) : "";
+    $("exSBar").querySelector("i").style.width = (st === "done" ? 100 : pct) + "%";
+    $("exSBar").setAttribute("aria-valuenow", String(pct));
+    $("exSLine").textContent = m ? m.line : "Starting…";
+    $("exProgress").dataset.state = st;
+    $("exSPause").hidden = !(s && s.status === "running" && !s.pause_req && (s.spec || s.queue || s.chain));
+    $("exSPause")._job = s || null;
+    $("exNextNote").hidden = !(s && s.status === "running");
+    // paused: its Resume / Start over are in the details — open them once
+    if (st === "paused" && $("exProgress").dataset.openedFor !== (s && s.id)) { $("exProgress").dataset.openedFor = s.id; exDetails(true, false); }
+  }
+  $("exSDetails").onclick = () => exDetails($("exProgress").classList.contains("collapsed"), true);
+  $("exSJobs").onclick = () => { if (window.KhJobs) window.KhJobs.openQueue(); };
+  $("exSPause").onclick = async () => {
+    const j = $("exSPause")._job; if (!j || !window.JobPanel) return;
+    $("exSPause").disabled = true;
+    try { await window.JobPanel.act(j, "pause", null); } finally { $("exSPause").disabled = false; }
+  };
   function exReset() {
+    exDetails(exDetailsPref(), false);
+    $("exSTitle").textContent = "Export"; $("exSIco").innerHTML = '<i class="fl-spin"></i>'; $("exSPct").textContent = ""; $("exSEta").textContent = "";
+    $("exSLine").textContent = "Starting…"; $("exSBar").querySelector("i").style.width = "0%"; $("exSPause").hidden = true; $("exNextNote").hidden = true;
+    delete $("exProgress").dataset.state;
     $("exStep").hidden = true; $("exStep").classList.remove("ex-err");
     $("exError").hidden = true; $("exError").innerHTML = ""; $("exError").dataset.khBusy = "";
     $("exResult").innerHTML = ""; $("exLog").textContent = ""; $("exJob").innerHTML = "";
@@ -2739,8 +2780,11 @@
   function exFailed(report, log) {
     const r = window.KhError ? KhError.make(report) : report;
     if (!log) $("exJob").innerHTML = "";  // not a job's failure: no earlier job's card under it
-    $("exProgress").hidden = false; $("exProgress").className = "ex-progress bad"; $("exBar").value = 0;
+    $("exProgress").hidden = false; $("exProgress").classList.remove("ok"); $("exProgress").classList.add("bad"); $("exBar").value = 0;
     $("exStep").textContent = "✗ " + KhError.headline(r); $("exStep").hidden = false; $("exStep").classList.add("ex-err");
+    $("exSIco").textContent = "✗"; $("exSLine").textContent = "✗ " + KhError.headline(r); $("exSPct").textContent = ""; $("exSEta").textContent = "";
+    $("exSPause").hidden = true; $("exNextNote").hidden = true; $("exProgress").dataset.state = "failed";
+    exDetails(true, false);  // the report, Copy details and Resume are right there
     if (window.KhError) { KhError.show($("exError"), r); KhError.report(r); }
     $("exError").dataset.khBusy = "1";
     $("exLog").textContent = log || (window.KhError ? KhError.text(r) : "✗ " + r.message);
@@ -2787,10 +2831,14 @@
       // the log only when it is open and has changed: a 60 kB text node re-laid out twice a second was a real source
       // of lag in the Studio while exporting
       if (done || ($("exLog").closest("details") || {}).open) { const lt = exJobLog(s); if (lt !== ex.logShown) { ex.logShown = lt; $("exLog").textContent = lt; } }
-      if (window.JobPanel) window.JobPanel.renderInto($("exJob"), s, { log: false, onAction: async (job, mode, failed) => {
-        const nr = await window.JobPanel.act(job, mode, failed);
-        if (nr && nr.ok) { $("exProgress").className = "ex-progress"; exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
-      } });
+      const exCls = () => "ex-progress" + ($("exProgress").classList.contains("collapsed") ? " collapsed" : "");
+      if (window.JobPanel) {
+        const m = window.JobPanel.renderInto($("exJob"), s, { log: false, onAction: async (job, mode, failed) => {
+          const nr = await window.JobPanel.act(job, mode, failed);
+          if (nr && nr.ok) { $("exProgress").className = exCls(); exReset(); exWatch(Object.assign({}, r, nr, { job: nr.job }), body); }
+        } });
+        exStrip(s, m);
+      }
       if (!done) { ex.poll = setTimeout(tick, window.JobPanel && window.JobPanel.pollMs ? window.JobPanel.pollMs() : 1000); return; }
       if (s.outputCut) {  // the end of the job: the whole log for the report and the Details box
         const full = await KhError.fetchJSON(url, undefined, { job: r.job });
@@ -2798,7 +2846,7 @@
       }
       if (s.stopped) $("exStep").textContent = "■ Stopped — press Resume from failed step to continue";
       const finished = !!((s.chain || [])[0] && s.chain[0].status === "done");
-      $("exProgress").className = "ex-progress " + (s.status === "done" ? "ok" : "bad");
+      $("exProgress").className = exCls() + " " + (s.status === "done" ? "ok" : "bad");
       if (s.status !== "done") {  // the full report: the reason, the failed step's fix, the log tail, the request
         const log = exJobLog(s);
         const why = log.trim().split("\n").filter((x) => /^\s*✗/.test(x)).pop();

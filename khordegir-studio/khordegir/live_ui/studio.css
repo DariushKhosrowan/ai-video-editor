@@ -253,7 +253,7 @@ dialog.export form { display: flex; flex-direction: column; max-height: calc(92v
 .ex-x:hover, .ex-x:focus-visible { color: var(--k-text-max); }
 .ex-summary { margin: 8px 20px 0; padding: 9px 12px; background: var(--k-bg-101015); border: 1px solid var(--k-line-2b2b33); border-radius: 9px; color: var(--k-fg-d9d5cc); font-size: 13px; line-height: 1.5; user-select: text; }
 .ex-summary b { color: var(--k-acc); }
-.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; padding: 12px 20px; overflow: auto; flex: 1; min-height: 0; }
+.ex-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; padding: 12px 20px; overflow: auto; overscroll-behavior: contain; flex: 1 1000 auto; min-height: min(240px, 34vh); }
 .ex-sec { border: 1px solid var(--k-line-2e2e37); border-radius: 10px; padding: 8px 12px 10px; margin: 0; min-width: 0; background: var(--k-bg-141419); }
 .ex-sec.ex-wide { grid-column: 1 / -1; }
 .ex-sec legend { padding: 0 6px; font-weight: 700; color: var(--k-fg-f0ece3); }
@@ -273,12 +273,40 @@ dialog.export form { display: flex; flex-direction: column; max-height: calc(92v
 .ex-pick i { font-style: normal; color: var(--k-text-dim); }
 .ex-row { margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 #exSecLogo .logo-pick img { width: 84px; height: 84px; }
-.ex-progress { margin: 0 20px; padding: 10px 12px; border: 1px solid var(--k-line-2e2e37); border-radius: 9px; background: var(--k-bg-101015); }
+.ex-progress { margin: 0 20px 8px; padding: 8px 12px; border: 1px solid var(--k-line-2e2e37); border-radius: 9px; background: var(--k-bg-101015); flex: 0 1 auto; overflow: hidden;
+  display: flex; flex-direction: column; gap: 4px; max-height: min(52vh, 460px); min-height: 52px; }
+/* the job strip: one line, never more; Details opens .ex-pbody (steps + log) in its own capped scroll area */
+.ex-strip { display: flex; align-items: center; gap: 10px; min-width: 0; flex: none; }
+.ex-s-ico { flex: none; width: 18px; text-align: center; font-weight: 700; }
+.ex-progress[data-state=done] .ex-s-ico { color: var(--k-fg-4cc38a); }
+.ex-progress[data-state=failed] .ex-s-ico { color: var(--k-fg-ff8a8a); }
+.ex-s-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ex-s-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ex-s-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.ex-s-pct { font-weight: 700; color: var(--k-acc); font-variant-numeric: tabular-nums; }
+.ex-s-eta { color: var(--k-fg-9aa3b2); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ex-s-bar { display: block; height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; }
+.ex-s-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
+.ex-progress[data-state=failed] .ex-s-bar i { background: #e5534b; }
+.ex-s-line { font-size: 12px; color: var(--k-fg-d9d5cc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ex-s-btns { display: flex; gap: 4px; flex: none; }
+.ex-s-btns .btn { padding: 4px 10px; font-size: 12px; }
+.ex-nextnote { margin: 0; font-size: 12px; flex: none; }
+.ex-pbody { overflow: auto; overscroll-behavior: contain; min-height: 0; flex: 0 1 auto; border-top: 1px solid var(--k-line-2c2c34); padding-top: 6px; }
+.ex-progress.collapsed .ex-pbody { display: none; }
+.ex-progress #exError { max-height: 24vh; overflow: auto; flex: none; }
+.ex-progress #exResult:empty { display: none; }
+.ex-progress .jp-card { margin: 0; }
+.ex-progress .jp-head { display: none; }  /* the strip already says it */
+.ex-progress .jp-steps { columns: 2 200px; column-gap: 18px; margin: 6px 0; padding-left: 0; list-style: none; }
+.ex-progress .jp-step { break-inside: avoid; }
+.ex-progress .jp-actions { display: none; }
+.ex-progress[data-state=failed] .jp-actions, .ex-progress[data-state=paused] .jp-actions { display: flex; }
 .ex-progress progress { width: 100%; height: 10px; accent-color: var(--k-acc); }
 .ex-progress #exStep { font-size: 13px; color: var(--k-fg-d9d5cc); }
 .ex-progress #exResult { margin-top: 6px; user-select: text; }
 .ex-progress #exResult a { color: var(--k-acc); }
-.ex-progress pre { max-height: 22vh; overflow: auto; background: var(--k-bg-0b0b0e); padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
+.ex-progress pre { max-height: 160px; overflow: auto; overscroll-behavior: contain; background: var(--k-bg-0b0b0e); padding: 8px; border-radius: 6px; font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; user-select: text; }
 .ex-progress.ok { border-color: var(--k-line-2f6b4a); }
 .ex-progress.bad { border-color: var(--k-line-7a2a2e); }
 .ex-progress #exStep.ex-err { display: block; color: var(--k-fg-ff9a9a); font-weight: 600; white-space: pre-wrap; user-select: text; }

@@ -751,12 +751,26 @@
       <label class="check"><input type="checkbox" id="exOpenAfter" title="Open the recordings folder in your file manager when the export finishes"> Open the folder when the export is done</label>
     </fieldset>
   </div>
-  <div class="ex-progress" id="exProgress" hidden aria-live="polite">
-    <progress id="exBar" max="1" value="0" hidden></progress> <span id="exStep" hidden></span>
-    <div id="exJob" class="jp-inline"></div>
+  <div class="ex-progress collapsed" id="exProgress" hidden data-feature="export.job_strip">
+    <!-- the running export in one line: it never takes the form's room; Details opens the steps + log (own scroll) -->
+    <div class="ex-strip" id="exStrip" aria-live="polite">
+      <span class="ex-s-ico" id="exSIco" aria-hidden="true"></span>
+      <span class="ex-s-main"><span class="ex-s-top"><b class="ex-s-title" id="exSTitle">Export</b><span class="ex-s-pct" id="exSPct"></span><span class="ex-s-eta" id="exSEta"></span></span>
+        <span class="ex-s-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="exSBar"><i></i></span>
+        <span class="ex-s-line" id="exSLine"></span></span>
+      <span class="ex-s-btns">
+        <button type="button" class="btn" id="exSPause" hidden title="Stop at the next safe point (a finished beat or upload chunk) — Resume continues from there any time later">Pause</button>
+        <button type="button" class="btn" id="exSDetails" aria-expanded="false" aria-controls="exPBody" title="Every step, its time, and the log">Details ▾</button>
+        <button type="button" class="btn" id="exSJobs" title="Every export and upload in the Jobs panel (J) — beside the stage, it never covers the form">Jobs ↗</button></span>
+    </div>
+    <p class="ex-nextnote hint" id="exNextNote" hidden>This export runs with the settings it started with — change anything below and it applies to the <b>next</b> export (Export queues it after this one).</p>
     <div id="exResult"></div>
     <div id="exError" class="kh-error-box" data-kh-error-box hidden role="alert"></div>
-    <details><summary>Details (log)</summary><pre id="exLog"></pre></details>
+    <div class="ex-pbody" id="exPBody">
+      <progress id="exBar" max="1" value="0" hidden></progress> <span id="exStep" hidden></span>
+      <div id="exJob" class="jp-inline"></div>
+      <details><summary>Details (log)</summary><pre id="exLog"></pre></details>
+    </div>
   </div>
   <menu class="ex-menu">
     <button type="button" id="exReset" title="Every export setting back to the recommended values">Reset to recommended</button>
