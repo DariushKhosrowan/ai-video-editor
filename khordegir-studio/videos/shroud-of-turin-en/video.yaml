@@ -86,7 +86,7 @@ youtube:
 
     9:05 The counterattack
 
-    11:14 The verdict
+    11:13 The verdict
 
 
     Sources
@@ -135,7 +135,7 @@ youtube:
   - 2:57 The case for a miracle
   - 6:11 The case for a forgery
   - 9:05 The counterattack
-  - 11:14 The verdict
+  - 11:13 The verdict
   tags:
   - shroud of turin
   - turin shroud
@@ -237,6 +237,7 @@ slides:
   clip: cam/hook.webm
   mode: fullframe
   name_tag: Dariush
+  start: 3
   writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *Jesus*.'
   source: 'Catholic and other Christian devotion (Wikipedia: Religious views)'
   chapter_title: THE FACE IN THE NEGATIVE
@@ -1461,7 +1462,7 @@ slides:
       z: 1.18
 - template: viral_podcast
   act: 5
-  say: Then, in 2017, the labs' raw data was pried loose by a legal request. Statisticians found the results didn't agree well with each other.
+  say: Then, in 2017, the British Museum released the labs' raw data. Statisticians found the results didn't agree well with each other.
   photo: b085-aidata.jpg
   motion: pan-right
   text: The raw data *disagrees*

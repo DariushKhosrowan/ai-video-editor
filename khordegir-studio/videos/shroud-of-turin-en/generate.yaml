@@ -9,6 +9,7 @@ images:
   beat: 1
   subject: face_neg
   commons: File:Grabtuch Enrie HiRes.jpg
+  crop: blur
 - file: b002-ainegative.jpg
   beat: 2
   subject: ai_negative
@@ -60,6 +61,7 @@ images:
   beat: 14
   subject: enriefull
   commons: File:Turiner Grabtuch in voller Länge, kolorierte Aufnahme von Giuseppe Enrie 1931.jpg
+  crop: blur
 - file: b015-shroud4783.jpg
   beat: 15
   subject: shroud4783
@@ -117,6 +119,7 @@ images:
   beat: 30
   subject: chapelsq
   commons: File:Cappella della Sacra Sindone from Piazza San Giovanni Turin.jpg
+  crop: 0.3
 - file: b031-chapelturin.jpg
   beat: 31
   subject: chapelturin
@@ -125,6 +128,7 @@ images:
   beat: 32
   subject: guarini
   commons: File:Guarini sindone.jpg
+  crop: blur
 - file: b033-enrie1931.jpg
   beat: 33
   subject: enrie1931
@@ -200,6 +204,7 @@ images:
   beat: 58
   subject: cathint
   commons: File:Torino Cattedrale metropolitana di San Giovanni Battista Interno Sacra Sindone.jpg
+  crop: 0.35
 - file: b059-cupola.jpg
   beat: 59
   subject: cupola
@@ -318,6 +323,7 @@ images:
   beat: 102
   subject: pdface
   commons: File:Shroudofturin1.jpg
+  crop: blur
 - file: b112-angels.jpg
   beat: 112
   subject: angels

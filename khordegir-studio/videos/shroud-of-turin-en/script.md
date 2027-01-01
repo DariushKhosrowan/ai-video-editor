@@ -1,6 +1,6 @@
 # Shroud of Turin: Jesus's Burial Cloth or a Medieval Fake?
 
-_1941 words · about 12:56 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
+_1938 words · about 12:55 at 150 words per minute. Generated from video.yaml; edit video.yaml, not this file._
 
 ## THE FACE IN THE NEGATIVE
 
@@ -58,7 +58,7 @@ A lab date, a medieval loom, impossible blood flows. It sounds decisive. So why 
 
 Part four. What if the 1988 test was wrong? Defenders have never accepted 1988. Their counterattack comes in three waves. The defenders' answer starts with the corner itself. That's where the cloth was handled, and repaired, for centuries. In 2005, chemist Raymond Rogers, a STURP veteran, reported cotton and dye in the sample area. A medieval patch, he argued. They also ask why one strip from one corner was enough, after a plan for seven labs was cut to three.
 
-Others point to smoke from the 1532 fire, or microbes, shifting the carbon date. Then, in 2017, the labs' raw data was pried loose by a legal request. Statisticians found the results didn't agree well with each other. That's real. The samples were not as uniform as claimed. But here is the number the defenders rarely quote. A 2020 reanalysis found that shifting the results by about 88 years would make them all agree.
+Others point to smoke from the 1532 fire, or microbes, shifting the carbon date. Then, in 2017, the British Museum released the labs' raw data. Statisticians found the results didn't agree well with each other. That's real. The samples were not as uniform as claimed. But here is the number the defenders rarely quote. A 2020 reanalysis found that shifting the results by about 88 years would make them all agree.
 
 Eighty-eight years. Not thirteen centuries. Even the problem in the data keeps the cloth in the Middle Ages. And the authors of that very study wrote that their results do not rule out a medieval date. What about the repair theory? Mechthild Flury-Lemberg, the textile expert who restored the cloth in 2002, rejected it. An invisible reweave would leave traces.
 

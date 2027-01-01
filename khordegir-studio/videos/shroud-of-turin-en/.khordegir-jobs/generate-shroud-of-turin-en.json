@@ -8,7 +8,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "279e045058266030bc74",
    "outputs": {
@@ -118,7 +118,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4048de5bb94d74651f29",
    "outputs": {
@@ -193,18 +193,18 @@
   },
   "img-b001-faceneg": {
    "status": "done",
-   "started": 1798827179.0291605,
+   "started": 1798827822.5944574,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "2255be54231b5bd9e32a",
+   "fingerprint": "308abded7365dd8baa51",
    "outputs": {
     "img": {
-     "size": 556655,
-     "hash": "3aad199d0af12fc2b285"
+     "size": 372164,
+     "hash": "7e1233bbd80760cf8e46"
     }
    },
    "result": {
@@ -212,13 +212,13 @@
      2388,
      3000
     ],
-    "mode": "cover",
+    "mode": "blur",
     "lowres": false
    },
-   "finished": 1798827184.1283708,
-   "seconds": 5.1,
+   "finished": 1798827824.3319926,
+   "seconds": 1.74,
    "cached": false,
-   "sig": "1f800de946197692e2f5"
+   "sig": "158896772959cccc1554"
   },
   "img-b005-posneg": {
    "status": "done",
@@ -369,7 +369,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "90070a72e54e69e26054",
    "outputs": {
@@ -452,7 +452,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "fd8d8407f9810868100e",
    "outputs": {
@@ -506,7 +506,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "152b36cf905b482f2100",
    "outputs": {
@@ -560,7 +560,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "9f4dfbf144dd85fcc595",
    "outputs": {
@@ -605,18 +605,18 @@
   },
   "img-b014-enriefull": {
    "status": "done",
-   "started": 1798827437.8150356,
+   "started": 1798827822.6085837,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "b8f95f7031e365672f59",
+   "fingerprint": "9839c93f7cdfec0e8913",
    "outputs": {
     "img": {
-     "size": 879859,
-     "hash": "ce7b62dd2bf7f0ef40a2"
+     "size": 197057,
+     "hash": "d24308d81f141dca4474"
     }
    },
    "result": {
@@ -624,13 +624,13 @@
      3840,
      14544
     ],
-    "mode": "cover",
+    "mode": "blur",
     "lowres": false
    },
-   "finished": 1798827437.9836454,
-   "seconds": 0.04,
-   "cached": true,
-   "sig": "9bfba3d98cdc9ac17687"
+   "finished": 1798827825.303168,
+   "seconds": 2.69,
+   "cached": false,
+   "sig": "7f2230c4ff6d46ed6ffb"
   },
   "lic-b016-lirey2": {
    "status": "done",
@@ -639,7 +639,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "7b56e56d417197df417a",
    "outputs": {
@@ -693,7 +693,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "f70e966638f33eea6673",
    "outputs": {
@@ -776,7 +776,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "90bd89f0df2b95c915b4",
    "outputs": {
@@ -801,7 +801,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "418f4f524c6bf34a4137",
    "outputs": {
@@ -939,7 +939,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "d54fdc89369a4a88b519",
    "outputs": {
@@ -1022,7 +1022,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4acb6366c3e6e8aa9c38",
    "outputs": {
@@ -1076,7 +1076,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "68efbcbfbbc63a8d6695",
    "outputs": {
@@ -1101,7 +1101,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "7366fb49b4a47ee3a1f4",
    "outputs": {
@@ -1126,7 +1126,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "afd4505fde20d192a662",
    "outputs": {
@@ -1238,7 +1238,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "20356348bd2572d8e024",
    "outputs": {
@@ -1263,7 +1263,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e50053ff2b86745a34a7",
    "outputs": {
@@ -1312,18 +1312,18 @@
   },
   "img-b030-chapelsq": {
    "status": "done",
-   "started": 1798827438.2700844,
+   "started": 1798827822.6298206,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "decf97fc4eafbd5168a8",
+   "fingerprint": "abc06f13cb18bf705ad0",
    "outputs": {
     "img": {
-     "size": 326948,
-     "hash": "6b9f48ff67ec68df67fe"
+     "size": 203738,
+     "hash": "7101955c85f2fa9c33cb"
     }
    },
    "result": {
@@ -1334,10 +1334,10 @@
     "mode": "cover",
     "lowres": false
    },
-   "finished": 1798827438.3415456,
-   "seconds": 0.03,
-   "cached": true,
-   "sig": "73c15ed4b3ecfa351b4a"
+   "finished": 1798827823.1426945,
+   "seconds": 0.51,
+   "cached": false,
+   "sig": "46d60e3cbbb97a8ecf48"
   },
   "lic-b031-chapelturin": {
    "status": "done",
@@ -1346,7 +1346,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "c531262a773ddc31a375",
    "outputs": {
@@ -1400,7 +1400,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "5a0ed9fae791e86eaa97",
    "outputs": {
@@ -1420,18 +1420,18 @@
   },
   "img-b032-guarini": {
    "status": "done",
-   "started": 1798827438.3079119,
+   "started": 1798827822.650184,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "c718c9cdd483a1e8f879",
+   "fingerprint": "a383798ae9ec5db13c1e",
    "outputs": {
     "img": {
-     "size": 1014712,
-     "hash": "ac6639df376f4496db8f"
+     "size": 229177,
+     "hash": "67b9cf83ba32936a9d0f"
     }
    },
    "result": {
@@ -1439,13 +1439,13 @@
      1498,
      4228
     ],
-    "mode": "cover",
+    "mode": "blur",
     "lowres": false
    },
-   "finished": 1798827438.3636827,
-   "seconds": 0.04,
-   "cached": true,
-   "sig": "dec65d37200dae55762e"
+   "finished": 1798827823.370101,
+   "seconds": 0.7,
+   "cached": false,
+   "sig": "2a8cc28117e282501220"
   },
   "lic-b033-enrie1931": {
    "status": "done",
@@ -1454,7 +1454,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8de53aaf77b08a14d7cb",
    "outputs": {
@@ -1479,7 +1479,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "890e30b047ad76093c01",
    "outputs": {
@@ -1592,7 +1592,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "2056f1c8308ea4ae8696",
    "outputs": {
@@ -1646,7 +1646,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8459b0a24356945802ff",
    "outputs": {
@@ -1700,7 +1700,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6888714e08603f2d0407",
    "outputs": {
@@ -1754,7 +1754,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "f9a87b72ee957d10eaba",
    "outputs": {
@@ -1808,7 +1808,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "22aaf8e9d62ea9c5c362",
    "outputs": {
@@ -1862,7 +1862,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "3efd6ee530f2e7863143",
    "outputs": {
@@ -1887,7 +1887,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "28d8bdb145a6daa4cdd3",
    "outputs": {
@@ -1941,7 +1941,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "596fda1cede260c2414d",
    "outputs": {
@@ -1995,7 +1995,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e88bae0239adf67aa6b2",
    "outputs": {
@@ -2078,7 +2078,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a0ab93c45c1d30fa9db5",
    "outputs": {
@@ -2103,7 +2103,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "15e85d78f40e48708165",
    "outputs": {
@@ -2157,7 +2157,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "2ca943a5e465bd658ac6",
    "outputs": {
@@ -2240,7 +2240,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8300552381548b18a4ad",
    "outputs": {
@@ -2295,7 +2295,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "91d81ceb2484fc8347f4",
    "outputs": {
@@ -3853,14 +3853,14 @@
   },
   "licences": {
    "status": "done",
-   "started": 1798827466.924172,
+   "started": 1798827825.333292,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
    "skipped": false,
    "version": 1,
-   "fingerprint": "c9969ec70c56af0d5c59",
+   "fingerprint": "300798aefe62df09e6b2",
    "outputs": {
     "md": {
      "size": 14846,
@@ -3871,10 +3871,10 @@
     "rows": 79,
     "missing": []
    },
-   "finished": 1798827466.9574013,
-   "seconds": 0.03,
+   "finished": 1798827825.370893,
+   "seconds": 0.04,
    "cached": false,
-   "sig": "f135fa81f684043b2b78"
+   "sig": "3628e969a1adc078fbcc"
   },
   "ai-b002-ainegative": {
    "status": "done",
@@ -3913,7 +3913,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8a2822ffc298134a0a7b",
    "outputs": {
@@ -3998,7 +3998,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "5908f5f40c5874c6a1ff",
    "outputs": {
@@ -4023,7 +4023,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "77a3ba0593d0ce70c969",
    "outputs": {
@@ -7595,7 +7595,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1f5f05e3d24591771604",
    "outputs": {
@@ -7620,7 +7620,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1c43484a59594a452e4c",
    "outputs": {
@@ -7645,7 +7645,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "ead8cb6054e9bce85c3f",
    "outputs": {
@@ -7670,7 +7670,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "f24545c19fda47ff1f78",
    "outputs": {
@@ -7690,18 +7690,18 @@
   },
   "img-b058-cathint": {
    "status": "done",
-   "started": 1798827439.3738558,
+   "started": 1798827823.1713858,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "2bf55c435aca0c634d24",
+   "fingerprint": "b70a7072b212e2752195",
    "outputs": {
     "img": {
-     "size": 485854,
-     "hash": "6518ffd9266a037fd481"
+     "size": 476916,
+     "hash": "d3ccfc2f3527cf964dc3"
     }
    },
    "result": {
@@ -7712,10 +7712,10 @@
     "mode": "cover",
     "lowres": false
    },
-   "finished": 1798827439.5508342,
-   "seconds": 0.18,
+   "finished": 1798827823.3040428,
+   "seconds": 0.13,
    "cached": false,
-   "sig": "5fcf426defae4bcea354"
+   "sig": "25801914c3bfbe511d14"
   },
   "img-b059-cupola": {
    "status": "done",
@@ -7811,7 +7811,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6fa717bb63a065f05162",
    "outputs": {
@@ -7836,7 +7836,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "7b990e8d1354eb6118eb",
    "outputs": {
@@ -7861,7 +7861,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a567c946bb63d0fe729a",
    "outputs": {
@@ -7886,7 +7886,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1d1efea2b7dc813de0e0",
    "outputs": {
@@ -7940,7 +7940,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "39864cbc2c6b97a33c1c",
    "outputs": {
@@ -8052,7 +8052,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "dfda0514c22ac5d63d11",
    "outputs": {
@@ -8077,7 +8077,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "e49f68d62ffcb823c5a1",
    "outputs": {
@@ -8102,7 +8102,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "62cf0dae6294c02a17fc",
    "outputs": {
@@ -8156,7 +8156,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b99a28fc78f6b7afa28b",
    "outputs": {
@@ -8268,7 +8268,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "6976df258a9cc1017aca",
    "outputs": {
@@ -8293,7 +8293,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b97020bb7f9abf12e44a",
    "outputs": {
@@ -8377,7 +8377,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "eab8a059210e4a1c3e0f",
    "outputs": {
@@ -8402,7 +8402,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b4515f2fce5281a51bc0",
    "outputs": {
@@ -8485,7 +8485,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "8768f65e8cc7b925e7cc",
    "outputs": {
@@ -8510,7 +8510,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1a2f129521888fab5040",
    "outputs": {
@@ -8653,7 +8653,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "1ce1bfb794e0765400c3",
    "outputs": {
@@ -8797,7 +8797,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "668c31ea558267029fa3",
    "outputs": {
@@ -8822,7 +8822,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "3fa8cfb399ba81a61f30",
    "outputs": {
@@ -8876,7 +8876,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "43945d67d1ce7d404a89",
    "outputs": {
@@ -8930,7 +8930,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "b1e9fe6a871ff6c068e9",
    "outputs": {
@@ -9008,18 +9008,18 @@
   },
   "img-b102-pdface": {
    "status": "done",
-   "started": 1798827443.9608374,
+   "started": 1798827823.3391356,
    "error": null,
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": true,
+   "skipped": false,
    "version": 1,
-   "fingerprint": "523a2b47fcfd078bb187",
+   "fingerprint": "20dfd10fb5aaf42bf183",
    "outputs": {
     "img": {
-     "size": 357427,
-     "hash": "925746d3497690f97be7"
+     "size": 294219,
+     "hash": "3b897e9ea093aa42244b"
     }
    },
    "result": {
@@ -9027,13 +9027,13 @@
      613,
      1110
     ],
-    "mode": "cover",
+    "mode": "blur",
     "lowres": true
    },
-   "finished": 1798827444.0712912,
-   "seconds": 0.11,
+   "finished": 1798827823.5950541,
+   "seconds": 0.26,
    "cached": false,
-   "sig": "0f16d49ba93a3556cc9d"
+   "sig": "f3b008c47bfd9cb1f661"
   },
   "lic-b117-piazza": {
    "status": "done",
@@ -9042,7 +9042,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "996d61671d94f6a4aa1d",
    "outputs": {
@@ -9183,7 +9183,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "55782fbe969d1dd600d5",
    "outputs": {
@@ -9208,7 +9208,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "96fafa1d28c5ffebb1ae",
    "outputs": {
@@ -9233,7 +9233,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "a16e4ad8bf930dc9241b",
    "outputs": {
@@ -9262,7 +9262,7 @@
    "hint": null,
    "traceback": null,
    "attempts": 0,
-   "skipped": false,
+   "skipped": true,
    "version": 1,
    "fingerprint": "4561f893f62f3bee8289",
    "outputs": {
@@ -9299,7 +9299,7 @@
  "meta": {
   "project": "/workspace/work/ai-video-editor/khordegir-studio/videos/shroud-of-turin-en"
  },
- "updated": 1798827466.9762907,
+ "updated": 1798827825.3872087,
  "order": [
   "lic-b001-faceneg",
   "img-b001-faceneg",
@@ -9594,5 +9594,5 @@
   "img-b117-endcardmonk": "Picture b117-endcardmonk.jpg · beat 117",
   "licences": "Licences (img/LICENSES.md)"
  },
- "finished": 1798827466.9762876
+ "finished": 1798827825.3871937
 }
