@@ -123,7 +123,7 @@ def test_paused_take_aligns_both_segments(tmp_path):
     with Studio(tmp_path, {}) as s:
         f, side, _ = s.record(7, pause_at=3)
     rv = side["raw_voice"]
-    assert len(side["pauses"]) == 1 and len(rv["pauses"]) == 1 and rv["segments"] == 2
+    assert len(side["pauses"]) == 1 and len(rv["pauses"]) == 1 and rv.get("segments") == 2, json.dumps(rv)
     assert rv["merged"], json.dumps(rv)
 
 
