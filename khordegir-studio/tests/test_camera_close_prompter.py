@@ -560,3 +560,34 @@ def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
             b.close()
     finally:
         srv.shutdown()
+
+
+@needs_pw
+def test_v2_slide_preview_is_a_corner_thumbnail_while_recording(tmp_path, no_engine):
+    """v2: during a take the slide/screen preview shrinks to a ~160 px bottom-left thumbnail (click: bigger for a moment),
+    and comes back when the take stops; never when the take crops this tab to the stage."""
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b, pg, errs = _studio(pw, base, {"source": "voice", "countdown": 1, "cam": False, "ccAutoInTests": True})
+            big = pg.evaluate("document.getElementById('stageBox').getBoundingClientRect().width")
+            assert big > 400
+            pg.keyboard.press("r")
+            _until(pg, "!!studio.rec && KhCamClose.state().running", 20000)
+            _until(pg, "KhCamClose.state().thumb")
+            time.sleep(0.4)
+            r = pg.evaluate("document.getElementById('stageBox').getBoundingClientRect().toJSON()")
+            vh = pg.evaluate("innerHeight")
+            assert abs(r["width"] - 160) < 4 and r["left"] < 20 and r["bottom"] > vh - 20   # small, bottom-left
+            pg.click("#stageBox"); time.sleep(0.4)
+            assert pg.evaluate("document.body.classList.contains('cc-big')")
+            assert pg.evaluate("document.getElementById('stageBox').getBoundingClientRect().width") > 400
+            pg.click("#bRecord")
+            _until(pg, "window.studio.saved >= 1", 30000)
+            _until(pg, "!document.body.classList.contains('cc-rec')")
+            assert abs(pg.evaluate("document.getElementById('stageBox').getBoundingClientRect().width") - big) < 4
+            assert pg.evaluate("studio.stageCaptured()") is False                 # voice-only source: nothing crops the tab
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
