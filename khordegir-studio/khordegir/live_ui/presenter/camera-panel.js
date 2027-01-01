@@ -124,6 +124,7 @@
     if (mode === "dark-room" && !P.state.params.cutout) { ch.cutout = true; say("Dark room + lamp: Background removal on — the room around you is removed"); }
     else say(mode === "dark-room" ? "Dark room + lamp" : mode === "auto" ? "Capture: Auto-detect (dark room + lamp when the room is dim and you are lit)" : "Capture: White wall");
     setParams(ch);
+    renderCapture();   // the buttons follow the click at once (not at the next 1 s tick)
   }
   function renderCapture() {
     if (!P.el) return;
