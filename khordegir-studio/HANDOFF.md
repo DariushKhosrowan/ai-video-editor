@@ -30,7 +30,7 @@ See also: [ARCHITECTURE.md](ARCHITECTURE.md) · [ROADMAP.md](ROADMAP.md) · [REA
   `lib/timelineEdits.test.js` (root `npm test`: model + History).
 * **Verified** (2027-01-01, branch tip on `origin/master` `5cb7540`, 2-CPU arm64 sandbox, file-by-file runs): general suite
   (`KHORDEGIR_SKIP_BROWSER=1`, `-k "not history"`) 1174 passed / 0 failed / 190 skipped; history tests (browser)
-  785 passed / 1 skipped (`NATURAL_EARTH_DIR` not set); `test_timeline_editing_ui.py` with the browser 4 / 4; desktop
+  785 passed / 1 skipped (`NATURAL_EARTH_DIR` not set); `test_timeline_editing_ui.py` + `test_timeline_project_switch.py` with the browser 5 / 5; desktop
   `node --test` 114 / 114; root `npm test` 83 / 83. Fixed on the way (all also failing on master, none caused by the
   timeline work): (1) `perf.runnable_prefix` probed the nice/ionice wrapper by running `sys.executable -c ""` — the
   export tests stand a slow script in for Python, so the probe blocked the first export of a process up to 10 s and its
