@@ -11,12 +11,12 @@ meaningful step; this checklist carries the status and commit hashes.
 
 | # | Phase | Status | Commits |
 |---|-------|--------|---------|
-| 0 | This plan | done | (this commit) |
-| 1 | Audit: full mic path traced + measured with a synthetic fake mic in headless Chromium; findings with repro | done | (this commit) |
-| 2 | Fixes + mic settings (lossless raw voice capture, auto channel detect, toggles, level coach, test mic, per-device memory) | todo | |
-| 3 | Export voice chain check (HPF, gentle denoise, de-ess, -16 LUFS / -1.5 dBTP, no double processing); room-tone test | todo | |
-| 4 | Tests (pytest + Playwright fake mic) + docs "Setting up your microphone" in STUDIO-FEATURES.md | todo | |
-| 5 | Related suites + batches of the full suite; PR + merge; local server on new master | todo | |
+| 0 | This plan | done | aebaa032 |
+| 1 | Audit: full mic path traced + measured with a synthetic fake mic in headless Chromium; findings with repro | done | b2e79343 |
+| 2 | Fixes + mic settings (lossless raw voice capture, auto channel detect, toggles, level coach, test mic, per-device memory) | done | 01d22f9a, 7b2a7132, 76466ff1, edfdbc2d, 569ada1a, 6e07bdb2 |
+| 3 | Export voice chain check (HPF, gentle denoise, de-ess, -16 LUFS / -1.5 dBTP, no double processing); room-tone test | done (Podcast voice ceiling stays -1 dBTP — see Decisions) | e74786e0 |
+| 4 | Tests (pytest + Playwright fake mic) + docs "Setting up your microphone" in STUDIO-FEATURES.md | done | 6e07bdb2, a34fb8f5, 8f850991, a32e99ff |
+| 5 | Related suites + batches of the full suite; PR + merge; local server on new master | in progress (suites running) | c1dc4e54 (boot dialog-restore race) |
 
 ## Findings (phase 1)
 
@@ -62,4 +62,30 @@ Problems found (browser path unless stated):
 
 ## Decisions
 
-_to be filled in_
+* **Lossless raw voice is the default** (browser path): an AudioWorklet writes `<take>.voice.wav` (24-bit, native rate,
+  all channels) beside the MediaRecorder take; at Stop it is aligned per segment, drift-checked, merged into the take as
+  FLAC 24-bit mono and verified. If alignment or the merge check cannot be proven, the take stays exactly as recorded
+  (reason in the sidecar `raw_voice.reason`). *Compressed* keeps the old Opus/AAC-only path.
+* **Browser processing off by default**, now three separate switches (EC / NS / AGC), remembered per mic.
+* **Mic channel Auto** detects a one-sided input (≥ 20 dB quieter side while speaking), remembers it per mic label, and
+  records that side mono; the export reads old one-sided stereo takes from the voiced side.
+* **Saved mic gone** → fall back by label, then System default; **unplugged mid-take** → stop cleanly; device list
+  refreshes on `devicechange`.
+* **True-peak ceiling: Podcast voice stays at -1 dBTP** (Normalize only is already capped at -1.5 dBTP, `NORM_TP`).
+  Aligning Podcast voice to -1.5 was considered (2027-01-02) and not done: the -1 default is in ~28 places (the
+  `voiceTruePeak` pref default and clamp, "Reset to best", Podcast-ready setup, export dialog, voice_enhance presets,
+  music/smart-mix limiters, STUDIO-FEATURES/docs and tests), and users' saved prefs carry -1; it is not a
+  straightforward edit. The user can set -1.5 in Preferences → Voice (range -3…-0.5). Revisit as its own change.
+* **Studio boot dialog restore** (found in phase 5): the "reopen the dialog that was open last time" step ran after
+  `studio.ready` and after an awaited fetch, so a dialog opened right after load (by the user, a shortcut or a test) got
+  reopened and its form reset. Now the dialog to restore is read before `ready`, and nothing is restored if a dialog is
+  already open (c1dc4e54). This made `test_voice_normalize::test_studio_normalize_preview_in_prefs_and_export` flaky
+  (~40 % on the branch, 0/5 on master — the branch's extra boot work widened the race).
+
+## Known limits
+
+* Fake-mic browser tests of the raw-voice merge (`test_mic_recording.py`: lossless voice, paused take, one-sided) need
+  a quiet machine: under heavy CPU contention Chromium's MediaRecorder take itself glitches, and the merge check then
+  (correctly) refuses — `merged: false`, reason e.g. "merge check failed … shift -10 ms" or "segment 2: no match". The
+  product behaviour is the safe fallback; the tests pass when the CPU is not saturated.
+* A fresh fake capture starts at 0 s of the fake file (room tone until 4 s), so the 5 s test in the browser test runs 6 s.
