@@ -1356,7 +1356,7 @@
       rec.raw = await window.KhRawVoice.start({ track: rec.micTrack, takeId: take.id, onError: (e) => { rec.rawError = e.message; } });
     }
     if (!nat && !rec.events.length) t0.at = performance.now(); // the take's clock starts with the file, after any set-up above
-    mr.start(1000);
+    mr.start(1000); rec.rolling = true;
     if (rec.raw) rec.raw.markStart();
     rec.mark(from ? { beat: from.beat, blank: !!from.blank } : state || { beat: 1, blank: false }); // the goto may not have echoed back yet
     vibeOnRecord("rolling", { from });
@@ -1369,6 +1369,7 @@
       else if (mr.state === "paused") { const d = performance.now() - t0.pausedAt; t0.paused += d; t0.pausedAt = 0; rec.pauses[rec.pauses.length - 1].dur = +(d / 1000).toFixed(3); mr.resume(); if (rec.raw) rec.raw.resume(); $("recBadge").classList.remove("paused"); $("bPause").textContent = "❚❚"; setStatus("Recording"); vibeOnRecord("resume"); }
       if (window.KhCamClose) window.KhCamClose.onTake(mr.state === "paused" ? "pause" : "resume"); // the strip's scroll pauses with the take
     };
+    if (rec.stopReq) stopRecording(); // Stop was pressed while it was setting up
   }
   // MediaRecorder-shaped wrapper around the desktop app's native recorder, so the take / flags / sidecar code is shared.
   function nativeRecorder(o) {
@@ -1424,7 +1425,12 @@
     };
     return a;
   }
-  function stopRecording() { if (rec && rec.mr.state !== "inactive") { setStatus("Saving…"); rec.mr.stop(); } }
+  function stopRecording() {
+    // Stop pressed while the take is still setting up (the raw voice worklet loads before the recorder rolls): stop it
+    // the moment it rolls, instead of dropping the key press and recording on
+    if (rec && rec.mr.state === "inactive" && !rec.rolling) { rec.stopReq = true; setStatus("Stopping…"); return; }
+    if (rec && rec.mr.state !== "inactive") { setStatus("Saving…"); rec.mr.stop(); }
+  }
 
   // ---------------------------------------------------------------- flags (retake from a flag)
   // session = { name, counter, segments: [{ name, duration, keep }], flags: [{ id, seg, t, beat, blank }] }
