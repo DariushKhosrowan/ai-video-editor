@@ -108,7 +108,7 @@ def sharpen_deband(c: np.ndarray, raw: np.ndarray, sharpen: float, deband: float
 
 # ---------------------------------------------------------------------------------------------------- 3. operator
 FACE_DEFAULT = [0.5, 0.38, 0.2, 0.36]     # cx, cy, w, h — camera fractions (a talking head, before anything is found)
-HEADROOM = 0.38                           # the face centre's height in the window: eyes on the upper third line
+HEADROOM = 0.42                           # the face centre's height in the window: eyes on the upper third line
 FOLLOW_OMEGA = 2.5                        # the spring (rad/s): critically damped, ~1.5 s to settle, no overshoot
 FOLLOW_DEADZONE = 0.03                    # of the window: the face moves this far before the camera follows
 

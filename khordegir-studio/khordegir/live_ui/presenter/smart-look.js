@@ -162,7 +162,7 @@
   }
 
   // Pro camera 3 — the virtual operator (pro_camera.py face_box / FaceFollow / zoom_budget, same maths)
-  const FACE_DEFAULT = [0.5, 0.38, 0.2, 0.36], HEADROOM = 0.38, FOLLOW_OMEGA = 2.5, FOLLOW_DEADZONE = 0.03;
+  const FACE_DEFAULT = [0.5, 0.38, 0.2, 0.36], HEADROOM = 0.42, FOLLOW_OMEGA = 2.5, FOLLOW_DEADZONE = 0.03;
   function faceBox(d, w, h) {
     const xs = [], ys = [];
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
