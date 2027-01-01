@@ -1,0 +1,424 @@
+size:
+- 1920
+- 1080
+quality: 90
+build: none
+lint: false
+images:
+- file: b001-mug.jpg
+  beat: 1
+  subject: mug
+  commons: File:Lee Harvey Oswald colour mug shot.jpg
+  crop: blur
+- file: b002-arrestcard.jpg
+  beat: 2
+  subject: arrestcard
+  commons: File:Lee Harvey Oswald arrest card 1963.jpg
+- file: b003-dailynews.jpg
+  beat: 3
+  subject: dailynews
+  commons: File:Daily News 1963 11 25 front page.jpg
+  crop: blur
+- file: b005-hscareport.jpg
+  beat: 5
+  subject: hscareport
+  commons: File:Final Report of the House Select Committee on Assassinations, 1979 (title page).jpg
+  crop: blur
+- file: b006-warrenreport.jpg
+  beat: 6
+  subject: warrenreport
+  commons: File:Warren commission cover.jpg
+  crop: blur
+- file: b006-hscapage.jpg
+  beat: 6
+  subject: hscapage
+  commons: File:HSCA Report, page 8 (zoomed in).jpg
+  crop: blur
+- file: b008-sixthwindow.jpg
+  beat: 8
+  subject: sixthwindow
+  commons: File:The sixth-floor corner window of the Texas School Book Depository in Dallas, Texas.jpg
+- file: b009-airedacted.jpg
+  beat: 9
+  subject: ai_redacted
+  ai: Cinematic still, 16:9. Stacks of old typewritten government documents with thick black redaction bars, lit by a desk lamp, the words blurred and unreadable,
+    no people, no seals. Symbolic.
+- file: b010-aicourtroom.jpg
+  beat: 10
+  subject: ai_courtroom
+  ai: Cinematic still, 16:9. An empty wood-panelled courtroom in shadow, a single spotlight on an evidence table holding manila case folders and an old
+    reel-to-reel tape. No people, no faces, no text, no weapons. Symbolic.
+- file: b011-dealey2014.jpg
+  beat: 11
+  subject: dealey2014
+  commons: File:View, in 2014, of Dealey Plaza and the Texas School Book Depository in Dallas, Texas.jpg
+- file: b012-aerial.jpg
+  beat: 12
+  subject: aerial
+  commons: File:Aerial view of Dealey Plaza, CE876.jpg
+  crop: blur
+- file: b013-jfk.jpg
+  beat: 13
+  subject: jfk
+  commons: File:John F. Kennedy, White House color photo portrait.jpg
+  crop: blur
+- file: b014-motorcade.jpg
+  beat: 14
+  subject: motorcade
+  commons: File:John F. Kennedy motorcade, Dallas.jpg
+- file: b015-tsbd1963.jpg
+  beat: 15
+  subject: tsbd1963
+  commons: File:Texas School Book Depository 22 or 23 November 1963.jpg
+  crop: blur
+- file: b016-tsbdhouston.jpg
+  beat: 16
+  subject: tsbdhouston
+  commons: File:Texas School Book Depository from Houston Street, CE360.jpg
+- file: b017-croft.jpg
+  beat: 17
+  subject: croft
+  commons: File:Robert Croft photo showing JFK's car on Elm Street.jpg
+- file: b018-frontpage.jpg
+  beat: 18
+  subject: frontpage
+  commons: File:Front page of Springfield Daily News, Nov 22 1963.jpg
+  crop: blur
+- file: b019-brennan.jpg
+  beat: 19
+  subject: brennan
+  commons: File:HowardBrennan.jpg
+  crop: blur
+- file: b020-shells.jpg
+  beat: 20
+  subject: shells
+  commons: File:Cartridges found on TSBD 6th floor, CE716.jpg
+  crop: blur
+- file: b021-riflefound.jpg
+  beat: 21
+  subject: riflefound
+  commons: File:Position of the C2766 rifle when found on the 6th floor of the Texas School Book Depository Building in Dallas, Texas, CE514.jpg
+  crop: blur
+- file: b022-bus.jpg
+  beat: 22
+  subject: bus
+  commons: File:Oswald onboard bus no. 1213.jpg
+  crop: blur
+- file: b023-tippitsim.jpg
+  beat: 23
+  subject: tippitsim
+  commons: File:Simulated Positions of Lee Harvey Oswald and JD Tippit on November-22-1963.png
+  crop: blur
+- file: b024-tippitx.jpg
+  beat: 24
+  subject: tippitx
+  commons: File:X Marks Spot Where Oswald Killed Officer J.D. Tippit - Oak Cliff Neighborhood - Dallas - Texas - USA (19474820384).jpg
+  crop: blur
+- file: b025-theater1963.jpg
+  beat: 25
+  subject: theater1963
+  commons: File:Texas Theater 1963.jpg
+  crop: blur
+- file: b026-theater.jpg
+  beat: 26
+  subject: theater
+  commons: File:Texas Theatre Dallas 2.jpg
+- file: b027-mugbw.jpg
+  beat: 27
+  subject: mugbw
+  commons: File:LHO Dallas Mugshot.jpg
+  crop: blur
+- file: b028-ruby.jpg
+  beat: 28
+  subject: ruby
+  commons: File:Jack Ruby 1963 Mugshot.jpg
+  crop: blur
+- file: b029-dealeyafter.jpg
+  beat: 29
+  subject: dealeyafter
+  commons: File:Dealey Plaza on November 22, 1963 after the assassination of US president John F. Kennedy.jpg
+- file: b030-warrenlbj.jpg
+  beat: 30
+  subject: warrenlbj
+  commons: File:Warren Commission presenting report on assassination of John F. Kennedy to Lyndon Johnson.jpg
+- file: b031-earlwarren.jpg
+  beat: 31
+  subject: earlwarren
+  commons: File:Earl Warren.jpg
+  crop: blur
+- file: b033-warrenmembers.jpg
+  beat: 33
+  subject: warrenmembers
+  commons: File:Members of the Warren Commission gathered around a table.jpg
+- file: b034-rifle.jpg
+  beat: 34
+  subject: rifle
+  commons: File:Carcano Rifle of Lee Harvey Oswald.jpg
+- file: b035-kleinsad.jpg
+  beat: 35
+  subject: kleinsad
+  commons: File:KleinsAd1963.jpg
+  crop: blur
+- file: b036-hidell.jpg
+  beat: 36
+  subject: hidell
+  commons: File:Fake service card with the name Alex J. Hidell, CE795.jpg
+  crop: blur
+- file: b037-backyard.jpg
+  beat: 37
+  subject: backyard
+  commons: File:Lee Harvey Oswald with rifle, taken in Oswald's back yard, Neely Street, Dallas Texas, March 1963, CE133A.jpg
+  crop: blur
+- file: b038-rifle2.jpg
+  beat: 38
+  subject: rifle2
+  commons: File:Mannlicher-Carcano rifle owned by Lee Harvey Oswald.jpg
+- file: b039-walker.jpg
+  beat: 39
+  subject: walker
+  commons: File:WC Vol18 CE1006 Window Gen Walker.jpg
+  crop: blur
+- file: b040-aipackage.jpg
+  beat: 40
+  subject: ai_package
+  ai: Cinematic still, 16:9. A long brown-paper package lying on the back seat of a 1950s American car, early morning light through the window, no people,
+    no text. Symbolic reconstruction.
+- file: b041-sixthview.jpg
+  beat: 41
+  subject: sixthview
+  commons: File:View Sixth Floor.jpg
+  crop: blur
+- file: b042-cartridge.jpg
+  beat: 42
+  subject: cartridge
+  commons: File:6.5 millimeter Mannlicher-Carcano cartridge from rifle - NARA - 305136, CE141.jpg
+  crop: blur
+- file: b043-fragment.jpg
+  beat: 43
+  subject: fragment
+  commons: File:Fragment of the Nose of a Bullet Found in the Front of the Presidential Limousine, CE567.png
+  crop: blur
+- file: b044-hscaroom.jpg
+  beat: 44
+  subject: hscaroom
+  commons: File:House Select Committee on Assassinations.jpg
+  crop: blur
+- file: b045-sniperelm.jpg
+  beat: 45
+  subject: sniperelm
+  commons: File:View from Sniper's nest to Elm Street, CE724.jpg
+  crop: blur
+- file: b046-dealeymap.jpg
+  beat: 46
+  subject: dealeymap
+  commons: File:Dealey-plaza-annotated.png
+  crop: blur
+- file: b047-dealeyabove.jpg
+  beat: 47
+  subject: dealeyabove
+  commons: File:DealeyPlazaAbove.jpg
+- file: b048-ce399.jpg
+  beat: 48
+  subject: ce399
+  commons: File:Bullet found on stretcher at Parkland Memorial Hospital, CE399-1.jpg
+  crop: blur
+- file: b049-sbt.jpg
+  beat: 49
+  subject: sbt
+  commons: File:WC Vol18 CE903 SBT alignement.jpg
+  crop: blur
+- file: b050-magic.jpg
+  beat: 50
+  subject: magic
+  commons: File:Magicbullettheory.jpg
+  crop: blur
+- file: b052-fbireenact.jpg
+  beat: 52
+  subject: fbireenact
+  commons: File:FBI-1964-reenactment.jpg
+- file: b053-revolver.jpg
+  beat: 53
+  subject: revolver
+  commons: File:OswaldRevolverNARA.jpg
+  crop: blur
+- file: b055-knoll.jpg
+  beat: 55
+  subject: knoll
+  commons: File:Dallas 2011 - Grassy Knoll clearly labeled.jpg
+  crop: blur
+- file: b056-fence.jpg
+  beat: 56
+  subject: fence
+  commons: File:Dealey Plaza Infrogmation Grassy Knoll Picket Fence.jpg
+- file: b058-lbjoath.jpg
+  beat: 58
+  subject: lbjoath
+  commons: File:Lyndon B. Johnson taking the oath of office, November 1963.jpg
+- file: b060-behindfence.jpg
+  beat: 60
+  subject: behindfence
+  commons: File:Dealey Plaza View from Behind Grassy Knoll Picket Fence.jpg
+- file: b061-fd302.jpg
+  beat: 61
+  subject: fd302
+  commons: File:FD-302 Warren Commission.png
+  crop: blur
+- file: b063-minsk.jpg
+  beat: 63
+  subject: minsk
+  commons: File:Apartment Block at 4 Kommunisticheskaya Street - Where Lee Harvey Oswald Lived in 1960-62 - Minsk - Belarus (27270487050).jpg
+  crop: blur
+- file: b064-marina.jpg
+  beat: 64
+  subject: marina
+  commons: File:Lee Harvey Oswald and Marina leaving Russia, CE2629.jpg
+  crop: blur
+- file: b065-leaflets.jpg
+  beat: 65
+  subject: leaflets
+  commons: File:Lee Harvey Oswald deelt pro-Cuba-pamfletten uit in New-Orleans TV, Bestanddeelnr 920-1059.jpg
+  crop: blur
+- file: b066-leaflet2.jpg
+  beat: 66
+  subject: leaflet2
+  commons: File:Pizzo Exh B-Oswald leaflets FPFC-WH Vol21 139.jpg
+  crop: blur
+- file: b067-cia.jpg
+  beat: 67
+  subject: cia
+  commons: File:CIA New HQ Entrance.jpg
+  crop: blur
+- file: b068-aiembassy.jpg
+  beat: 68
+  subject: ai_embassy
+  ai: Cinematic still, 16:9. A closed iron gate of a 1960s diplomatic compound on a quiet city street at dusk, street lamp glowing, no people, no flags,
+    no signs, no text. Symbolic.
+- file: b069-aisurveillance.jpg
+  beat: 69
+  subject: ai_surveillance
+  ai: Cinematic still, 16:9. A 1960s reel-to-reel tape recorder with headphones and a telephoto camera on a tripod by a window with half-closed blinds,
+    dim room, no people, no text. Symbolic of surveillance.
+- file: b070-aitornnote.jpg
+  beat: 70
+  subject: ai_tornnote
+  ai: Cinematic still, 16:9. Pieces of a torn handwritten note scattered on a 1960s office desk beside an ashtray, the handwriting blurred and unreadable,
+    no people. Symbolic.
+- file: b072-wade.jpg
+  beat: 72
+  subject: wade
+  commons: File:Henry Wade 1963 press conference NYWTS.jpg
+- file: b073-tramps.jpg
+  beat: 73
+  subject: tramps
+  commons: File:The Three Tramps.jpg
+  crop: blur
+- file: b074-memorial.jpg
+  beat: 74
+  subject: memorial
+  commons: File:Dallas July 2015 03 (Kennedy memorial).jpg
+- file: b077-airadio.jpg
+  beat: 77
+  subject: ai_radio
+  ai: Cinematic still, 16:9. Close-up of a 1960s police motorcycle radio handset hanging from its clip, chrome and black, shallow depth of field, street
+    blurred behind, no people, no text. Symbolic.
+- file: b078-aidictabelt.jpg
+  beat: 78
+  subject: ai_dictabelt
+  ai: Cinematic still, 16:9. A thin blue vinyl dictation belt and a 1960s Dictaphone machine on a metal desk in a police radio room, cold light, no people,
+    no legible text. Symbolic reconstruction.
+- file: b079-waveform.jpg
+  beat: 79
+  subject: waveform
+  commons: File:Waveform of sounds in the DPD recording.HSCA.jpg
+  crop: blur
+- file: b082-sniperhouston.jpg
+  beat: 82
+  subject: sniperhouston
+  commons: File:View from Sniper nest to Houston Street, CE722.jpg
+  crop: blur
+- file: b083-waveform3.jpg
+  beat: 83
+  subject: waveform3
+  commons: File:Adobe Audition waveform of sound impulses on the police dictabelt analyzed.jpg
+- file: b084-waveform2.jpg
+  beat: 84
+  subject: waveform2
+  commons: File:Waveform of sound impulses on the police dictabelt analyzed.png
+- file: b085-aivinyl.jpg
+  beat: 85
+  subject: ai_vinyl
+  ai: Cinematic still, 16:9. A thin flexible plastic sound sheet spinning on a 1970s turntable in a dim bedroom, headphones beside it, no people, no legible
+    text. Symbolic.
+- file: b088-aiscope.jpg
+  beat: 88
+  subject: ai_scope
+  ai: Cinematic still, 16:9. A vintage green oscilloscope screen showing sharp audio spikes in a dark acoustics laboratory, no people, no text. Symbolic.
+- file: b093-nara.jpg
+  beat: 93
+  subject: nara
+  commons: File:NARA Backstage Pass (2011-08) - 19.jpg
+- file: b095-archives.jpg
+  beat: 95
+  subject: archives
+  commons: File:ArchivesCollegeParkAir.jpg
+  crop: blur
+- file: b097-aicuba.jpg
+  beat: 97
+  subject: ai_cuba
+  ai: Cinematic still, 16:9. A cigar box, a folded vintage map of the Caribbean and a closed manila folder on a dark wooden desk under a green banker lamp,
+    no people, no text. Symbolic.
+- file: b099-oswaldportrait.jpg
+  beat: 99
+  subject: oswaldportrait
+  commons: File:Lee Harvey Oswald.jpg
+  crop: blur
+- file: b100-archivesnight.jpg
+  beat: 100
+  subject: archivesnight
+  commons: File:Nighttime Panorama Archives II - DPLA - 1ba6cc19327b7cc2de8143d5ed8ae9a9.JPG
+  crop: blur
+- file: b103-umbrella.jpg
+  beat: 103
+  subject: umbrella
+  commons: File:Umbrella Man.jpg
+  crop: blur
+- file: b103-riflecopy.jpg
+  beat: 103
+  subject: riflecopy
+  commons: File:Exhibit showing a duplicate copy of the Carcano rifle, used by Lee Harvey Oswald.jpg
+- file: b107-clip.jpg
+  beat: 107
+  subject: clip
+  commons: File:Brass clip from Lee Harvey Oswald's Mannlicher-Carcano rifle.jpg
+  crop: blur
+- file: b108-tsbdloc.jpg
+  beat: 108
+  subject: tsbdloc
+  commons: File:Texas School Book Depository in Dallas, Texas.jpg
+  crop: blur
+- file: b110-jfkwarren.jpg
+  beat: 110
+  subject: jfkwarren
+  commons: File:President & First Lady Kennedy with Chief Justice Earl Warren & Mrs. Warren.jpg
+  crop: blur
+- file: b112-grave.jpg
+  beat: 112
+  subject: grave
+  commons: File:Grave of Lee Harvey Oswald (2782919748).jpg
+  crop: blur
+- file: b115-endcardshroud.jpg
+  beat: 115
+  subject: endcard_shroud
+  local: /workspace/work/kh-oswald/khordegir-studio/videos/shroud-of-turin-en/thumbnail.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/shroud-of-turin-en/thumbnail.jpg
+- file: b115-endcardalex.jpg
+  beat: 115
+  subject: endcard_alex
+  local: /workspace/work/kh-oswald/khordegir-studio/videos/alexander-two-memories-en/thumbnail.jpg
+  licence:
+    name: Asho History's own thumbnail
+    author: Asho History
+    source: videos/alexander-two-memories-en/thumbnail.jpg

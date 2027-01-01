@@ -1,0 +1,1796 @@
+# Asho History · Did Oswald Really Act Alone? The JFK Evidence on Trial — SOURCE OF TRUTH (edit this file). Style kit: viral-v2 · theme mazda-media (asho-history).
+# Debate format (PRINCIPLES.md #26, #36, #37). 115 beats. Host on camera: beats with template host_cam (cam/*.webm are PLACEHOLDERS — replace with Dariush's own takes, see HANDOFF.md).
+# Real public-domain / CC pictures first (img/LICENSES.md); AI only for symbolic scenes (no real person's likeness).
+# say = teleprompter text. Check: python3 -m khordegir lint .   Review: python3 -m khordegir stills .
+title: Did Oswald Really Act Alone? The JFK Evidence on Trial
+style: viral-v2
+theme: mazda-media
+presenter: hidden
+episode_format: debate
+authenticity:
+  opening: source-quote
+  angle: Separate two questions everyone mixes up — who fired, and what the government hid — and show the physical evidence answers the first while the
+    declassified files only prove the second.
+debate:
+  claim: Lee Harvey Oswald assassinated President Kennedy alone.
+  sides:
+  - 'Lone-gunman view (Warren Commission 1964; HSCA ballistics, photo and pathology panels; NAS 1982; DOJ 1988): the rifle bought as ''A. Hidell'', three
+    cases at the window, bullets matched to his rifle to the exclusion of all others, wounds from behind and above, Tippit''s murder'
+  - 'Conspiracy view (HSCA 1979 ''probably a conspiracy''; Commission doubters Russell, Cooper, Boggs; critics of the single-bullet theory): the Dictabelt
+    acoustics (95%), witnesses at the grassy knoll, Oswald''s Soviet/Cuban contacts, Ruby''s silencing of him, and proven CIA/FBI concealment (Robarge 2014;
+    House task force 2026)'
+  verdict: Oswald fired the shots and almost certainly acted alone; the only scientific evidence of a second gunman collapsed. The agencies' concealment
+    is proven and explains the doubt, but it proves secrecy, not a second shooter. Verdict on the historical question only.
+  closing_question: Did Oswald act alone, or was there a conspiracy? Pick a side in the comments.
+  shorts:
+  - 'beats 1–4: ''I''m just a patsy'': the line that started 60 years of doubt'
+  - 'beats 77–81: The police tape that ''proved'' a second JFK gunman'
+  - 'beats 85–88: How one voice destroyed the JFK second-gunman tape'
+  - 'beats 96–98: The CIA''s ''benign cover-up'' of the JFK case, explained'
+  - 'beats 106–109: Did Oswald act alone? My verdict in 30 seconds'
+stance:
+  iran_related: false
+chapters:
+- title: THE PATSY
+  short: The hook
+  image: b001-mug.jpg
+- title: PART 1 · DALLAS, 12:30
+  short: 22 November 1963
+  image: b012-aerial.jpg
+- title: PART 2 · THE CASE FOR ONE GUNMAN
+  short: The Warren Commission
+  image: b030-warrenlbj.jpg
+- title: PART 3 · THE CASE FOR A CONSPIRACY
+  short: The doubters' evidence
+  image: b055-knoll.jpg
+- title: PART 4 · THE SOUND AND THE FILES
+  short: 1980–2026
+  image: b084-waveform2.jpg
+- title: PART 5 · THE VERDICT
+  short: What the evidence says
+  image: b010-aicourtroom.jpg
+youtube:
+  title: Did Oswald Really Act Alone? The JFK Evidence on Trial
+  alternate_titles:
+  - 'JFK: One Gunman or a Conspiracy? Both Sides on Trial'
+  - The Tape That Said a Second Gunman Shot at JFK
+  - 'The JFK Files: Did Oswald Act Alone?'
+  thumbnail:
+    file: thumbnail.jpg
+    text: ONE GUNMAN?
+    concept: 'Dariush''s own real photo on the right, looking up and left, sceptical; left: the real sixth-floor corner window of the Texas School Book
+      Depository (Library of Congress, PD) with a thin gold ring on the window; big white text ONE GUNMAN? Title asks ''acted alone''; thumbnail asks how
+      many — complementary, no repeated words.'
+    composition: window-ring-host-right
+    face: host-photo
+  description: 'Did Lee Harvey Oswald really act alone? In 1964 the Warren Commission said yes. In 1979 a House committee said Kennedy was "probably assassinated
+    as a result of a conspiracy" — because of one police recording. And in November 2026 a House task force said the CIA''s interest in Oswald was "high-level
+    and ongoing". I put both sides on trial and give my verdict at the end.
+
+
+    In this episode: what happened in Dealey Plaza on 22 November 1963; the case for one gunman — the rifle bought as "A. Hidell", the backyard photo, the
+    bullets, the wounds and the witnesses; the case for a conspiracy — doubters on the Commission, the grassy knoll, Oswald''s Cold War life, Mexico City
+    and Jack Ruby; the Dictabelt recording and how it fell apart; and the secrets the CIA kept, from the "benign cover-up" to the 2025 files.
+
+
+    The verdict is my judgment, clearly marked; every fact is sourced. This is about a historical question, not about anyone''s politics today.
+
+
+    Chapters
+
+    0:00 ''I''m just a patsy''
+
+    0:46 Dallas, 12:30
+
+    2:42 The case for one gunman
+
+    5:45 The case for a conspiracy
+
+    9:01 The sound and the files
+
+    12:01 The verdict
+
+
+    Sources
+
+    https://www.archives.gov/research/jfk/warren-commission-report (Report of the President''s Commission (Warren Report), 1964)
+
+    https://www.archives.gov/research/jfk/select-committee-report (House Select Committee on Assassinations, Final Report, 1979)
+
+    https://en.wikipedia.org/wiki/Dictabelt_evidence_relating_to_the_assassination_of_John_F._Kennedy (Dictabelt recording: BBN, Weiss & Aschkenasy, Barber,
+    NAS 1982, FBI 1980, Thomas 2001, Linsker et al. 2005)
+
+    https://en.wikipedia.org/wiki/United_States_House_Select_Committee_on_Assassinations (HSCA conclusions, ballistics, pathology and photo panels, Joannides)
+
+    https://en.wikipedia.org/wiki/Warren_Commission (Warren Commission conclusions, internal disagreement, weak points, ''benign cover-up'')
+
+    https://en.wikipedia.org/wiki/Lee_Harvey_Oswald (Oswald biography, rifle purchase, Walker, New Orleans, Mexico City, Tippit, arrest)
+
+    https://en.wikipedia.org/wiki/Single-bullet_theory (Single-bullet theory, CE 399, FBI test firing)
+
+    https://en.wikipedia.org/wiki/President_John_F._Kennedy_Assassination_Records_Collection_Act_of_1992 (JFK Records Act, 2017–2025 releases)
+
+    https://nsarchive2.gwu.edu/NSAEBB/NSAEBB493/docs/intell_ebb_026.PDF (Robarge, CIA Studies in Intelligence — McCone and the ''benign cover-up'')
+
+    https://oversight.house.gov/release/task-force-on-the-declassification-of-federal-secrets-releases-report-on-status-of-jfk-assassination-files/ (House
+    Oversight task force report, 30 Nov 2026)
+
+    https://www.cbsnews.com/news/jfk-files-report-house-task-force-congress-cia/ (CBS News, 30 Nov 2026 — task force findings)
+
+    https://www.newsweek.com/jfk-assassination-report-full-pdf-cia-lee-harvey-oswald-12780016 (Newsweek, 30 Nov 2026 — what the report does not establish)
+
+    https://news.gallup.com/poll/514310/decades-later-americans-doubt-lone-gunman-killed-jfk.aspx (Gallup, Nov 2023 — 65% believe others were involved)
+
+    Full claim-by-claim list: FACT-AUDIT.md in the project folder.
+
+
+    Pictures: public-domain U.S. government records (Warren Commission and HSCA exhibits, National Archives), Library of Congress photographs and Creative
+    Commons images from Wikimedia Commons (credits in the video''s licence file). A few symbolic scenes (a courtroom, a radio handset, a tape machine, redacted
+    files) are AI illustrations, not historical evidence. No graphic images are shown.
+
+
+    (Chapter times are estimated at 150 words per minute; adjust after the voice-over is cut.)
+
+
+    Lone gunman or conspiracy? Tell me in the comments.
+
+
+    #jfk #history #asho'
+  chapters:
+  - 0:00 'I'm just a patsy'
+  - 0:46 Dallas, 12:30
+  - 2:42 The case for one gunman
+  - 5:45 The case for a conspiracy
+  - 9:01 The sound and the files
+  - 12:01 The verdict
+  tags:
+  - jfk assassination
+  - lee harvey oswald
+  - did oswald act alone
+  - jfk files
+  - jfk conspiracy
+  - warren commission
+  - grassy knoll
+  - magic bullet
+  - single bullet theory
+  - hsca
+  - dictabelt
+  - jack ruby
+  - history debate
+  - history explained
+  - asho history
+  category: 27
+  made_for_kids: false
+  playlist: history-on-trial
+  playlist_position: 2
+  publish_at: '2027-01-04T20:00:00Z'
+  synthetic_media: false
+  pinned_comment: Did Oswald act alone, or was there a conspiracy? Pick a side in the comments.
+  shorts:
+  - beats:
+    - 1
+    - 4
+    seconds: 20
+    hook_caption: HIS LAST WORDS TO REPORTERS
+    title: '''I''m just a patsy'': the line that started 60 years of doubt'
+  - beats:
+    - 77
+    - 81
+    seconds: 35
+    hook_caption: THE TAPE THAT FOUND A 2ND GUNMAN
+    title: The police tape that 'proved' a second JFK gunman
+  - beats:
+    - 85
+    - 88
+    seconds: 35
+    hook_caption: THEN SOMEONE HEARD A VOICE
+    title: How one voice destroyed the JFK second-gunman tape
+  - beats:
+    - 96
+    - 98
+    seconds: 30
+    hook_caption: THE CIA ADMITTED A 'COVER-UP'
+    title: The CIA's 'benign cover-up' of the JFK case, explained
+  - beats:
+    - 106
+    - 109
+    seconds: 35
+    hook_caption: MY VERDICT ON OSWALD
+    title: Did Oswald act alone? My verdict in 30 seconds
+slides:
+- template: viral_podcast
+  act: 1
+  say: '"I''m just a patsy."'
+  photo: b001-mug.jpg
+  motion: zoom-in
+  text: '"I''m just a *patsy*"'
+  retention: hook-consequence
+  writer_note: 'DELIVERY: quiet and flat, as a quote. Let it hang for a beat.'
+  source: 'Oswald to reporters in a Dallas police hallway, 22 Nov 1963 (Wikipedia: Lee Harvey Oswald, Police interrogation)'
+  chapter_title: THE PATSY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: Lee Harvey Oswald shouted that to reporters in a Dallas police hallway.
+  clip: cam/hook.webm
+  mode: pip
+  name_tag: Dariush
+  photo: b002-arrestcard.jpg
+  writer_note: ON CAMERA (corner) over Oswald's real 1963 arrest card. Lean in, low voice.
+  chapter_title: THE PATSY
+- template: viral_podcast
+  act: 1
+  say: Two days later, he was shot dead on live television. He never stood trial.
+  photo: b003-dailynews.jpg
+  motion: zoom-out
+  text: He never stood *trial*
+  writer_note: 'DELIVERY: hit *never*.'
+  source: Killed by Jack Ruby, 24 Nov 1963, Dallas police basement (Warren Commission)
+  chapter_title: THE PATSY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: And today, two out of three Americans believe he didn't act alone.
+  clip: cam/hook.webm
+  mode: fullframe
+  name_tag: Dariush
+  start: 4
+  writer_note: 'ON CAMERA, eye contact, steady. Emphasis: *two out of three*.'
+  source: 'Gallup, Oct 2023: 65% think others were involved, 29% one man'
+  chapter_title: THE PATSY
+- template: viral_podcast
+  act: 1
+  say: '[pause] Even the government''s own investigators reached opposite verdicts.'
+  photo: b005-hscareport.jpg
+  motion: drift-up
+  text: Opposite *verdicts*
+  writer_note: 'DELIVERY: full pause first, then *opposite*.'
+  source: Warren Commission 1964 vs House Select Committee on Assassinations 1979
+  chapter_title: THE PATSY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: split_crack
+  act: 1
+  say: '1964: one gunman. 1979: probably a conspiracy.'
+  a_image: b006-warrenreport.jpg
+  b_image: b006-hscapage.jpg
+  a_label: ONE GUNMAN
+  b_label: A CONSPIRACY?
+  a_sub: Warren Commission, 1964
+  b_sub: House committee, 1979
+  crack_at: probably
+  retention: open-loop
+  source: 'Warren Report (Sept 1964); HSCA Final Report (1979): ''probably assassinated as a result of a conspiracy'''
+  chapter_title: THE PATSY
+- template: host_cam
+  layout: SLIDE
+  act: 1
+  say: I'm Dariush, and this is Asho History.
+  clip: cam/hook.webm
+  mode: fullframe
+  name_tag: Dariush
+  start: 8
+  chapter_title: THE PATSY
+- template: viral_podcast
+  act: 1
+  say: One side has the rifle, the bullets and the window.
+  photo: b008-sixthwindow.jpg
+  motion: zoom-in
+  text: Rifle. Bullets. *Window*.
+  source: Warren Commission conclusions
+  chapter_title: THE PATSY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 1
+  say: The other has a police recording, a silenced suspect, and a spy agency that hid what it knew.
+  photo: b009-airedacted.jpg
+  motion: pan-left
+  text: A tape. A silenced suspect. A *spy agency*.
+  source: HSCA acoustics 1978–79; CIA 'benign cover-up' (Robarge, declassified 2014)
+  chapter_title: THE PATSY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: question_hook
+  act: 1
+  say: Lone gunman or conspiracy? Stay for my verdict, and the sound that almost rewrote history.
+  question: One gunman, or *more*?
+  cta: Verdict at the end
+  guess_seconds: 0
+  image: b010-aicourtroom.jpg
+  retention: payoff-promise
+  chapter_title: THE PATSY
+- template: chapter_map
+  act: 1
+  say: Five parts. Both sides. One verdict.
+  mode: overview
+  title: Lee Harvey Oswald *on trial*
+  reveal_words:
+  - Five
+  - Both
+  - verdict
+  chapters:
+  - title: Dallas, 12:30
+  - title: The case for one gunman
+  - title: The case for a conspiracy
+  - title: The sound and the files
+  - title: The verdict
+  image: b011-dealey2014.jpg
+  chapter_title: THE PATSY
+- template: chapter_title
+  act: 2
+  say: Part one. What actually happened in Dealey Plaza?
+  number: 1
+  total: 5
+  title: Dallas, *12:30*
+  subtitle: 22 November 1963
+  image: b012-aerial.jpg
+  retention: re-hook
+  chapter_title: PART 1 · DALLAS, 12:30
+- template: viral_podcast
+  act: 2
+  say: Friday, November 22, 1963. President John F. Kennedy is in Texas, a year before the next election.
+  photo: b013-jfk.jpg
+  motion: zoom-in
+  text: President *Kennedy*
+  source: 'Wikipedia: Assassination of John F. Kennedy'
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 2
+  say: His open-top car rolls through downtown Dallas, past cheering crowds.
+  photo: b014-motorcade.jpg
+  motion: pan-right
+  text: An *open-top* car
+  source: Motorcade photo, Dallas, 22 Nov 1963 (PD)
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: map_pin
+  act: 2
+  say: At about half past twelve, the motorcade turns into Dealey Plaza, right under a seven-storey schoolbook warehouse.
+  place: Dealey Plaza
+  region: Dallas, Texas
+  fact: Shots fired, *12:30 p.m.*
+  lat: 32.7788
+  lon: -96.8084
+  zoom: 2.2
+  pin_at: Dealey
+  image: b015-tsbd1963.jpg
+  source: 'Warren Commission; Wikipedia: Texas School Book Depository'
+  chapter_title: PART 1 · DALLAS, 12:30
+- template: viral_podcast
+  act: 2
+  say: The Texas School Book Depository. One of its newest workers was a 24-year-old named Lee Harvey Oswald.
+  photo: b016-tsbdhouston.jpg
+  motion: zoom-out
+  text: A *24-year-old* worker
+  source: Oswald born 18 Oct 1939; hired at the TSBD Oct 1963 (Wikipedia)
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 2
+  say: Shots ring out. Kennedy is hit in the neck, then fatally in the head. Texas Governor John Connally is badly wounded.
+  photo: b017-croft.jpg
+  motion: pan-left
+  text: Shots in *Dealey Plaza*
+  source: Warren Commission conclusions (wounds)
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 2
+  say: At one o'clock, the president is pronounced dead at Parkland Hospital.
+  source: 'Wikipedia: Assassination of John F. Kennedy'
+  chapter_title: PART 1 · DALLAS, 12:30
+  image: b018-frontpage.jpg
+  title: '*1:00 p.m.*'
+  move: pan
+- template: viral_podcast
+  act: 2
+  say: Across the street, a bystander named Howard Brennan tells police he saw a man with a rifle in a sixth-floor corner window.
+  photo: b019-brennan.jpg
+  motion: zoom-in
+  text: Howard Brennan, *eyewitness*
+  source: 'Brennan; police descriptions broadcast 12:45–12:55 (Wikipedia: Oswald)'
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: bystander
+    text: BYSTANDER.
+- template: viral_podcast
+  act: 2
+  say: By that window, police find a nest of boxes, and three empty cartridge cases on the floor.
+  photo: b020-shells.jpg
+  motion: zoom-in
+  text: Three empty *cases*
+  source: Warren Commission, CE 716
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: parallax_photo
+  act: 2
+  say: Hidden near the stairs, they find a bolt-action rifle with a telescopic sight.
+  source: Warren Commission, CE 514
+  chapter_title: PART 1 · DALLAS, 12:30
+  image: b021-riflefound.jpg
+  title: A rifle by the *stairs*
+  move: push
+- template: viral_podcast
+  act: 2
+  say: Oswald has already left the building. He goes by bus, then by taxi, to his rooming house.
+  photo: b022-bus.jpg
+  motion: pan-left
+  text: Gone by *bus* and taxi
+  source: Warren Commission (Oswald's movements)
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 2
+  say: At about quarter past one, in a quiet suburb, police officer J. D. Tippit stops a man on the pavement, and is shot and killed.
+  photo: b023-tippitsim.jpg
+  motion: drift-up
+  text: Officer *Tippit*, 1:15 p.m.
+  source: 'Warren Commission; Wikipedia: Oswald (Tippit murder)'
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: pavement
+    text: PAVEMENT.
+- template: parallax_photo
+  act: 2
+  say: Nine witnesses later identify the gunman as Oswald.
+  source: 'Wikipedia: Oswald (''nine positively identified him'')'
+  chapter_title: PART 1 · DALLAS, 12:30
+  image: b024-tippitx.jpg
+  title: '*Nine* witnesses'
+  move: pull
+- template: viral_podcast
+  act: 2
+  say: Minutes later he slips into a cinema without paying. When police close in, he pulls a pistol.
+  photo: b025-theater1963.jpg
+  motion: zoom-out
+  text: The Texas *Theatre*
+  source: 'Brewer; Officer McDonald testimony (Wikipedia: Arrest at the Texas Theatre)'
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: kinetic_words
+  act: 2
+  say: Less than an hour and a half after the shooting, Oswald is in handcuffs.
+  image: b026-theater.jpg
+  text: In handcuffs by *1:50*
+  retention: re-hook
+  source: Arrest c. 1:50 p.m. (Wikipedia)
+  chapter_title: PART 1 · DALLAS, 12:30
+- template: viral_podcast
+  act: 2
+  say: He's charged with killing the president. He denies everything.
+  photo: b027-mugbw.jpg
+  motion: pan-right
+  text: He denies *everything*
+  source: 'Wikipedia: Oswald (''consistently denied responsibility'')'
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 2
+  say: Then, on Sunday morning, as police move him through their basement, a nightclub owner named Jack Ruby steps out of the crowd and shoots him.
+  photo: b028-ruby.jpg
+  motion: zoom-in
+  text: Jack Ruby, *24 November*
+  source: Warren Commission
+  chapter_title: PART 1 · DALLAS, 12:30
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: rehook_card
+  act: 2
+  say: So the one man who could answer every question was dead before any trial. Was that bad luck, or a plan?
+  question: Silenced, or *unlucky*?
+  next: 'Next · Part 2: The case for one gunman'
+  image: b029-dealeyafter.jpg
+  at: plan
+  retention: re-hook
+  chapter_title: PART 1 · DALLAS, 12:30
+- template: chapter_title
+  act: 3
+  say: Part two. Start with the strongest case for Oswald, alone.
+  number: 2
+  total: 5
+  title: The case for *one gunman*
+  subtitle: The Warren Commission, 1964
+  image: b030-warrenlbj.jpg
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: viral_podcast
+  act: 3
+  say: A week after the killings, the new president, Lyndon Johnson, set up a commission led by Chief Justice Earl Warren.
+  photo: b031-earlwarren.jpg
+  motion: zoom-in
+  text: Chief Justice Earl *Warren*
+  source: Executive Order 11130, 29 Nov 1963
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 3
+  say: Ten months later, it delivered an 888-page report.
+  photo: b006-warrenreport.jpg
+  motion: drift-up
+  text: 888 pages, *Sept 1964*
+  source: 'Report presented 24 Sept 1964 (Wikipedia: Warren Commission)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: quote_cinematic
+  act: 3
+  say: 'Its verdict: the shots were fired by Lee Harvey Oswald. And it found no evidence of any conspiracy, foreign or domestic.'
+  quote: The shots which killed President Kennedy and wounded Governor Connally were fired by *Lee Harvey Oswald*.
+  author: The Warren Commission
+  role: Report, conclusions
+  year: '1964'
+  image: b033-warrenmembers.jpg
+  source: Warren Report, Chapter 1 conclusions
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: viral_podcast
+  act: 3
+  say: Here's their case, piece by piece. First, the rifle.
+  photo: b034-rifle.jpg
+  motion: pan-right
+  text: 'Exhibit one: the *rifle*'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: piece
+    text: PIECE.
+- template: viral_podcast
+  act: 3
+  say: In March 1963, a buyer using the name A. Hidell ordered this Italian army-surplus rifle by mail, for nineteen dollars and ninety-five cents.
+  photo: b035-kleinsad.jpg
+  motion: zoom-in
+  text: '*$19.95* by mail'
+  source: 'Wikipedia: Oswald (mail order as ''A. Hidell'', $19.95)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: zoom_to_detail
+  act: 3
+  say: When Oswald was arrested, he was carrying a forged ID card in that same name, Hidell.
+  image: b036-hidell.jpg
+  focus: auto
+  zoom: 1.6
+  label: The alias on his card
+  at: Hidell
+  caption: The same *alias*
+  source: Warren Commission Exhibit 795
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: viral_podcast
+  act: 3
+  say: Weeks later, his wife photographed him in their backyard, holding a rifle and two left-wing newspapers.
+  photo: b037-backyard.jpg
+  motion: drift-up
+  text: The *backyard* photo, 1963
+  source: Warren Commission Exhibit 133-A
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 3
+  say: Oswald called it a fake. The House committee's photo experts later found no sign of tampering, and matched the rifle to the one in the building.
+  photo: b038-rifle2.jpg
+  motion: pan-left
+  text: No sign of *tampering*
+  source: 'HSCA photographic panel, Vol VI (Wikipedia: HSCA)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 3
+  say: And in April 1963, the Commission concluded, Oswald had already fired that rifle through the window of a retired general, Edwin Walker. He missed.
+  source: 'Warren Commission; HSCA: evidence ''strongly suggested'' Oswald (Wikipedia)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  image: b039-walker.jpg
+  title: A rehearsal? *April 1963*
+  move: pan
+  cine_slam:
+  - word: Commission
+    text: COMMISSION.
+- template: viral_podcast
+  act: 3
+  say: On the morning of the assassination, a co-worker drove Oswald to work. He carried a long paper package. Curtain rods, he said.
+  photo: b040-aipackage.jpg
+  motion: pan-right
+  text: '"Curtain *rods*"'
+  writer_note: AI reconstruction — symbolic.
+  source: 'Buell Wesley Frazier testimony (Wikipedia: Oswald)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: viral_podcast
+  act: 3
+  say: A co-worker last saw him up on the sixth floor, about thirty-five minutes before the motorcade arrived.
+  photo: b041-sixthview.jpg
+  motion: drift-up
+  text: Sixth floor, *11:55*
+  source: 'Charles Givens testimony (Wikipedia: Oswald)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: checklist_reveal
+  act: 3
+  say: Then the bullets. A nearly whole bullet from the hospital, two big fragments from the car, and the three cases by the window.
+  title: The ballistic evidence
+  items:
+  - text: Nearly whole bullet, *hospital*
+    at: hospital
+  - text: Two fragments, the car
+    at: car
+  - text: Three cases, the window
+    at: window
+  image: b042-cartridge.jpg
+  source: CE 399, CE 567/569, CE 543–545 (Warren Commission)
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  cine_slam:
+  - word: fragments
+    text: FRAGMENTS.
+- template: viral_podcast
+  act: 3
+  say: Experts for both the Warren Commission and the House committee matched them to Oswald's rifle, to the exclusion of every other weapon.
+  photo: b043-fragment.jpg
+  motion: zoom-in
+  text: Matched to *one* rifle
+  source: 'HSCA Vol VII, p. 379 (Wikipedia: HSCA, Ballistic analysis)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: viral_podcast
+  act: 3
+  say: Then the wounds. In the 1970s, a panel of nine forensic pathologists re-examined the autopsy photos and X-rays.
+  photo: b044-hscaroom.jpg
+  motion: pan-right
+  text: Nine *pathologists*
+  source: 'HSCA Forensic Pathology Panel (Wikipedia: HSCA)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: kinetic_text
+  act: 3
+  say: Eight of the nine agreed. The bullets that hit the president came from behind and above. Exactly where that window was.
+  image: b045-sniperelm.jpg
+  text: From *behind*, and above
+  align: start
+  subtext: HSCA pathology panel, 8 of 9 (Wecht dissented)
+  retention: re-hook
+  source: HSCA Forensic Pathology Panel
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  cine_slam:
+  - word: president
+    text: PRESIDENT.
+- template: viral_podcast
+  act: 3
+  say: And the witnesses. About nine in ten of those the committee counted heard three shots or fewer.
+  photo: b046-dealeymap.jpg
+  motion: zoom-out
+  text: '*3 shots* or fewer'
+  source: 'HSCA witness tabulation (Wikipedia: Dictabelt recording)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: stat_counter
+  act: 3
+  say: Out of 178 witnesses tabulated, only four said shots came from more than one direction.
+  value: '4'
+  suffix: ' of 178'
+  label: Witnesses who heard shots from more than one direction
+  context: HSCA tabulation
+  image: b047-dealeyabove.jpg
+  source: 'HSCA (Wikipedia: JFK assassination Dictabelt recording)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: but_wait
+  act: 3
+  say: But what about the famous magic bullet?
+  sub: Could one bullet wound two men?
+  image: b048-ce399.jpg
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: viral_podcast
+  act: 3
+  say: The Commission argued one bullet passed through Kennedy's neck, then Connally's chest and wrist, and lodged in his thigh.
+  photo: b049-sbt.jpg
+  motion: zoom-in
+  text: One bullet, *two men*
+  source: 'Warren Report; Wikipedia: Single-bullet theory'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 3
+  say: 'Critics call it impossible: a bullet that zigzagged in mid-air and came out almost undamaged.'
+  photo: b050-magic.jpg
+  motion: pan-left
+  text: A *magic* bullet?
+  source: Single-bullet theory critics (Wikipedia)
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 3
+  say: Defenders answer that Connally sat lower and to the left, on a jump seat, so a straight line works. And the bullet isn't pristine. Its base is flattened.
+  source: 'Wikipedia: Single-bullet theory (jump seat; flattened base)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  image: b048-ce399.jpg
+  title: Not so *pristine*
+  move: pan
+  cine_slam:
+  - word: Defenders
+    text: DEFENDERS.
+- template: viral_podcast
+  act: 3
+  say: FBI marksmen found the old rifle could fire two aimed shots about 2.3 seconds apart. Tight, but possible.
+  photo: b052-fbireenact.jpg
+  motion: zoom-out
+  text: '*2.3 seconds* a shot'
+  source: 'FBI test firing for the Warren Commission (Wikipedia: Single-bullet theory)'
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: viral_podcast
+  act: 3
+  say: And remember Tippit. Why would an innocent man shoot a policeman forty-five minutes later, then pull a gun in a cinema?
+  photo: b053-revolver.jpg
+  motion: zoom-in
+  text: Why shoot a *policeman*?
+  retention: re-hook
+  source: Warren Commission
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: rehook_card
+  act: 3
+  say: The rifle. The bullets. The witnesses. The flight. It looks open and shut. So why have most Americans never believed it?
+  question: Why hasn't it been *believed*?
+  next: 'Next · Part 3: The case for a conspiracy'
+  image: b033-warrenmembers.jpg
+  at: believed
+  retention: re-hook
+  chapter_title: PART 2 · THE CASE FOR ONE GUNMAN
+- template: chapter_title
+  act: 4
+  say: Part three. What if the case was too neat?
+  number: 3
+  total: 5
+  title: The case for a *conspiracy*
+  subtitle: The doubters' evidence
+  image: b055-knoll.jpg
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: chapter_progress
+  act: 4
+  say: We're halfway. So far the lone-gunman case looks solid. Now the doubters get their turn.
+  current: 3
+  progress: 45
+  title: Halfway through the trial
+  image: b056-fence.jpg
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: Start with the doubters who sat on the Commission itself. Three of its seven members disagreed with the single-bullet theory.
+  photo: b030-warrenlbj.jpg
+  motion: zoom-in
+  text: Doubt *inside* the room
+  source: 'Cooper, Boggs, Russell (Wikipedia: Warren Commission, Internal disagreement)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: quote_cinematic
+  act: 4
+  say: In a 1964 phone call, Senator Richard Russell told President Johnson he didn't believe it. Johnson replied that he didn't either.
+  quote: '"I don''t *believe it*." — "I don''t either."'
+  author: Sen. Richard Russell and President Johnson
+  role: Recorded White House phone call
+  year: '1964'
+  image: b058-lbjoath.jpg
+  source: 'Johnson–Russell call, Sept 1964 (Wikipedia: Warren Commission)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: Then there are the people in the plaza who ran, not away from the grassy knoll, but toward it.
+  photo: b029-dealeyafter.jpg
+  motion: pan-right
+  text: Running *toward* the knoll
+  source: 'Wikipedia: Warren Commission, Weak points'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+  cine_slam:
+  - word: people
+    text: PEOPLE.
+- template: viral_podcast
+  act: 4
+  say: A wooden fence on that slope, ahead and to the right of the car, became the doubters' favourite suspect.
+  photo: b060-behindfence.jpg
+  motion: drift-up
+  text: The *picket fence*
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: parallax_photo
+  act: 4
+  say: The Commission never looked at the autopsy photographs and X-rays. Member John McCloy later said that's the one thing he'd do over.
+  source: 'McCloy quote (Wikipedia: Warren Commission, Weak points)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  image: b061-fd302.jpg
+  title: The photos nobody *saw*
+  move: pull
+- template: but_wait
+  act: 4
+  say: And then there's Oswald himself, maybe the strangest suspect in American history.
+  sub: A Cold War defector, back home
+  image: b001-mug.jpg
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: A former Marine, he defected to the Soviet Union in 1959, at the height of the Cold War.
+  photo: b063-minsk.jpg
+  motion: pan-left
+  text: Defected to the *USSR*, 1959
+  source: 'Wikipedia: Oswald'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: viral_podcast
+  act: 4
+  say: He worked in a radio factory in Minsk, married a Russian woman, Marina, and in 1962 simply came home.
+  photo: b064-marina.jpg
+  motion: zoom-in
+  text: Back home, *1962*
+  source: 'Wikipedia: Oswald'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: parallax_photo
+  act: 4
+  say: In New Orleans in 1963, he handed out leaflets for a pro-Castro group, and was filmed doing it.
+  source: '16 Aug 1963 leafleting (Wikipedia: Oswald)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  image: b065-leaflets.jpg
+  title: '"Fair Play for *Cuba*"'
+  move: rise
+- template: viral_podcast
+  act: 4
+  say: Yet that same summer, he offered to help an anti-Castro exile group fight Castro.
+  photo: b066-leaflet2.jpg
+  motion: pan-right
+  text: Both sides of the *fight*?
+  source: 'Oswald''s August 1963 approach to DRE delegate Carlos Bringuier (Wikipedia: Oswald, New Orleans)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: offered
+    text: OFFERED.
+- template: viral_podcast
+  act: 4
+  say: That exile group, the DRE, was backed by the CIA.
+  photo: b067-cia.jpg
+  motion: zoom-in
+  text: Backed by the *CIA*
+  source: 'HSCA; CIA records (Wikipedia: HSCA, Criticisms)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: map_pin
+  act: 4
+  say: In late September, he went to Mexico City, and visited both the Cuban and Soviet consulates, chasing a visa to Cuba.
+  place: Mexico City
+  region: Mexico
+  fact: Cuban and Soviet consulates, *Sept 1963*
+  lat: 19.43
+  lon: -99.13
+  zoom: 2.2
+  pin_at: Mexico
+  image: b068-aiembassy.jpg
+  source: 'Wikipedia: Oswald, Mexico'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: The CIA's station there was watching, and recording calls.
+  photo: b069-aisurveillance.jpg
+  motion: drift-up
+  text: The CIA was *watching*
+  writer_note: AI reconstruction — symbolic.
+  source: 'Wikipedia: Oswald (''at least some CIA scrutiny''); HSCA Lopez Report'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 4
+  say: Back in Dallas, an FBI agent who'd been checking on Oswald got an angry note from him. After the assassination, he destroyed it, on his boss's orders.
+  photo: b070-aitornnote.jpg
+  motion: pan-left
+  text: A note, *destroyed*
+  writer_note: AI reconstruction — symbolic.
+  source: 'Agent James Hosty; Gordon Shanklin (Wikipedia: Oswald)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: parallax_photo
+  act: 4
+  say: And Jack Ruby? A nightclub owner who knew dozens of Dallas policemen, and who, the House committee found, had contacts with organized-crime figures.
+  source: HSCA final report (Ruby's associations with underworld figures)
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  image: b028-ruby.jpg
+  title: Ruby's *contacts*
+  move: pull
+  cine_slam:
+  - word: nightclub
+    text: NIGHTCLUB.
+- template: viral_podcast
+  act: 4
+  say: Ruby said he acted on impulse, to spare Jacqueline Kennedy a trial. He died in prison in 1967, before a retrial.
+  photo: b072-wade.jpg
+  motion: pan-right
+  text: Died before a *retrial*
+  source: 'Wikipedia: Jack Ruby (conviction overturned 1966; died 3 Jan 1967)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: kinetic_words
+  act: 4
+  say: So the suspect who might have named names was silenced. That's the heart of the doubt.
+  image: b073-tramps.jpg
+  text: The heart of the *doubt*
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: subscribe_nudge
+  act: 4
+  say: If you like hearing both sides before the verdict, subscribe. It really helps a small channel.
+  text: Both sides, then the *verdict*. Subscribe.
+  channel: Asho History
+  at: subscribe
+  image: b074-memorial.jpg
+  dim: 0.4
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: Then, in 1979, the doubters got what looked like proof.
+  photo: b005-hscareport.jpg
+  motion: zoom-in
+  text: '1979: *proof*?'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: viral_podcast
+  act: 4
+  say: A House committee spent two years and nearly six million dollars re-investigating. Its draft report said Oswald acted alone.
+  photo: b044-hscaroom.jpg
+  motion: pan-left
+  text: 'Draft verdict: *alone*'
+  source: 'HSCA cost $5.8M; Dec 1978 draft (Wikipedia: HSCA; Dictabelt recording)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: parallax_photo
+  act: 4
+  say: Then, in the final weeks, came a recording. A Dallas police motorcycle's microphone had been stuck open.
+  writer_note: AI reconstruction — symbolic.
+  source: 'Wikipedia: JFK assassination Dictabelt recording'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  image: b077-airadio.jpg
+  title: A microphone stuck *open*
+  move: pull
+- template: viral_podcast
+  act: 4
+  say: A Dictabelt machine at headquarters captured five and a half minutes of it.
+  photo: b078-aidictabelt.jpg
+  motion: zoom-in
+  text: 5.5 minutes on a *Dictabelt*
+  writer_note: AI reconstruction — symbolic.
+  source: 'Wikipedia: Dictabelt recording (open mic 5.5 min, from c. 12:29)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+  cine_slam:
+  - word: headquarters
+    text: HEADQUARTERS.
+- template: zoom_to_detail
+  act: 4
+  say: Acoustic experts found four impulses that looked like gunshots. One seemed to come from the grassy knoll.
+  image: b079-waveform.jpg
+  focus: auto
+  zoom: 1.6
+  label: The impulses on the tape
+  at: impulses
+  caption: Four *shots*?
+  source: BBN Report 3947 (1979); HSCA figure of the DPD recording (PD)
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: big_number
+  act: 4
+  say: Two analysts put the odds of a shot from the knoll at ninety-five percent or better.
+  number: '95'
+  suffix: '%'
+  eyebrow: Weiss & Aschkenasy, 1978
+  caption: Claimed probability of a grassy-knoll shot
+  image: b056-fence.jpg
+  source: 'Weiss & Aschkenasy testimony to the HSCA (Wikipedia: Dictabelt recording)'
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: quote_cinematic
+  act: 4
+  say: So the committee reversed course. Kennedy, it concluded, was probably assassinated as a result of a conspiracy.
+  quote: President John F. Kennedy was *probably assassinated* as a result of a conspiracy.
+  author: House Select Committee on Assassinations
+  role: Final report
+  year: '1979'
+  image: b006-hscapage.jpg
+  source: HSCA Final Report (1979)
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: viral_podcast
+  act: 4
+  say: It still said Oswald fired the shots that hit. It simply believed a second gunman fired, and missed.
+  photo: b082-sniperhouston.jpg
+  motion: pan-right
+  text: A second gunman, who *missed*
+  source: HSCA conclusions
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+  shot:
+    from:
+      x: 45
+      y: 50
+      z: 1.2
+    to:
+      x: 55
+      y: 50
+      z: 1.2
+- template: rehook_card
+  act: 4
+  say: A second gunman, backed by science and by Congress. Case closed? Not even close.
+  question: Was the recording *real*?
+  next: 'Next · Part 4: The sound and the files'
+  image: b083-waveform3.jpg
+  at: closed
+  retention: re-hook
+  chapter_title: PART 3 · THE CASE FOR A CONSPIRACY
+- template: chapter_title
+  act: 5
+  say: Part four. What happened when scientists checked that tape, and the secret files opened?
+  number: 4
+  total: 5
+  title: The sound and the *files*
+  subtitle: 1980–2026
+  image: b084-waveform2.jpg
+  retention: re-hook
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: viral_podcast
+  act: 5
+  say: The first crack came from an amateur researcher, Steve Barber, playing a copy of the tape that came free with a magazine.
+  photo: b085-aivinyl.jpg
+  motion: zoom-in
+  text: A copy from a *magazine*
+  writer_note: AI reconstruction — symbolic.
+  source: 'Gallery magazine flexi-disc, July 1979 (Wikipedia: Dictabelt recording)'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: quote_highlight
+  act: 5
+  say: 'Right where the shots were supposed to be, he heard a faint voice: hold everything secure until the homicide and other investigators can get there.'
+  quote: Hold everything secure until the homicide and other investigators can get there.
+  highlights:
+  - Hold everything secure
+  speaker: Sheriff Bill Decker
+  role: Police radio, after the shooting
+  image: b060-behindfence.jpg
+  source: 'Wikipedia: Dictabelt recording (Barber; Decker)'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: kinetic_text
+  act: 5
+  say: That's the sheriff, giving orders after the shooting. So those sounds could not be the shots.
+  image: b014-motorcade.jpg
+  text: Recorded *after* the shots
+  align: start
+  subtext: Decker spoke about 90 seconds after the assassination
+  retention: re-hook
+  source: 'Wikipedia: Dictabelt recording'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  cine_slam:
+  - word: shooting
+    text: SHOOTING.
+- template: stat_counter
+  act: 5
+  say: In 1982, a National Academy of Sciences panel agreed. The impulses were recorded about one minute after the president had been shot.
+  value: '1'
+  suffix: ' minute'
+  label: How late the 'gunshots' were recorded
+  context: National Academy of Sciences, 1982
+  image: b088-aiscope.jpg
+  source: NAS Committee on Ballistic Acoustics (Ramsey panel), 14 May 1982
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: quote_cinematic
+  act: 5
+  say: 'Their conclusion: reliable acoustic data do not support a conclusion that there was a second gunman.'
+  quote: Reliable acoustic data do not support a conclusion that there was a *second gunman*.
+  author: National Academy of Sciences panel
+  role: Report on the Dallas police recording
+  year: '1982'
+  image: b084-waveform2.jpg
+  source: 'NAS report, 1982 (Wikipedia: Dictabelt recording)'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: viral_podcast
+  act: 5
+  say: And the officer whose motorcycle supposedly made the recording said it wasn't his. His sirens were blaring. The tape has no sirens for two minutes.
+  photo: b017-croft.jpg
+  motion: pan-left
+  text: Not *his* motorcycle
+  source: 'Officer H. B. McLain (Wikipedia: Dictabelt recording)'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+- template: viral_podcast
+  act: 5
+  say: The FBI even matched the same method to a gunshot recorded in North Carolina in 1979, suggesting it could find a match almost anywhere.
+  photo: b088-aiscope.jpg
+  motion: zoom-out
+  text: A match *anywhere*
+  source: FBI Technical Services Division report, Nov 1980
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+  cine_slam:
+  - word: suggesting
+    text: SUGGESTING.
+- template: parallax_photo
+  act: 5
+  say: The fight flared again in 2001, when one scientist claimed ninety-six percent certainty. In 2005, the panel's experts answered in the same journal,
+    and put the sounds a minute late again.
+  source: Thomas, Science & Justice 2001; Linsker et al., Science & Justice 2005
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  image: b055-knoll.jpg
+  title: 2001 vs *2005*
+  move: pan
+- template: kinetic_text
+  act: 5
+  say: So the only scientific evidence of a second gunman collapsed. In 1988, the Justice Department found no persuasive evidence of a conspiracy.
+  image: b093-nara.jpg
+  text: No persuasive *evidence*
+  align: start
+  subtext: U.S. Justice Department, 1988
+  retention: payoff
+  source: 'DOJ memorandum to the House Judiciary Committee, 1988 (Wikipedia: HSCA)'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: but_wait
+  act: 5
+  say: But the doubters' second weapon is stronger. The secrets.
+  sub: What did the government hide?
+  image: b009-airedacted.jpg
+  retention: re-hook
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: viral_podcast
+  act: 5
+  say: For decades, huge files stayed sealed. In 1992, after a hit Hollywood film reignited the debate, Congress ordered them released.
+  photo: b095-archives.jpg
+  motion: zoom-in
+  text: The JFK Records Act, *1992*
+  source: JFK Records Act, 26 Oct 1992; ARRB Final Report
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+- template: quote_highlight
+  act: 5
+  say: And the CIA's own chief historian later admitted it. The agency's director took part in what he called a benign cover-up, keeping the Warren Commission
+    focused on Oswald alone.
+  quote: McCone did have a place in a *'benign cover-up'*.
+  highlights:
+  - benign cover-up
+  speaker: David Robarge
+  role: CIA Chief Historian, declassified 2014
+  image: b067-cia.jpg
+  source: Robarge, 'DCI John McCone and the Assassination of President John F. Kennedy', Studies in Intelligence (2013; declassified 2014)
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: viral_podcast
+  act: 5
+  say: What did they keep from the Commission? The CIA's own plots, some with Mafia help, to kill Fidel Castro.
+  photo: b097-aicuba.jpg
+  motion: drift-up
+  text: Plots against *Castro*
+  writer_note: AI still life — symbolic.
+  source: Robarge 2014; Politico, 6 Oct 2015
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: Commission
+    text: COMMISSION.
+- template: viral_podcast
+  act: 5
+  say: That mattered. Without it, the Commission never knew to ask whether anyone wanted Kennedy dead in revenge.
+  photo: b031-earlwarren.jpg
+  motion: pan-right
+  text: It never knew to *ask*
+  source: Politico, 6 Oct 2015 (on Robarge report)
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: parallax_photo
+  act: 5
+  say: Worse, in the 1970s the CIA's liaison to the House committee was George Joannides, an officer who in 1963 had worked with that same anti-Castro group.
+    The committee was never told.
+  source: 'Wikipedia: HSCA, Criticisms (Blakey, 2003); records released July 2025'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  image: b099-oswaldportrait.jpg
+  title: The gatekeeper's *secret*
+  move: pan
+- template: viral_podcast
+  act: 5
+  say: In 2025, the government released about seventy-seven thousand more pages. On November 30, 2026, a House task force reported what they show.
+  photo: b100-archivesnight.jpg
+  motion: drift-up
+  text: '*77,000* pages'
+  source: NARA releases 18–20 March 2025; House Oversight task force report, 30 Nov 2026
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+  shot:
+    from:
+      x: 50
+      y: 55
+      z: 1.25
+    to:
+      x: 50
+      y: 45
+      z: 1.05
+  cine_slam:
+  - word: government
+    text: GOVERNMENT.
+- template: quote_cinematic
+  act: 5
+  say: The CIA's interest in Oswald, it found, was high-level and ongoing. More than twenty CIA employees had written or signed for reports on him before
+    the assassination.
+  quote: The CIA's interest was *high-level and ongoing*, not sporadic or inadvertent.
+  author: House Oversight task force
+  role: Staff report
+  year: '2026'
+  image: b095-archives.jpg
+  source: Task force report, 30 Nov 2026 (CBS News, 30 Nov 2026)
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: kinetic_text
+  act: 5
+  say: But read the fine print. Even that report stops short of saying the CIA planned the killing, or knew it was coming.
+  image: b061-fd302.jpg
+  text: No plot *proven*
+  align: start
+  subtext: Task force report, November 2026
+  retention: payoff
+  source: 'Newsweek, 30 Nov 2026: findings do not establish CIA participation or advance knowledge'
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: versus_split
+  act: 5
+  say: Look at the two piles side by side. One side proves the government hid things. The other shows who fired.
+  a_title: For a conspiracy
+  a_sub: Secrets, lies, a silenced suspect
+  b_title: For one gunman
+  b_sub: Rifle, bullets, window, witnesses
+  a_image: b103-umbrella.jpg
+  b_image: b103-riflecopy.jpg
+  winner: b
+  winner_at: fired
+  winner_label: Weight of evidence
+  rows:
+  - label: Second gunman
+    a: Acoustics, debunked
+    b: None found
+  - label: Cover-up
+    a: Proven
+    b: About secrets, not shots
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: rehook_card
+  act: 5
+  say: So the agencies hid things, and misled investigators. Does that mean someone else pulled a trigger in Dealey Plaza?
+  question: Cover-up, or *conspiracy*?
+  next: 'Next · Part 5: The verdict'
+  image: b008-sixthwindow.jpg
+  at: trigger
+  retention: re-hook
+  chapter_title: PART 4 · THE SOUND AND THE FILES
+- template: chapter_title
+  act: 6
+  say: Part five. What does the evidence really say?
+  number: 5
+  total: 5
+  title: The *verdict*
+  subtitle: One gunman, or more?
+  image: b010-aicourtroom.jpg
+  retention: re-hook
+  chapter_title: PART 5 · THE VERDICT
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: 'Here''s my verdict, and it''s my judgment, not a fact: Lee Harvey Oswald fired the shots. And almost certainly, he fired them alone.'
+  clip: cam/verdict.webm
+  mode: fullframe
+  name_tag: Dariush
+  writer_note: ON CAMERA. Calm, firm. Pause after 'verdict' and before 'alone'.
+  retention: payoff
+  chapter_title: PART 5 · THE VERDICT
+- template: kinetic_text
+  act: 6
+  say: The lone-gunman side wins on the physical evidence. Every bullet and fragment traced to one rifle. His rifle.
+  image: b107-clip.jpg
+  text: One rifle. *His* rifle.
+  align: start
+  source: HSCA ballistics panel
+  chapter_title: PART 5 · THE VERDICT
+- template: checklist_reveal
+  act: 6
+  say: The rifle he bought, the floor he worked on, the cases by the window, and a second gunman whose only evidence fell apart.
+  title: Four clues, one answer
+  items:
+  - text: 'Rifle: bought as ''Hidell'''
+    at: bought
+  - text: 'Floor: his workplace'
+    at: floor
+  - text: 'Cases: from his rifle'
+    at: cases
+  - text: 'Second gunman: acoustics debunked'
+    at: apart
+  image: b108-tsbdloc.jpg
+  chapter_title: PART 5 · THE VERDICT
+  cine_slam:
+  - word: evidence
+    text: EVIDENCE.
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: But the doubters are right about something big. The CIA and FBI hid what they knew. That secrecy, not a second rifle, is why so many people can't
+    believe the story.
+  clip: cam/verdict.webm
+  mode: split
+  name_tag: Dariush
+  start: 9
+  photo: b093-nara.jpg
+  source: Robarge 2014; Church Committee 1976; task force 2026
+  chapter_title: PART 5 · THE VERDICT
+- template: quote_highlight
+  act: 6
+  say: 'Even the committee that believed in a second gunman said it: Oswald''s guilt was thoroughly investigated. The search for a conspiracy was not.'
+  quote: A thorough and reliable investigation into the responsibility of Lee Harvey Oswald... was conducted. The investigation into the possibility of
+    conspiracy... was *inadequate*.
+  highlights:
+  - inadequate
+  speaker: House Select Committee on Assassinations
+  role: Final report
+  year: '1979'
+  image: b110-jfkwarren.jpg
+  source: HSCA Final Report (1979), summary of findings
+  chapter_title: PART 5 · THE VERDICT
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: What would change my mind? A real document showing someone directed Oswald, or physical evidence of a second shooter. Sixty-three years on, neither
+    has surfaced.
+  clip: cam/verdict.webm
+  mode: pip
+  name_tag: Dariush
+  start: 20
+  photo: b100-archivesnight.jpg
+  source: No such record in the released files (task force report, Nov 2026)
+  chapter_title: PART 5 · THE VERDICT
+- template: viral_podcast
+  act: 6
+  say: The likeliest answer is also the saddest one. An angry, restless young man with a twenty-dollar rifle changed history.
+  photo: b112-grave.jpg
+  motion: zoom-out
+  text: A *$20* rifle
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 58
+      y: 50
+      z: 1.18
+    to:
+      x: 42
+      y: 50
+      z: 1.18
+  cine_slam:
+  - word: likeliest
+    text: LIKELIEST.
+- template: viral_podcast
+  act: 6
+  say: And the cover-ups turned that story into a mystery that may never die.
+  photo: b074-memorial.jpg
+  motion: drift-up
+  text: A mystery that won't *die*
+  chapter_title: PART 5 · THE VERDICT
+  shot:
+    from:
+      x: 50
+      y: 45
+      z: 1.0
+    to:
+      x: 50
+      y: 45
+      z: 1.22
+- template: host_cam
+  layout: SLIDE
+  act: 6
+  say: Now it's your turn.
+  clip: cam/closing.webm
+  mode: fullframe
+  name_tag: Dariush
+  writer_note: ON CAMERA. Eye contact. Slight smile.
+  chapter_title: PART 5 · THE VERDICT
+- template: end_screen
+  act: 6
+  say: Did Oswald act alone, or was there a conspiracy? Pick a side in the comments.
+  question: Lone gunman, or *conspiracy*?
+  eyebrow: Pick a side
+  videos:
+  - title: 'Shroud of Turin: Jesus''s Burial Cloth or a Medieval Fake?'
+    image: b115-endcardshroud.jpg
+    label: Watch next
+  - title: Alexander the Great or Accursed Alexander?
+    image: b115-endcardalex.jpg
+    label: Also on trial
+  subscribe: SUBSCRIBE
+  channel: Asho History
+  image: b011-dealey2014.jpg
+  retention: comment-question
+  chapter_title: PART 5 · THE VERDICT
