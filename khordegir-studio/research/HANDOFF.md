@@ -7,10 +7,10 @@ Last run: 2027-01-01, branch `research/small-channel-breakouts` (merged to maste
 - 57 entries in `channels.yaml`: 34 included (two channels have 2 cases each), 21 rejected with reasons (a few are grouped search-noise entries), 2 watchlist.
 - 12 hook transcripts (`notes/transcripts/`), 4 thumbnail contact sheets (`notes/thumbnails/`), per-channel upload stats (`notes/channel-stats.md`).
 - Patterns (`patterns.md`), episode scoring + recommended order + 5 new ideas (`history-on-trial-scoring.md`). Playlist order NOT changed.
-- PRINCIPLES.md #38 (package.md cites ≥ 2 `research:` entries) + pointers in MASTER-PROMPT.md (viral packaging gate), top-level AGENTS.md and khordegir-studio/HANDOFF.md.
+- PRINCIPLES.md #39 (package.md cites ≥ 2 `research:` entries) + pointers in MASTER-PROMPT.md (viral packaging gate), top-level AGENTS.md and khordegir-studio/HANDOFF.md.
 
 ## Next (in priority order)
-1. **Lint check for #38** (not built): in `khordegir/debate.py` → `packaging_issues`, WARN when a debate-format package.md has fewer than 2
+1. **Lint check for #39** (not built): in `khordegir/debate.py` → `packaging_issues`, WARN when a debate-format package.md has fewer than 2
    `research:<key>` references or cites a key not in `research/breakouts.yaml`. Update `tests/test_debate.py` → `GOOD_PACKAGE` to include two keys.
 2. Hooks for the 6 cases whose transcript fetch was blocked (kiqiQzn12rc, BXyq_5Tx80A, RZ_0uI3DGB0, TfEYb9B4ovc, aFq2rs_CJdw, 3iKmAeo5OcU) — retry the
    transcript tool or watch the first 15 s in a browser.

@@ -614,7 +614,7 @@ VIRAL_GATE_PROMPT = [
     "Either way, cite at least 2 cases from the repo's small-channel research as `research:<key>` (keys in "
     "`khordegir-studio/research/breakouts.yaml`; read `research/patterns.md` and the topic's row in "
     "`research/history-on-trial-scoring.md` first), each with one line on what you borrow — the title shape, hook move, thumbnail "
-    "idea or topic demand — never the words or the image (PRINCIPLES.md #38).",
+    "idea or topic demand — never the words or the image (PRINCIPLES.md #39).",
     "2. TITLE CANDIDATES: at least 10 titles, each scored 1–5 on dispute clarity, curiosity gap, trend keyword first, ≤ 60 characters "
     "and no clickbait lie (total /25); then `TOP 3:` with their scores.",
     "3. THUMBNAIL CONCEPTS: 3 concepts (2–4 words, one strong focal image, high contrast, the host's real face where suitable, readable "

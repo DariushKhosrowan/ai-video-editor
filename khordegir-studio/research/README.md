@@ -20,7 +20,7 @@ neighbours (geography, religion-history).
 | `notes/` | Raw material: `search-log.md`, `channel-stats.md` (per-channel upload views), `transcripts/` (12 auto-caption transcripts), `thumbnails/` (contact sheets), `raw/` (JSON scans, verified stats, competition scans, query lists) |
 | `tools/` | The scripts that produced everything (`yt.py`, `scan.py`, `verify.py`, `compete.py`, `compete_ideas.py`, `build_research.py`) |
 
-## Rule: every package.md cites at least 2 entries (PRINCIPLES.md #38)
+## Rule: every package.md cites at least 2 entries (PRINCIPLES.md #39)
 
 Every new episode's `package.md` → `### TREND PROOF` (viral packaging gate, #36.1) cites **at least two** cases as `research:<key>`
 (keys from `breakouts.yaml`), each with one line on what it borrows — the title shape, the hook move, the thumbnail idea or the topic

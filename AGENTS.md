@@ -46,4 +46,4 @@ Small-channel breakout research lives in **[khordegir-studio/research/](khordegi
 looked at incl. rejects ([channels.yaml](khordegir-studio/research/channels.yaml)), [patterns](khordegir-studio/research/patterns.md),
 the [History on Trial scoring](khordegir-studio/research/history-on-trial-scoring.md), [sources](khordegir-studio/research/sources.md),
 raw notes in `research/notes/`, scripts in `research/tools/`, and its own [HANDOFF](khordegir-studio/research/HANDOFF.md) (what's next).
-Rule (PRINCIPLES.md #38): every episode's `package.md` cites at least 2 `research:<key>` entries. Add new cases — and rejected channels — there.
+Rule (PRINCIPLES.md #39): every episode's `package.md` cites at least 2 `research:<key>` entries. Add new cases — and rejected channels — there.

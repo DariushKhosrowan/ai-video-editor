@@ -2,7 +2,7 @@
 
 Derived from the 36 verified cases in [`small-channel-breakouts.md`](small-channel-breakouts.md) /
 [`breakouts.yaml`](breakouts.yaml) (pulled 2027-01-01) plus four fetched strategy sources (listed in [`sources.md`](sources.md)).
-Each rule names the cases it rests on as `research:<key>`; cite those keys in `package.md` (PRINCIPLES.md #38).
+Each rule names the cases it rests on as `research:<key>`; cite those keys in `package.md` (PRINCIPLES.md #39).
 A pattern backed by one case is marked *(single case)* — treat it as a hypothesis.
 
 ## Top 5 patterns (read these first)
@@ -104,7 +104,7 @@ Rules that follow from the examples:
 ## Packaging before script
 
 - Write the title and sketch the thumbnail **before** filming; "if you can't picture the thumbnail, the idea isn't ready" (1of10).
-- The packaging gate (#36) already asks for 10 titles / 3 thumbnails / 3 hooks; #38 adds: cite ≥ 2 `research:` cases whose *shape* you are using.
+- The packaging gate (#36) already asks for 10 titles / 3 thumbnails / 3 hooks; #39 adds: cite ≥ 2 `research:` cases whose *shape* you are using.
 
 ## What does NOT work for small channels
 
