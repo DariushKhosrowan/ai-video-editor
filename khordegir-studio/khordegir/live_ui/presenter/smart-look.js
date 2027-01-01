@@ -20,7 +20,7 @@
   const LOOK_DEFAULTS = { on: true, even: 0.45, skin: 0.5, warm: 0, denoise: -1, vignette: 0.4, shadow: 0.6, stabilize: true,
     // Pro camera look (khordegir/pro_camera.py) — every step off by default; the Pro camera preset turns them on
     grade: "off", gradeAmt: 1, tdn: 0, sharpen: 0, deband: 0, follow: false, followZoom: 1.08, zoomCap: false,
-    subject: 0, edge: 0, roll: 0, split: 0, wash: "off", washAmt: 0.35, washSide: "right", grain: 0 };
+    subject: 0, edge: 0, roll: 0, split: 0, wash: "off", washAmt: 0.35, washSide: "right", grain: 0, pro: 0 };
   // Pro camera 4 — room polish (pro_camera.py WASH_*)
   const WASH_COLOURS = { amber: [1.0, 0.62, 0.3], teal: [0.3, 0.75, 0.8], purple: [0.62, 0.4, 1.0] }, WASH_POS = { left: [0.14, 0.3], right: [0.86, 0.3] };
   const faceInWindow = (f, rect, win) => [(rect.x + f[0] * rect.w - win[0]) / win[2], (rect.y + f[1] * rect.h - win[1]) / win[3], f[2] * rect.w / win[2], f[3] * rect.h / win[3]];
@@ -240,6 +240,20 @@
     }
   }
 
+  // Pro camera 5 — the one-click preset (pro_camera.pro_look): everything scaled by one strength
+  const PRO_STRENGTH = 0.7;
+  function proLook(strength, wash, grain, washSide) {
+    const s = Math.max(0, Math.min(1, strength == null ? PRO_STRENGTH : +strength || 0)), r = (v) => Math.round(v * 1000) / 1000;
+    return { look: { on: true, even: 0.45, skin: 0.5, denoise: -1, stabilize: true, pro: r(s),
+      vignette: r(0.25 + 0.25 * s),
+      grade: "cinematic-warm", gradeAmt: r(s),
+      tdn: r(0.6 * s), sharpen: r(0.35 * s), deband: r(0.5 * s),
+      follow: true, followZoom: r(1 + 0.1 * s), zoomCap: true,
+      subject: r(0.7 * s), edge: r(0.6 * s), roll: r(0.6 * s), split: r(0.4 * s),
+      wash: WASH_COLOURS[wash] ? wash : "off", washAmt: r(0.5 * s), washSide: WASH_POS[washSide] ? washSide : "right", grain: grain ? r(0.015 * s) : 0 },
+      smartCam: { on: true, intensity: "calm" } };
+  }
+
   // live: stats from the video every 250 ms (96×54 read), smoothed over ~1 s so exposure never pumps
   class Meter {
     constructor() { this.c = null; this.stats = null; this.last = 0; }
@@ -291,7 +305,7 @@
   }
   Stabilizer.SW = SW; Stabilizer.SH = SH; Stabilizer.ZOOM = 1.03;
 
-  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, WASH_COLOURS, WASH_POS, faceInWindow, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
+  const API = { FS, LOOK_DEFAULTS, GRADES, gradeParams, PRO_STRENGTH, proLook, WASH_COLOURS, WASH_POS, faceInWindow, faceBox, FaceFollow, zoomBudget, lowResWarning, FACE_DEFAULT, faceStats, faceRegion, Meter, Stabilizer, bestShift, lumaSmall };
   // the camera with the look (a KhNaturalCam with this shader)
   function makeCam() {
     const Base = root.KhNaturalCam;

@@ -274,3 +274,23 @@ def grain_noise(x0: int, y0: int, x1: int, y1: int, frame: int) -> np.ndarray:
     with np.errstate(over="ignore"):
         seed = xx.astype(np.uint32) + yy.astype(np.uint32) * np.uint32(1931) + np.uint32(int(frame) % 65536) * np.uint32(7919)
     return ((_wang(seed) & np.uint32(0xFFFF)).astype(F32) / F32(65535.0) - F32(0.5)).astype(F32)
+
+
+# ---------------------------------------------------------------------------------------------------- 5. the preset
+PRO_STRENGTH = 0.7
+
+
+def pro_look(strength: Any = PRO_STRENGTH, wash: str = "off", grain: bool = False, wash_side: str = "right") -> Dict[str, Any]:
+    """The one-click "Pro camera" preset: {"look": the Smart look keys, "smartCam": the Smart camera}. Everything scales
+    with ``strength`` (0..1); the optional wall-wash and grain stay off unless asked. Same as smart-look.js proLook."""
+    s = max(0.0, min(1.0, float(strength if strength is not None else PRO_STRENGTH)))
+    r = lambda v: round(v, 3)
+    look = {"on": True, "even": 0.45, "skin": 0.5, "denoise": -1, "stabilize": True, "pro": r(s),
+            "vignette": r(0.25 + 0.25 * s),                                                   # vignette
+            "grade": "cinematic-warm", "gradeAmt": r(s),                                      # 1 grade
+            "tdn": r(0.6 * s), "sharpen": r(0.35 * s), "deband": r(0.5 * s),                  # 2 cleanup
+            "follow": True, "followZoom": r(1 + 0.1 * s), "zoomCap": True,                    # 3 operator
+            "subject": r(0.7 * s), "edge": r(0.6 * s), "roll": r(0.6 * s), "split": r(0.4 * s),   # 4 room polish
+            "wash": wash if wash in WASH_COLOURS else "off", "washAmt": r(0.5 * s),
+            "washSide": wash_side if wash_side in WASH_POS else "right", "grain": r(0.015 * s) if grain else 0.0}
+    return {"look": look, "smartCam": {"on": True, "intensity": "calm"}}

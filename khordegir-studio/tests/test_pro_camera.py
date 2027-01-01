@@ -425,3 +425,117 @@ def test_room_polish_and_grain_shader_match_export():
     for k, x, y in gpts:
         want = (0.5 + 0.03 * 2 * pro.grain_noise(x, y, x + 1, y + 1, 42)[0, 0]) * 255
         assert abs(got[k][0] - want) <= 1.01, (k, got[k], want)
+
+
+# ---------------------------------------------------------------------------------------------------- 5. the preset
+def test_pro_camera_preset_combines_every_part_with_one_strength():
+    pr = pro.pro_look()
+    lk = pr["look"]
+    assert pr["smartCam"] == {"on": True, "intensity": "calm"}
+    assert lk["on"] and lk["grade"] == "cinematic-warm" and lk["follow"] and lk["zoomCap"]
+    assert lk["vignette"] > 0 and lk["tdn"] > 0 and lk["sharpen"] > 0 and lk["subject"] > 0 and lk["edge"] > 0 and lk["roll"] > 0
+    assert lk["wash"] == "off" and lk["grain"] == 0                  # the optional parts stay off unless asked
+    assert set(lk) <= set(sl.LOOK_DEFAULTS)                           # every key is a real Smart look setting
+    lo, hi = pro.pro_look(0.2)["look"], pro.pro_look(1.0)["look"]
+    for k in ("vignette", "gradeAmt", "tdn", "sharpen", "subject", "edge", "roll", "split", "followZoom"):
+        assert lo[k] < hi[k], k
+    z = pro.pro_look(0)["look"]
+    assert z["gradeAmt"] == z["tdn"] == z["subject"] == 0 and z["followZoom"] == 1
+    w = pro.pro_look(0.7, wash="teal", grain=True, wash_side="left")["look"]
+    assert w["wash"] == "teal" and w["washSide"] == "left" and w["grain"] > 0
+    assert pro.pro_look(0.7, wash="disco")["look"]["wash"] == "off"
+    # no segmentation anywhere: the preset never turns background removal on
+    assert "cutout" not in pr and "cutout" not in lk
+
+
+def test_pro_camera_preset_matches_live():
+    cases = [(0.7, "off", False, "right"), (0.0, "amber", True, "left"), (0.35, "purple", True, "right"), (1.0, "teal", False, "left"), (0.55, "off", True, "right")]
+    js = _node(_load("smart-look.js") + "const S=m.exports;console.log(JSON.stringify(%s.map(c=>S.proLook(...c))))" % json.dumps(cases))
+    for c, j in zip(cases, js):
+        py = pro.pro_look(*c)
+        assert j["smartCam"] == py["smartCam"]
+        for k, v in py["look"].items():
+            assert (abs(j["look"][k] - v) < 1e-9) if isinstance(v, float) and not isinstance(v, bool) else j["look"][k] == v, (c, k, j["look"][k], v)
+
+
+def test_pro_camera_preset_renders_deterministically_and_reports_its_cost():
+    import time
+    from khordegir import presenter_composite as pc
+    from PIL import Image
+    small = _head_scene(cx=0.45, cy=0.4, sofa=True)
+    cam = np.asarray(Image.fromarray(small).resize((640, 360), Image.BILINEAR), np.float32) / 255
+    def run(look, n=6):
+        side = {"params": {"cutout": False, "crop": "wide", "look": look}, "events": [{"t": 0, "layout": "full"}]}
+        r = pc.Renderer({}, side, None, None, None, (640, 360), 30.0)
+        t0 = time.perf_counter()
+        fr = [r.frame(cam, {"layout": "full"}, None, i / 30) for i in range(n)]
+        return fr[-1], (time.perf_counter() - t0) / n
+    base, t_base = run(dict(sl.LOOK_DEFAULTS, stabilize=False))
+    full, t_pro = run(dict(pro.pro_look(0.7, grain=True)["look"], stabilize=False))
+    assert _h(full) == _h(run(dict(pro.pro_look(0.7, grain=True)["look"], stabilize=False))[0])
+    assert np.abs(full - base).mean() > 0.01
+    assert t_pro < t_base * 3 + 0.25, (t_base, t_pro)                  # cheap: well under 3× the plain natural camera
+
+
+@needs_pw
+def test_camera_panel_pro_camera_one_click(tmp_path):
+    import threading
+    import time
+    import urllib.request
+    from khordegir.live import LiveApp
+    proj = tmp_path / "p"
+    proj.mkdir()
+    (proj / "video.yaml").write_text("title: t\nslides:\n  - say: hello there\n    title: One\n", encoding="utf-8")
+    srv = LiveApp(proj).make_server("127.0.0.1", 0)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    live = lambda: json.loads(opener.open(base + "/live/presenter", timeout=10).read())["state"]   # noqa: E731
+    look = lambda: (live().get("params") or {}).get("look") or {}                                  # noqa: E731
+
+    def until(fn, what, timeout=30.0):
+        end = time.time() + timeout
+        while time.time() < end:
+            v = fn()
+            if v:
+                return v
+            time.sleep(0.2)
+        raise AssertionError("timed out: " + what)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=ARGS + ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"])
+            ctx = b.new_context(viewport={"width": 1400, "height": 900}, permissions=["camera", "microphone"])
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(str(e)))
+            pg.goto(base + "/studio", wait_until="domcontentloaded")
+            pg.wait_for_function("() => window.studio && window.studio.ready && !!window.KhPresenterPanel && !!window.KhSmartLook", timeout=40000)
+            pg.evaluate("() => { KhPresenterPanel.open(); KhPresenterPanel.setEnabled(true); KhPresenterPanel.switchTo({ layout: 'full', look: 'dark-studio' }); }")
+            assert pg.input_value("#cpProS") == "0.7" and not pg.is_checked("[data-pro-t=polish]")
+            pg.click("#cpPro")
+            want = pro.pro_look(0.7)["look"]
+            until(lambda: look().get("pro") == 0.7 and look().get("grade") == "cinematic-warm", "the preset on the server")
+            lk = look()
+            for k, v in want.items():
+                assert lk.get(k) == v, (k, lk.get(k), v)
+            assert (live().get("params") or {}).get("smartCam") == {"on": True, "intensity": "calm"}
+            assert (live().get("params") or {}).get("cutout") is not True          # never background removal
+            for part in ("clean", "polish", "follow"):
+                assert pg.is_checked(f"[data-pro-t={part}]"), part
+            assert not pg.is_checked("[data-pro-t=grain]")
+            # one strength slider
+            pg.evaluate("() => { const r = document.getElementById('cpProS'); r.value = 1; r.dispatchEvent(new Event('input')); }")
+            until(lambda: look().get("pro") == 1 and look().get("subject") == 0.7, "strength 1 on the server")
+            # each part its own switch; the wall-wash and grade pickers
+            pg.uncheck("[data-pro-t=polish]")
+            until(lambda: look().get("subject") == 0 and look().get("edge") == 0, "room polish off")
+            pg.check("[data-pro-t=grain]")
+            until(lambda: look().get("grain", 0) > 0, "grain on")
+            pg.select_option("[data-look-sel=wash]", "purple")
+            until(lambda: look().get("wash") == "purple", "wall wash purple")
+            pg.select_option("[data-look-sel=grade]", "moody")
+            until(lambda: look().get("grade") == "moody", "grade moody")
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()

@@ -25,7 +25,7 @@ LOOK_DEFAULTS: Dict[str, Any] = {"on": True, "even": 0.45, "skin": 0.5, "warm": 
                                  "grade": "off", "gradeAmt": 1.0, "tdn": 0.0, "sharpen": 0.0, "deband": 0.0,
                                  "follow": False, "followZoom": 1.08, "zoomCap": False,
                                  "subject": 0.0, "edge": 0.0, "roll": 0.0, "split": 0.0, "wash": "off", "washAmt": 0.35,
-                                 "washSide": "right", "grain": 0.0}
+                                 "washSide": "right", "grain": 0.0, "pro": 0.0}
 STAB_ZOOM = 1.03
 SW, SH, R = 80, 45, 4
 
