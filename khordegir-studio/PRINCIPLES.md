@@ -488,3 +488,7 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 
 **Scope:** these are format-selection and opening lessons, not a change to the channel's promise. Unless an episode or playlist explicitly declares another format, write for Asho History's default calm-history audience. Keep the warm voice, source-led historical detail, strong first-three-second hook, first-name sign-on, originality and calm visual grammar.
 
+
+
+## 38. Inspired by small-channel breakouts (owner rule, 1 Jan 2027)
+Every new topic and title must be modelled on a documented breakout from a SMALL channel (under ~50k subscribers; outlier ratio = views ÷ that channel's recent median, ≥5×), not on big channels. Name the source video, its link and ratio, and the borrowed element (topic, title formula, thumbnail, hook) in package.md. Research lives in playlists/truth-or-legend-RESEARCH.md. Aim for 8–15 minutes for debate episodes (small-channel debate breakouts peak there, median 201×).
