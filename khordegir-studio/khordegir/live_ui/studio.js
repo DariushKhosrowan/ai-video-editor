@@ -4597,6 +4597,7 @@ function _bytesRate(r) {
     else if (ev.key === "," || ev.key === "<") readSpeed(ttsRate(prefs.readRate) - 0.05);
     else if (ev.key === "." || ev.key === ">") readSpeed(ttsRate(prefs.readRate) + 0.05);
     else if (ev.key === "s" || ev.key === "S") { if (!ev.repeat) { if (ev.shiftKey) readStart(true); else if (reader) readStop("Stopped reading"); else readStart(false); } }
+    else if (ev.key === "j" || ev.key === "J") { if (window.KhJobs) window.KhJobs.toggleQueue(); }  // the Jobs panel: open / close
     else if (ev.key === "?") help();
     else hit = false;
     if (hit) ev.preventDefault(); // stops live-sync from also acting on a re-bound key

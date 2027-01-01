@@ -223,7 +223,7 @@
     const qOpen = !!(qp && qp.expanded());
     jobs.forEach((x) => {
       if (x.dismissed) return;
-      if (qOpen) return;         // the Jobs panel lists it
+      if (qOpen && !ownersOf(x.job).some((p) => p.minimized())) return;  // the Jobs panel lists it (a minimised window keeps its chip)
       if (shown(x.job)) return;  // its panel shows it
       if (jd) return;            // the Jobs dock shows it
       const c = x.chip;

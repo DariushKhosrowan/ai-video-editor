@@ -711,18 +711,54 @@ dialog.jobwin .jw-sub { margin: 0 0 6px; color: var(--k-fg-b9b5ad); font-size: 1
 dialog.jobwin .jw-queue { margin: 4px 0; padding: 7px 10px; border: 1px dashed var(--k-line-5a5340); border-radius: 8px; color: var(--k-acc); font-weight: 600; }
 dialog.jobwin .jw-result { margin-top: 8px; user-select: text; word-break: break-all; }
 dialog.jobwin .jw-result a { color: var(--k-acc); }
-dialog.queue { width: 760px; }
-.q-switches { gap: 18px; }
-.q-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-.q-table th, .q-table td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--k-line-2c2c34); vertical-align: middle; }
-.q-table th { color: var(--k-fg-9a968d); font-weight: 600; }
-.q-table .q-step { max-width: 220px; color: var(--k-fg-d9d5cc); }
-.q-table .q-acts { white-space: nowrap; }
-.q-table .q-acts .btn { padding: 3px 8px; margin: 0 2px; font-size: 12px; }
-.q-table tr.q-queued td { color: var(--k-fg-e7d39a); }
-.q-table tr.q-done td { color: var(--k-fg-8fd6ac); }
-.q-table tr.q-failed td, .q-table tr.q-cancelled td { color: var(--k-fg-ff9a9a); }
-.q-table tr.q-paused td { color: var(--k-fg-c9cfdb); }
+/* the Jobs panel (Jobs & queue): a compact column of job cards; header · filter tabs · list (its own scroll) · footer */
+dialog.queue { width: 440px; min-height: 240px; }
+dialog.queue.floating[open] { display: flex; flex-direction: column; }
+dialog.queue .jw-head { gap: 10px; padding: 12px 14px 8px; }
+dialog.queue .jw-head h2 { font-size: 17px; white-space: nowrap; }
+dialog.queue .q-count { flex: 1; min-width: 0; color: var(--k-fg-9a968d); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-tabs { display: flex; gap: 4px; padding: 0 14px 8px; border-bottom: 1px solid var(--k-line-2c2c34); flex: none; }
+.q-tab { background: none; border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; color: var(--k-fg-c9cfdb); }
+.q-tab b { font-weight: 700; color: var(--k-fg-9a968d); margin-left: 2px; }
+.q-tab b:empty { display: none; }
+.q-tab:hover { background: var(--k-hover); }
+.q-tab.on { background: var(--k-hover); border-color: var(--k-line-3a3a44); color: var(--k-text-max); }
+dialog.queue .q-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; overflow: auto; overscroll-behavior: contain; flex: 1 1 auto; min-height: 0; }
+dialog.queue .q-empty { margin: 14px; text-align: center; }
+.q-row { border: 1px solid var(--k-line-2e2e37); border-radius: 10px; padding: 8px 10px; background: var(--k-bg-141419); flex: none; }
+.q-row.q-running { border-color: var(--k-line-3a4558); }
+.q-row.q-done { border-color: var(--k-line-2f6b4a); }
+.q-row.q-failed, .q-row.q-stopped, .q-row.q-cancelled { border-color: var(--k-line-7a2a2e); }
+.q-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.q-ico { flex: none; width: 18px; text-align: center; font-weight: 700; }
+.q-done .q-ico { color: var(--k-fg-4cc38a); }
+.q-failed .q-ico, .q-stopped .q-ico, .q-cancelled .q-ico { color: var(--k-fg-ff8a8a); }
+.q-queued .q-ico { color: var(--k-fg-e7d39a); }
+.q-name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.q-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13px; }
+.q-name small { color: var(--k-fg-9a968d); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-pct { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--k-acc); }
+.q-prog { height: 5px; border-radius: 3px; background: var(--k-bg-2a3344); overflow: hidden; margin: 6px 0 4px; }
+.q-prog i { display: block; height: 100%; background: linear-gradient(90deg, #3fb37f, #6fe0a8); transition: width .45s ease; }
+.q-prog.pulse i { background: linear-gradient(90deg, transparent 0%, #5aa9ff 50%, transparent 100%); background-size: 50% 100%; background-repeat: no-repeat; animation: jp-pulse 1.4s linear infinite; }
+.q-failed .q-prog i, .q-stopped .q-prog i, .q-cancelled .q-prog i { background: #e5534b; }
+.q-paused .q-prog i { background: var(--k-fg-9aa3b2); }
+.q-line { display: flex; gap: 8px; font-size: 12px; color: var(--k-fg-d9d5cc); min-width: 0; }
+.q-step { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.q-eta { flex: none; color: var(--k-fg-9aa3b2); font-variant-numeric: tabular-nums; }
+.q-acts { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 6px; }
+.q-acts .btn { padding: 3px 9px; font-size: 12px; margin: 0; text-decoration: none; }
+.q-acts .q-sub { background: none; border-color: transparent; color: var(--k-fg-9aa3b2); }
+.q-acts .q-sub:hover { color: var(--k-text-max); background: var(--k-hover); }
+.q-acts .grow { flex: 1; }
+.q-log { margin-top: 6px; }
+.q-log pre { margin: 0; max-height: 180px; overflow: auto; overscroll-behavior: contain; background: var(--k-bg-0b0b0e); padding: 6px 8px; border-radius: 6px;
+  font: 11.5px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-word; user-select: text; resize: vertical; }
+.q-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 8px 14px 10px; border-top: 1px solid var(--k-line-2c2c34); flex: none; font-size: 12px; }
+.q-foot label.check { margin: 0; }
+.q-foot .grow { flex: 1; }
+.q-foot .btn { padding: 3px 10px; font-size: 12px; }
+dialog.queue.docked .q-list { padding-bottom: 16px; }
 .fl-chip.fl-queue { background: var(--k-bg-161b26); }
 
 /* Upload-only mode: everything but the jobs is paused (studio.js); a minimal screen over the Studio, the job chips,

@@ -166,25 +166,48 @@
     return w;
   }
 
-  // ---------------------------------------------------------------- Jobs & queue
+  // ---------------------------------------------------------------- Jobs & queue (the Jobs panel)
+  // A compact floating panel (float-window.js: no backdrop, drag, resize, minimise, dock to a side) — the Studio's
+  // stage, prompter and controls stay usable while it is open. One card per job: state, name, project, a progress bar,
+  // step · % · ETA, its actions, and its log (collapsed; its own scroll area). Filter: All · Active · Done · Failed.
   let qwin = null, qtimer = 0, qlast = null;
+  const FILTERS = { all: () => true, active: (x) => /^(running|queued|paused)$/.test(x.state), done: (x) => x.state === "done",
+    failed: (x) => /^(failed|stopped|cancelled)$/.test(x.state) };
+  const ICON = { running: '<i class="fl-spin" aria-label="running"></i>', queued: "⏳", paused: "⏸", done: "✓", failed: "✗", stopped: "■", cancelled: "✕" };
+  const B = { up: ["▲", "Move up in its queue"], down: ["▼", "Move down"], now: ["Start now", "Run it now, in parallel"],
+    pause: ["Pause", "Stop at the next safe point — Resume continues from there, any time later"],
+    cancel: ["Cancel", "Stop it and take it out of the queue"], resume: ["Resume", "Continue from where it stopped"],
+    dismiss: ["✓ Clear", "Remove from this list"], remove: ["✕", "Remove it from the list — a queued, running or paused job is cancelled first (asks); its files stay"],
+    open: ["Details", "Its own window: every step, the full report"] };
+  /** Which filter tab a row is counted under, and the counts of each (pure). */
+  function counts(rows) {
+    const c = {}; Object.keys(FILTERS).forEach((k) => { c[k] = rows.filter(FILTERS[k]).length; }); return c;
+  }
+  function getFilter() { try { return localStorage.getItem("kh.jobs.filter") || "all"; } catch (_) { return "all"; } }
+  function setFilter(f) { try { localStorage.setItem("kh.jobs.filter", f); } catch (_) {} }
+
   function makeQueue() {
     const dlg = document.createElement("dialog");
-    dlg.id = "dlgQueue"; dlg.className = "wide jobwin queue"; dlg.setAttribute("aria-labelledby", "qTitle");
+    dlg.id = "dlgQueue"; dlg.className = "wide jobwin queue jobs-panel"; dlg.setAttribute("aria-labelledby", "qTitle");
     dlg.setAttribute("data-feature", "export.queue_panel");
-    dlg.innerHTML = `<header class="ex-head jw-head" id="qHead"><h2 id="qTitle">Jobs &amp; queue</h2><span class="ex-wbtns">
-        <button type="button" class="ex-x ex-min" id="qMin" title="Minimise" aria-label="Minimise">–</button>
-        <button type="button" class="ex-x" id="qClose" title="Close — every job goes on" aria-label="Close">×</button></span></header>
-      <div class="jw-body"><p class="ex-row q-switches">
+    dlg.innerHTML = `<header class="ex-head jw-head" id="qHead" title="Drag to move · double-click to minimise"><h2 id="qTitle">Jobs &amp; queue</h2>
+        <span class="q-count" id="qCount" aria-live="polite"></span><span class="ex-wbtns">
+        <button type="button" class="ex-x ex-min" id="qMin" title="Minimise — every job goes on" aria-label="Minimise">–</button>
+        <button type="button" class="ex-x" id="qClose" title="Close (Esc) — every job goes on" aria-label="Close">×</button></span></header>
+      <nav class="q-tabs" role="tablist" aria-label="Show">${Object.keys(FILTERS).map((k) => `<button type="button" role="tab" class="q-tab" data-f="${k}">${k[0].toUpperCase() + k.slice(1)} <b></b></button>`).join("")}</nav>
+      <div class="jw-body q-list" id="qBody" role="list"></div>
+      <p class="hint q-empty" id="qEmpty">No exports or uploads yet.</p>
+      <footer class="q-foot">
         <label class="check" title="Off (recommended): one YouTube upload at a time, the next starts by itself — one channel, one quota"><input type="checkbox" id="qUpPar"> Upload simultaneously</label>
         <label class="check" title="Off (recommended): one heavy export at a time, the next starts by itself — recording stays smooth"><input type="checkbox" id="qExPar"> Exports in parallel</label>
+        <span class="grow"></span>
         <button type="button" class="btn" id="qPauseAll" title="Pause every export and upload at its next safe point — Resume continues any time later">Pause all</button>
-        <button type="button" class="btn" id="qResumeAll" title="Resume every paused job">Resume all</button></p>
-        <table class="q-table"><thead><tr><th>Project</th><th>Job</th><th>Step</th><th>%</th><th>ETA</th><th>Queue</th><th></th></tr></thead><tbody id="qBody"></tbody></table>
-        <p class="hint" id="qEmpty">No exports or uploads yet.</p></div>`;
+        <button type="button" class="btn" id="qResumeAll" title="Resume every paused job">Resume all</button></footer>`;
     document.body.appendChild(dlg);
     const panel = root.KhFloat.make(dlg, { key: "queue", label: "Jobs & queue", handle: dlg.querySelector("#qHead"), minButton: dlg.querySelector("#qMin"),
-      load: () => (root.studio && root.studio.prefs && (root.studio.prefs().floatWin || {}).queue) || { w: 760 },
+      dockWidth: 420,
+      // first time: a compact column at the right, under the menu bar — the stage stays in view
+      load: () => (root.studio && root.studio.prefs && (root.studio.prefs().floatWin || {}).queue) || { w: 440 },
       save: (st) => { if (root.studio && root.studio.saveFloat) root.studio.saveFloat("queue", st); },
       reopen: () => openQueue(), owns: () => false });
     dlg.querySelector("#qClose").onclick = () => dlg.close();
@@ -193,43 +216,109 @@
     dlg.querySelector("#qExPar").onchange = (ev) => setPar("export", ev.target.checked);
     dlg.querySelector("#qPauseAll").onclick = async () => { const r = await post({ action: "pause-all" }); if (r.ok) renderQueue(r); };
     dlg.querySelector("#qResumeAll").onclick = async () => { const r = await post({ action: "resume-all" }); if (r.ok) renderQueue(r); };
-    qwin = { dlg, panel };
+    dlg.querySelectorAll(".q-tab").forEach((t) => { t.onclick = () => { setFilter(t.dataset.f); if (qlast) renderQueue(qlast); }; });
+    qwin = { dlg, panel, cards: new Map() };
     return qwin;
   }
   async function setPar(lane, on) {
     const r = await post({ action: "parallel", lane, on });
     if (r.ok) { if (root.studio && root.studio.saveQueue) root.studio.saveQueue(r.lanes); renderQueue(r); }
   }
+
+  // one card per job, kept between polls (only what changed is redrawn: a button under the pointer stays, an open log
+  // stays open and keeps its scroll place)
+  function cardFor(x) {
+    let c = qwin.cards.get(x.id);
+    if (c) return c;
+    const el = document.createElement("div");
+    el.className = "q-row"; el.dataset.id = x.id; el.setAttribute("role", "listitem");
+    el.innerHTML = `<div class="q-main"></div><div class="q-acts"></div><div class="q-log" hidden><pre tabindex="0" aria-label="Log"></pre></div>`;
+    c = { el, main: el.querySelector(".q-main"), acts: el.querySelector(".q-acts"), log: el.querySelector(".q-log"), pre: el.querySelector(".q-log pre"),
+      logOpen: false, logTimer: 0, html: "", ahtml: "" };
+    qwin.cards.set(x.id, c);
+    return c;
+  }
+  async function pullLog(id) {
+    const c = qwin && qwin.cards.get(id);
+    if (!c || !c.logOpen || !qwin.dlg.open) return;
+    clearTimeout(c.logTimer);
+    let job = null;
+    try { job = await (await fetch("/live/run/" + encodeURIComponent(id) + "?tail=8000")).json(); } catch (_) { job = null; }
+    if (!c.logOpen) return;
+    const text = job && root.JobPanel ? (job.output || "").trim() || (job.status === "failed" ? "✗ " + (job.error || "failed — no log") : "(no log yet)") : (job && job.output) || "(no log yet)";
+    const atEnd = c.pre.scrollHeight - c.pre.scrollTop - c.pre.clientHeight < 24;
+    if (c.pre.textContent !== text) { c.pre.textContent = text.slice(-8000); if (atEnd) c.pre.scrollTop = c.pre.scrollHeight; }
+    if (job && job.status === "running") c.logTimer = setTimeout(() => pullLog(id), 2000);
+  }
   function renderQueue(r) {
     qlast = r;
     const d = qwin.dlg;
     d.querySelector("#qUpPar").checked = !!(r.lanes && r.lanes.upload && r.lanes.upload.parallel);
     d.querySelector("#qExPar").checked = !!(r.lanes && r.lanes.export && r.lanes.export.parallel);
-    const rows = (r.jobs || []).map(rowModel);
+    const all = (r.jobs || []).map(rowModel);
+    const n = counts(all);
+    let f = getFilter(); if (!FILTERS[f]) f = "all";
+    d.querySelectorAll(".q-tab").forEach((t) => { const on = t.dataset.f === f; t.classList.toggle("on", on); t.setAttribute("aria-selected", String(on)); t.querySelector("b").textContent = n[t.dataset.f] ? String(n[t.dataset.f]) : ""; });
+    const run = all.filter((x) => x.state === "running").length, nq = all.filter((x) => x.state === "queued").length;
+    d.querySelector("#qCount").textContent = [run ? run + " running" : "", nq ? nq + " queued" : ""].filter(Boolean).join(" · ");
     const pa = d.querySelector("#qPauseAll"), ra = d.querySelector("#qResumeAll");
-    if (pa) pa.hidden = !rows.some((x) => x.state === "running" || x.state === "queued");
-    if (ra) ra.hidden = !rows.some((x) => x.state === "paused");
-    d.querySelector("#qEmpty").hidden = !!rows.length;
-    const B = { up: ["▲", "Move up in its queue"], down: ["▼", "Move down"], now: ["Start now", "Run it now, in parallel"], pause: ["Pause", "Stop at the next safe point — Resume continues from there, any time later"],
-      cancel: ["Cancel", "Stop it and take it out of the queue"], resume: ["Resume", "Continue from where it stopped"], dismiss: ["✓ Clear", "Remove from this list"], remove: ["✕ Remove", "Remove it from the list — a queued, running or paused job is cancelled first (asks); its files stay"], open: ["Open", "Its own window"] };
-    d.querySelector("#qBody").innerHTML = rows.map((x) => `<tr class="q-${esc(x.state)}" data-id="${esc(x.id)}"><td>${esc(x.project)}</td><td><b>${esc(x.name)}</b></td>
-      <td class="q-step">${esc(x.step)}</td><td>${x.state === "queued" ? "" : x.pct + "%"}</td><td>${esc(x.eta)}</td><td>${esc(x.where)}</td>
-      <td class="q-acts">${x.actions.map((a) => `<button type="button" class="btn" data-a="${a}" title="${esc(B[a][1])}">${esc(B[a][0])}</button>`).join("")}</td></tr>`).join("");
-    d.querySelectorAll("#qBody tr").forEach((tr) => {
-      const b = (r.jobs || []).find((j) => j.id === tr.dataset.id);
-      tr.querySelectorAll("[data-a]").forEach((btn) => {
-        btn.onclick = async () => {
-          const a = btn.dataset.a, id = tr.dataset.id;
-          if (a === "open") { open(id); return; }
-          if (a === "remove" && b && (b.status === "running" || b.status === "paused")
-              && !confirm(`Remove “${b.out || b.title || "this job"}”? It is cancelled first. What it already finished stays on disk.`)) return;
-          btn.disabled = true;
-          const body = a === "up" ? { action: "move", id, to: Math.max(1, (b.position || 1) - 1) } : a === "down" ? { action: "move", id, to: (b.position || 1) + 1 } : { action: a, id };
-          const res = await post(body);
-          if (res.ok) { renderQueue(res); if (a === "resume" && res.job && root.JobPanel) root.JobPanel.track(res.job); }
-          else btn.disabled = false;
-        };
+    pa.hidden = !all.some((x) => x.state === "running" || x.state === "queued");
+    ra.hidden = !all.some((x) => x.state === "paused");
+    const rows = all.filter(FILTERS[f]);
+    const empty = d.querySelector("#qEmpty");
+    empty.hidden = !!rows.length;
+    empty.textContent = all.length ? "Nothing here — " + (f === "active" ? "no job is running or waiting." : f === "done" ? "no job has finished yet." : "no job failed.") : "No exports or uploads yet.";
+    const body = d.querySelector("#qBody");
+    const keep = new Set(rows.map((x) => x.id));
+    qwin.cards.forEach((c, id) => { if (!keep.has(id)) { clearTimeout(c.logTimer); c.el.remove(); qwin.cards.delete(id); } });
+    rows.forEach((x, i) => {
+      const b = (r.jobs || []).find((j) => j.id === x.id) || {};
+      const c = cardFor(x);
+      c.el.className = "q-row q-" + x.state + (c.logOpen ? " log-open" : "");
+      const bar = x.state === "queued" ? "" : `<div class="q-prog${x.state === "running" && !x.pct ? " pulse" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${x.pct}"><i style="width:${x.state === "running" && !x.pct ? 100 : x.pct}%"></i></div>`;
+      const sub = [x.project, x.where !== x.state ? x.where : ""].filter(Boolean).join(" · ");
+      const html = `<div class="q-top"><span class="q-ico" aria-hidden="true">${ICON[x.state] || "•"}</span>
+          <span class="q-name"><b title="${esc(x.name)}">${esc(x.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ""}</span>
+          ${x.state === "queued" ? "" : `<span class="q-pct">${x.pct}%</span>`}</div>${bar}
+        <div class="q-line"><span class="q-step" title="${esc(x.step)}">${esc(x.step || (x.state === "done" ? "Done" : ""))}</span>${x.eta ? `<span class="q-eta">ETA ${esc(x.eta)}</span>` : ""}</div>`;
+      if (c.html !== html) { c.html = html; c.main.innerHTML = html; }
+      const failedish = /^(failed|stopped|cancelled)$/.test(x.state);
+      const btns = x.actions.filter((a) => a !== "remove" && a !== "open").map((a) => {
+        const lbl = a === "resume" && failedish ? "↻ Retry" : B[a][0];
+        const tip = a === "resume" && failedish ? "Resume from the step that stopped — nothing finished is done again" : B[a][1];
+        return `<button type="button" class="btn${a === "resume" || a === "now" ? " primary" : ""}" data-a="${a}" title="${esc(tip)}">${esc(lbl)}</button>`;
       });
+      if (x.state === "done" && b.out) btns.push(`<a class="btn" data-a="play" href="/recordings/${encodeURIComponent(b.out)}" target="_blank" rel="noopener" title="Open the finished file">▶ Open file</a>`);
+      btns.push(`<button type="button" class="btn q-logbtn" data-a="log" aria-expanded="${c.logOpen}" title="Show / hide this job's log">${c.logOpen ? "Hide log" : "Log"}</button>`);
+      btns.push(`<span class="grow"></span><button type="button" class="btn q-sub" data-a="open" title="${esc(B.open[1])}">${B.open[0]}</button>`);
+      btns.push(`<button type="button" class="btn q-sub q-x" data-a="remove" title="${esc(B.remove[1])}" aria-label="Remove">${B.remove[0]}</button>`);
+      const ahtml = btns.join("");
+      if (c.ahtml !== ahtml) {
+        c.ahtml = ahtml; c.acts.innerHTML = ahtml;
+        c.acts.querySelectorAll("[data-a]").forEach((btn) => {
+          btn.onclick = async (ev) => {
+            const a = btn.dataset.a, id = x.id, job = ((qlast && qlast.jobs) || []).find((j) => j.id === id) || {};
+            if (a === "play") return;  // the link opens the file
+            ev.preventDefault();
+            if (a === "open") { open(id); return; }
+            if (a === "log") {
+              c.logOpen = !c.logOpen; c.log.hidden = !c.logOpen;
+              if (c.logOpen) pullLog(id); else clearTimeout(c.logTimer);
+              renderQueue(qlast);
+              return;
+            }
+            if (a === "remove" && (job.status === "running" || job.status === "paused")
+                && !confirm(`Remove “${job.out || job.title || "this job"}”? It is cancelled first. What it already finished stays on disk.`)) return;
+            btn.disabled = true;
+            const bodyQ = a === "up" ? { action: "move", id, to: Math.max(1, (job.position || 1) - 1) } : a === "down" ? { action: "move", id, to: (job.position || 1) + 1 } : { action: a, id };
+            const res = await post(bodyQ);
+            if (res.ok) { renderQueue(res); if (a === "resume" && res.job && root.JobPanel) root.JobPanel.track(res.job); }
+            else btn.disabled = false;
+          };
+        });
+      }
+      c.log.hidden = !c.logOpen;
+      if (body.children[i] !== c.el) body.insertBefore(c.el, body.children[i] || null);
     });
   }
   async function pollQueue() {
@@ -244,8 +333,13 @@
     qwin.panel.show();
     pollQueue();
   }
+  /** Open the Jobs panel, or close it when it is already on screen (the J hotkey / the menu). */
+  function toggleQueue() {
+    if (qwin && qwin.panel.expanded()) { qwin.dlg.close(); return false; }
+    openQueue(); return true;
+  }
 
-  const api = { open, openQueue, refresh, rowModel, queueLine, wins, get queueData() { return qlast; } };
+  const api = { open, openQueue, toggleQueue, counts, refresh, rowModel, queueLine, wins, get queueData() { return qlast; } };
   root.KhJobs = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   // every job update (job-panel.js) refreshes its open window
