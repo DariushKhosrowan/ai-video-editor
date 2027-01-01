@@ -39,7 +39,9 @@ can't be watched.
       Jobs dock steps aside while a panel is open, narrow/docked wrap — 25c9f4a; docked controls wrap — 697e703;
       minimised job window keeps its chip — (queue test fix) ; features inventory — c26442b
 - [x] Phase 5a: STUDIO-FEATURES.md — a86e27a
-- [ ] Phase 5b: full suite in batches, PR, merge, restart local server
+- [x] Phase 5b: PR #101 merged → master 66e2eb3; local server restarted on 66e2eb3 (:8765 → 200)
+- [x] Follow-up: .q-bar rename (test_system_theme literal-colour rule) — 760905b (PR #102)
+- [~] Full suite in batches (2-CPU sandbox, ~2 h for all files): see Status
 
 ## Status
 Related suites green: test_jobs_panel_layout, test_export_queue, test_export_floating, test_job_autoclose,
