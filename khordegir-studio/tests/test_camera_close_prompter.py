@@ -766,3 +766,41 @@ def test_v2_first_use_installs_the_model_then_voice_follow(tmp_path, installable
             b.close()
     finally:
         srv.shutdown()
+
+
+@needs_pw
+def test_v2_phone_prompter_uses_the_shared_voice_follow_module(tmp_path, fake_vosk):
+    """v2 P10: the phone /prompter page mounts the same voice-follow prompter (prompter-mount.js): centred, reverse flow,
+    status chip, recognised words move it, and the beat's last words go to the next beat for every screen."""
+    _FakeModel.script = []
+    srv, base = _serve(tmp_path, SAY)
+    try:
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(args=FAKE_MEDIA)
+            ctx = b.new_context(viewport={"width": 1400, "height": 860}, permissions=["microphone"])
+            pg = ctx.new_page()
+            errs = []
+            pg.on("pageerror", lambda e: errs.append(f"pageerror: {e}"))
+            pg.on("console", lambda m: m.type == "error" and not _NET.search(m.text) and errs.append(f"console: {m.text[:300]}"))
+            pg.goto(base + "/prompter", wait_until="domcontentloaded")
+            pg.wait_for_function("window.livePrompter && livePrompter.beat === 1 && !!livePrompter.follow", timeout=30000)
+            F = "livePrompter.follow.state()"
+            pg.wait_for_function(f"{F}.mode === 'follow'", timeout=15000)
+            st = pg.evaluate(F)
+            assert st["status"] == "Listening ●" and st["layout"] == "reverse" and st["voice"]
+            assert pg.is_visible(".khpm") and not pg.is_visible("#now") and pg.evaluate("document.body.classList.contains('follow')")
+            geo = pg.evaluate("(() => { const r = document.querySelector('.khpm').getBoundingClientRect(), p = document.getElementById('read').getBoundingClientRect(); return { c: r.left + r.width / 2, pc: p.left + p.width / 2 }; })()")
+            assert abs(geo["c"] - geo["pc"]) <= 2                                   # centred in its column
+            pg.evaluate("livePrompter.follow.hear(['in','nineteen','forty','one','the','city','of','edo','had','a','million','people'], [])")
+            st = pg.evaluate(F)
+            assert st["asrPos"] == 12 and st["flow"][0]["i"] >= 1                  # current line on top, spoken below
+            pg.evaluate("livePrompter.follow.hear(['and','then','the','letters','arrived','from','the','coast'], [])")
+            pg.wait_for_function("livePrompter.beat === 2", timeout=5000)           # auto next → the whole room moves on
+            assert pg.evaluate(F)["stats"]["autoNext"] == 1 and pg.evaluate(F)["asrPos"] == 0
+            pg.keyboard.press("f")
+            pg.wait_for_function("!livePrompter.follow && !document.querySelector('.khpm')", timeout=5000)
+            assert pg.is_visible("#now")
+            assert not errs, errs
+            b.close()
+    finally:
+        srv.shutdown()
