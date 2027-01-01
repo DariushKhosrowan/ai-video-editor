@@ -246,24 +246,33 @@ def align(take: "Track", wav: Path, pan: str, segments: Sequence[Tuple[float, fl
     for k, (s0, ln) in enumerate(segments):
         if k:
             expected = pos[-1] + (s0 - segments[k - 1][0])
-        w = min(WIN_S, ln)
-        if w < 0.5:
+        span = min(ln, take_duration - expected)  # the part of this segment the take can hold
+        if span < 1.0:
             pos.append(expected); cors.append(1.0); continue
         seg_all = _decode(wav, s0, min(ln, 60.0), ARATE, pan)
-        # the window must lie inside the take too (the raw voice usually runs a little past the recorder's last sample)
-        room = min(len(seg_all) / ARATE, take_duration - expected - 0.3)
-        w = min(w, max(0.5, room))
-        off = _best_window(seg_all[: int(max(w, room) * ARATE)], ARATE, w)
-        seg = seg_all[int(off * ARATE): int((off + w) * ARATE)]
-        if _rms_db(seg) < SILENT_DB:  # silence: nothing to match and nothing to hear — trust the expected position
+        found, cor = None, 0.0
+        for reach in (SEARCH_S, 6.0):  # the page's guess is usually within a few ms; a slow audio start can be seconds
+            # a window that fits in the take for any true position within ± reach: not at the very start or end
+            w = min(WIN_S, max(0.5, span - 2 * reach), max(0.5, span / 2))
+            a0 = min(reach, max(0.0, (span - w) / 2))
+            a1 = max(a0, min(len(seg_all) / ARATE, span) - w - min(reach, max(0.0, (span - w) / 2)))
+            off = a0 + _best_window(seg_all[int(a0 * ARATE): int((a1 + w) * ARATE)], ARATE, w)
+            seg = seg_all[int(off * ARATE): int((off + w) * ARATE)]
+            if _rms_db(seg) < SILENT_DB:  # silence: nothing to match and nothing to hear — trust the expected position
+                break
+            lo = max(0.0, expected + off - reach)
+            ref = take.win(lo, w + 2 * reach)
+            if len(ref) < len(seg):
+                continue
+            lag, cor = xcorr_lag(ref, seg)
+            if cor >= MIN_CORR:
+                found = (lo, lag, cor, off)
+                break
+        if found is None and _rms_db(seg) < SILENT_DB:
             pos.append(expected); cors.append(1.0); continue
-        lo = max(0.0, expected + off - SEARCH_S)
-        ref = take.win(lo, w + 2 * SEARCH_S)
-        if len(ref) < len(seg):
-            return {"ok": False, "reason": f"segment {k + 1}: the take's audio is shorter than the raw voice", "positions": pos, "corr": cors}
-        lag, cor = xcorr_lag(ref, seg)
-        if cor < MIN_CORR:
+        if found is None:
             return {"ok": False, "reason": f"segment {k + 1}: no match in the take (correlation {cor:.2f})", "positions": pos, "corr": cors}
+        lo, lag, cor, off = found
         coarse = lo + lag / ARATE - off
         pos.append(round(coarse, 7)); cors.append(round(cor, 4))  # 1/16000 s grid: within ±1.5 samples at 48 kHz (±31 µs)
     # drift check: the last 8 s of the last segment must sit where the alignment says

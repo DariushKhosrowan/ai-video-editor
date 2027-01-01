@@ -95,11 +95,13 @@
           const n = d.chs[0].length, b = toS24(d.chs, n);
           w.frames += n; w.pending.push(b); w.pendingBytes += b.length;
           if (w.pendingBytes >= flushBytes) flush();
-        } else if (d.started != null) w.firstAt = performance.now();
+        } else if (d.started != null) w.firstAt = performance.now(); // the first sample reached the file (≈ now)
         else if (d.resumed != null) { w.pauses.push(d.resumed); }
         else if (d.flushed != null && w.waiters.flush) { const f = w.waiters.flush; w.waiters.flush = null; f(d.flushed); }
       };
-      w.markStart = () => { w.lead = Math.max(0, (performance.now() - (w.firstAt || w.startedAt)) / 1000); };
+      // where the WAV starts on the take's clock: the recorder's start vs the worklet's first block (either can be first)
+      w.markStart = () => { w.recAt = performance.now(); };
+      const leadNow = () => (w.recAt && w.firstAt ? (w.recAt - w.firstAt) / 1000 : 0);
       w.pause = () => node.port.postMessage({ cmd: "pause" });
       w.resume = () => node.port.postMessage({ cmd: "resume" });
       w.stop = async () => {
@@ -112,7 +114,7 @@
         await w.chain;
         let fin = null;
         try { fin = await post(`/live/rec/voice/stop?id=${w.id}`, {}); } catch (e) { w.failed = w.failed || e.message; }
-        return { file: w.file, frames: fin ? fin.frames : w.frames, rate: w.rate, channels, pauses: w.pauses.slice(), lead: w.lead,
+        return { file: w.file, frames: fin ? fin.frames : w.frames, rate: w.rate, channels, pauses: w.pauses.slice(), lead: leadNow(),
           lost: flushed != null && flushed !== w.frames ? Math.abs(flushed - w.frames) : 0, failed: w.failed };
       };
       return w;
