@@ -138,7 +138,7 @@ def test_recorder_stream_is_the_microphone_only_static():
         assert bad not in code, bad
     assert "ctx.destination" in code and code.count(".connect(") == 11  # deck src→gain→level meter→rider→limiter (or →fade without one)→fade→duck→mic guard→volume→ref tap→destination
     # the recorder: every audio track it records is the microphone's
-    start = js.index("  async function startRecording() {")
+    start = js.index("  async function startRecording(")  # (opts) since the Ready check (#98)
     end = js.index("  // MediaRecorder-shaped wrapper around the desktop app's native recorder")
     rec = js[start:end]
     # the recorder never touches the player's sound: it only tells it when the take starts / stops and logs its position
