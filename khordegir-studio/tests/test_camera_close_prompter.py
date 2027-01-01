@@ -337,6 +337,7 @@ def test_strip_docks_at_the_top_and_hides_the_chrome(tmp_path, no_engine):
             assert geo["ctl"]["right"] > geo["vw"] - 30 and geo["ctl"]["bottom"] > geo["vh"] - 30 and geo["ctl"]["width"] < 600  # a pill, bottom-right
             st = _st(pg)
             assert st["mode"] == "pace" and "pip install vosk" in st["reason"]    # no recogniser → voice pace (layer 1)
+            assert st["status"] == "Fallback: voice level" and pg.is_visible("#ccStatus")   # v2: never a silent fallback
             assert st["lines"] >= 3 and st["words"] > 20
             # the first line of the beat is at the top of the strip
             assert pg.evaluate("document.querySelector('#ccText .ccw').getBoundingClientRect().top") < 20
@@ -538,7 +539,7 @@ def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
             pg.keyboard.press("c")
             _until(pg, "KhCamClose.state().mode === 'follow'", 15000)
             st = _st(pg)
-            assert st["voice"] and st["autoNext"] and st["running"]
+            assert st["voice"] and st["autoNext"] and st["running"] and st["status"] == "Listening ●"
             assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "true" and "Voice follow" in pg.inner_text("#ccVoiceBtn")
             # mid-beat, then silence: no advance
             pg.evaluate("KhCamClose._hear(['nobody','knew','the','real','reason','the','empire','fell'], [])")
@@ -552,7 +553,7 @@ def test_v2_voice_follow_toggle_and_auto_next_slide(tmp_path, fake_vosk):
             # the toggle off → voice pace, saved
             pg.click("#ccVoiceBtn")
             _until(pg, "KhCamClose.state().mode === 'pace'", 10000)
-            assert not _st(pg)["voice"] and pg.evaluate("studio.prefs().ccVoice") is False
+            assert not _st(pg)["voice"] and pg.evaluate("studio.prefs().ccVoice") is False and _st(pg)["status"] == "Voice level"
             assert pg.get_attribute("#ccVoiceBtn", "aria-pressed") == "false"
             pg.click("#ccVoiceBtn")
             _until(pg, "KhCamClose.state().mode === 'follow'", 15000)

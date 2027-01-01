@@ -78,7 +78,7 @@ first unchecked item, commit + push after every small change, tick the box here 
 - [x] P3 Centring in camera-close.js: `#ccStrip` left 50% + translateX(-50%) forced `!important`, default width 50vw (clamp 30–100), `#ccText` text-align centre. Other surfaces get it in P10 via the shared module.
 - [x] P4 Reverse-flow layout + Classic option in camera-close.js — `#ccText` stays the hidden measuring layer, `#ccFlow` holds one block per measured line + an end block; `paintFlow()` orders/dims blocks via `KhPrompterFlow.reverseFlowLines`; lines beyond the limit sink (order 98) and fade (.45 s opacity + max-height). ⚙ Layout select (`ccY`→ccLayout) + Past lines (`ccP`→ccPast 3–5). Test `test_v2_reverse_flow_current_line_on_top_past_lines_below`.
 - [x] P5 Voice follow toggle + auto-advance — prefs defaults + `migrateV2()`; visible `#ccVoiceBtn` "🎙 Voice follow" in the pill (aria-pressed, off → voice pace / manual, saved `ccVoice`, restarts the engine); `checkAdvance()` uses `KhPrompterFlow.advanceStep` on `asrPos` (matched words only → never mid-sentence), called from `hear()` + every level frame + a 120 ms re-check timer; reset on beat change and manual moves. Test `test_v2_voice_follow_toggle_and_auto_next_slide`.
-- [ ] P6 Status chip + mic meter + recognised-word highlight
+- [~] P6 Status chip + mic meter + recognised-word highlight — DONE: `#ccStatus` chip via `statusOf()` (Listening ● / Fallback: voice level / Mic not found / Voice level / Manual), asserted in docks + voice-toggle tests. LEFT: "Model downloading n%" (needs P8), "Recogniser stalled — resyncing" (P9), live mic level meter, brief bright/underline of recognised words.
 - [ ] P7 Mic picker (same device as recording)
 - [ ] P8 Model auto-install endpoints + progress (prompter_asr.py / server) + desktop start trigger
 - [ ] P9 fa normalisation in matcher; stall re-sync
@@ -131,3 +131,4 @@ first unchecked item, commit + push after every small change, tick the box here 
 - 2027-01-01: P5 done; camera-close + flow suites 28 passed, 1 skipped. Next: P11 (slide thumbnail while recording), then merge the usable slice, then P6.
 - 2027-01-01: P11 (/studio) done; camera-close + flow + above-stage 30 passed, 2 skipped. Merging the usable slice (P0–P5, P11 studio) into master; branch continues with P6.
 - 2027-01-01: usable slice merged to master --no-ff as c021e64 (origin/master 9ea2744 had not moved). Branch continues: next P6 status chip.
+- 2027-01-01: P6 status chip slice done (camera-close + flow 29 passed, 1 skipped). Next: mic meter (level from onFrame db → a bar in #ccInfo), then P7.

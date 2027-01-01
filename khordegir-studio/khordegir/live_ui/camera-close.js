@@ -84,6 +84,8 @@ body.cc-rev #ccText { visibility: hidden; }
 #ccFlow .ccl.end { font-size: .7em; }
 #ccInfo { position: absolute; right: 8px; bottom: 4px; display: flex; gap: 6px; font: 11px/1.2 Inter, system-ui, sans-serif; opacity: .55; pointer-events: none; }
 #ccInfo span { background: rgba(0,0,0,.35); padding: 1px 6px; border-radius: 6px; }
+#ccInfo #ccStatus { opacity: 1; font-weight: 600; }
+#ccStatus.ok { color: #7be07b; } #ccStatus.warn { color: #ffb454; } #ccStatus.bad { color: #ff8a8a; }
 #ccInfo .paused { color: #ff8a8a; opacity: 1; }
 body.camclose.lens-hook #ccStrip { box-shadow: inset 0 3px 0 var(--p-acc, #ffcc4d), 0 4px 18px rgba(0,0,0,.35); }
 /* v2: while a take records, the slide/screen preview shrinks to a small bottom-left thumbnail (click: bigger for 4 s).
@@ -119,7 +121,7 @@ body.camclose #ccBtns { display: inline-flex; }
     css();
     const strip = document.createElement("div");
     strip.id = "ccStrip"; strip.setAttribute("role", "region"); strip.setAttribute("aria-label", "Camera-close prompter");
-    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div><div id="ccFlow" dir="auto" aria-live="off"></div></div><div id="ccInfo"><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
+    strip.innerHTML = '<div id="ccView"><div id="ccText" dir="auto"></div><div id="ccFlow" dir="auto" aria-live="off"></div></div><div id="ccInfo"><span id="ccStatus" role="status"></span><span id="ccModeChip"></span><span id="ccWpmChip"></span></div>';
     document.body.appendChild(strip);
     const hot = document.createElement("div"); hot.id = "ccHot"; hot.title = "Menu bar"; document.body.appendChild(hot);
     const ctl = $("controls");
@@ -309,8 +311,19 @@ body.camclose #ccBtns { display: inline-flex; }
   }
   const kick = () => { if (cc.on && !cc.raf) { cc.last = 0; cc.raf = requestAnimationFrame(loop); } };
 
+  /* v2 status chip — never a silent fallback: Listening ● · Fallback: voice level · Mic not found · Voice level · Manual */
+  function statusOf() {
+    const r = cc.reason || "";
+    if (cc.mode === "starting") return ["… starting", ""];
+    if (cc.mode === "follow") return ["Listening ●", "ok"];
+    if (/no microphone|mic(rophone)? not/i.test(r)) return ["Mic not found", "bad"];
+    if (cc.mode === "pace") return r ? ["Fallback: voice level", "warn"] : ["Voice level", ""];
+    return ["Manual", ""];
+  }
   function info() {
     const m = $("ccModeChip"), w = $("ccWpmChip"); if (!m) return;
+    const sc = $("ccStatus");
+    if (sc) { const [t, c] = statusOf(); sc.textContent = t; sc.className = c; sc.title = cc.reason || ""; }
     m.textContent = (cc.paused ? "❚❚ paused · " : "") + LABEL[cc.mode] + (cc.running ? "" : " · ready");
     m.classList.toggle("paused", cc.paused);
     m.title = cc.reason || "";
@@ -653,7 +666,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), status: $("ccStatus") ? $("ccStatus").textContent : "", thumb: document.body.classList.contains("cc-rec"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };
