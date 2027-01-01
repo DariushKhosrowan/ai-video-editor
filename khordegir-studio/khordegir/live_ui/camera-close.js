@@ -93,6 +93,7 @@ body.camclose #controls { position: fixed; right: 12px; bottom: 12px; left: auto
 body.camclose #controls.cc-awake, body.camclose #controls:hover, body.camclose #controls:focus-within { opacity: 1; }
 body.camclose #controls > :not(#bPrev):not(#bRecord):not(#bPause):not(#bFlag):not(#bNext):not(#ccBtns) { display: none !important; }
 body.camclose #controls .ctl { padding: 4px 9px; font-size: 13px; }
+#ccVoiceBtn.on { color: var(--p-acc, #ffcc4d); border-color: var(--p-acc, #ffcc4d); }
 #ccBtns { display: none; gap: 4px; align-items: center; }
 body.camclose #ccBtns { display: inline-flex; }
 #ccPanel { position: fixed; right: 12px; bottom: 64px; z-index: 67; width: 300px; background: var(--k-surface, #17171b); color: var(--k-text, #eee);
@@ -115,7 +116,8 @@ body.camclose #ccBtns { display: inline-flex; }
     const ctl = $("controls");
     if (ctl) {
       const b = document.createElement("span"); b.id = "ccBtns";
-      b.innerHTML = '<button type="button" id="ccMore" class="ctl" title="Camera-close prompter settings">⚙</button>'
+      b.innerHTML = '<button type="button" id="ccVoiceBtn" class="ctl" aria-pressed="true" title="Voice follow: scroll by your words and go to the next slide after its last word">🎙 Voice follow</button>'
+        + '<button type="button" id="ccMore" class="ctl" title="Camera-close prompter settings">⚙</button>'
         + '<button type="button" id="ccExit" class="ctl" title="Leave the camera-close prompter (Esc) — the take keeps recording">⤓</button>';
       ctl.appendChild(b);
     }
@@ -151,6 +153,7 @@ body.camclose #ccBtns { display: inline-flex; }
     bind("ccY", "ccLayout", String, () => { applyLayoutMode(); if (cc.on) measure(); }); bind("ccP", "ccPast", Number, () => paint(true));
     $("ccMore") && ($("ccMore").onclick = () => { const p = $("ccPanel"); p.hidden = !p.hidden; if (!p.hidden) syncPanel(); });
     $("ccExit") && ($("ccExit").onclick = () => exit());
+    $("ccVoiceBtn") && ($("ccVoiceBtn").onclick = () => { setPref("ccVoice", !pv("ccVoice")); voiceBtn(); syncPanel(); if (cc.on) restartEngine(); });
     $("ccView").addEventListener("wheel", (e) => {
       if (!cc.on) return;
       e.preventDefault();
@@ -171,6 +174,13 @@ body.camclose #ccBtns { display: inline-flex; }
     set("ccY", pv("ccLayout")); set("ccP", pv("ccPast"), String(pv("ccPast")));
     const h = $("ccHint");
     if (h) h.textContent = (cc.reason ? cc.reason + ". " : "") + "Space pause · + / − speed · ↑ ↓, D / U or wheel: lines · V mode · Esc leave";
+  }
+  // the visible 🎙 Voice follow toggle (on by default): off → voice pace (or manual if that was chosen)
+  function voiceBtn() {
+    const b = $("ccVoiceBtn"); if (!b) return;
+    const on = !!pv("ccVoice");
+    b.setAttribute("aria-pressed", on ? "true" : "false"); b.classList.toggle("on", on);
+    b.textContent = on ? "🎙 Voice follow" : "🎙 Voice follow: off";
   }
   function wake() {
     const c = $("controls"); if (!cc.on || !c) return;
@@ -303,6 +313,7 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.text = beat ? String(beat.say || "") : "";
     cc.tok = A.tokenize(cc.text);
     cc.pos = 0; cc.asrPos = 0; cc.asrAt = 0; cc.final = []; cc.partial = []; cc.scroll = 0;
+    clearTimeout(cc.nextTimer); if (window.KhPrompterFlow) cc.adv = window.KhPrompterFlow.createAdvance();
     if (cc.pacer) { cc.pacer.pos = 0; cc.beatVoiced = cc.pacer.voiced; }
     if (cc.on) { render(); info(); }
   }
@@ -323,6 +334,7 @@ body.camclose #ccBtns { display: inline-flex; }
   function syncAfterManual() {
     if (cc.pacer) cc.pacer.pos = cc.pos;
     cc.asrPos = cc.pos; cc.final = []; cc.partial = []; cc.asrAt = performance.now();
+    if (cc.adv && window.KhPrompterFlow) window.KhPrompterFlow.resetAdvance(cc.adv);
     paint(true); kick();
   }
   function speed(d) {
@@ -411,6 +423,7 @@ body.camclose #ccBtns { display: inline-flex; }
       if (p.pos !== before) { cc.pos = clamp(p.pos, 0, cc.tok.spoken.length); kick(); }
     }
     if (m.pcm && cc.asr && cc.asr.id) queuePcm(m.pcm);
+    if (cc.adv && cc.adv.reachedAt != null) checkAdvance();
   }
 
   // ------------------------------------------------------------------ the offline recogniser (POST /live/asr/*)
@@ -453,15 +466,29 @@ body.camclose #ccBtns { display: inline-flex; }
       cc.asrPos = r.pos; cc.asrAt = performance.now(); cc.stats.moves++;
       if (cc.mode === "follow" && cc.running && !cc.paused) {
         cc.pos = clamp(r.pos, 0, cc.tok.spoken.length); if (cc.pacer) cc.pacer.pos = cc.pos; kick();
-        if (cc.pos >= cc.tok.spoken.length && pv("ccAutoNext")) autoNext();
+        checkAdvance();
       }
     } else if (r) cc.asrAt = performance.now();
     return r;
   }
-  function autoNext() {
-    const beat = cc.beat;
+  /* auto next slide (Voice follow + "Auto next slide"): once the beat's final word was MATCHED by the recogniser
+     (asrPos — never the pace estimate, so never mid-sentence), advance after 0.6 s, or sooner when a pause follows.
+     Evaluated on every recognition and every mic level frame; a timer re-checks in case frames stop. Manual Next still works. */
+  function checkAdvance() {
+    const F = window.KhPrompterFlow;
+    if (!F || !cc.on || !cc.tok || !cc.tok.spoken.length) return false;
+    if (!cc.adv) cc.adv = F.createAdvance();
+    const enabled = cc.mode === "follow" && cc.running && !cc.paused && !!pv("ccAutoNext") && !!pv("ccVoice");
+    const fire = F.advanceStep(cc.adv, { pos: Math.round(cc.asrPos), total: cc.tok.spoken.length, t: performance.now() / 1000,
+      speaking: !!(cc.pacer && cc.pacer.speaking), enabled });
     clearTimeout(cc.nextTimer);
-    cc.nextTimer = setTimeout(() => { if (cc.on && cc.beat === beat && $("bNext")) $("bNext").click(); }, 600); // grace after the final word (0.4–0.8 s); a manual Next still works
+    if (fire) {
+      cc.stats.autoNext = (cc.stats.autoNext || 0) + 1;
+      if ($("bNext")) $("bNext").click();
+      return true;
+    }
+    if (enabled && cc.adv.reachedAt != null) cc.nextTimer = setTimeout(checkAdvance, 120);
+    return false;
   }
   async function startAsr() {
     try {
@@ -491,7 +518,7 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.mode = "starting"; cc.reason = "";
     cc.pacer = A.createPacer({ wpm: +pv("ccWpm") || 150 });
     cc.pacer.pos = cc.pos; cc.beatVoiced = 0;
-    const pref = pv("ccMode");
+    const pref = pv("ccVoice") ? pv("ccMode") : (pv("ccMode") === "manual" ? "manual" : "pace");
     let asr = null;
     if (pref === "auto" || pref === "follow") {
       try { asr = await (await fetch("/live/asr/status", { cache: "no-store" })).json(); } catch (_) { asr = null; }
@@ -538,7 +565,7 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.on = true; cc.auto = !!auto; cc.paused = false;
     cc.running = !S().countingDown;   // rehearsal (C) or mid-take: scroll now; from a countdown: at "rolling"
     document.body.classList.add("camclose");
-    migrateV2(); layout(); loadBeat(); screen(true); startEngine(); wake(); kick();
+    migrateV2(); voiceBtn(); layout(); loadBeat(); screen(true); startEngine(); wake(); kick();
   }
   function exit() {
     if (!cc.on) return;
@@ -605,7 +632,7 @@ body.camclose #ccBtns { display: inline-flex; }
       pos: cc.pos, asrPos: cc.asrPos, words: cc.tok ? cc.tok.spoken.length : 0, line: cc.lines.length ? A.lineIndexOf(cc.lines, tokOf(cc.pos)) : 0,
       lines: cc.lines.length, scroll: cc.scroll, layout: reverse() ? "reverse" : "classic",
       flow: (cc.fblocks || []).map((b, i) => ({ i, show: b.classList.contains("show"), order: +b.style.order || 0, opacity: +b.style.opacity, past: b.classList.contains("past") })).filter((x) => x.show).sort((a, b) => a.order - b.order), wpm: cc.pacer ? cc.pacer.wpm : +pv("ccWpm"), floor: cc.pacer ? cc.pacer.floor : null,
-      speaking: !!(cc.pacer && cc.pacer.speaking), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
+      speaking: !!(cc.pacer && cc.pacer.speaking), voice: !!pv("ccVoice"), autoNext: !!pv("ccAutoNext"), asr: cc.asr ? cc.asr.engine : null, stats: Object.assign({}, cc.stats), lastAsr: cc.lastAsr || null }),
     _frame: (db, dt) => onFrame({ db, dt }),
     _setPos: (p) => { cc.pos = p; syncAfterManual(); },
   };
