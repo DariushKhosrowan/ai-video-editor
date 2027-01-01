@@ -348,7 +348,14 @@ def session_plan(session: Dict[str, Any]) -> List[Dict[str, Any]]:
     """The parts that survive, in order: [{name, start=0, keep (seconds or None = whole part), offset}].
 
     A part's ``keep`` is the flag time the next part was recorded from; a part with keep <= 0 is dropped.
-    ``offset`` is where the part starts on the stitched clock."""
+    ``offset`` is where the part starts on the stitched clock.
+
+    Timeline edits (``session["edits"]``, timeline_edits.py): the edited program instead — [{name, start, keep,
+    offset}], one entry per clip (a part may appear more than once, or not at all)."""
+    from . import timeline_edits
+    edited = timeline_edits.stitch_plan(session)
+    if edited is not None:
+        return edited
     out: List[Dict[str, Any]] = []
     offset = 0.0
     for seg in session.get("segments") or []:
