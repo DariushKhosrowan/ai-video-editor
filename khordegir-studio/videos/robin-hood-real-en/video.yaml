@@ -721,9 +721,10 @@ slides:
 - template: big_number
   act: 4
   say: Among the fines, the clerks wrote down the goods of one Robert Hod, fugitive. Thirty-two shillings and six pence.
-  number: 32s 6d
+  number: '32'
+  suffix: ' shillings'
   eyebrow: Robert Hod, fugitive
-  caption: His goods, seized at York
+  caption: 'and 6 pence: his goods, seized at York'
   image: b046-magna1225.jpg
   source: 'Ibeji, ''Robin Hood and his Historical Context'', BBC History (2011); Wikipedia: Robin Hood (Robert Hod of York: 32 shillings and 6 pence, owed
     to St Peter''s, York)'
