@@ -64,7 +64,7 @@ def _ep(studio: Path, slug: str, title: str, tags, say="A line.") -> Path:
 # ------------------------------------------------------------------ the profile merge
 def test_documentary_series_type_drops_the_bedtime_rules_only_for_its_playlist():
     ch = chn.load(ROOT)
-    assert ch["title_suffix"] == " | Calm History for Bedtime" and "_series_type" not in ch          # the channel is unchanged
+    assert ch["title_suffix"] == "" and "_series_type" not in ch          # the channel default is the debate format (2027-01-01)
     d = chn.for_series(ch, "documentary")
     assert d["_series_type"] == "documentary" and d["title_suffix"] == "" and d["title_pattern"] == "{story}"
     assert "history for bedtime" not in d["default_tags"] and "history documentary" in d["default_tags"]
@@ -74,19 +74,20 @@ def test_documentary_series_type_drops_the_bedtime_rules_only_for_its_playlist()
     assert chn.for_series(d, "documentary") is d                                # idempotent
     assert chn.for_series(ch, "") is ch and chn.for_series(ch, "no-such-type") is ch
     assert chn.apply_title_pattern(d, "Why X?") == "Why X?"
-    assert chn.apply_title_pattern(ch, "Why X?") == "Why X? | Calm History for Bedtime"
+    assert chn.apply_title_pattern(ch, "Why X?") == "Why X?"
+    assert chn.apply_title_pattern(chn.for_series(ch, "calm"), "Why X?") == "Why X? | Calm History for Bedtime"
 
 
 def test_for_episode_reads_the_playlist_series_type(studio):
     ch = chn.load(studio)
     assert chn.series_type_of(studio / "videos" / "alexander-two-memories-en", studio) == "documentary"
-    assert chn.series_type_of(studio / "videos" / "medieval-christmas-en", studio) == ""
-    assert chn.for_episode(ch, studio / "videos" / "medieval-winter-nights-en", studio) is ch
+    assert chn.series_type_of(studio / "videos" / "medieval-christmas-en", studio) == "calm"     # calm playlists opt in (2027-01-01)
+    assert chn.for_episode(ch, studio / "videos" / "medieval-winter-nights-en", studio)["_series_type"] == "calm"
     # an episode folder not listed in any playlist falls back to its video.yaml youtube.playlist
     ep = _ep(studio, "not-listed-en", "Why Y?", ["history documentary", "history explained", "asho history"])
     assert chn.for_episode(ch, ep, studio)["_series_type"] == "documentary"
     pl = pls.load(SLUG, studio)
-    assert pl["series_type"] == "documentary" and pl["subtitle"] == "A Asho History history series"
+    assert pl["series_type"] == "documentary" and pl["subtitle"] == "An Asho History series"
     pls.save(pl, studio)                                                       # round-trips through save()
     assert pls.load(SLUG, studio)["tagline"] == "The past happened once. Its meaning did not."
 
@@ -101,7 +102,7 @@ def test_gather_and_block_check_use_the_documentary_profile(studio):
     doc = yaml.safe_load((ep / "video.yaml").read_text(encoding="utf-8"))
     b = yt.validate_block(doc["youtube"], chn.for_episode(chn.load(studio), ep, studio))
     assert not any("pattern" in w for w in b["warnings"]) and not b["errors"]
-    calm = yt.validate_block(doc["youtube"], chn.load(studio))                  # the calm profile would still flag it
+    calm = yt.validate_block(doc["youtube"], chn.for_series(chn.load(studio), "calm"))   # the calm profile would still flag it
     assert any("pattern" in w for w in calm["warnings"])
 
 
@@ -136,7 +137,7 @@ def test_series_lint_warns_on_the_bible_breaches(studio):
 def test_playlist_file_name_description_and_season_one():
     pl = pls.load(SLUG, ROOT)
     assert pl["title"] == "One Past, Two Memories" and pl["description"] == DESCRIPTION
-    assert pl["subtitle"] == "A Asho History history series" and pl["tagline"] == "The past happened once. Its meaning did not."
+    assert pl["subtitle"] == "An Asho History series" and pl["tagline"] == "The past happened once. Its meaning did not."
     assert pl["series_type"] == "documentary" and pl["edit_style"] == "calm"
     slugs = [e["slug"] for e in pl["episodes"]]
     assert slugs == [f"{s}-two-memories-en" for s in SEASON_1]

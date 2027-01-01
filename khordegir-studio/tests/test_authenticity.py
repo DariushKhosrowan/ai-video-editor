@@ -164,24 +164,29 @@ def test_rules_mirrored_in_principles_prompt_and_context(studio):
         assert f"#{n} " in principles
     assert "#33 " in principles
     assert "#34 " in principles
+    assert "#35 " in principles and "#36 " in principles                 # editorial stance, viral gate (2027-01-01)
     assert a["host"]["name"] == "Dariush" and a["channel_description_draft"]["status"] == "draft"
     assert "Khosrowan" not in a["channel_description_draft"]["text"] and "I'm Dariush" in a["channel_description_draft"]["text"]
-    assert ch["rules"][0].startswith("Strong hook in the first 3 seconds")
+    assert ch["rules"][0].startswith("Contested claim as the hook in the first 3 seconds")      # debate default (2027-01-01)
+    calm = chn.for_series(ch, "calm")
+    assert calm["rules"][0].startswith("Strong hook in the first 3 seconds")                       # calm kept as an option
+    assert calm["music_profile"] == "sleep" and calm["title_pattern"] == "{story} | Calm History for Bedtime"
     prompt = (ROOT / "MASTER-PROMPT.md").read_text(encoding="utf-8")
     assert prompt == catalog.master_prompt(catalog.PROMPT_STYLE)                     # regenerated, not hand-edited
     assert "AUTHENTIC HOST" in prompt and "I'm Dariush, and this is Asho History." in prompt and "BAD" in prompt
+    assert "host_cam" in prompt and "NEVER an AI-generated likeness" in prompt and "VIRAL PACKAGING GATE" in prompt
+    assert "Iran-related episodes ONLY" in prompt and "### TITLE CANDIDATES" in prompt and "### HOOK VARIANTS" in prompt
     ctx = catalog.channel_context(studio)
     assert "Authentic host rules" in ctx and "AUTHENTICITY CHECKLIST" in ctx and "Host: Dariush" in ctx
+    assert "Episode format: DEBATE" in ctx and "episode_format: debate" in ctx and "12–20 minutes" in ctx
+    assert "EDITORIAL STANCE — applies ONLY when the episode's content is related to Iran" in ctx
+    assert "Face on camera" in ctx and "never an AI-generated likeness" in ctx
+    assert "Viral packaging gate 2" in ctx and "Both sides of the dispute" in ctx
     assert "no shock hook" not in ctx and "strong hook" in ctx
-    assert "After the hook and short sign-on, go straight into the first story beat" in ctx
-    assert "Delay any personal reflection until the viewer has received the key context and evidence" in ctx
-    assert "first roughly 15–25 seconds one compact movement" in ctx
+    assert "After the hook and short sign-on, go straight to both sides" in ctx
     assert "During the first 60 seconds, do not narrate a table of contents" in ctx
-    assert "Use chronological and cause-and-effect order when it clarifies the story" in ctx
-    assert "End once the central question has been answered" in ctx
-    assert "first 15–20 seconds" in ctx
-    assert "Come in from the cold" in ctx
-    assert "Mystery / Current Events" in ctx
+    assert "End on the verdict and the either/or question" in ctx
     assert "first 30 seconds" in ctx
+    assert a["host"]["on_camera"] is True and "Asho History" in a["channel_description_draft"]["text"]
     doc_ = chn.for_series(ch, "documentary")["authenticity"]
     assert doc_["opening_types"][0] == "contradiction" and doc_["host"]["name"] == "Dariush"

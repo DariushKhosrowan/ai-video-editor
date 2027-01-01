@@ -1,6 +1,6 @@
 # One Past, Two Memories — series bible
 
-> **A Asho History history series** · *The past happened once. Its meaning did not.*
+> **An Asho History series** · *The past happened once. Its meaning did not.*
 >
 > Playlist file: `playlists/one-past-two-memories.yaml` (the ONE place for the series name, subtitle, tagline and
 > description; every episode generator reads them). Format: `series_type: documentary` (channel.yaml → `series_types`).

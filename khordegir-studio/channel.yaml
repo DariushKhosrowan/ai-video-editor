@@ -6,24 +6,39 @@ handle: '@MazdaPodcast'              # the CURRENT YouTube handle (confirmed 202
 former_names: [Mazda Media, Mazda Podcast, English Convey]   # renamed 2027-01-01 (Mazda from 2026-12-17; English Convey before)
 language: en
 goal: >-
-  Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics
-  (seasons, anniversaries, things people are looking up now).
+  Controversial, debate-driven history that people argue about: disputes between nations and peoples over heroes,
+  inventions, poets and foods; faith versus archaeology; myth versus evidence; hero-or-villain figures. Each episode puts
+  a contested claim on trial, gives both sides fairly, weighs the evidence and holds its verdict to the end, then asks
+  the viewer to pick a side in the comments. Host Dariush on camera and in his own voice.
 format:
-  max_minutes: 15                  # script-length target for new episodes (not an upload limit)
+  type: debate                     # the channel default since 2027-01-01 (calm night-time history is retired; series_types.calm keeps it)
+  min_minutes: 12
+  max_minutes: 20                  # script-length target for new episodes (not an upload limit): ~12–20 min
   upload_max_minutes: 720          # longest video pre-flight accepts (720 = YouTube max)
-  words: [1300, 1650]              # at ~110 wpm
-  wpm: 110
-  chapters: [3, 5]
-title_pattern: '{story} | Calm History for Bedtime'
-title_suffix: ' | Calm History for Bedtime'
-default_tags: [calm history, history for bedtime, history stories, relaxing history]
+  words: [1800, 3000]              # at ~150 wpm
+  wpm: 150
+  chapters: [4, 7]
+title_pattern: '{story}'
+title_suffix: ''
+default_tags: [history debate, controversial history, history explained, asho history]
 category_id: '27'                  # Education
 made_for_kids: false
 synthetic_media_default: false     # set youtube.synthetic_media: true on an episode with realistic AI scenes
 privacy: private                   # uploads go up private and publish at their slot (status.publishAt)
 notify_subscribers: true
-music_profile: sleep               # "Sleep Stories" bed (music.py PRESETS["sleep"])
-calm:                              # calm cinema defaults for every new episode (khordegir/calm.py, PRINCIPLES.md → "Calm cinema")
+music_profile: documentary         # low bed that ducks under the voice (music.py PRESETS["documentary"])
+debate:                            # the default episode format (PRINCIPLES.md → "Asho History channel theme", khordegir/debate.py, docs/debate-format.md)
+  episode_format: debate           # new episodes set `episode_format: debate` in video.yaml (NOT `format:` — that key is the aspect ratio)
+  style: viral-v2                  # energetic edit (khordegir/styles/viral-v2); calm stays available as `edit_style: calm`
+  hook_within_s: 3                 # the contested claim is the hook, in the first 3 s
+  sign_on_within_s: 20             # "I'm Dariush, and this is Asho History." right after the hook
+  both_sides_by_s: 45              # both sides of the dispute stated by ~30–45 s
+  rehook_every_chapter: true       # a re-hook (question, twist, piece of evidence) at the start of every chapter
+  verdict_at_end: true             # the host's verdict is held until the final chapter
+  closing_question: either-or      # the last line is an either/or question; it becomes the pinned comment
+  shorts_min: 3                    # at least 3 Shorts cut from the most contested claim
+  on_camera: [hook, sign_on, verdict, closing_question]   # host_cam (or recorded camera) segments at least here
+calm:                              # calm cinema engine defaults — used ONLY when an episode or playlist opts in with `edit_style: calm`
   edit_style: calm                 # stage/calm.js: slow eased moves, 2–3 shots per beat, gentle transitions, ambient life
   transition: auto                 # rotates dissolve / warm-dissolve / blur-dissolve / push-dissolve; dip-warm at chapters
   film_grain: true
@@ -31,11 +46,26 @@ calm:                              # calm cinema defaults for every new episode 
   chapter_cards: true              # a gentle animated title card on the first beat of every chapter
   ambient: dust                    # fallback scene layer when the package gives none (choose per scene: snow, hearth, candle…)
 description:
-  welcome: Welcome to Asho History. Settle in, get comfortable, and join me for a calm story from history.
-  subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
-  hashtags: ['#history', '#calmhistory', '#historystories']
+  welcome: I'm Dariush, and this is Asho History, where we put history's biggest arguments on trial.
+  subscribe: Subscribe to Asho History for the next debate, and tell me in the comments which side you are on.
+  hashtags: ['#history', '#historydebate', '#ashohistory']
   # order of the description; summary / chapters / sources / music / images come from the episode
   sections: [welcome, summary, chapters, sources, music, images, subscribe, hashtags]
+editorial_stance:                  # the host's declared viewpoint (owner, 2027-01-01; PRINCIPLES.md #35, khordegir/debate.py)
+  applies_to: iran-related         # ONLY episodes whose content is about Iran / Persia; never a mandate to bring Iran into other topics
+  perspective: >-
+    When an episode's content is related to Iran or Persia, the host openly takes a proud, pro-Iran perspective on
+    Iranian / Persian history and defends it — Cyrus and the Achaemenids, the Parthians and Sasanians, Persian science,
+    poets and culture — as his declared viewpoint, not as neutral narration.
+  guardrails:
+  - Every claim is sourced and logged in FACT-AUDIT.md; the defence is only as strong as its evidence.
+  - State the strongest opposing argument fairly, in its best form, and answer it with evidence.
+  - Never invent, inflate or exaggerate facts, numbers or quotes; keep real uncertainty visible.
+  - Never insult or mock other nations, ethnicities or faiths; argue with evidence, not contempt.
+  - The stance is about history only — no opinions on current politics, governments or living leaders.
+  - Episodes about other subjects get no Iran angle unless the evidence itself makes Iran part of the story.
+  keywords: [iran, iranian, persia, persian, cyrus, achaemenid, parthian, sasanian, sassanid, safavid, zoroaster, zoroastrian,
+             persepolis, darius, xerxes, ferdowsi, shahnameh, hafez, saadi, khayyam, avicenna, ibn sina, razi, khwarizmi, nowruz, yalda]
 schedule:
   timezone: UTC                    # slots are UTC (20:00 UTC = 20:00 GMT, evening in Europe)
   min_lead_hours: 2                # never schedule closer than this to now
@@ -44,126 +74,172 @@ schedule:
   - {day: wed, time: '20:00'}
   - {day: fri, time: '20:00'}
   - {day: sun, time: '20:00'}
-authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33–#34, khordegir/authenticity.py, docs/authenticity.md)
+authenticity:                      # authentic host + variety, every format (PRINCIPLES.md #26–#30, #33–#35, khordegir/authenticity.py, khordegir/debate.py, docs/authenticity.md)
   host:
     name: Dariush                  # first name only on air; never a surname, city or other personal details
     show: Asho History
-    sign_on: I'm Dariush, and this is Asho History.   # right after the hook, within ~30 s; variations allowed
+    on_camera: true                # since 2027-01-01 the host shows his face (no longer faceless); never an AI likeness of him
+    sign_on: I'm Dariush, and this is Asho History.   # right after the hook, within ~20 s; variations allowed
     sign_on_examples:
     - I'm Dariush, and this is Asho History.
     - This is Asho History, and I'm Dariush.
     - I'm Dariush. Welcome to Asho History.
-    - I'm Dariush, and tonight, on Asho History, we follow her into the city.
-  opening_types: [startling-fact, source-quote, mystery-question, vivid-moment]   # the hook's TYPE rotates, never its strength
-  thumbnail_compositions: [portrait, object, document, landscape, architecture, scene, detail]
-  checks:                          # soft WARNs in `khordegir lint` (calm-engine episodes)
-    reflections_per_minutes: 5     # about one host reflection every ~5 minutes of narration
-    reflections_max_per_minute: 1  # never more than ~one a minute
-    sign_on_within_s: 45           # ~30 s target; 45 s tolerance for a longer cold open
+    - I'm Dariush, and today on Asho History, we put this claim on trial.
+  opening_types: [contested-claim, startling-fact, source-quote, mystery-question, vivid-moment]   # the hook's TYPE rotates, never its strength
+  thumbnail_compositions: [host-face, host-vs-evidence, versus, portrait, object, document, landscape, architecture, scene, detail]
+  checks:                          # soft WARNs in `khordegir lint`
+    reflections_per_minutes: 5     # calm engine: about one host reflection every ~5 minutes of narration
+    reflections_max_per_minute: 1  # calm engine: never more than ~one a minute
+    sign_on_within_s: 45           # ~20–30 s target; 45 s tolerance for a longer cold open
     max_image_episodes: 2          # one source picture in at most 2 episodes of the channel
     max_clip_episodes: 3           # one B-roll clip in at most 3 episodes
     host_name: Dariush
     host_private: [Khosrowan]      # words the narration must never say (surname)
-  rules:                           # mirrored in PRINCIPLES.md #26–#30 and #33 (a test checks it)
-  - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
-  - Hook first; the first sentence (the first 3 seconds) is a strong hook — a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment — powerful content, calm delivery; never a greeting, a reflection or a bland setup.
-  - Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Asho History.", variations allowed); never a surname, city or other personal details, never before the hook.
-  - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
-  - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, authenticity.angle) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
-  - Variety in form, never in calm or hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
+  rules:                           # mirrored in PRINCIPLES.md #26–#30, #33 and #35 (a test checks it)
+  - Active host, not a narrator reciting an encyclopedia; the host is Dariush, on camera and in his own recorded voice, speaking to the viewer.
+  - Hook first; the first sentence (the first 3 seconds) is a strong hook — in the debate format the contested claim itself, otherwise a startling true fact, a primary-source quote, a mystery question or a vivid high-stakes moment; never a greeting, a reflection or a bland setup.
+  - Sign-on right after the hook, within ~20–30 seconds; a short line with the first name only ("I'm Dariush, and this is Asho History.", variations allowed); never a surname, city or other personal details, never before the hook.
+  - Face on camera; the host appears on camera at least for the hook / sign-on, the key verdicts and the closing question (host_cam template or a recorded camera take); thumbnails may use his own real photo, never an AI-generated likeness of him.
+  - Reasoned first-person judgements and the final verdict are always clearly separated from sourced fact; no opinions on current politics or living leaders; never invented personal experiences.
+  - Original synthesis, not encyclopedia re-narration; every episode has its own angle (authenticity.angle) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
+  - Variety in form, never in hook strength; rotate the hook type and record it (authenticity.opening), no two consecutive episodes with the same hook type, title pattern or thumbnail composition, vary the chapter structure, mix elements of several successful videos and never copy one video's structure.
   - The host's own recorded voice on every published episode; no stock or default TTS voices (TTS only for drafts, marked draft - true).
-  - Real PD/CC archive pictures first; one source picture in at most 2 episodes and one B-roll clip in at most 3, AI images only for symbolic scenes in the channel's own warm painterly look, no generic stock footage.
-  - Fewer, better episodes; every episode passes the authenticity checklist before it is published.
-  - After the hook and short sign-on, go straight into the first story beat or source-backed context; do not add an opening agenda, chapter list, lengthy disclaimer or personal verdict first.
-  - 'For a scene-led explanatory opening, make the first roughly 15–25 seconds one compact movement: establish a specific, verifiable human-level scene, connect it to the central event or problem, and finish on one clear story question when that fits naturally. The first frame and sentence must still hook immediately; 25 seconds is a ceiling/guide, never a quota to pad.'
-  - During the first 60 seconds, do not narrate a table of contents, personal stance, channel meta-commentary or a generic disclaimer such as "every fact here is sourced." Introduce source attribution naturally alongside the claim it supports and document the full audit in FACT-AUDIT.md.
-  - Delay any personal reflection until the viewer has received the key context and evidence; clearly separate interpretation from fact. For topics that require neutrality, do not state a personal political position; present relevant positions fairly.
-  - Keep the main body easy to follow with short spoken sentences and smooth transitions. Use chronological and cause-and-effect order when it clarifies the story; do not force chronology when the evidence or a comparison-based format calls for another structure.
-  - 'End once the central question has been answered: give a concise, memorable takeaway, preserve any important uncertainty, and use only a brief, relevant call to action. Avoid a prolonged wind-down or repeated summary.'
-  - For the default Calm History / Bedtime format, combine a warm, sensory, historically grounded scene with a clear point of intrigue; make the central question or promise legible within roughly the first 15–20 seconds.
-  - A warm invitation such as “Come in from the cold” may be part of the hook only when it immediately creates a specific scene; never use a generic greeting that delays the hook.
-  - For an explicitly selected Mystery / Current Events format, open on a concrete, verifiable human scene and state the stakes or conflict immediately; do not let atmosphere obscure what is at risk.
-  - Do not stack multiple names, dates, specialist terms or abstract policy concepts in the first 30 seconds; introduce only what the viewer needs to understand the opening scene and question.
-  - Treat Mystery / Current Events as an explicit format exception, not the default Asho History subject promise; transfer useful opening mechanics without steering the channel away from calm history.
-  checklist:                       # pre-publish, every episode (PRINCIPLES.md #30)
-  - The first sentence is a strong hook (startling fact, source quote, mystery question or vivid moment), delivered calmly.
-  - The host signs on with his first name right after the hook, within ~30 s; no surname or personal details.
-  - After the hook and brief sign-on, the first story beat begins without a section rundown or extended personal stance.
-  - For a scene-led explanatory opening, the first roughly 15–25 seconds connect a specific, verified human-level scene to the central event and one clear question without padding.
-  - No chapter list, personal stance, channel meta-commentary or generic source disclaimer appears in the first 60 seconds; source attribution appears naturally with the relevant claim.
-  - The main body uses a clear chronological/cause-and-effect progression when suitable, short spoken sentences and smooth transitions without forcing chronology on a story that needs another structure.
-  - The ending delivers a concise takeaway and brief relevant CTA without a prolonged wind-down.
-  - In default Calm History / Bedtime, the opening is warm and sensory but gives the viewer a clear question or intrigue within roughly 15–20 seconds.
-  - Any warm welcome is part of a specific, historically grounded hook, not a generic greeting before the story.
-  - Mystery / Current Events mechanics appear only when that format is explicitly selected; the opening states the concrete stakes or conflict immediately.
+  - Real PD/CC archive pictures first; one source picture in at most 2 episodes and one B-roll clip in at most 3, AI images only for symbolic scenes, never a real person's likeness, no generic stock footage.
+  - Fewer, better episodes; every episode passes the authenticity checklist and the viral packaging gate before it is merged or published.
+  - After the hook and short sign-on, go straight to both sides of the dispute and the evidence; do not add an opening agenda, chapter list, lengthy disclaimer or the verdict first.
+  - During the first 60 seconds, do not narrate a table of contents, channel meta-commentary or a generic disclaimer such as "every fact here is sourced." Introduce source attribution naturally alongside the claim it supports and document the full audit in FACT-AUDIT.md.
+  - Do not stack multiple names, dates, specialist terms or abstract concepts in the first 30 seconds; introduce only what the viewer needs to understand the dispute.
+  - Keep the main body easy to follow with short spoken sentences and smooth transitions; structure it around the two sides and the evidence, not a forced chronology.
+  - 'End on the verdict and the either/or question: give a concise, memorable verdict, preserve any important uncertainty, and use only a brief, relevant call to action. Avoid a prolonged wind-down or repeated summary.'
+  - 'Iran-related episodes only: the host openly defends Iran''s history from a proud pro-Iran perspective (channel.yaml editorial_stance), states the strongest opposing argument fairly and answers it with sourced evidence, never exaggerates, never insults another nation, ethnicity or faith, and keeps the stance on history, not current politics. Other episodes get no Iran angle by default.'
+  checklist:                       # pre-publish / pre-merge, every episode (PRINCIPLES.md #30, #35, #36)
+  - The first sentence is the contested claim (or another strong hook) and lands in the first 3 seconds.
+  - The host signs on with his first name right after the hook, within ~20–30 s; no surname or personal details.
+  - Both sides of the dispute are stated fairly by ~30–45 s; the verdict is held to the end.
+  - Every chapter opens with a re-hook (a question, a twist or a new piece of evidence).
+  - The host is on camera at least for the hook / sign-on, the key verdicts and the closing question (host_cam or a recorded camera take).
+  - Any thumbnail face is the host's own real photo; no AI-generated likeness of him anywhere.
+  - The last line is an either/or question, copied as the pinned comment (debate.closing_question).
+  - At least 3 Shorts are planned from the most contested claim (debate.shorts).
+  - No chapter list, channel meta-commentary or generic source disclaimer appears in the first 60 seconds; source attribution appears naturally with the relevant claim.
   - The first 30 seconds do not overload the viewer with stacked names, dates, technical terms or abstract exposition.
-  - Any personal reflection appears only after sufficient context and evidence, is clearly separated from fact, and is omitted where a neutral treatment is required.
-  - At least one gentle reflection or reasoned judgement in the host's voice, kept apart from sourced fact.
-  - Active voice to the viewer ("you", "I"), not a passive encyclopedia read.
+  - Reasoned judgements and the verdict are clearly separated from sourced fact; no opinions on current politics or living leaders.
+  - If the episode is Iran-related, it takes the host's declared pro-Iran stance on the history, includes the strongest opposing argument answered with evidence, and every claim is in FACT-AUDIT.md with sources; if it is not Iran-related, no Iran angle has been forced in.
+  - No insult or mockery of any nation, ethnicity or faith.
   - A unique angle (authenticity.angle) and at least one primary-source or lesser-known detail in FACT-AUDIT.md.
-  - Hook type differs from the previous episode's (authenticity.opening).
-  - Title pattern and thumbnail composition differ from the previous episode's.
+  - Hook type, title pattern and thumbnail composition differ from the previous episode's.
   - Recorded in the host's own voice (no TTS on a published cut).
   - Image reuse checked (no source picture in more than 2 episodes, no clip in more than 3); no generic stock footage.
-  - khordegir lint shows no authenticity warnings (or each remaining one is a conscious choice noted in package.md).
+  - khordegir lint shows no authenticity / debate / packaging warnings (or each remaining one is a conscious choice noted in package.md).
   - The episode has a complete ORIGINALITY-AUDIT.md using docs/ORIGINALITY-AUDIT-TEMPLATE.md.
   - No competitor script, transcript, hook, chapter order, visual sequence or distinctive thumbnail has been copied, translated or lightly rewritten.
-  - This episode has its own evidence-led question, original synthesis, materially distinct narrative progression and story-specific visual plan.
-  - Recurring intro/outro and calm visual grammar are only framing; the main content is not interchangeable with recent episodes.
   - AI reconstructions are not presented as authentic evidence; all source, asset, music and footage provenance is recorded.
   - The package does not claim that any checklist guarantees YouTube monetization.
+  - 'Viral packaging gate 1 — trend proof: the topic ties to a verified trend within ~10 days, or is a proven evergreen with cited breakout evidence (package.md → TREND PROOF).'
+  - 'Viral packaging gate 2 — titles: at least 10 title candidates scored (dispute clarity, curiosity gap, trend keyword first, ≤ 60 characters, no clickbait lie); the top 3 with scores are in package.md → TITLE CANDIDATES.'
+  - 'Viral packaging gate 3 — thumbnails: 3 concepts (2–4 words, one strong focal image, high contrast, the host''s real face where suitable, readable at phone size), one picked with a reason; title and thumbnail complement, never repeat, each other (package.md → THUMBNAIL CONCEPTS).'
+  - 'Viral packaging gate 4 — hooks: 3 variants for the first 3–5 seconds, the strongest picked; the first 30 seconds pay off the title''s promise (package.md → HOOK VARIANTS).'
+  - 'Viral packaging gate 5 — retention pass: a re-hook before every chapter, an open loop to the verdict, no slow stretch over ~20 seconds.'
+  - 'Viral packaging gate 6 — visual pass: a fresh image every few seconds, the first 60 seconds densest, the contact sheet reviewed.'
   channel_description_draft:       # DRAFT for the owner to approve; not published by any tool. Paste it yourself into
     status: draft                  # YouTube Studio → Customization → Basic info → Description once approved.
     text: |-
-      I'm Dariush, and Asho History is where I tell true stories from history, slowly, at the end of the day.
+      I'm Dariush, and Asho History is where I put history's biggest arguments on trial.
 
-      I have always loved the moments the sources let slip: a worker's excuse for missing a shift, carved into a stone register; a doctor asked to dance for the ruler of Japan; a pay slip that gave a new mother extra bread. Those small, human details are what I go looking for.
+      Who really invented it? Hero or villain? Did it happen the way the holy books say, or the way the spade says? Nations still argue over their heroes, their poets, their inventions and even their food. I take one of those fights at a time, give you both sides at their strongest, and weigh the evidence until a verdict is earned.
 
-      Every episode is one story, told in my own voice. I read the old documents and the historians, and I tell you what we know, what we can only guess, and, now and then, what I make of it. No hype and no shouting, just a quiet quarter of an hour with the past.
+      When the story is about Iran and Persia, I'll tell you openly where I stand: I'm proud of that history and I'll defend it — with sources, with the best counter-arguments answered, and without insulting anyone.
 
-      Pour yourself something warm, and stay a while.
-rules:                             # the calm format, mirrored from PRINCIPLES.md
-- Strong hook in the first 3 seconds, delivered in the calm voice; a startling fact, a primary-source quote, a mystery question or a vivid moment (powerful content, calm delivery), then the host's sign-on and the welcome.
-- 15 minutes maximum (~1,300–1,650 words at ~110 wpm; aim 12–15 min), 3–5 calm chapters, a gentle welcome and a quiet close.
-- Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
-- Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses.
-- No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
-- Picture change every 8–14 s; 2–3 cross-dissolving shots per beat (another picture, a detail, or a short PD/CC clip).
-- Every shot has a visible slow move; eased, once end-to-end — push-in onto a focal detail, pull-out, pan, tilt, drift (~8–15 %) or a full traverse across a wide painting (traverse-left / traverse-right, traverse-up on a tall page).
-- No two identical moves in a row (inside a beat or across the cut).
-- Sharp pictures only; no picture shown above ~1.1x its own pixels, push-ins and traverses use high-resolution originals (img/hd/).
-- Transitions from the gentle set, rotating; slow cross-dissolve, warm light dissolve, soft push dissolve, blur dissolve, a dip to warm black only at chapter changes.
-- Ambient life on every scene (ambient - drifting snow or dust motes, rising embers, mist, frost, hearth or candle glow flicker), low-opacity and slow; a breathing vignette and fine film grain on every beat.
-- Chapter cards; the first beat of every chapter opens on a gentle animated title card (chapter_card), no other on-screen text.
-- Moving footage; short muted B-roll clips (video, or a clip in shots), slowed and graded warm to match. Public-domain or free-licence footage only (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay licence), logged in img/LICENSES.md. Never clips from copyrighted films or TV, not even short "fair use" ones — YouTube's Content ID claims or blocks them automatically.
-- Still forbidden; whooshes, hits and riser FX, flashes, glitches, whip pans, kinetic or slammed text, fast cuts.
-- Warm, dim grade on every picture and clip.
+      Every episode is sourced, told in my own voice, on camera. Then it's your turn: pick a side in the comments.
+rules:                             # the debate format (channel default since 2027-01-01), mirrored from PRINCIPLES.md → "Asho History channel theme"
+- Contested claim as the hook in the first 3 seconds; a real, sourced dispute stated as sharply as the evidence allows (a nation's claim, a myth, a faith-versus-archaeology question, a hero-or-villain charge), then the host's sign-on right after it.
+- 12–20 minutes (~1,800–3,000 words at ~150 wpm), 4–7 chapters; energetic edit (style viral-v2), the calm engine only when an episode or playlist explicitly opts into it.
+- Both sides of the dispute stated fairly and at their strongest by ~30–45 seconds; name who holds each view (which historians, which national traditions, which sources), never "some people say".
+- A re-hook at the start of every chapter; a question, a twist or a new piece of evidence that moves the trial forward.
+- Verdict held to the end; open loops must be paid off, and the final chapter delivers the host's reasoned verdict with the uncertainty that remains.
+- Closing either/or question as the last line ("Cyrus — liberator or conqueror? Tell me which side you're on."); the same question is the pinned comment (debate.closing_question).
+- At least 3 Shorts cut from the most contested claim (debate.shorts), each self-contained and linked to the full episode.
+- Host on camera at least for the hook / sign-on, the key verdicts and the closing question (host_cam template or a recorded camera take); face thumbnails use his own real photo only.
+- Topics are disputes between nations and peoples (heroes, inventions, poets, foods), faith versus archaeology, myth versus evidence and hero-or-villain figures; verdicts on historical questions only, never on current politics or living leaders.
+- Never insult or mock a nation, ethnicity or faith; argue with evidence, not contempt, and never treat a country as one person.
+- Iran-related episodes only; the host's declared proud, pro-Iran perspective (editorial_stance), with every claim sourced, the strongest opposing argument stated fairly and answered, nothing invented or exaggerated. It is not a mandate to bring Iran into other topics.
 - Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
-- Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
-- Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.
+- Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims or clickbait lies in titles or thumbnails.
+- Images public domain / CC first (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md; a fresh image every few seconds, the first 60 seconds densest (#20).
+- Viral packaging gate before merge (PRINCIPLES.md, principle 36); trend proof, ≥10 scored title candidates (top 3 kept), 3 thumbnail concepts, 3 hook variants, a retention pass and a visual pass, all recorded in package.md.
 - Competitor research may reveal audience demand and unanswered questions, but it is never a blueprint for another creator's script, hook, chapter order, visual sequence, thumbnail or distinctive presentation.
 - A shared historical subject is acceptable; copied creative execution is not. Build each episode independently from its own question, source base, narrative angle, interpretation and visual plan.
 - Never copy, translate, closely paraphrase or lightly rewrite another YouTube script, transcript, narration, article or documentary. Research primary and scholarly sources directly and write original narration in the channel's own voice.
-- Every episode needs a distinct, evidence-led story and meaningful educational or entertainment value beyond a generic summary. The recurring calm format may remain consistent, but the substance, evidence, narrative progression and conclusions must materially differ.
+- Every episode needs a distinct, evidence-led story and meaningful educational or entertainment value beyond a generic summary. The recurring format may remain consistent, but the substance, evidence, narrative progression and conclusions must materially differ.
 - Do not mass-produce interchangeable episodes by swapping only the city, century, people, food or objects in an identical script. Let the evidence determine each episode's structure.
-- The same intro, outro, visual identity and calm editing grammar may frame episodes, but recurring elements must not substitute for original substance in the main body.
+- The same intro, outro, visual identity and editing grammar may frame episodes, but recurring elements must not substitute for original substance in the main body.
 - AI may assist production, but the final work must demonstrate the channel's own creative vision and viewer value. AI use alone does not determine monetization eligibility.
 - Never present generated reconstructions, invented documents, synthetic dialogue or speculative scenes as authentic historical evidence. Label reconstructions and document asset provenance and licences.
 - Avoid low-effort slideshows, repetitive stock sequences, generic narration of web pages and readings of material the channel did not create. Narration, visuals and editing must explain the specific story.
 - Complete ORIGINALITY-AUDIT.md for every episode, documenting its unique question, independent sources, original angle, distinct structure, creator contribution and asset provenance.
 - Monetization eligibility is a channel-level policy review, not a checklist guarantee. Copyright clearance, permission and reused-content eligibility are separate questions.
-- Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Asho History episode; it is the detailed editorial and growth guide.
-- "Keep every default-channel upload aligned with the same promise: calm, source-led, human-scale history about how people lived and understood their world; use declared playlist exceptions deliberately."
-- Prioritise everyday life, ancient civilisations through human details, and customs or forgotten traditions; do not mix unrelated AI/mathematics explainers or contemporary political commentary into the channel by default.
-- Plan coherent topic clusters for the same viewer; judge a strategic direction across at least five related long-form episodes rather than pivoting after one upload.
-- "Package before scripting: create three genuinely different accurate title angles and two or three materially different thumbnail concepts; align the selected title, thumbnail and cold open around one honest promise."
-- "Thumbnails should be simple and human-made in feel: one focal subject or visual idea, restrained composition, mobile-readable contrast, optional 1–4-word text; avoid clutter, glossy synthetic imagery and competing elements."
-- The first frame and first spoken sentence deliver a strong, true calm-history hook within about three seconds; no greeting first. Sign on after the hook and bring the viewer to the story, evidence and reason to care within roughly 30–45 seconds.
-- Every episode needs original synthesis and a distinct human story anchored in verifiable evidence; separate what sources say, what historians infer and what remains unknown, with claims logged in FACT-AUDIT.md.
-- Start with two or three distinct, self-contained Shorts per long-form episode as a test, not seven by default; keep them on-topic, avoid duplicates and connect each to its full episode where possible.
-- Evaluate long-form and Shorts separately at comparable video ages; use source-level CTR, early retention, average view duration/percentage viewed, watch time, returning viewers and subscriber conversion where available.
-- Treat small samples and outlier multipliers cautiously; do not invent missing CTR or growth data, apply universal performance thresholds, or claim that Shorts automatically help or hurt long-form.
 series_types:                      # per-playlist format exceptions: a playlist sets `series_type: <name>` (khordegir/channel.py for_series)
+  calm:                            # the retired calm night-time history format, kept as an engine option. A playlist opts in with
+                                   # `series_type: calm` (Calm Medieval Life, A Day in the Ancient World); an episode with `edit_style: calm`
+    goal: >-
+      Calm, peaceful night-time history stories that are genuinely interesting and on trending / searched topics
+      (seasons, anniversaries, things people are looking up now).
+    format:
+      type: calm
+      min_minutes: 0
+      max_minutes: 15
+      words: [1300, 1650]          # at ~110 wpm
+      wpm: 110
+      chapters: [3, 5]
+    title_pattern: '{story} | Calm History for Bedtime'
+    title_suffix: ' | Calm History for Bedtime'
+    default_tags: [calm history, history for bedtime, history stories, relaxing history]
+    music_profile: sleep           # "Sleep Stories" bed (music.py PRESETS["sleep"])
+    description:
+      welcome: Welcome to Asho History. Settle in, get comfortable, and join me for a calm story from history.
+      subscribe: If you enjoyed this quiet walk through the past, you are warmly welcome to subscribe for the next story.
+      hashtags: ['#history', '#calmhistory', '#historystories']
+    rules:                         # the calm format, mirrored from PRINCIPLES.md → "Calm format (engine option)"
+    - Strong hook in the first 3 seconds, delivered in the calm voice; a startling fact, a primary-source quote, a mystery question or a vivid moment (powerful content, calm delivery), then the host's sign-on and the welcome.
+    - 15 minutes maximum (~1,300–1,650 words at ~110 wpm; aim 12–15 min), 3–5 calm chapters, a gentle welcome and a quiet close.
+    - Never says the aim is to make viewers sleepy or bored, and never mentions sleep. The calm tone does the work.
+    - Warm, slow (~110 wpm), gentle, sensory detail, even rhythm, marked pauses.
+    - No hype, no cliffhangers, re-hooks or open loops, no gore or anxious content, no self-help.
+    - Picture change every 8–14 s; 2–3 cross-dissolving shots per beat (another picture, a detail, or a short PD/CC clip).
+    - Every shot has a visible slow move; eased, once end-to-end — push-in onto a focal detail, pull-out, pan, tilt, drift (~8–15 %) or a full traverse across a wide painting (traverse-left / traverse-right, traverse-up on a tall page).
+    - No two identical moves in a row (inside a beat or across the cut).
+    - Sharp pictures only; no picture shown above ~1.1x its own pixels, push-ins and traverses use high-resolution originals (img/hd/).
+    - Transitions from the gentle set, rotating; slow cross-dissolve, warm light dissolve, soft push dissolve, blur dissolve, a dip to warm black only at chapter changes.
+    - Ambient life on every scene (ambient - drifting snow or dust motes, rising embers, mist, frost, hearth or candle glow flicker), low-opacity and slow; a breathing vignette and fine film grain on every beat.
+    - Chapter cards; the first beat of every chapter opens on a gentle animated title card (chapter_card), no other on-screen text.
+    - Moving footage; short muted B-roll clips (video, or a clip in shots), slowed and graded warm to match. Public-domain or free-licence footage only (Wikimedia Commons, Internet Archive / Prelinger, Pexels / Pixabay licence), logged in img/LICENSES.md. Never clips from copyrighted films or TV, not even short "fair use" ones — YouTube's Content ID claims or blocks them automatically.
+    - Still forbidden; whooshes, hits and riser FX, flashes, glitches, whip pans, kinetic or slammed text, fast cuts.
+    - Warm, dim grade on every picture and clip.
+    - Every fact verified and logged with URLs in the video's FACT-AUDIT.md.
+    - Legends labelled as legends; disputed numbers as ranges or "about"; no overclaims in titles or thumbnails.
+    - Images public domain / CC (AI only for symbolic scenes, no real likeness, no logos), credited in img/LICENSES.md.
+    - Competitor research may reveal audience demand and unanswered questions, but it is never a blueprint for another creator's script, hook, chapter order, visual sequence, thumbnail or distinctive presentation.
+    - A shared historical subject is acceptable; copied creative execution is not. Build each episode independently from its own question, source base, narrative angle, interpretation and visual plan.
+    - Never copy, translate, closely paraphrase or lightly rewrite another YouTube script, transcript, narration, article or documentary. Research primary and scholarly sources directly and write original narration in the channel's own voice.
+    - Every episode needs a distinct, evidence-led story and meaningful educational or entertainment value beyond a generic summary. The recurring format may remain consistent, but the substance, evidence, narrative progression and conclusions must materially differ.
+    - Do not mass-produce interchangeable episodes by swapping only the city, century, people, food or objects in an identical script. Let the evidence determine each episode's structure.
+    - The same intro, outro, visual identity and editing grammar may frame episodes, but recurring elements must not substitute for original substance in the main body.
+    - AI may assist production, but the final work must demonstrate the channel's own creative vision and viewer value. AI use alone does not determine monetization eligibility.
+    - Never present generated reconstructions, invented documents, synthetic dialogue or speculative scenes as authentic historical evidence. Label reconstructions and document asset provenance and licences.
+    - Avoid low-effort slideshows, repetitive stock sequences, generic narration of web pages and readings of material the channel did not create. Narration, visuals and editing must explain the specific story.
+    - Complete ORIGINALITY-AUDIT.md for every episode, documenting its unique question, independent sources, original angle, distinct structure, creator contribution and asset provenance.
+    - Monetization eligibility is a channel-level policy review, not a checklist guarantee. Copyright clearance, permission and reused-content eligibility are separate questions.
+    - Read `docs/MAZDA-PODCAST-EDITORIAL-PLAYBOOK.md` before packaging a new Asho History episode; it is the detailed editorial and growth guide.
+    - "Keep every default-channel upload aligned with the same promise: calm, source-led, human-scale history about how people lived and understood their world; use declared playlist exceptions deliberately."
+    - Prioritise everyday life, ancient civilisations through human details, and customs or forgotten traditions; do not mix unrelated AI/mathematics explainers or contemporary political commentary into the channel by default.
+    - Plan coherent topic clusters for the same viewer; judge a strategic direction across at least five related long-form episodes rather than pivoting after one upload.
+    - "Package before scripting: create three genuinely different accurate title angles and two or three materially different thumbnail concepts; align the selected title, thumbnail and cold open around one honest promise."
+    - "Thumbnails should be simple and human-made in feel: one focal subject or visual idea, restrained composition, mobile-readable contrast, optional 1–4-word text; avoid clutter, glossy synthetic imagery and competing elements."
+    - The first frame and first spoken sentence deliver a strong, true calm-history hook within about three seconds; no greeting first. Sign on after the hook and bring the viewer to the story, evidence and reason to care within roughly 30–45 seconds.
+    - Every episode needs original synthesis and a distinct human story anchored in verifiable evidence; separate what sources say, what historians infer and what remains unknown, with claims logged in FACT-AUDIT.md.
+    - Start with two or three distinct, self-contained Shorts per long-form episode as a test, not seven by default; keep them on-topic, avoid duplicates and connect each to its full episode where possible.
+    - Evaluate long-form and Shorts separately at comparable video ages; use source-level CTR, early retention, average view duration/percentage viewed, watch time, returning viewers and subscriber conversion where available.
+    - Treat small samples and outlier multipliers cautiously; do not invent missing CTR or growth data, apply universal performance thresholds, or claim that Shorts automatically help or hurt long-form.
   documentary:                     # "One Past, Two Memories" (playlists/one-past-two-memories.yaml, series bible playlists/one-past-two-memories.md)
     goal: >-
       Cinematic historical inquiry: engaging 11–14 minute documentaries on how different societies remember the same

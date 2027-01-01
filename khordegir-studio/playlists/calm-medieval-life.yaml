@@ -14,6 +14,7 @@ tags:
 youtube_playlist_id: ''
 privacy: public
 edit_style: calm   # calm cinema for every episode (PRINCIPLES.md → "Calm cinema"; channel.yaml `calm:` defaults)
+series_type: calm   # the calm night-time format (channel.yaml series_types.calm); the channel default is the debate format since 2027-01-01
 episodes:
 - slug: medieval-christmas-en
   title: What Christmas Was Really Like for Medieval Peasants | Calm History for Bedtime

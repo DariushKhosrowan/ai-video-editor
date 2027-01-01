@@ -167,7 +167,10 @@ def test_compile_keeps_episode_music_and_errors_when_nothing_rendered(studio):
 def test_channel_yaml_defaults_and_rules_in_sync_with_principles():
     ch = chn.load(ROOT)
     assert ch["name"] == "Asho History" and ch["language"] == "en" and ch["category_id"] == "27" and ch["made_for_kids"] is False
-    assert ch["music_profile"] == "sleep" and ch["title_pattern"] == "{story} | Calm History for Bedtime"
+    assert ch["music_profile"] == "documentary" and ch["title_pattern"] == "{story}" and ch["format"]["type"] == "debate"
+    assert ch["debate"]["style"] == "viral-v2" and ch["debate"]["shorts_min"] >= 3 and ch["editorial_stance"]["applies_to"] == "iran-related"
+    calm = chn.for_series(ch, "calm")                  # the retired calm format, kept as an engine option for calm playlists
+    assert calm["music_profile"] == "sleep" and calm["title_pattern"] == "{story} | Calm History for Bedtime"
     assert chn.slots(ch) == [(0, 20, 0), (2, 20, 0), (4, 20, 0), (6, 20, 0)]
     principles = (ROOT / "PRINCIPLES.md").read_text(encoding="utf-8")
     for sect in (ch, ch["authenticity"]):
@@ -176,11 +179,14 @@ def test_channel_yaml_defaults_and_rules_in_sync_with_principles():
             # and printed into the master prompt as a Python dict
             bad = [r for r in sect.get(lst) or [] if not isinstance(r, str)]
             assert not bad, f"channel.yaml {lst} item is not a string (quote it): {bad}"
-    for rule in ch["rules"]:
+    for rule in ch["rules"] + calm["rules"]:
         key = rule.split(";")[0].split("(")[0].strip().rstrip(".")[:45].replace("`", "")
         assert key in principles.replace("`", ""), f"channel.yaml rule not in PRINCIPLES.md: {key}"
-    for tag in ch["default_tags"]:
+    for tag in ch["default_tags"] + calm["default_tags"]:
         assert tag in principles
+    for sect in (calm,):
+        bad = [r for r in sect.get("rules") or [] if not isinstance(r, str)]
+        assert not bad
     assert "| Calm History for Bedtime" in principles and "15 minutes maximum" in principles
 
 
@@ -241,7 +247,7 @@ GOOD_BLOCK = {
 
 
 def test_validate_youtube_block():
-    ch = chn.load(ROOT)
+    ch = chn.for_series(chn.load(ROOT), "calm")      # a Calm Medieval Life episode (series_type: calm since 2027-01-01)
     ok = yt.validate_block(GOOD_BLOCK, ch)
     assert ok == {"errors": [], "warnings": []}
     bad = dict(GOOD_BLOCK, title="x" * 101, alternate_titles=["One"], tags=["t" * 30] * 20, publish_at="soon",
