@@ -746,14 +746,14 @@ class Renderer:
             mask, vig, shd = wm[key]
             A = A * mask
             P = P * vig[..., None]
+            if shd is not None:
+                bg = bg * (1 - shd * opacity)[..., None]
         gr = float(self.lk.get("grain") or 0) if self.lk.get("on") else 0.0
         if gr > 0:   # Pro camera 4: light film grain over the window (the shader's hash, bit-identical)
             gx0, gy0 = max(0, int(math.floor(win[0]))), max(0, int(math.floor(win[1])))
             gx1, gy1 = min(OUT_W, int(math.ceil(win[0] + win[2]))), min(OUT_H, int(math.ceil(win[1] + win[3])))
             if gx1 > gx0 and gy1 > gy0:
                 P[gy0:gy1, gx0:gx1] += (gr * 2) * pro.grain_noise(gx0, gy0, gx1, gy1, self.n)[..., None]
-            if shd is not None:
-                bg = bg * (1 - shd * opacity)[..., None]
         A = A * opacity
         return np.clip(bg * (1 - A[..., None]) + P * A[..., None], 0, 1).astype(F32)
 
