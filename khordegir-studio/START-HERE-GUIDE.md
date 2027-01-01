@@ -93,7 +93,28 @@ npm run setup
 
 ---
 
-## ۵. کلیدهای میانبر سریع (Quick Shortcuts)
+## ۵. ویرایش روی تایم‌لاین — بریدن، تکه‌کردن، حذف و کراپ (Editing on the timeline)
+
+پس از ضبط، کلید **T** (یا ⏱ Timeline) تایم‌لاین را باز می‌کند. هیچ فایلی پاک نمی‌شود؛ هر ویرایش با **Ctrl+Z** برمی‌گردد و
+**Export → Finish** دقیقاً همان چیزی را می‌سازد که تایم‌لاین پخش می‌کند.
+
+After recording, **T** (or ⏱ Timeline) opens the timeline. Nothing is deleted; every edit undoes with **Ctrl+Z**, and
+**Export → Finish** writes exactly what the timeline plays.
+
+- **بریدن انتهای ویدیو / Cut off the end:** playhead where the video should end → **W** (Trim end). Or drag the last clip's right edge left.
+- **بریدن ابتدای کلیپ / Cut the start:** playhead → **Q** (Trim start), or drag a clip's left edge.
+- **تکه‌کردن و حذف / Split & delete:** **S** splits at the playhead (the piece after it is selected) → **Delete** removes it; the rest moves up.
+- **حذف یک بازه / Cut a range:** **I** at its start, **O** at its end, **X** (or Delete) cuts it; **Shift+X** clears the marks.
+- **کراپ / Crop:** **C** — drag the frame or type Left/Top/Right/Bottom; presets 16:9 · 9:16 (Shorts) · 1:1 · 4:5. The MP4 is exactly the crop's size.
+- **برگشت / Undo:** **Ctrl+Z** (⌘Z) · redo **Ctrl+Shift+Z** or **Ctrl+Y** · **Reset edits** starts over.
+- **Zoom** `+ / −` or Ctrl+wheel · **0** fit · **N** snapping on/off (Shift while dragging = free).
+
+Full guide and step-by-step "cut the last part of a video": [docs/timeline-editing.md](docs/timeline-editing.md).
+
+---
+
+## ۶. کلیدهای میانبر سریع (Quick Shortcuts)
+- **تایم‌لاین استودیو (Timeline):** `S` تکه · `Delete` حذف · `Q` / `W` بریدن ابتدا/انتها تا playhead · `I` / `O` / `X` بازه · `C` کراپ · `Ctrl+Z` / `Ctrl+Shift+Z` · `N` چسبندگی
 - **ویرایشگر:** `Ctrl+S` ذخیره · `Ctrl+Z` / `Ctrl+Shift+Z` برگشت/بازگشت · `Space` پخش/مکث
 - **کنسول OBS:** `PageDown` / `←` مرحله بعد · `PageUp` / `→` مرحله قبل · `Space` اسکرول پرامپتر · `F` تمرکز · `M` آینه · `F9` اول پرده
 - **عروسک زنده در OBS Stage:** `1`–`0` تغییر احساس · `Q`–`O` اجرای ژست · `Space` نگه داشتن برای صحبت (PTT) · `H` نمایش HUD و نوار بلندی صدا · `D` دیباگ فنرها
