@@ -28,7 +28,7 @@
   const A = window.KhPrompterAlign;
   const $ = (id) => document.getElementById(id);
   const S = () => window.studio || {};
-  const DEF = { ccAuto: true, ccWidth: 100, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: false };
+  const DEF = { ccAuto: true, ccWidth: 50, ccFs: 40, ccLines: 3, ccMode: "auto", ccWpm: 150, ccFullscreen: true, ccAutoNext: true, ccVoice: true, ccLayout: "reverse", ccPast: 4 };
   const MODES = ["follow", "pace", "manual"];
   const LABEL = { follow: "🎙 Voice follow", pace: "〰 Voice pace", manual: "⏵ Manual", starting: "… starting" };
   const cc = {
@@ -39,6 +39,8 @@
     fsByUs: false, wakeTimer: 0, revealTimer: 0, stats: { frames: 0, posts: 0, words: 0, moves: 0 },
   };
   const prefs = () => (S().prefs ? S().prefs() : DEF);
+  const V2KEYS = ["ccWidth", "ccAutoNext", "ccVoice", "ccLayout"];
+  function migrateV2() { const p = prefs(); if (p === DEF || p.ccV2) return; V2KEYS.forEach((k) => { p[k] = DEF[k]; }); p.ccV2 = 1; if (S().savePrefs) S().savePrefs(false); }
   const pv = (k) => { const p = prefs(); return p[k] === undefined ? DEF[k] : p[k]; };
   function setPref(k, v) { const p = prefs(); if (p === DEF) return; p[k] = v; if (S().savePrefs) S().savePrefs(false); }
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -53,13 +55,13 @@ body.camclose #menubar { display: none; }
 body.camclose.cc-reveal #menubar { display: flex; position: fixed; top: 0; left: 0; right: 0; z-index: 70; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
 body.camclose #prompterArea, body.camclose #batteryOffer, body.camclose #powerOffer, body.camclose #visualsOffNote { display: none !important; }
 body.camclose #main { padding-top: var(--cc-h, 150px); }
-#ccStrip { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: var(--cc-w, 100vw); max-width: 100vw; height: var(--cc-h, 150px);
+#ccStrip { position: fixed; top: 0; left: 50% !important; right: auto !important; margin: 0 !important; transform: translateX(-50%) !important; width: var(--cc-w, 50vw); max-width: 100vw; height: var(--cc-h, 150px);
   z-index: 60; background: var(--p-bg, #0b0b0d); color: var(--p-fg, #f4f1ea); overflow: hidden; border-radius: 0 0 12px 12px;
   box-shadow: 0 4px 18px rgba(0,0,0,.35); font-family: var(--font, Inter, system-ui, sans-serif); display: none; }
 body.camclose #ccStrip { display: block; }
 #ccView { position: absolute; inset: 0; overflow: hidden; }
 body.mirror #ccView { transform: scaleX(-1); }
-#ccText { position: absolute; left: 0; right: 0; top: 0; padding: 2px 3vw 40vh; font-size: var(--cc-fs, 40px); line-height: var(--cc-lh, 1.25);
+#ccText { position: absolute; left: 0; right: 0; top: 0; padding: 2px 2vw 40vh; text-align: center; font-size: var(--cc-fs, 40px); line-height: var(--cc-lh, 1.25);
   font-weight: 600; white-space: normal; word-break: break-word; will-change: transform; }
 #ccText .ccw { transition: opacity .15s, color .15s; }
 #ccText .ccw.done { opacity: .38; }
@@ -113,7 +115,7 @@ body.camclose #ccBtns { display: inline-flex; }
       <label>Scroll <select id="ccM"><option value="auto">Voice follow when a model is installed</option><option value="follow">Voice follow</option><option value="pace">Voice pace (mic level)</option><option value="manual">Manual</option></select></label>
       <label class="check"><input type="checkbox" id="ccA"> On automatically while recording</label>
       <label class="check"><input type="checkbox" id="ccFs"> Full screen (hides the window's own bars)</label>
-      <label class="check"><input type="checkbox" id="ccN"> Next beat by itself after its last word (voice follow)</label>
+      <label class="check"><input type="checkbox" id="ccN"> Auto next slide after the last word (Voice follow)</label>
       <p class="hint" id="ccHint"></p>`;
     document.body.appendChild(pan);
     wireUi();
@@ -164,7 +166,7 @@ body.camclose #ccBtns { display: inline-flex; }
     const root = document.body.style;
     root.setProperty("--cc-fs", fs + "px"); root.setProperty("--cc-lh", String(lh));
     root.setProperty("--cc-h", Math.ceil(lines * fs * lh + 6) + "px");
-    root.setProperty("--cc-w", clamp(+pv("ccWidth") || 100, 20, 100) + "vw");
+    root.setProperty("--cc-w", clamp(+pv("ccWidth") || 50, 30, 100) + "vw"); // width only: the strip is always centred (left 50% + translateX(-50%))
     requestAnimationFrame(measure);
   }
   function render() {
@@ -403,7 +405,7 @@ body.camclose #ccBtns { display: inline-flex; }
   function autoNext() {
     const beat = cc.beat;
     clearTimeout(cc.nextTimer);
-    cc.nextTimer = setTimeout(() => { if (cc.on && cc.beat === beat && $("bNext")) $("bNext").click(); }, 450);
+    cc.nextTimer = setTimeout(() => { if (cc.on && cc.beat === beat && $("bNext")) $("bNext").click(); }, 600); // grace after the final word (0.4–0.8 s); a manual Next still works
   }
   async function startAsr() {
     try {
@@ -480,7 +482,7 @@ body.camclose #ccBtns { display: inline-flex; }
     cc.on = true; cc.auto = !!auto; cc.paused = false;
     cc.running = !S().countingDown;   // rehearsal (C) or mid-take: scroll now; from a countdown: at "rolling"
     document.body.classList.add("camclose");
-    layout(); loadBeat(); screen(true); startEngine(); wake(); kick();
+    migrateV2(); layout(); loadBeat(); screen(true); startEngine(); wake(); kick();
   }
   function exit() {
     if (!cc.on) return;
