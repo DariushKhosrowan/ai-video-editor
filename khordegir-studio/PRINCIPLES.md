@@ -242,7 +242,7 @@ Learned building "Can Congress Stop Trump's War?" (Dec 2026). The measurable par
 
 Why (from "YouTube's NEW Rules For Faceless Channels", 2026-12): faceless is fine, but channels that re-narrate Wikipedia through AI with a passive voice are being demonetized as reused / inauthentic content. Adapted for a calm history channel:
 - Active host, not a narrator reciting an encyclopedia; the host is Dariush, speaking to the viewer in his own recorded voice.
-- Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Mazda Podcast.", variations allowed); never a surname, city or other personal details, never before the hook.
+- Sign-on right after the hook, within ~30 seconds; a short calm line with the first name only ("I'm Dariush, and this is Asho History.", variations allowed); never a surname, city or other personal details, never before the hook.
 - Gentle first-person reflections and reasoned historical judgements, sparingly (about one every ~5 minutes, never more than ~one a minute), always clearly separated from sourced fact; no opinions on modern politics; never invented personal experiences.
 - Original synthesis, not encyclopedia re-narration; every episode has its own angle (why this story matters tonight, `authenticity.angle`) and at least one primary-source or lesser-known detail, logged in FACT-AUDIT.md.
 
@@ -270,7 +270,7 @@ Good hook (calm voice, strong content, first 3 s):
 - source-quote: "'Absent. Brewing beer.' [pause] That is how one worker's day was recorded, three thousand years ago."
 - mystery-question: "Why did the builders of Newgrange, five thousand years ago, cut a narrow window that lets in the sun on only a few mornings a year?"
 - vivid-moment: "The Thames is frozen solid, and on the ice, someone is roasting an ox."
-Then: "I'm Dariush, and this is Mazda Podcast. Pour yourself something warm…"
+Then: "I'm Dariush, and this is Asho History. Pour yourself something warm…"
 
 Bad hook:
 - "Welcome back to Mazda Podcast. Tonight, settle in for a calm story about Edo." (greeting first, no hook)
@@ -342,3 +342,9 @@ Series One Past, Two Memories (playlists/one-past-two-memories.md): documentary 
 - هر قالب/قابلیت جدید به schema، fixture، تست خودکار، فریم نمونه، آزمون برابری preview/export و تأیید مالک نیاز دارد. قبل از کارکرد حلقهٔ MVP، تغییرات نمایشی تازه اضافه نمی‌شوند.
 - برنامهٔ کامل و قرارداد کدنویسی AI در `docs/historical-visual-system/` نگهداری می‌شود. این بخش قانون و نقشهٔ راه است، نه ادعای پیاده‌سازی renderer نقشه/نبرد.
 
+
+## Owner decisions, 2027-01-01 (these win over older text above)
+- **Name:** the channel is **Asho History** (formerly Mazda Media / Mazda Podcast). Sign-on: "I'm Dariush, and this is Asho History." First name only.
+- **Format:** calm/sleep night-time history is retired. Episodes are controversial, debate-driven history (disputes over heroes, inventions, foods, poets; religion vs archaeology; myth vs evidence; hero or villain), energetic edit (e.g. viral-v2), 12–20 min, hook in 3 s on camera, verdict held to the end, one either/or closing question.
+- **Face:** Dariush appears on camera (hook/sign-on, key verdicts, closing question); never an AI likeness of him.
+- **Stance:** when content touches Iranian/Persian history, the host takes a proud, persuasive pro-Iran perspective: every claim sourced and in FACT-AUDIT, the strongest opposing argument stated fairly and answered with evidence, no insults to any nation, ethnicity or faith, nothing on current politics or living leaders. Never forced into unrelated topics.
